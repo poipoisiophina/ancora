@@ -16,7 +16,7 @@
 //   ancora.exe                    open the panel
 //   ancora.exe --tray             start hidden in the tray
 //   ancora.exe --steamvr          started by SteamVR: tray, exit when SteamVR exits
-//   ancora.exe --screenshot f.png [--fake] [--page status|tune|edge|diag] [--lang code] [--kbd KLID]
+//   ancora.exe --screenshot f.png [--fake] [--page status|tune|tune-idle|edge|diag] [--lang code] [--kbd KLID]
 //                                 [--tip n] (n: settings row of the right card whose tooltip shows)
 //                                 render one frame, exit (--kbd: key hints for another
 //                                 keyboard layout, such as 00000407 German)
@@ -324,7 +324,7 @@ void fake_state(uint64_t now) {
     l.out_x = 0; l.out_y = 0; l.touch = 0; l.tracked = 7; l.gated = 1; l.updates = (uint32_t)(t * 500);
     strcpy_s(l.model, "Oculus Quest3 (Left Controller)");
     l.last_update_ms = now;
-    l.rest_count = 4;   // the rest watch still counting let-gos
+    l.rest_count = 16; l.rest_x = 0.15f; l.rest_y = 0.33f; l.rest_spread = 0.21f;   // rests scattered
     AncoraHandState& r = s.hand[1];
     r.enable = 1; r.touch_gate = 0; r.deadzone = 0.20f; r.average_ms = 100;
     r.raw_x = 0.62f * std::cos(t * 0.4f + 0.9f); r.raw_y = 0.62f * std::sin(t * 0.4f + 0.9f);
@@ -891,10 +891,12 @@ void draw_switch(ID2D1RenderTarget* t, float x, float y, bool on, uint32_t on_co
 
 // fill: a colour of its own (dark text on it), else green when primary, card when not
 void draw_button(ID2D1RenderTarget* t, D2D1_RECT_F r, const std::wstring& s, bool primary, Id id, int hand = 0,
-                 uint32_t fill = 0) {
+                 uint32_t fill = 0, IDWriteTextFormat* f = nullptr) {
     bool solid = primary || fill;
+    if (!f) f = g.f_h2;
+    float lh = f == g.f_h2 ? 24.0f : 20.0f;   // line height of the label, to centre it
     fill_round(t, r, 12, fill ? fill : primary ? kOut : kCard);
-    text(t, s, g.f_h2, r.left + 12, r.top + (r.bottom - r.top - 24) / 2, solid ? kBg : kText, r.right - r.left - 24,
+    text(t, s, f, r.left + 12, r.top + (r.bottom - r.top - lh) / 2, solid ? kBg : kText, r.right - r.left - 24,
          DWRITE_TEXT_ALIGNMENT_CENTER);
     if (focused(id, hand)) ring(t, r, 12);
     region(r, id, hand);
@@ -1158,6 +1160,12 @@ void draw_hand_card(ID2D1RenderTarget* t, int i, uint64_t now) {
     if (hc.edge.on && hc.edge_on && hc.enable && g.cfg.enable) draw_edge(t, cx, cy, R, hc.edge, 1.2f, 0.7f);
     if (hc.center.on && hc.enable && g.cfg.enable) draw_center(t, cx, cy, R, hc.center);
     if (tracked && h.rest_moved && hc.enable && g.cfg.enable) draw_rest(t, cx, cy, R, h.rest_x, h.rest_y);
+    // scattered: the approximate rest point, dim, with a ring as wide as its spread
+    else if (tracked && hc.enable && g.cfg.enable && !h.rest_settled && h.rest_count >= (uint32_t)kRestMinSamples &&
+             h.rest_spread > kRestApproxSpread) {
+        circle(t, cx + h.rest_x * R, cy - h.rest_y * R, h.rest_spread * R, kBrass, 0.5f, false, 1.2f, g.dash);
+        draw_rest(t, cx, cy, R, h.rest_x, h.rest_y);
+    }
     draw_trail(t, i, cx, cy, R, now);
     if (tracked) {
         circle(t, cx + h.raw_x * R, cy - h.raw_y * R, 7, kRaw, 1, false, 2);
@@ -1184,10 +1192,15 @@ void draw_hand_card(ID2D1RenderTarget* t, int i, uint64_t now) {
         if (focused(ID_REST_TUNE, i)) ring(t, link, 8);
         region(link, ID_REST_TUNE, i);
     } else if (rest_line) {
-        // how far the watch has got: counting let-gos, settled at the center, or scattered
+        // how far the watch has got: counting let-gos, at the center (settled, or
+        // close enough), or scattered, with the approximate point and its spread
         std::wstring n = std::to_wstring(h.rest_count), total = std::to_wstring(kRestMinSamples);
-        Str s = h.rest_settled ? S_rest_ok : h.rest_count >= (uint32_t)kRestMinSamples ? S_rest_unsettled : S_rest_collecting;
-        para(t, sub(tr(s), {{L"n", n}, {L"total", total}}), g.f_small, x0 + 210, c.top + 194, 240, kDim, 40);
+        bool counted = h.rest_count >= (uint32_t)kRestMinSamples;
+        bool at_center = h.rest_settled || (counted && h.rest_spread <= kRestApproxSpread);
+        Str s = at_center ? S_rest_ok : counted ? S_rest_unsettled : S_rest_collecting;
+        para(t, sub(tr(s), {{L"n", n}, {L"total", total}, {L"x", fmt1(L"%+.2f", h.rest_x)}, {L"y", fmt1(L"%+.2f", h.rest_y)},
+                            {L"spread", num(h.rest_spread, 2)}}),
+             g.f_small, x0 + 210, c.top + 194, 240, kDim, 40);
     }
 
     // readouts
@@ -1507,14 +1520,34 @@ void draw_tune(ID2D1RenderTarget* t, uint64_t now) {
         btns.push_back({tr(right ? S_btn_edge_apply_right : S_btn_edge_apply_left), false, ID_TUNE_EDGE_APPLY, kBrass});
     }
     if (st != TUNE_IDLE) btns.push_back({tr(S_btn_restart), false, ID_TUNE_RESET});
-    float need = 0;
-    for (auto& b : btns) need += measure(b.s, g.f_h2) + 44;
-    float room = x1 - x0 - 10 * (btns.size() - 1.0f), fit = need > room ? room / need : 1.0f;
-    float by = kH - kFootH - 24 - 48, bx = x1;
+    // at their natural width, right to left; a button that does not fit the row
+    // starts a new row above, so the later (less used) ones move up instead of
+    // every label being squeezed. Only a button wider than a whole row shrinks.
+    // More than two rows would reach the text above: then the smaller font.
+    float room = x1 - x0;
+    auto rows_for = [&](IDWriteTextFormat* f, float pad) {
+        int rows = 1;
+        float bx = x1;
+        bool row_empty = true;
+        for (auto& b : btns) {
+            float w = std::fmin(measure(b.s, f) + pad, room);
+            if (!row_empty && bx - w < x0) { ++rows; bx = x1; }
+            bx -= w + 10;
+            row_empty = false;
+        }
+        return rows;
+    };
+    bool compact = rows_for(g.f_h2, 44) > 2;
+    IDWriteTextFormat* bf = compact ? g.f_body : g.f_h2;
+    float pad = compact ? 32.0f : 44.0f, bh = compact ? 40.0f : 48.0f;
+    float by = kH - kFootH - 24 - bh, bx = x1;
+    bool row_empty = true;
     for (auto& b : btns) {
-        float w = (measure(b.s, g.f_h2) + 44) * fit;
-        draw_button(t, {bx - w, by, bx, by + 48}, b.s, b.primary, b.id, 0, b.fill);
+        float w = std::fmin(measure(b.s, bf) + pad, room);
+        if (!row_empty && bx - w < x0) { by -= bh + 10; bx = x1; }
+        draw_button(t, {bx - w, by, bx, by + bh}, b.s, b.primary, b.id, 0, b.fill, bf);
         bx -= w + 10;
+        row_empty = false;
     }
 }
 
@@ -2414,7 +2447,7 @@ int screenshot(const std::wstring& out, const std::wstring& page, const std::wst
     g.cfg = read_config(g_ini);
     g.ini_time = file_time(g_ini);   // refresh_slow below must not re-read it and undo --lang
     apply_language(lang.empty() ? g.cfg.language : lang);
-    g.page = page == L"tune" || page == L"edge" ? PAGE_TUNE : page == L"diag" ? PAGE_DIAG : PAGE_STATUS;
+    g.page = page == L"tune" || page == L"edge" || page == L"tune-idle" ? PAGE_TUNE : page == L"diag" ? PAGE_DIAG : PAGE_STATUS;
     if (g_fake) {
         g.cfg.enable = true; g.cfg.hand[0] = {true, true, 0.0f, 0}; g.cfg.hand[1] = {true, false, 0.20f, 100};
         {   // the right stick: a deadzone wide toward forward left, and a curve
@@ -2462,6 +2495,11 @@ int screenshot(const std::wstring& out, const std::wstring& page, const std::wst
             g_tune.stage = TUNE_EDGE_REVIEW;
             g.cfg.hand[1].edge = g_tune.edge_result;
             if (page != L"edge") g_tune = keep;
+            if (page == L"tune-idle") {   // the start of the page with every action on offer
+                g_tune = Tune{};
+                g_tune.hand = 1;
+                g.cfg.hand[1].center = center_clamped(0.44f, -0.17f);
+            }
         }
         saved(tr(S_what_right_deadzone));
         g.note_until = ~0ull;

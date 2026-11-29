@@ -153,7 +153,7 @@
   <btn_rest_right>Lepokohta oikealle</btn_rest_right>
   <rest_collecting>Opettelee lepokohtaa: {n}/{total} irrotusta.</rest_collecting>
   <rest_ok>Lepää keskellä, tarkistettu {n} irrotuksella.</rest_ok>
-  <rest_unsettled>Lepää joka kerta eri kohdassa, joten uutta keskikohtaa ei vielä ole.</rest_unsettled>
+  <rest_unsettled>Lepää noin kohdassa {x}, {y}, ±{spread}: vielä liian hajallaan keskikohdaksi.</rest_unsettled>
   <what_left_edge>Vasen reunan venytys</what_left_edge>
   <what_right_edge>Oikea reunan venytys</what_right_edge>
   <what_language>Kieli</what_language>

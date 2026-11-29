@@ -11,9 +11,12 @@
 // than kRestStill (the stick really moving, or pushed) starts the window again.
 // The rest point is the mean of the last kRestSamples samples,
 // reported once kRestMinSamples are in and all of them lie within kRestSpread
-// of that mean, so one odd let-go never counts.
+// of that mean, so one odd let-go never counts. A stick that rests a little
+// differently each time still gets an approximate point (median, and how far 3 in
+// 4 let-gos lie from it); within kRestApproxSpread that is offered too.
 
 #pragma once
+#include <algorithm>
 #include <cmath>
 
 const double kRestSettleMs = 400.0;     // skipped after the thumb comes off
@@ -23,6 +26,7 @@ const int    kRestSamples = 20;         // the rest point is the mean of this ma
 const int    kRestMinSamples = 12;      // fewer than this: not reported yet
 const float  kRestSpread = 0.08f;       // every sample this close to the mean: settled
 const float  kRestMoved = 0.05f;        // further than this from the saved center: moved
+const float  kRestApproxSpread = 0.15f; // not settled, but 3 in 4 let-gos this close: usable as a center
 
 struct RestWatch {
     // the current still run
@@ -85,9 +89,39 @@ struct RestWatch {
         return true;
     }
 
-    // the settled rest point lies more than kRestMoved from center (cx, cy)
+    // approximate rest point of a stick that rests a little differently each time:
+    // the median of the samples per axis (one far let-go does not pull it), and
+    // spread, the distance from it that 3 in 4 samples lie within. False until
+    // there are kRestMinSamples samples.
+    bool approx(float& x, float& y, float& spread) const {
+        x = y = spread = 0;
+        if (count < kRestMinSamples) return false;
+        float ax[kRestSamples], ay[kRestSamples], d[kRestSamples];
+        for (int k = 0; k < count; ++k) { ax[k] = sx[k]; ay[k] = sy[k]; }
+        std::sort(ax, ax + count);
+        std::sort(ay, ay + count);
+        x = count % 2 ? ax[count / 2] : (ax[count / 2 - 1] + ax[count / 2]) / 2;
+        y = count % 2 ? ay[count / 2] : (ay[count / 2 - 1] + ay[count / 2]) / 2;
+        for (int k = 0; k < count; ++k) {
+            float dx = sx[k] - x, dy = sy[k] - y;
+            d[k] = std::sqrt(dx * dx + dy * dy);
+        }
+        std::sort(d, d + count);
+        spread = d[(count * 3 + 3) / 4 - 1];
+        return true;
+    }
+
+    // the rest point to offer: the settled mean, else the approximate one when its
+    // spread is at most kRestApproxSpread (close enough to use as a center)
+    bool usable(float& x, float& y) const {
+        if (rest(x, y)) return true;
+        float spread;
+        return approx(x, y, spread) && spread <= kRestApproxSpread;
+    }
+
+    // the usable rest point lies more than kRestMoved from center (cx, cy)
     bool moved(float cx, float cy, float& x, float& y) const {
-        if (!rest(x, y)) return false;
+        if (!usable(x, y)) return false;
         float dx = x - cx, dy = y - cy;
         return std::sqrt(dx * dx + dy * dy) > kRestMoved;
     }

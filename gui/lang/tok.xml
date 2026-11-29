@@ -155,7 +155,7 @@
   <btn_rest_right>o kepeken ma lape teje</btn_rest_right>
   <rest_collecting>ona li kama sona e ma lape: {n} tan {total}.</rest_collecting>
   <rest_ok>ona li lape lon insa. ona li lukin {n} tenpo.</rest_ok>
-  <rest_unsettled>ona li lape lon ma ante lon tenpo ale. insa sin li lon ala.</rest_unsettled>
+  <rest_unsettled>ona li lape lon poka {x}, {y} ({spread}). ona li ante mute, la ona li ken ala insa.</rest_unsettled>
   <what_left_edge>suli selo soto</what_left_edge>
   <what_right_edge>suli selo teje</what_right_edge>
   <what_language>toki</what_language>

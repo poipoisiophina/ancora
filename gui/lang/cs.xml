@@ -153,7 +153,7 @@
   <btn_rest_right>Klidový bod pro pravou</btn_rest_right>
   <rest_collecting>Zjišťuje, kde se páčka zastaví: {n} z {total} puštění.</rest_collecting>
   <rest_ok>Zastavuje se ve středu, ověřeno při {n} puštěních.</rest_ok>
-  <rest_unsettled>Zastavuje se pokaždé jinde, takže zatím žádný nový střed.</rest_unsettled>
+  <rest_unsettled>Spočívá kolem {x}, {y}, plus minus {spread}: zatím příliš rozptýlené pro střed.</rest_unsettled>
   <what_left_edge>Natažení okraje vlevo</what_left_edge>
   <what_right_edge>Natažení okraje vpravo</what_right_edge>
   <what_language>Jazyk</what_language>

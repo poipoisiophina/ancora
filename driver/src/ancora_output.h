@@ -17,16 +17,33 @@ const double kGateReleaseMs = 25.0;
 
 // A stick held near its rim with touch reading off is almost always a thumb the
 // sensor does not see (a dead or flaky sensor, a silicone cap, the side of the
-// thumb), not drift. After kGateSuspectMs of that, the gate opens and stays open
-// until the sensor reads touch again, so the stick still works.
+// thumb), not drift. After kGateSuspectMs of that, the gate opens while the stick
+// stays at the rim (or until the sensor reads touch), so the stick still works.
+// A worn stick can also catch at its rim and stay there after the thumb lets go.
+// It then reports the very same reading over and over, which a thumb never does
+// for long, so: the fallback only opens when the reading changed after the push
+// at the rim began, and closes the gate again when the reading has not changed
+// for kGateStuckMs. (x, y given to on_stick; without them it is not checked.)
 const float  kGateSuspectReach = 0.9f;
 const double kGateSuspectMs = 250.0;
+const double kGateStuckMs = 1000.0;
+// The fallback lasts while the stick is held at the rim: once it is back under
+// kGateSuspectReach for kGateLeaveMs, the gate closes again, so a stick that
+// drifts off the rim afterwards never leaks into games.
+const double kGateLeaveMs = 300.0;
+const float  kGateStillStep = 0.004f;   // a reading closer than this to the last one is the same (Quest steps are 1/127)
+
+// what on_stick found
+enum GateEvent { GATE_NONE = 0, GATE_SUSPECT = 1, GATE_STUCK = 2, GATE_LEFT = 3 };
 
 struct TouchGate {
     bool   touch = false;
     double off_since = -1;      // when touch last went off, -1 = never on
     double far_since = -1;      // start of the current push at the rim while off, -1 = none
     bool   suspect = false;     // sensor not trusted until it reads touch again
+    double near_since = -1;     // suspect: since when the stick is off the rim, -1 = at the rim
+    double changed_at = -1;     // when the reading last changed, -1 = not tracked
+    float  last_x = 0, last_y = 0;
 
     void on_touch(bool t, double now) {
         if (t) {
@@ -39,13 +56,38 @@ struct TouchGate {
         }
     }
 
-    // raw stick magnitude; true when this reading made the sensor suspect
-    bool on_stick(float m, double now) {
-        if (touch || suspect || m < kGateSuspectReach) { far_since = -1; return false; }
-        if (far_since < 0) { far_since = now; return false; }
-        if (now - far_since < kGateSuspectMs) return false;
+    // raw stick magnitude m, and the raw reading (x, y) when known. GATE_SUSPECT:
+    // this reading made the sensor suspect; GATE_STUCK: the suspect stick froze, the
+    // gate is closed again
+    int on_stick(float m, double now, float x = NAN, float y = NAN) {
+        bool tracked = std::isfinite(x) && std::isfinite(y);
+        if (tracked && (changed_at < 0 || std::fabs(x - last_x) >= kGateStillStep || std::fabs(y - last_y) >= kGateStillStep)) {
+            changed_at = now;
+            last_x = x;
+            last_y = y;
+        }
+        if (suspect && !touch && tracked && now - changed_at >= kGateStuckMs) {
+            suspect = false;
+            far_since = near_since = -1;
+            return GATE_STUCK;
+        }
+        // back off the rim for kGateLeaveMs: a thumb the sensor misses has let go, or
+        // a drifting stick only touched the rim; either way the gate closes again
+        if (suspect && !touch) {
+            if (m >= kGateSuspectReach) near_since = -1;
+            else if (near_since < 0) near_since = now;
+            else if (now - near_since >= kGateLeaveMs) {
+                suspect = false;
+                far_since = near_since = -1;
+                return GATE_LEFT;
+            }
+        }
+        if (touch || suspect || m < kGateSuspectReach) { far_since = -1; return GATE_NONE; }
+        if (far_since < 0) { far_since = now; return GATE_NONE; }
+        if (now - far_since < kGateSuspectMs) return GATE_NONE;
+        if (tracked && changed_at <= far_since) return GATE_NONE;   // not moved since the push at the rim began
         suspect = true;
-        return true;
+        return GATE_SUSPECT;
     }
 
     bool closed(double now) const {

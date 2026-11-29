@@ -153,7 +153,7 @@
   <btn_rest_right>用静止点作为右侧中心</btn_rest_right>
   <rest_collecting>正在学习静止位置：{total} 次松开中的 {n} 次。</rest_collecting>
   <rest_ok>静止在中心，已检查 {n} 次松开。</rest_ok>
-  <rest_unsettled>每次静止的位置都不同，暂时没有新中心。</rest_unsettled>
+  <rest_unsettled>大约静止在 {x}, {y} (±{spread})，分布太散，暂不能作为中心。</rest_unsettled>
   <what_left_edge>左边缘拉伸</what_left_edge>
   <what_right_edge>右边缘拉伸</what_right_edge>
   <what_language>语言</what_language>

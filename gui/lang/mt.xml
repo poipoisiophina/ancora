@@ -153,7 +153,7 @@
   <btn_rest_right>Punt ta' mistrieħ għal-lemin</btn_rest_right>
   <rest_collecting>Qed titgħallem fejn tistrieħ: {n} minn {total} drabi meħlusa.</rest_collecting>
   <rest_ok>Tistrieħ fiċ-ċentru tagħha, iċċekkjat fuq {n} drabi.</rest_ok>
-  <rest_unsettled>Tistrieħ f'post differenti kull darba, għalhekk għad m'hemmx ċentru ġdid.</rest_unsettled>
+  <rest_unsettled>Tistrieħ madwar {x}, {y}, b'differenza ta' {spread}: għadha mxerrda wisq biex tintuża bħala ċentru.</rest_unsettled>
   <what_left_edge>Tiġbid tat-tarf xellug</what_left_edge>
   <what_right_edge>Tiġbid tat-tarf lemin</what_right_edge>
   <what_language>Lingwa</what_language>

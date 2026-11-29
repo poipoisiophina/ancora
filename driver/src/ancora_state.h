@@ -7,7 +7,7 @@
 
 #define ANCORA_STATE_NAME    "Local\\ancora_state_v1"
 #define ANCORA_STATE_MAGIC   0x41434F52u   // "ACOR"
-#define ANCORA_STATE_VERSION 8
+#define ANCORA_STATE_VERSION 9
 #define ANCORA_STATE_BYTES   4096          // section size; the struct must fit
 
 struct AncoraHandState {
@@ -33,12 +33,14 @@ struct AncoraHandState {
     // trusting the thumb sensor until it reads touch again (ancora_output.h)
     uint32_t gate_suspect;
     // rest point watch (ancora_rest.h): where the stick settles with the thumb off,
-    // from rest_count let-gos; rest_moved when that is settled and further than
+    // from rest_count let-gos; rest_moved when that is usable (settled, or close
+    // enough, ancora_rest.h) and further than
     // kRestMoved from the saved center, so the panel can offer it as the new center
     uint32_t rest_count;
     uint32_t rest_moved;
-    float    rest_x, rest_y;
-    uint32_t rest_settled;      // rest_count >= kRestMinSamples and they agree (rest_x/rest_y valid)
+    float    rest_x, rest_y;      // the rest point: settled, else approximate (rest_count >= 12)
+    uint32_t rest_settled;      // rest_count >= kRestMinSamples and they agree
+    float    rest_spread;       // not settled: 3 in 4 let-gos lie this close to rest_x/rest_y
 };
 
 struct AncoraState {

@@ -178,7 +178,7 @@
   <btn_rest_right>Use rest point for right</btn_rest_right>
   <rest_collecting>Learning where it rests: {n} of {total} let-gos.</rest_collecting>
   <rest_ok>Rests at its center, checked over {n} let-gos.</rest_ok>
-  <rest_unsettled>Rests in a different place each time, so no new center yet.</rest_unsettled>
+  <rest_unsettled>Rests around {x}, {y}, give or take {spread}: too scattered to use as a center yet.</rest_unsettled>
   <what_left_edge>Left edge stretch</what_left_edge>
   <what_right_edge>Right edge stretch</what_right_edge>
   <what_language>Language</what_language>

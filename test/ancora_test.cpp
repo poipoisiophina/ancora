@@ -909,6 +909,21 @@ void test_rest() {
     RestWatch s;
     for (int k = 0; k < 14; ++k) let_go(s, k % 2 ? 0.3f : -0.1f, 0.0f, now);
     check(!s.rest(x, y), "rest: let-gos further than 0.08 apart are not reported");
+    float spread = 0;
+    check(s.approx(x, y, spread) && near(x, 0.1, 1e-4) && near(spread, 0.2, 1e-4) && !s.usable(x, y),
+          "rest: half at 0.3, half at -0.1: approximately 0.1, give or take 0.2, too scattered to offer",
+          "approx %.4f, spread %.4f", x, spread);
+
+    // a worn stick like the recorded right one: around (0.47, -0.20), each let-go up
+    // to 0.10 off, one far off: not settled, but usable, and offered as moved
+    RestWatch a;
+    const float ox[14] = {0.05f, -0.07f, 0.02f, 0.09f, -0.04f, 0.0f, 0.06f, -0.09f, 0.03f, -0.02f, 0.4f, 0.07f, -0.05f, 0.01f};
+    const float oy[14] = {-0.03f, 0.06f, 0.08f, -0.05f, 0.0f, 0.04f, -0.08f, 0.02f, -0.06f, 0.07f, 0.0f, 0.01f, -0.02f, 0.05f};
+    for (int k = 0; k < 14; ++k) let_go(a, 0.47f + ox[k], -0.20f + oy[k], now);
+    check(!a.rest(x, y), "rest: scattered up to 0.10 plus one far let-go is not settled");
+    check(a.approx(x, y, spread) && near(x, 0.47, 0.03) && near(y, -0.20, 0.03) && spread <= 0.15f,
+          "rest: its approximate point ignores the far let-go", "approx (%.4f, %.4f), spread %.4f", x, y, spread);
+    check(a.moved(0, 0, x, y) && !a.moved(0.47f, -0.20f, x, y), "rest: approximate within 0.15 is offered as the new center");
 
     // only the last 20 count: a stick that wore into a new spot is reported there
     RestWatch n;
@@ -916,6 +931,69 @@ void test_rest() {
     check(!n.moved(0, 0, x, y), "rest: a stick resting at its center is not moved");
     for (int k = 0; k < 20; ++k) let_go(n, 0.2f, 0.1f, now);
     check(n.moved(0, 0, x, y) && near(x, 0.2, 0.01), "rest: the last 20 let-gos replace older ones", "got (%.4f, %.4f)", x, y);
+}
+
+// the recorded case: the right stick pushed to (0.929, -0.362), the thumb lifted,
+// and the stick stayed caught there, the same reading for 15 s
+void test_gate_stuck() {
+    const float sx = 0.929f, sy = -0.362f, sm = std::sqrt(sx * sx + sy * sy);
+    TouchGate g;
+    g.on_touch(true, 0);
+    for (double t = 0; t < 400; t += 2) g.on_stick(sm, t, sx, sy);   // held there with the thumb on
+    g.on_touch(false, 400);
+    bool opened = false;
+    for (double t = 400; t < 16000; t += 2) opened |= g.on_stick(sm, t, sx, sy) == GATE_SUSPECT;
+    check(!opened && g.closed(16000), "gate: a stick caught at the rim (same reading) never opens the fallback");
+
+    // a flaky sensor with a real thumb at the rim: the reading moves, the fallback opens
+    TouchGate f;
+    bool fopen = false;
+    for (double t = 0; t < 400; t += 2) {
+        float a = 0.3f + 0.05f * std::sin((float)t / 40);
+        fopen |= f.on_stick(0.97f, t, 0.97f * std::cos(a), 0.97f * std::sin(a)) == GATE_SUSPECT;
+    }
+    check(fopen && !f.closed(400), "gate: a thumb at the rim the sensor misses still opens the fallback");
+
+    // then the stick freezes there with the thumb gone: closed again after 1 s
+    int ev = GATE_NONE;
+    double closed_at = -1;
+    float fx = 0.97f * std::cos(0.3f), fy = 0.97f * std::sin(0.3f);
+    for (double t = 400; t < 3000 && closed_at < 0; t += 2) {
+        ev = f.on_stick(0.97f, t, fx, fy);
+        if (ev == GATE_STUCK) closed_at = t;
+    }
+    check(closed_at >= 1400 && closed_at <= 1500 && f.closed(closed_at), "gate: a suspect stick frozen for 1 s closes the gate again",
+          "closed at %.0f ms", closed_at);
+    bool reopened = false;
+    for (double t = closed_at; t < closed_at + 5000; t += 2) reopened |= f.on_stick(0.97f, t, fx, fy) == GATE_SUSPECT;
+    check(!reopened && f.closed(closed_at + 5000), "gate: and stays closed while it stays frozen");
+
+    // the second recorded case: thumb off throughout, the drifting stick touches the
+    // rim for half a second (reading flickering), then drifts around 0.2..0.8
+    TouchGate d;
+    bool dopen = false;
+    for (double t = 0; t < 500; t += 2) dopen |= d.on_stick(0.997f, t, t > 100 && ((int)t / 20) % 2 ? 0.937f : 0.929f, -0.362f) == GATE_SUSPECT;
+    check(dopen, "gate: a flickering reading at the rim opens the fallback");
+    double shut = -1;
+    for (double t = 500; t < 5000 && shut < 0; t += 2) {
+        float m = 0.5f + 0.3f * std::sin((float)t / 300);
+        if (d.on_stick(m, t, m * 0.93f, -m * 0.36f) == GATE_LEFT) shut = t;
+    }
+    check(shut >= 800 && shut <= 820 && d.closed(shut), "gate: off the rim for 0.3 s the fallback ends, drift does not leak",
+          "closed at %.0f ms", shut);
+    bool dleak = false;
+    for (double t = shut; t < 30000; t += 2) {
+        float m = 0.5f + 0.3f * std::sin((float)t / 300);   // 0.2..0.8, never the rim
+        d.on_stick(m, t, m * 0.93f, -m * 0.36f);
+        if (!d.closed(t)) dleak = true;
+    }
+    check(!dleak, "gate: stays closed while the stick drifts below the rim");
+
+    // a thumb the sensor misses, pushing at the rim and briefly easing off: still open
+    TouchGate e;
+    for (double t = 0; t < 400; t += 2) e.on_stick(0.97f, t, 0.97f * std::cos((float)t / 50), 0.97f * std::sin((float)t / 50));
+    for (double t = 400; t < 600; t += 2) e.on_stick(0.8f, t, 0.8f * std::cos((float)t / 50), 0.8f * std::sin((float)t / 50));
+    check(!e.closed(600), "gate: easing off the rim for under 0.3 s keeps the fallback open");
 }
 
 void test_gate() {
@@ -1103,6 +1181,7 @@ int main(int argc, char** argv) {
     test_shape();
     test_curve();
     test_rest();
+    test_gate_stuck();
     test_gate();
     test_edge_full_and_typical();
     test_add_missing();

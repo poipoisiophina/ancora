@@ -153,7 +153,7 @@
   <btn_rest_right>Punkt spoczynku dla prawej</btn_rest_right>
   <rest_collecting>Uczy się, gdzie spoczywa: {n} z {total} puszczeń.</rest_collecting>
   <rest_ok>Spoczywa w środku, sprawdzone na {n} puszczeniach.</rest_ok>
-  <rest_unsettled>Za każdym razem spoczywa gdzie indziej, więc nowego środka jeszcze nie ma.</rest_unsettled>
+  <rest_unsettled>Spoczywa około {x}, {y}, ±{spread}: jeszcze zbyt rozrzucone, by użyć jako środka.</rest_unsettled>
   <what_left_edge>lewe rozciągnięcie krawędzi</what_left_edge>
   <what_right_edge>prawe rozciągnięcie krawędzi</what_right_edge>
   <what_language>język</what_language>

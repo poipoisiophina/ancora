@@ -189,7 +189,12 @@ void publish() {
         h.gate_suspect = s.ht && g_cfg.touch_gate[i] && s.gate.suspect;
         h.rest_count = (uint32_t)s.rest.count;
         h.rest_moved = rest_moved(i, h.rest_x, h.rest_y) ? 1u : 0u;
-        { float rx, ry; h.rest_settled = g_s[i].rest.rest(rx, ry) ? 1u : 0u; }
+        {
+            float rx, ry;
+            h.rest_settled = g_s[i].rest.rest(rx, ry) ? 1u : 0u;
+            g_s[i].rest.approx(rx, ry, h.rest_spread);
+            if (h.rest_settled) h.rest_spread = 0;
+        }
         strncpy_s(h.model, g_model[i].c_str(), _TRUNCATE);
     }
     MemoryBarrier();
@@ -326,6 +331,17 @@ void on_bool(void*, uint64_t h, bool* v, double dt) {
 // edge learning during play (ancora_edge.h); saved to the ini kEdgeSaveMs after
 // the last change; g_mu held. The stretch acts on the centered stick, so it
 // learns from centered pairs too
+// what the thumb gate's fallback found (ancora_output.h); g_mu held. The caller's
+// output step sends the result, or on_frame's change check does.
+void gate_event(int i, int e) {
+    if (e == GATE_SUSPECT)
+        log(std::string(kHand[i]) + " stick held at the rim while the thumb sensor reads off: "
+            "gate paused until the sensor reads touch again");
+    else if (e == GATE_STUCK)
+        log(std::string(kHand[i]) + " stick frozen at the rim with the thumb sensor off: "
+            "stuck, not a thumb, gate closed again");
+}
+
 void learn_edge(int i, double now) {
     if (!correcting(i) || !g_cfg.edge[i].on) return;
     float x, y;
@@ -382,9 +398,7 @@ int32_t on_scalar(void* iface, uint64_t h, float* v, double dt) {
             // the touch sensor itself, not the gate setting: thumb off is thumb off
             if (s.ht && s.rest.feed(s.pair.x, s.pair.y, s.gate.closed(now), now)) note_rest(i);
         }
-        if (s.ht && s.gate.on_stick(std::sqrt(s.raw_x * s.raw_x + s.raw_y * s.raw_y), now))
-            log(std::string(kHand[i]) + " stick held at the rim while the thumb sensor reads off: "
-                "gate paused until the sensor reads touch again");
+        if (s.ht) gate_event(i, s.gate.on_stick(std::sqrt(s.raw_x * s.raw_x + s.raw_y * s.raw_y), now, s.raw_x, s.raw_y));
         update_average(s, i, now);
         float x, y;
         output(s, i, now, x, y);
@@ -416,6 +430,10 @@ void on_frame() {
     for (int i = 0; i < 2; ++i) {
         std::lock_guard<std::mutex> lk(g_mu);
         Stick& s = g_s[i];
+        // a stick frozen at its rim sends no new values from a driver that only
+        // sends changes: the stuck check (ancora_output.h) has to run here too
+        if (s.ht && s.gate.suspect)
+            gate_event(i, s.gate.on_stick(std::sqrt(s.raw_x * s.raw_x + s.raw_y * s.raw_y), now, s.raw_x, s.raw_y));
         // keep the average moving when a driver only sends changes: a stick that
         // stopped must still settle on its real position
         if (s.avg.count) { update_average(s, i, now); repush(i, 0, now); }

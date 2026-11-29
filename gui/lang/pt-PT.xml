@@ -153,7 +153,7 @@
   <btn_rest_right>Usar ponto de repouso direito</btn_rest_right>
   <rest_collecting>A aprender onde repousa: {n} de {total} largadas.</rest_collecting>
   <rest_ok>Repousa no centro, verificado em {n} largadas.</rest_ok>
-  <rest_unsettled>Repousa num sítio diferente de cada vez, por isso ainda sem novo centro.</rest_unsettled>
+  <rest_unsettled>Repousa perto de {x}, {y}, com variação de {spread}: ainda demasiado disperso para usar como centro.</rest_unsettled>
   <what_left_edge>Extensão da borda esquerda</what_left_edge>
   <what_right_edge>Extensão da borda direita</what_right_edge>
   <what_language>Idioma</what_language>

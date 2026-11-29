@@ -69,9 +69,8 @@ what it does):
 - **Switch at the top**: ancora on or off for this controller.
 - **Thumb gate**: the main fix. Keep it **on**. If the thumb sensor misses
   your thumb (a worn sensor, a silicone cap, pushing with the side of your
-  thumb), holding the stick at its edge for a quarter second still works:
-  ancora stops trusting the sensor until it sees your thumb again. The card's
-  **Thumb** box then says **sensor ignored**.
+  thumb), pushing the stick to its edge still works. The card's **Thumb** box
+  then says **sensor ignored**.
 - **Deadzone**: only needed if your stick drifts even while your thumb rests
   on it. Leave it **off** unless you need it. Higher numbers mean you must push
   the stick further before you move. SteamVR's own controller bindings can

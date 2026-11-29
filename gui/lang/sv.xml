@@ -153,7 +153,7 @@
   <btn_rest_right>Använd viloläget för höger</btn_rest_right>
   <rest_collecting>Lär sig var den vilar: {n} av {total} släpp.</rest_collecting>
   <rest_ok>Vilar i mitten, kontrollerat över {n} släpp.</rest_ok>
-  <rest_unsettled>Vilar på ett nytt ställe varje gång, så ingen ny mitt än.</rest_unsettled>
+  <rest_unsettled>Vilar runt {x}, {y}, plus/minus {spread}: ännu för spritt för att bli mitt.</rest_unsettled>
   <what_left_edge>Kantsträckning vänster</what_left_edge>
   <what_right_edge>Kantsträckning höger</what_right_edge>
   <what_language>Språk</what_language>

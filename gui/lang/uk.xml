@@ -153,7 +153,7 @@
   <btn_rest_right>Точка спокою для правого</btn_rest_right>
   <rest_collecting>Вивчає, де він стоїть: {n} з {total} відпускань.</rest_collecting>
   <rest_ok>Стоїть у центрі, перевірено за {n} відпускань.</rest_ok>
-  <rest_unsettled>Щоразу зупиняється в іншому місці, тож нового центру поки немає.</rest_unsettled>
+  <rest_unsettled>Зупиняється близько {x}, {y}, ±{spread}: поки надто розкидано для центру.</rest_unsettled>
   <what_left_edge>ліва розтяжка краю</what_left_edge>
   <what_right_edge>права розтяжка краю</what_right_edge>
   <what_language>мова</what_language>

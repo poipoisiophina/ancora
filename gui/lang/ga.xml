@@ -153,7 +153,7 @@
   <btn_rest_right>Pointe scíthe don deas</btn_rest_right>
   <rest_collecting>Ag foghlaim cá luíonn sé: {n} as {total} scaoileadh.</rest_collecting>
   <rest_ok>Luíonn sé ina lár, seiceáilte thar {n} scaoileadh.</rest_ok>
-  <rest_unsettled>Luíonn sé in áit eile gach uair, mar sin níl lár nua fós.</rest_unsettled>
+  <rest_unsettled>Luíonn sé thart ar {x}, {y}, {spread} suas nó síos: ró-scaipthe fós le húsáid mar lár.</rest_unsettled>
   <what_left_edge>Síneadh imill clé</what_left_edge>
   <what_right_edge>Síneadh imill deas</what_right_edge>
   <what_language>Teanga</what_language>
