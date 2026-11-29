@@ -147,6 +147,13 @@
   <tip_deadzone>דחיפות קטנות נחשבות למרכז, לסטיק שנסחף כשהאגודל מונח עליו. ערך גבוה מדי מקשה הליכה איטית. דף הכוונון מודד אותו.</tip_deadzone>
   <tip_curve>דחיפות קטנות נותנות פחות, דחיפות מלאות נשארות מלאות, לשליטה עדינה יותר ליד המרכז. לא מתקן סחיפה, אבל מקטין זחילה שעוברת את האזור המת.</tip_curve>
   <tip_edge>גורם לסטיק שחוק להגיע לקצה בכיוונים שבהם הוא נעצר מוקדם. מדדו זאת בדף הכוונון.</tip_edge>
+  <rest_card>כעת הוא נח {value} מהמרכז. פתחו את כוונון כדי לתקן.</rest_card>
+  <rest_tune>במהלך המשחק הסטיק הזה נעצר שוב ושוב {value} מהמרכז, באותה נקודה. קבעו את הנקודה הזו כמרכז, ואז מדדו שוב את הקצה.</rest_tune>
+  <btn_rest_left>נקודת מנוחה לשמאלי</btn_rest_left>
+  <btn_rest_right>נקודת מנוחה לימני</btn_rest_right>
+  <rest_collecting>לומד איפה הוא נח: {n} מתוך {total} עזיבות.</rest_collecting>
+  <rest_ok>נח במרכז, נבדק לאורך {n} עזיבות.</rest_ok>
+  <rest_unsettled>נח במקום אחר בכל פעם, לכן עדיין אין מרכז חדש.</rest_unsettled>
   <what_left_edge>מתיחת קצה שמאלית</what_left_edge>
   <what_right_edge>מתיחת קצה ימנית</what_right_edge>
   <what_language>שפה</what_language>

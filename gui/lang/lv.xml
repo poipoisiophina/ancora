@@ -147,6 +147,13 @@
   <tip_deadzone>Mazas kustības skaitās kā centrs, svirai, kas dreifē, kamēr īkšķis uz tās. Pārāk liela apgrūtina lēnu iešanu. Regulēšanas lapa to izmēra.</tip_deadzone>
   <tip_curve>Mazas kustības dod mazāk, pilnas paliek pilnas, precīzākai vadībai pie centra. Dreifu nelabo, bet samazina slīdēšanu, kas izkļūst cauri mirušajai zonai.</tip_curve>
   <tip_edge>Ļauj nolietotai svirai sasniegt galu virzienos, kur tā apstājas pāragri. Izmēriet to regulēšanas lapā.</tip_edge>
+  <rest_card>Tagad apstājas {value} no centra. Labojiet to Regulēšanā.</rest_card>
+  <rest_tune>Spēles laikā šī svira vienmēr apstājās {value} no centra, tajā pašā vietā. Izmantojiet to vietu kā centru, tad izmēriet malu vēlreiz.</rest_tune>
+  <btn_rest_left>Miera punkts kreisajai</btn_rest_left>
+  <btn_rest_right>Miera punkts labajai</btn_rest_right>
+  <rest_collecting>Mācās, kur tā apstājas: {n} no {total} atlaišanām.</rest_collecting>
+  <rest_ok>Apstājas centrā, pārbaudīts {n} atlaišanās.</rest_ok>
+  <rest_unsettled>Katru reizi apstājas citur, tāpēc jauna centra vēl nav.</rest_unsettled>
   <what_left_edge>Kreisā malas izstiepšana</what_left_edge>
   <what_right_edge>Labā malas izstiepšana</what_right_edge>
   <what_language>Valoda</what_language>

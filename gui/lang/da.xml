@@ -147,6 +147,13 @@
   <tip_deadzone>Små skub tæller som centreret, til en pind der driver, mens tommelen hviler på den. For høj gør langsom gang svær. Siden Justér måler den.</tip_deadzone>
   <tip_curve>Små skub giver mindre, fulde skub forbliver fulde, for finere styring nær midten. Den retter ikke drift, men mindsker kryb, der slipper forbi dødzonen.</tip_curve>
   <tip_edge>Får en slidt pind til at nå fuldt ud i retninger, hvor den stopper for tidligt. Mål den på siden Justér.</tip_edge>
+  <rest_card>Hviler nu {value} fra midten. Åbn Justér for at rette det.</rest_card>
+  <rest_tune>Under spil kom pinden hele tiden til ro {value} fra midten, samme sted. Brug det sted som midte, og mål så kanten igen.</rest_tune>
+  <btn_rest_left>Brug hvilepunkt til venstre</btn_rest_left>
+  <btn_rest_right>Brug hvilepunkt til højre</btn_rest_right>
+  <rest_collecting>Lærer hvor den hviler: {n} af {total} slip.</rest_collecting>
+  <rest_ok>Hviler i midten, tjekket over {n} slip.</rest_ok>
+  <rest_unsettled>Hviler et nyt sted hver gang, så ingen ny midte endnu.</rest_unsettled>
   <what_left_edge>Kantudstrækning venstre</what_left_edge>
   <what_right_edge>Kantudstrækning højre</what_right_edge>
   <what_language>Sprog</what_language>

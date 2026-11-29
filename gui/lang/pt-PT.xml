@@ -147,6 +147,13 @@
   <tip_deadzone>Pequenos toques contam como centro, para um manípulo que desliza com o polegar pousado. Demasiado alta dificulta andar devagar. A página Afinar mede-a.</tip_deadzone>
   <tip_curve>Toques pequenos dão menos, toques completos continuam completos, para um controlo mais fino perto do centro. Não corrige o desvio, mas reduz o deslize que passa a zona morta.</tip_curve>
   <tip_edge>Faz um manípulo gasto chegar ao máximo nas direções em que para antes. Meça-o na página Afinar.</tip_edge>
+  <rest_card>Agora repousa a {value} do centro. Abra Afinar para corrigir.</rest_card>
+  <rest_tune>Durante o jogo este manípulo parava sempre a {value} do centro, no mesmo ponto. Use esse ponto como centro e depois meça o limite de novo.</rest_tune>
+  <btn_rest_left>Usar ponto de repouso esquerdo</btn_rest_left>
+  <btn_rest_right>Usar ponto de repouso direito</btn_rest_right>
+  <rest_collecting>A aprender onde repousa: {n} de {total} largadas.</rest_collecting>
+  <rest_ok>Repousa no centro, verificado em {n} largadas.</rest_ok>
+  <rest_unsettled>Repousa num sítio diferente de cada vez, por isso ainda sem novo centro.</rest_unsettled>
   <what_left_edge>Extensão da borda esquerda</what_left_edge>
   <what_right_edge>Extensão da borda direita</what_right_edge>
   <what_language>Idioma</what_language>

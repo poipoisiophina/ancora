@@ -147,6 +147,13 @@
   <tip_deadzone>Imbuttaturi żgħar jgħoddu bħala ċ-ċentru, għal lieva li tiżloq waqt li s-saba' fuqha. Għolja wisq tagħmel il-mixi bil-mod diffiċli. Il-paġna Irfinar tkejjilha.</tip_deadzone>
   <tip_curve>Imbuttaturi żgħar jagħtu inqas, dawk sħaħ jibqgħu sħaħ, għal kontroll aktar fin qrib iċ-ċentru. Ma jirranġax id-drift, imma jnaqqas it-tkaxkir li jgħaddi ż-żona mejta.</tip_curve>
   <tip_edge>Jagħmel lieva mħassra tasal sal-aħħar fid-direzzjonijiet fejn tieqaf qasir. Kejjilha fil-paġna Irfinar.</tip_edge>
+  <rest_card>Issa tistrieħ {value} miċ-ċentru. Iftaħ Irfinar biex tirranġaha.</rest_card>
+  <rest_tune>Waqt il-logħob din il-lieva baqgħet tieqaf {value} miċ-ċentru, fl-istess post. Uża dak il-post bħala ċ-ċentru, imbagħad erġa' kejjel it-tarf.</rest_tune>
+  <btn_rest_left>Punt ta' mistrieħ għax-xellug</btn_rest_left>
+  <btn_rest_right>Punt ta' mistrieħ għal-lemin</btn_rest_right>
+  <rest_collecting>Qed titgħallem fejn tistrieħ: {n} minn {total} drabi meħlusa.</rest_collecting>
+  <rest_ok>Tistrieħ fiċ-ċentru tagħha, iċċekkjat fuq {n} drabi.</rest_ok>
+  <rest_unsettled>Tistrieħ f'post differenti kull darba, għalhekk għad m'hemmx ċentru ġdid.</rest_unsettled>
   <what_left_edge>Tiġbid tat-tarf xellug</what_left_edge>
   <what_right_edge>Tiġbid tat-tarf lemin</what_right_edge>
   <what_language>Lingwa</what_language>

@@ -147,6 +147,13 @@
   <tip_deadzone>Mali pomaci računaju se kao sredina, za palicu koja klizi dok palac leži na njoj. Previsoka otežava sporo hodanje. Stranica Podešavanje je mjeri.</tip_deadzone>
   <tip_curve>Mali pomaci daju manje, puni ostaju puni, za finiju kontrolu oko sredine. Ne popravlja drift, ali smanjuje puzanje koje prođe mrtvu zonu.</tip_curve>
   <tip_edge>Istrošena palica doseže puni otklon u smjerovima gdje prerano staje. Izmjerite na stranici Podešavanje.</tip_edge>
+  <rest_card>Sad miruje {value} od središta. Otvorite Podešavanje da to popravite.</rest_card>
+  <rest_tune>Tijekom igre ova se palica stalno zaustavljala {value} od središta, na istom mjestu. Uzmite to mjesto kao središte, pa ponovno izmjerite rub.</rest_tune>
+  <btn_rest_left>Točka mirovanja za lijevu</btn_rest_left>
+  <btn_rest_right>Točka mirovanja za desnu</btn_rest_right>
+  <rest_collecting>Uči gdje miruje: {n} od {total} puštanja.</rest_collecting>
+  <rest_ok>Miruje u središtu, provjereno kroz {n} puštanja.</rest_ok>
+  <rest_unsettled>Svaki put miruje na drugom mjestu, pa još nema novog središta.</rest_unsettled>
   <what_left_edge>Rastezanje ruba lijevo</what_left_edge>
   <what_right_edge>Rastezanje ruba desno</what_right_edge>
   <what_language>Jezik</what_language>

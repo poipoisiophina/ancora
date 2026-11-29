@@ -147,6 +147,13 @@
   <tip_deadzone>小さな入力を中央として扱います。親指を乗せたままドリフトするスティック向けです。大きすぎるとゆっくり歩けません。調整ページで測定できます。</tip_deadzone>
   <tip_curve>小さな入力は弱く、最大入力はそのまま。中央付近を細かく操作できます。ドリフトは直りませんが、デッドゾーンを越えた小さな動きを減らします。</tip_curve>
   <tip_edge>すり減ったスティックが手前で止まる方向でも最大まで届くようにします。調整ページで測定してください。</tip_edge>
+  <rest_card>現在、中心から {value} ずれて止まります。調整で直してください。</rest_card>
+  <rest_tune>プレイ中、このスティックは中心から {value} ずれた同じ位置で止まり続けました。その位置を中心にして、もう一度端を測定してください。</rest_tune>
+  <btn_rest_left>左の静止位置を中心に</btn_rest_left>
+  <btn_rest_right>右の静止位置を中心に</btn_rest_right>
+  <rest_collecting>静止位置を学習中: {total} 回中 {n} 回。</rest_collecting>
+  <rest_ok>中心で止まっています ({n} 回で確認)。</rest_ok>
+  <rest_unsettled>毎回違う位置で止まるため、まだ新しい中心はありません。</rest_unsettled>
   <what_left_edge>左の端の補正</what_left_edge>
   <what_right_edge>右の端の補正</what_right_edge>
   <what_language>言語</what_language>

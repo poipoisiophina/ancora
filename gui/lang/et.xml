@@ -147,6 +147,13 @@
   <tip_deadzone>Väikesed liigutused loetakse keskasendiks, kangile, mis triivib pöidla all. Liiga suur teeb aeglase kõndimise raskeks. Häälestuse leht mõõdab selle.</tip_deadzone>
   <tip_curve>Väikesed liigutused annavad vähem, täis liigutused jäävad täis, täpsemaks juhtimiseks keskel. Triivi see ei paranda, kuid vähendab surnud tsoonist mööduvat roomamist.</tip_curve>
   <tip_edge>Paneb kulunud kangi ulatuma lõpuni suundades, kus see varem peatub. Mõõda seda Häälestuse lehel.</tip_edge>
+  <rest_card>Puhkab nüüd keskmest {value} kaugusel. Paranda see Häälestuses.</rest_card>
+  <rest_tune>Mängu ajal jäi see kang ikka {value} keskmest eemale, samasse kohta. Kasuta seda kohta keskmena ja mõõda serv uuesti.</rest_tune>
+  <btn_rest_left>Kasuta puhkepunkti vasakule</btn_rest_left>
+  <btn_rest_right>Kasuta puhkepunkti paremale</btn_rest_right>
+  <rest_collecting>Õpib, kus see puhkab: {n} / {total} lahtilaskmist.</rest_collecting>
+  <rest_ok>Puhkab oma keskel, kontrollitud {n} lahtilaskmisega.</rest_ok>
+  <rest_unsettled>Puhkab iga kord eri kohas, seega uut keskpunkti veel pole.</rest_unsettled>
   <what_left_edge>Vasak serva venitus</what_left_edge>
   <what_right_edge>Parem serva venitus</what_right_edge>
   <what_language>Keel</what_language>

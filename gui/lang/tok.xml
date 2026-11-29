@@ -149,6 +149,13 @@
   <tip_deadzone>tawa lili li sama insa, tawa palisa ni: ona li tawa ike lon luka. nanpa suli la tawa pi tenpo suli li ike. lipu ante li sona e ni.</tip_deadzone>
   <tip_curve>tawa lili li pana e lili, tawa ale li awen ale. ni li pona e lawa lili lon insa. ni li pona ala e tawa ike.</tip_curve>
   <tip_edge>palisa jaki li ken tawa ale lon nasin ale. o sona e ni lon lipu ante.</tip_edge>
+  <rest_card>ona li lape lon weka {value} tan insa. o open e lipu ante.</rest_card>
+  <rest_tune>lon musi la palisa ni li lape lon ma sama, lon weka {value} tan insa. o kepeken ma ni sama insa. o sona sin e selo.</rest_tune>
+  <btn_rest_left>o kepeken ma lape soto</btn_rest_left>
+  <btn_rest_right>o kepeken ma lape teje</btn_rest_right>
+  <rest_collecting>ona li kama sona e ma lape: {n} tan {total}.</rest_collecting>
+  <rest_ok>ona li lape lon insa. ona li lukin {n} tenpo.</rest_ok>
+  <rest_unsettled>ona li lape lon ma ante lon tenpo ale. insa sin li lon ala.</rest_unsettled>
   <what_left_edge>suli selo soto</what_left_edge>
   <what_right_edge>suli selo teje</what_right_edge>
   <what_language>toki</what_language>

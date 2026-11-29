@@ -147,6 +147,13 @@
   <tip_deadzone>Pequenos toques contam como centro, para um analógico que desliza com o polegar apoiado. Alta demais dificulta andar devagar. A página Ajuste a mede.</tip_deadzone>
   <tip_curve>Toques pequenos dão menos, toques completos continuam completos, para um controle mais fino perto do centro. Não corrige o drift, mas reduz o deslize que passa da zona morta.</tip_curve>
   <tip_edge>Faz um analógico gasto chegar ao máximo nas direções em que para antes. Meça na página Ajuste.</tip_edge>
+  <rest_card>Agora repousa a {value} do centro. Abra Ajuste para corrigir.</rest_card>
+  <rest_tune>Durante o jogo este analógico parava sempre a {value} do centro, no mesmo ponto. Use esse ponto como centro e depois meça a borda de novo.</rest_tune>
+  <btn_rest_left>Usar ponto de repouso esquerdo</btn_rest_left>
+  <btn_rest_right>Usar ponto de repouso direito</btn_rest_right>
+  <rest_collecting>Aprendendo onde repousa: {n} de {total} soltadas.</rest_collecting>
+  <rest_ok>Repousa no centro, verificado em {n} soltadas.</rest_ok>
+  <rest_unsettled>Repousa em um lugar diferente a cada vez, então ainda sem novo centro.</rest_unsettled>
   <what_left_edge>Ajuste de borda esquerdo</what_left_edge>
   <what_right_edge>Ajuste de borda direito</what_right_edge>
   <what_language>Idioma</what_language>

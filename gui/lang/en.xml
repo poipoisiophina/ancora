@@ -172,6 +172,13 @@
   <tip_deadzone>Small pushes count as centered, for a stick that drifts while your thumb rests on it. Too high makes slow walking hard. The Tune page measures it.</tip_deadzone>
   <tip_curve>Small pushes give less, full pushes stay full, for finer control near the middle. It does not fix drift, but it shrinks creep that gets past the deadzone.</tip_curve>
   <tip_edge>Makes a worn stick reach full in directions where it stops short. Measure it on the Tune page.</tip_edge>
+  <rest_card>Now rests {value} from its center. Open Tune to fix it.</rest_card>
+  <rest_tune>During play this stick kept coming to rest {value} away from its center, at the same spot. Use that spot as its center, then measure the edge again.</rest_tune>
+  <btn_rest_left>Use rest point for left</btn_rest_left>
+  <btn_rest_right>Use rest point for right</btn_rest_right>
+  <rest_collecting>Learning where it rests: {n} of {total} let-gos.</rest_collecting>
+  <rest_ok>Rests at its center, checked over {n} let-gos.</rest_ok>
+  <rest_unsettled>Rests in a different place each time, so no new center yet.</rest_unsettled>
   <what_left_edge>Left edge stretch</what_left_edge>
   <what_right_edge>Right edge stretch</what_right_edge>
   <what_language>Language</what_language>

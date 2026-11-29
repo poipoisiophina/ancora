@@ -147,6 +147,13 @@
   <tip_deadzone>Les petites poussées comptent comme le centre, pour un stick qui dérive pouce posé dessus. Trop haute, elle gêne la marche lente. La page Réglage la mesure.</tip_deadzone>
   <tip_curve>Les petites poussées donnent moins, les poussées complètes restent complètes, pour un contrôle plus fin au centre. Ne corrige pas la dérive, mais réduit le glissement qui passe la zone morte.</tip_curve>
   <tip_edge>Fait atteindre le maximum à un stick usé dans les directions où il s’arrête trop tôt. Mesurez-le sur la page Réglage.</tip_edge>
+  <rest_card>Repose maintenant à {value} du centre. Ouvrez Réglage pour corriger.</rest_card>
+  <rest_tune>En jeu, ce stick revenait toujours à {value} du centre, au même endroit. Prenez ce point comme centre, puis mesurez le bord à nouveau.</rest_tune>
+  <btn_rest_left>Point de repos pour la gauche</btn_rest_left>
+  <btn_rest_right>Point de repos pour la droite</btn_rest_right>
+  <rest_collecting>Apprend où il repose : {n} sur {total} relâchements.</rest_collecting>
+  <rest_ok>Repose à son centre, vérifié sur {n} relâchements.</rest_ok>
+  <rest_unsettled>Repose à un endroit différent à chaque fois, donc pas encore de nouveau centre.</rest_unsettled>
   <what_left_edge>Extension du bord gauche</what_left_edge>
   <what_right_edge>Extension du bord droit</what_right_edge>
   <what_language>Langue</what_language>

@@ -147,6 +147,13 @@
   <tip_deadzone>Malé pohyby sa berú ako stred, pre páčku, ktorá driftuje, aj keď na nej leží palec. Príliš vysoká sťaží pomalú chôdzu. Stránka Ladenie ju zmeria.</tip_deadzone>
   <tip_curve>Malé pohyby dávajú menej, plné zostávajú plné, pre jemnejšie ovládanie pri strede. Drift neopraví, ale zmenší plazenie, ktoré prejde mŕtvou zónou.</tip_curve>
   <tip_edge>Opotrebovaná páčka dosiahne plnú výchylku v smeroch, kde sa zastaví skôr. Zmerajte na stránke Ladenie.</tip_edge>
+  <rest_card>Teraz spočíva {value} od stredu. Opravte to v Ladení.</rest_card>
+  <rest_tune>Počas hry sa táto páčka stále zastavovala {value} od stredu, na rovnakom mieste. Použite to miesto ako stred a potom znova zmerajte okraj.</rest_tune>
+  <btn_rest_left>Pokojový bod pre ľavú</btn_rest_left>
+  <btn_rest_right>Pokojový bod pre pravú</btn_rest_right>
+  <rest_collecting>Zisťuje, kde sa páčka zastaví: {n} z {total} pustení.</rest_collecting>
+  <rest_ok>Zastavuje sa v strede, overené pri {n} pusteniach.</rest_ok>
+  <rest_unsettled>Zastavuje sa zakaždým inde, takže zatiaľ žiadny nový stred.</rest_unsettled>
   <what_left_edge>Natiahnutie okraja vľavo</what_left_edge>
   <what_right_edge>Natiahnutie okraja vpravo</what_right_edge>
   <what_language>Jazyk</what_language>

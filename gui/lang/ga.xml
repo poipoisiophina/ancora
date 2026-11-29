@@ -147,6 +147,13 @@
   <tip_deadzone>Áirítear brúnna beaga mar lár, do mhaide a shníonn agus d'ordóg air. Rómhór, déanann sé siúl mall deacair. Tomhaiseann an leathanach Tiúnadh é.</tip_deadzone>
   <tip_curve>Tugann brúnna beaga níos lú, fanann brúnna iomlána iomlán, le haghaidh rialú níos míne gar don lár. Ní cheartaíonn sé sruth, ach laghdaíonn sé snámh a théann thar an gcrios marbh.</tip_curve>
   <tip_edge>Cuireann sé ar mhaide caite an t-imeall a bhaint amach sna treonna ina stopann sé gearr. Tomhais é ar an leathanach Tiúnadh.</tip_edge>
+  <rest_card>Luíonn sé {value} ón lár anois. Oscail Tiúnadh chun é a cheartú.</rest_card>
+  <rest_tune>Le linn imeartha stop an maide seo {value} ón lár, san áit chéanna gach uair. Úsáid an áit sin mar lár, ansin tomhais an t-imeall arís.</rest_tune>
+  <btn_rest_left>Pointe scíthe don chlé</btn_rest_left>
+  <btn_rest_right>Pointe scíthe don deas</btn_rest_right>
+  <rest_collecting>Ag foghlaim cá luíonn sé: {n} as {total} scaoileadh.</rest_collecting>
+  <rest_ok>Luíonn sé ina lár, seiceáilte thar {n} scaoileadh.</rest_ok>
+  <rest_unsettled>Luíonn sé in áit eile gach uair, mar sin níl lár nua fós.</rest_unsettled>
   <what_left_edge>Síneadh imill clé</what_left_edge>
   <what_right_edge>Síneadh imill deas</what_right_edge>
   <what_language>Teanga</what_language>

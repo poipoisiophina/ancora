@@ -147,6 +147,13 @@
   <tip_deadzone>Kleine Ausschläge zählen als Mitte, für einen Stick, der driftet, während der Daumen darauf liegt. Zu hoch erschwert langsames Gehen. Die Seite Abstimmen misst sie.</tip_deadzone>
   <tip_curve>Kleine Ausschläge geben weniger, volle bleiben voll, für feinere Kontrolle um die Mitte. Behebt keinen Drift, verkleinert aber Kriechen, das durch die Totzone kommt.</tip_curve>
   <tip_edge>Lässt einen abgenutzten Stick in Richtungen voll ausschlagen, in denen er zu früh stoppt. Auf der Seite Abstimmen messen.</tip_edge>
+  <rest_card>Ruht jetzt {value} neben der Mitte. In Abstimmen beheben.</rest_card>
+  <rest_tune>Beim Spielen kam dieser Stick immer {value} neben der Mitte zur Ruhe, an derselben Stelle. Diese Stelle als Mitte nehmen, dann den Rand neu messen.</rest_tune>
+  <btn_rest_left>Ruhepunkt für links nehmen</btn_rest_left>
+  <btn_rest_right>Ruhepunkt für rechts nehmen</btn_rest_right>
+  <rest_collecting>Lernt, wo er ruht: {n} von {total} Mal losgelassen.</rest_collecting>
+  <rest_ok>Ruht in der Mitte, geprüft über {n} Mal Loslassen.</rest_ok>
+  <rest_unsettled>Ruht jedes Mal woanders, darum noch keine neue Mitte.</rest_unsettled>
   <what_left_edge>Randausgleich links</what_left_edge>
   <what_right_edge>Randausgleich rechts</what_right_edge>
   <what_language>Sprache</what_language>

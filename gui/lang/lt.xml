@@ -147,6 +147,13 @@
   <tip_deadzone>Maži judesiai laikomi centru, svirčiai, kuri dreifuoja, kai nykštys ant jos. Per didelė apsunkina lėtą ėjimą. Derinimo puslapis ją išmatuoja.</tip_deadzone>
   <tip_curve>Maži judesiai duoda mažiau, pilni lieka pilni, tikslesniam valdymui prie centro. Dreifo nepataiso, bet sumažina šliaužimą, praeinantį mirtiną zoną.</tip_curve>
   <tip_edge>Leidžia nusidėvėjusiai svirčiai pasiekti kraštą kryptimis, kur ji sustoja anksčiau. Išmatuokite derinimo puslapyje.</tip_edge>
+  <rest_card>Dabar sustoja {value} nuo centro. Pataisykite tai Derinime.</rest_card>
+  <rest_tune>Žaidžiant ši svirtis vis sustodavo {value} nuo centro, toje pačioje vietoje. Naudokite tą vietą kaip centrą, tada vėl išmatuokite kraštą.</rest_tune>
+  <btn_rest_left>Ramybės taškas kairei</btn_rest_left>
+  <btn_rest_right>Ramybės taškas dešinei</btn_rest_right>
+  <rest_collecting>Mokosi, kur sustoja: {n} iš {total} paleidimų.</rest_collecting>
+  <rest_ok>Sustoja centre, patikrinta per {n} paleidimų.</rest_ok>
+  <rest_unsettled>Kaskart sustoja vis kitur, todėl naujo centro dar nėra.</rest_unsettled>
   <what_left_edge>Kairysis krašto ištempimas</what_left_edge>
   <what_right_edge>Dešinysis krašto ištempimas</what_right_edge>
   <what_language>Kalba</what_language>

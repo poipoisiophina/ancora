@@ -60,6 +60,7 @@
 #include "../../driver/src/ancora_edge.h"
 #include "../../driver/src/ancora_config.h"
 #include "../../driver/src/ancora_ini_io.h"
+#include "../../driver/src/ancora_rest.h"
 #include "ancora_lang.h"
 #include "ancora_steamvr.h"
 // written by build_driver.bat from AppVersion in packaging\ancora.iss
@@ -323,6 +324,7 @@ void fake_state(uint64_t now) {
     l.out_x = 0; l.out_y = 0; l.touch = 0; l.tracked = 7; l.gated = 1; l.updates = (uint32_t)(t * 500);
     strcpy_s(l.model, "Oculus Quest3 (Left Controller)");
     l.last_update_ms = now;
+    l.rest_count = 4;   // the rest watch still counting let-gos
     AncoraHandState& r = s.hand[1];
     r.enable = 1; r.touch_gate = 0; r.deadzone = 0.20f; r.average_ms = 100;
     r.raw_x = 0.62f * std::cos(t * 0.4f + 0.9f); r.raw_y = 0.62f * std::sin(t * 0.4f + 0.9f);
@@ -330,6 +332,7 @@ void fake_state(uint64_t now) {
     r.touch = 1; r.tracked = 7; r.gated = 0; r.updates = (uint32_t)(t * 500);
     strcpy_s(r.model, "Oculus Quest3 (Right Controller)");
     r.last_update_ms = now;
+    r.rest_count = 20; r.rest_moved = 1; r.rest_x = 0.30f; r.rest_y = -0.13f;   // settled away from its center
     g_live.valid = true;
 }
 
@@ -693,7 +696,7 @@ void trace(const char* f, ...) {
 // ---- focusable regions -------------------------------------------------------------------
 enum Id { ID_NONE, ID_NAV_STATUS, ID_NAV_TUNE, ID_NAV_DIAG, ID_MASTER, ID_CORRECT, ID_GATE, ID_AVERAGE, ID_SLIDER, ID_CURVE,
           ID_TUNE_HAND, ID_TUNE_START, ID_TUNE_APPLY, ID_TUNE_RESET, ID_TUNE_EDGE, ID_TUNE_EDGE_APPLY,
-          ID_TUNE_EDGE_CLEAR, ID_EDGE_ON, ID_TUNE_EDGE_FINISH, ID_TUNE_CENTER_CLEAR, ID_COPY, ID_OPEN_CFG, ID_OPEN_LOG, ID_LANG };
+          ID_TUNE_EDGE_CLEAR, ID_EDGE_ON, ID_TUNE_EDGE_FINISH, ID_TUNE_CENTER_CLEAR, ID_TUNE_REST_APPLY, ID_REST_TUNE, ID_COPY, ID_OPEN_CFG, ID_OPEN_LOG, ID_LANG };
 struct Region { D2D1_RECT_F r; Id id; int hand; };
 std::vector<Region> g_regions;     // rebuilt every frame, in focus order
 Id g_focus = ID_NAV_STATUS;
@@ -939,6 +942,15 @@ void draw_center(ID2D1RenderTarget* t, float cx, float cy, float R, const Center
     line(t, x, y - 6, x, y + 6, kOut, 2);
 }
 
+// where the stick settles during play, when that is away from its center: a
+// brass ring with a cross, the point the Tune page offers as the new center
+void draw_rest(ID2D1RenderTarget* t, float cx, float cy, float R, float x, float y) {
+    float px = cx + x * R, py = cy - y * R;
+    circle(t, px, py, 7, kBrass, 1, false, 1.6f);
+    line(t, px - 4, py, px + 4, py, kBrass, 1.6f);
+    line(t, px, py - 4, px, py + 4, kBrass, 1.6f);
+}
+
 // deadzone outline in raw stick space: dz times its share per direction, around
 // the rest point when the stick is centered (each direction scaled the way
 // center_map scales it, so the outline is where the stick really starts to move)
@@ -1145,6 +1157,7 @@ void draw_hand_card(ID2D1RenderTarget* t, int i, uint64_t now) {
     if (live && h.enable && g_live.snap.enable) draw_deadzone(t, cx, cy, R, h.deadzone, hc.deadzone_shape, hc.center, false);
     if (hc.edge.on && hc.edge_on && hc.enable && g.cfg.enable) draw_edge(t, cx, cy, R, hc.edge, 1.2f, 0.7f);
     if (hc.center.on && hc.enable && g.cfg.enable) draw_center(t, cx, cy, R, hc.center);
+    if (tracked && h.rest_moved && hc.enable && g.cfg.enable) draw_rest(t, cx, cy, R, h.rest_x, h.rest_y);
     draw_trail(t, i, cx, cy, R, now);
     if (tracked) {
         circle(t, cx + h.raw_x * R, cy - h.raw_y * R, 7, kRaw, 1, false, 2);
@@ -1155,7 +1168,27 @@ void draw_hand_card(ID2D1RenderTarget* t, int i, uint64_t now) {
 
     HandView v = describe_hand(i, now);
     text(t, v.word, g.f_big, x0 + 210, c.top + 92, v.color, 240);
-    para(t, v.sub, g.f_body, x0 + 210, c.top + 134, 240, kMuted, 100);
+    // the stick settles away from its center during play (ancora_rest.h): a link
+    // to the Tune page, which offers that point as the new center
+    bool rest_moved = tracked && h.rest_moved && hc.enable && g.cfg.enable;
+    bool rest_line = tracked && (h.tracked & 4) && hc.enable && g.cfg.enable;   // the rest watch line below
+    para(t, v.sub, g.f_body, x0 + 210, c.top + 134, 240, kMuted, rest_moved || rest_line ? 56.0f : 100.0f);
+    if (rest_moved) {
+        D2D1_RECT_F link = {x0 + 204, c.top + 192, x0 + 456, c.top + 234};
+        float off = std::sqrt(h.rest_x * h.rest_x + h.rest_y * h.rest_y);
+        if (hc.center.on) {
+            float dx = h.rest_x - hc.center.x, dy = h.rest_y - hc.center.y;
+            off = std::sqrt(dx * dx + dy * dy);
+        }
+        para(t, sub(tr(S_rest_card), {{L"value", num(off, 2)}}), g.f_small, link.left + 6, link.top + 2, 240, kBrass, 40);
+        if (focused(ID_REST_TUNE, i)) ring(t, link, 8);
+        region(link, ID_REST_TUNE, i);
+    } else if (rest_line) {
+        // how far the watch has got: counting let-gos, settled at the center, or scattered
+        std::wstring n = std::to_wstring(h.rest_count), total = std::to_wstring(kRestMinSamples);
+        Str s = h.rest_settled ? S_rest_ok : h.rest_count >= (uint32_t)kRestMinSamples ? S_rest_unsettled : S_rest_collecting;
+        para(t, sub(tr(s), {{L"n", n}, {L"total", total}}), g.f_small, x0 + 210, c.top + 194, 240, kDim, 40);
+    }
 
     // readouts
     float ry = c.top + 240, bw = (470 - 44 - 16) / 3.0f;
@@ -1228,6 +1261,18 @@ void draw_status(ID2D1RenderTarget* t, uint64_t now) {
     for (int i = 0; i < 2; ++i) draw_hand_card(t, i, now);
 }
 
+// the driver found this stick settling away from its center (ancora_rest.h)
+bool rest_offered(int hand, uint64_t now) {
+    const AncoraHandState& h = g_live.snap.hand[hand];
+    return live_now(now) && connected(h, now) && h.rest_moved && g.cfg.enable && g.cfg.hand[hand].enable;
+}
+
+// how far the settled rest point lies from the saved center (0,0 without one)
+float rest_offset(const AncoraHandState& h, const HandConfig& hc) {
+    float dx = h.rest_x - (hc.center.on ? hc.center.x : 0.0f), dy = h.rest_y - (hc.center.on ? hc.center.y : 0.0f);
+    return std::sqrt(dx * dx + dy * dy);
+}
+
 // ---- tune page ---------------------------------------------------------------------------------
 void draw_step(ID2D1RenderTarget* t, D2D1_RECT_F r, int n, int state, const std::wstring& title, const std::wstring& sub,
                float progress) {
@@ -1280,6 +1325,8 @@ void draw_tune(ID2D1RenderTarget* t, uint64_t now) {
     bool review = st == TUNE_REVIEW, edge_review = st == TUNE_EDGE_REVIEW;
     bool edge_mode = st == TUNE_EDGE || edge_review;
     const HandConfig& hc = g.cfg.hand[g_tune.hand];
+    const AncoraHandState& th = g_live.snap.hand[g_tune.hand];
+    bool rest_offer = rest_offered(g_tune.hand, now);
     float cx = physical(t, lcx);
     const TuneResult& res = g_tune.result;
     bool center_review = review && res.centered;
@@ -1306,6 +1353,7 @@ void draw_tune(ID2D1RenderTarget* t, uint64_t now) {
     } else if (st == TUNE_IDLE && hc.edge.on) {
         draw_edge(t, cx, cy, R, hc.edge, 1.2f, 0.6f);
     }
+    if (st == TUNE_IDLE && rest_offer) draw_rest(t, cx, cy, R, th.rest_x, th.rest_y);
     if (!edge_mode)
         for (const Point& p : g_tune.pts) circle(t, cx + p.x * R, cy - p.y * R, 3, kRaw, 0.8f);
     const AncoraHandState& h = g_live.snap.hand[g_tune.hand];
@@ -1428,6 +1476,10 @@ void draw_tune(ID2D1RenderTarget* t, uint64_t now) {
              g.f_body, x0 + 40, fy + 2, x1 - x0 - 56, kText, 84);
     } else if (st == TUNE_EDGE) {
         para(t, tr(S_edge_gap_hint), g.f_body, x0 + 4, y, x1 - x0 - 8, kMuted, 100);
+    } else if (st == TUNE_IDLE && rest_offer) {
+        float off = rest_offset(th, hc);
+        para(t, sub(tr(S_rest_tune), {{L"value", num(off, 2)}}), g.f_body, x0 + 4, y, x1 - x0 - 8, kBrass, 84);
+        para(t, tr(S_edge_intro), g.f_body, x0 + 4, y + 80, x1 - x0 - 8, kMuted, 100);
     } else if (st == TUNE_IDLE) {
         para(t, tr(S_tune_intro), g.f_body, x0 + 4, y, x1 - x0 - 8, kMuted, 84);
         para(t, tr(S_edge_intro), g.f_body, x0 + 4, y + 80, x1 - x0 - 8, kMuted, 100);
@@ -1439,7 +1491,8 @@ void draw_tune(ID2D1RenderTarget* t, uint64_t now) {
     std::vector<Btn> btns;
     bool right = g_tune.hand != 0;
     if (st == TUNE_IDLE) {
-        btns.push_back({tr(S_btn_start), true, ID_TUNE_START});
+        if (rest_offer) btns.push_back({tr(right ? S_btn_rest_right : S_btn_rest_left), true, ID_TUNE_REST_APPLY});
+        btns.push_back({tr(S_btn_start), !rest_offer, ID_TUNE_START});
         btns.push_back({tr(S_btn_edge), false, ID_TUNE_EDGE, kBrass});
         if (hc.edge.on) btns.push_back({tr(right ? S_btn_edge_clear_right : S_btn_edge_clear_left), false, ID_TUNE_EDGE_CLEAR});
         if (hc.center.on) btns.push_back({tr(right ? S_btn_center_clear_right : S_btn_center_clear_left), false, ID_TUNE_CENTER_CLEAR});
@@ -1826,6 +1879,25 @@ void activate(Id id, int hand) {
         // back to the start of the Tune page, on Measure edge: the usual next step,
         // and the one a new center asks for, since the stretch is measured centered
         tune_reset(g_tune.hand);
+        g_focus = ID_TUNE_EDGE;
+        g_focus_hand = 0;
+        break;
+    }
+    case ID_REST_TUNE:   // the card's "rests away from its center" line
+        g.page = PAGE_TUNE;
+        if (g_tune.hand != hand || !tune_measuring()) tune_reset(hand);
+        break;
+    case ID_TUNE_REST_APPLY: {
+        // the rest point the driver found becomes the center; then Measure edge,
+        // since the stretch is measured on the centered stick
+        int i = g_tune.hand;
+        const AncoraHandState& h = g_live.snap.hand[i];
+        if (!h.rest_moved) break;
+        g.cfg.hand[i].center = center_clamped(h.rest_x, h.rest_y);
+        ensure_file();
+        write_center(g_ini, i, g.cfg.hand[i].center);
+        saved(tr(i ? S_hand_right : S_hand_left));
+        tune_reset(i);
         g_focus = ID_TUNE_EDGE;
         g_focus_hand = 0;
         break;

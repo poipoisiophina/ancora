@@ -147,6 +147,13 @@
   <tip_deadzone>Le piccole spinte contano come centro, per una levetta che deriva con il pollice appoggiato. Troppo alta rende difficile camminare piano. La pagina Taratura la misura.</tip_deadzone>
   <tip_curve>Le piccole spinte danno meno, quelle piene restano piene, per un controllo più fine vicino al centro. Non corregge la deriva, ma riduce lo scivolamento oltre la zona morta.</tip_curve>
   <tip_edge>Fa arrivare al massimo una levetta usurata nelle direzioni in cui si ferma prima. Misurala nella pagina Taratura.</tip_edge>
+  <rest_card>Ora riposa a {value} dal centro. Apri Taratura per correggere.</rest_card>
+  <rest_tune>Durante il gioco questa levetta si fermava sempre a {value} dal centro, nello stesso punto. Usa quel punto come centro, poi misura di nuovo il bordo.</rest_tune>
+  <btn_rest_left>Punto di riposo per sinistra</btn_rest_left>
+  <btn_rest_right>Punto di riposo per destra</btn_rest_right>
+  <rest_collecting>Impara dove riposa: {n} di {total} rilasci.</rest_collecting>
+  <rest_ok>Riposa al centro, verificato su {n} rilasci.</rest_ok>
+  <rest_unsettled>Riposa in un punto diverso ogni volta, quindi ancora nessun nuovo centro.</rest_unsettled>
   <what_left_edge>Estensione bordo sinistra</what_left_edge>
   <what_right_edge>Estensione bordo destra</what_right_edge>
   <what_language>Lingua</what_language>

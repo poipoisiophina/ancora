@@ -147,6 +147,13 @@
   <tip_deadzone>Împingerile mici contează ca centru, pentru un stick care derivă cu degetul pe el. Prea mare îngreunează mersul lent. Pagina Reglare o măsoară.</tip_deadzone>
   <tip_curve>Împingerile mici dau mai puțin, cele complete rămân complete, pentru control mai fin lângă centru. Nu corectează deriva, dar reduce târârea care trece de zona moartă.</tip_curve>
   <tip_edge>Face ca un stick uzat să ajungă la capăt în direcțiile în care se oprește mai devreme. Măsoară-l pe pagina Reglare.</tip_edge>
+  <rest_card>Acum se oprește la {value} de centru. Deschide Reglare pentru a corecta.</rest_card>
+  <rest_tune>În joc acest stick se oprea mereu la {value} de centru, în același loc. Folosește acel loc drept centru, apoi măsoară din nou marginea.</rest_tune>
+  <btn_rest_left>Punct de repaus pentru stânga</btn_rest_left>
+  <btn_rest_right>Punct de repaus pentru dreapta</btn_rest_right>
+  <rest_collecting>Învață unde se oprește: {n} din {total} eliberări.</rest_collecting>
+  <rest_ok>Se oprește în centru, verificat pe {n} eliberări.</rest_ok>
+  <rest_unsettled>Se oprește în alt loc de fiecare dată, deci încă fără centru nou.</rest_unsettled>
   <what_left_edge>Întinderea marginii stânga</what_left_edge>
   <what_right_edge>Întinderea marginii dreapta</what_right_edge>
   <what_language>Limbă</what_language>

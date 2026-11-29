@@ -24,6 +24,7 @@
 #include "ancora_output.h"
 #include "ancora_config.h"
 #include "ancora_ini_io.h"
+#include "ancora_rest.h"
 
 using namespace vr;
 
@@ -55,6 +56,8 @@ struct Stick {
     void* iface = nullptr;
     uint64_t last_ms = 0;               // last update from the controller driver
     StickPair pair;                     // whole x/y pairs (ancora_learn.h)
+    RestWatch rest;                     // where it settles with the thumb off (ancora_rest.h)
+    bool  rest_logged = false;          // "rest point moved" said once
     EdgeLearnState learn;               // edge learning during play
     StickAverage avg;
     TouchGate gate;                     // debounce and suspect sensor (ancora_output.h)
@@ -136,6 +139,29 @@ void output(const Stick& s, int i, double now, float& x, float& y) {
     stick_output(st, gate_closed(s, i, now), s.avg.count > 0, s.avg.avg_x(), s.avg.avg_y(), s.raw_x, s.raw_y, x, y);
 }
 
+// the stick settles further than kRestMoved from its saved center (0,0 without
+// one); x, y: the settled rest point, or 0,0 while there is none yet; g_mu held
+bool rest_moved(int i, float& x, float& y) {
+    const CenterOffset& c = g_cfg.center[i];
+    return g_s[i].rest.moved(c.on ? c.x : 0.0f, c.on ? c.y : 0.0f, x, y);
+}
+
+// a let-go gave a rest sample: say once when the stick has settled somewhere
+// else, and again after it is back near its center; g_mu held
+void note_rest(int i) {
+    float x, y;
+    bool moved = rest_moved(i, x, y);
+    if (moved == g_s[i].rest_logged) return;
+    g_s[i].rest_logged = moved;
+    char line[160];
+    if (moved)
+        std::snprintf(line, sizeof(line), "%s stick now rests at %.3f,%.3f with the thumb off, away from its center",
+                      kHand[i], x, y);
+    else
+        std::snprintf(line, sizeof(line), "%s stick rests at its center again", kHand[i]);
+    log(line);
+}
+
 // copy current state to shared memory for the panel; g_mu held
 void publish() {
     if (!g_state) return;
@@ -161,6 +187,9 @@ void publish() {
         h.last_update_ms = s.last_ms;
         h.pair_seq = s.pair.seq; h.pair_x = s.pair.x; h.pair_y = s.pair.y;
         h.gate_suspect = s.ht && g_cfg.touch_gate[i] && s.gate.suspect;
+        h.rest_count = (uint32_t)s.rest.count;
+        h.rest_moved = rest_moved(i, h.rest_x, h.rest_y) ? 1u : 0u;
+        { float rx, ry; h.rest_settled = g_s[i].rest.rest(rx, ry) ? 1u : 0u; }
         strncpy_s(h.model, g_model[i].c_str(), _TRUNCATE);
     }
     MemoryBarrier();
@@ -348,7 +377,11 @@ int32_t on_scalar(void* iface, uint64_t h, float* v, double dt) {
         std::lock_guard<std::mutex> lk(g_mu);
         double now = now_precise_ms();
         (is_x ? s.raw_x : s.raw_y) = *v;
-        if (s.pair.update(is_x, *v)) learn_edge(i, now);
+        if (s.pair.update(is_x, *v)) {
+            learn_edge(i, now);
+            // the touch sensor itself, not the gate setting: thumb off is thumb off
+            if (s.ht && s.rest.feed(s.pair.x, s.pair.y, s.gate.closed(now), now)) note_rest(i);
+        }
         if (s.ht && s.gate.on_stick(std::sqrt(s.raw_x * s.raw_x + s.raw_y * s.raw_y), now))
             log(std::string(kHand[i]) + " stick held at the rim while the thumb sensor reads off: "
                 "gate paused until the sensor reads touch again");

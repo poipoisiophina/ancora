@@ -147,6 +147,13 @@
   <tip_deadzone>Los empujes pequeños cuentan como centro, para un joystick que deriva con el pulgar encima. Demasiado alta dificulta caminar despacio. La página Ajuste la mide.</tip_deadzone>
   <tip_curve>Los empujes pequeños dan menos y los completos siguen completos, para un control más fino cerca del centro. No corrige la deriva, pero reduce el desplazamiento que pasa la zona muerta.</tip_curve>
   <tip_edge>Hace que un joystick gastado llegue al máximo en las direcciones donde se queda corto. Mídelo en la página Ajuste.</tip_edge>
+  <rest_card>Ahora reposa a {value} del centro. Abre Ajuste para corregirlo.</rest_card>
+  <rest_tune>Durante el juego este joystick se quedaba a {value} del centro, siempre en el mismo punto. Usa ese punto como centro y luego mide el borde otra vez.</rest_tune>
+  <btn_rest_left>Usar punto de reposo izquierdo</btn_rest_left>
+  <btn_rest_right>Usar punto de reposo derecho</btn_rest_right>
+  <rest_collecting>Aprendiendo dónde reposa: {n} de {total} sueltas.</rest_collecting>
+  <rest_ok>Reposa en su centro, comprobado en {n} sueltas.</rest_ok>
+  <rest_unsettled>Reposa en un sitio distinto cada vez, así que aún no hay nuevo centro.</rest_unsettled>
   <what_left_edge>Ajuste de borde izquierdo</what_left_edge>
   <what_right_edge>Ajuste de borde derecho</what_right_edge>
   <what_language>Idioma</what_language>

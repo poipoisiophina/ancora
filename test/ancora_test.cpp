@@ -19,6 +19,7 @@
 #include <limits>
 #include "../driver/src/ancora_average.h"
 #include "../driver/src/ancora_center.h"
+#include "../driver/src/ancora_rest.h"
 #include "../driver/src/ancora_edge.h"
 #include "../driver/src/ancora_learn.h"
 #include "../driver/src/ancora_output.h"
@@ -859,6 +860,64 @@ void test_center() {
     check(x == 0 && y == 0, "center: a closed gate still gives 0,0");
 }
 
+// one let-go: thumb off, the stick held near (x, y) with a little jitter for ms,
+// at 500 pairs a second, then the thumb back on
+void let_go(RestWatch& w, float x, float y, double& now, double ms = 2000) {
+    for (double t = 0; t < ms; t += 2, now += 2)
+        w.feed(x + 0.02f * std::sin((float)t), y + 0.02f * std::cos((float)t * 1.3f), true, now);
+    w.feed(x, y, false, now);
+}
+
+void test_rest() {
+    double now = 0;
+    RestWatch w;
+    let_go(w, 0.3f, -0.13f, now);
+    check(w.count == 1, "rest: a let-go of 1.6 s or more gives one sample", "count %d", w.count);
+    let_go(w, 0.3f, -0.13f, now, 1000);
+    check(w.count == 1, "rest: a let-go under 1.6 s (0.4 s spring back, 1.2 s averaged) gives none", "count %d", w.count);
+
+    // a stick that keeps moving with the thumb off (still swinging back) gives none
+    RestWatch m;
+    for (double t = 0; t < 4000; t += 2, now += 2) m.feed(0.4f * std::sin((float)t / 100), 0.0f, true, now);
+    check(m.count == 0, "rest: a stick moving more than 0.30 gives no sample", "count %d", m.count);
+
+    // a worn stick jitters at rest (here +-0.09, like a real one at 0.30,-0.13):
+    // it still gives a sample, at the middle of its jitter
+    RestWatch j;
+    for (double t = 0; t < 2000; t += 2, now += 2)
+        j.feed(0.30f + 0.09f * std::sin((float)t * 0.7f), -0.13f + 0.09f * std::cos((float)t * 0.37f), true, now);
+    check(j.count == 1 && near(j.sx[0], 0.30, 0.02) && near(j.sy[0], -0.13, 0.02),
+          "rest: a stick jittering 0.18 wide at rest still gives a sample at its middle",
+          "count %d, sample (%.4f, %.4f)", j.count, j.sx[0], j.sy[0]);
+    // the spring back right after the thumb comes off is not part of the sample
+    RestWatch b;
+    for (double t = 0; t < 2000; t += 2, now += 2) b.feed(t < 300 ? 0.9f : 0.1f, 0.0f, true, now);
+    check(b.count == 1 && near(b.sx[0], 0.1, 1e-4), "rest: the first 0.4 s after letting go is skipped",
+          "count %d, sample %.4f", b.count, b.sx[0]);
+
+    float x, y;
+    RestWatch r;
+    for (int k = 0; k < 11; ++k) let_go(r, 0.3f, -0.13f, now);
+    check(!r.rest(x, y), "rest: under 12 let-gos nothing is reported");
+    let_go(r, 0.3f, -0.13f, now);
+    check(r.rest(x, y) && near(x, 0.3, 0.01) && near(y, -0.13, 0.01), "rest: 12 let-gos report their mean",
+          "got (%.4f, %.4f)", x, y);
+    check(r.moved(0, 0, x, y), "rest: 0.33 from 0,0 counts as moved");
+    check(!r.moved(0.29f, -0.12f, x, y), "rest: within 0.05 of the saved center is not moved");
+
+    // scattered let-gos are not settled: no report, whatever their mean
+    RestWatch s;
+    for (int k = 0; k < 14; ++k) let_go(s, k % 2 ? 0.3f : -0.1f, 0.0f, now);
+    check(!s.rest(x, y), "rest: let-gos further than 0.08 apart are not reported");
+
+    // only the last 20 count: a stick that wore into a new spot is reported there
+    RestWatch n;
+    for (int k = 0; k < 20; ++k) let_go(n, 0.0f, 0.0f, now);
+    check(!n.moved(0, 0, x, y), "rest: a stick resting at its center is not moved");
+    for (int k = 0; k < 20; ++k) let_go(n, 0.2f, 0.1f, now);
+    check(n.moved(0, 0, x, y) && near(x, 0.2, 0.01), "rest: the last 20 let-gos replace older ones", "got (%.4f, %.4f)", x, y);
+}
+
 void test_gate() {
     TouchGate g;
     check(g.closed(0), "gate: closed before the thumb ever touches");
@@ -1043,6 +1102,7 @@ int main(int argc, char** argv) {
     test_center();
     test_shape();
     test_curve();
+    test_rest();
     test_gate();
     test_edge_full_and_typical();
     test_add_missing();

@@ -147,6 +147,13 @@
   <tip_deadzone>小幅推動視為中心，適用於拇指放在上面時仍會飄移的搖桿。太大會難以慢走。調校頁面可以測量。</tip_deadzone>
   <tip_curve>小幅推動輸出更少，推滿仍為滿，便於在中心附近精細控制。不能修正飄移，但能減小越過死區的緩慢移動。</tip_curve>
   <tip_edge>讓磨損的搖桿在提前停住的方向也能推滿。請在調校頁面測量。</tip_edge>
+  <rest_card>現在靜止於離中心 {value} 處。請在調校中修正。</rest_card>
+  <rest_tune>遊戲中這根搖桿一直停在離中心 {value} 的同一位置。把該位置設為中心，然後重新測量邊緣。</rest_tune>
+  <btn_rest_left>用靜止點作為左側中心</btn_rest_left>
+  <btn_rest_right>用靜止點作為右側中心</btn_rest_right>
+  <rest_collecting>正在學習靜止位置：{total} 次放開中的 {n} 次。</rest_collecting>
+  <rest_ok>靜止在中心，已檢查 {n} 次放開。</rest_ok>
+  <rest_unsettled>每次靜止的位置都不同，暫時沒有新中心。</rest_unsettled>
   <what_left_edge>左邊緣拉伸</what_left_edge>
   <what_right_edge>右邊緣拉伸</what_right_edge>
   <what_language>語言</what_language>

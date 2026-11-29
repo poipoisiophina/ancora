@@ -147,6 +147,13 @@
   <tip_deadzone>小幅推动视为中心，适用于拇指搭在上面时仍会漂移的摇杆。太大会难以慢走。调校页面可以测量。</tip_deadzone>
   <tip_curve>小幅推动输出更少，推满仍为满，便于在中心附近精细控制。不能修复漂移，但能减小越过死区的缓慢移动。</tip_curve>
   <tip_edge>让磨损的摇杆在提前停住的方向也能推满。请在调校页面测量。</tip_edge>
+  <rest_card>现在静止于离中心 {value} 处。请在调校中修正。</rest_card>
+  <rest_tune>游戏中这根摇杆一直停在离中心 {value} 的同一位置。把该位置设为中心，然后重新测量边缘。</rest_tune>
+  <btn_rest_left>用静止点作为左侧中心</btn_rest_left>
+  <btn_rest_right>用静止点作为右侧中心</btn_rest_right>
+  <rest_collecting>正在学习静止位置：{total} 次松开中的 {n} 次。</rest_collecting>
+  <rest_ok>静止在中心，已检查 {n} 次松开。</rest_ok>
+  <rest_unsettled>每次静止的位置都不同，暂时没有新中心。</rest_unsettled>
   <what_left_edge>左边缘拉伸</what_left_edge>
   <what_right_edge>右边缘拉伸</what_right_edge>
   <what_language>语言</what_language>

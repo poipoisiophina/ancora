@@ -147,6 +147,13 @@
   <tip_deadzone>Små tryck räknas som mitten, för en spak som driver medan tummen vilar på den. För hög gör långsam gång svår. Sidan Justera mäter den.</tip_deadzone>
   <tip_curve>Små tryck ger mindre, fulla tryck förblir fulla, för finare kontroll nära mitten. Åtgärdar inte drift, men minskar krypning som tar sig förbi dödzonen.</tip_curve>
   <tip_edge>Får en sliten spak att nå fullt i riktningar där den stannar för tidigt. Mät den på sidan Justera.</tip_edge>
+  <rest_card>Vilar nu {value} från mitten. Öppna Justera för att rätta det.</rest_card>
+  <rest_tune>Under spel stannade spaken hela tiden {value} från mitten, på samma ställe. Använd det stället som mitt och mät sedan kanten igen.</rest_tune>
+  <btn_rest_left>Använd viloläget för vänster</btn_rest_left>
+  <btn_rest_right>Använd viloläget för höger</btn_rest_right>
+  <rest_collecting>Lär sig var den vilar: {n} av {total} släpp.</rest_collecting>
+  <rest_ok>Vilar i mitten, kontrollerat över {n} släpp.</rest_ok>
+  <rest_unsettled>Vilar på ett nytt ställe varje gång, så ingen ny mitt än.</rest_unsettled>
   <what_left_edge>Kantsträckning vänster</what_left_edge>
   <what_right_edge>Kantsträckning höger</what_right_edge>
   <what_language>Språk</what_language>

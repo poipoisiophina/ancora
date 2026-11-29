@@ -147,6 +147,13 @@
   <tip_deadzone>Kleine duwtjes tellen als midden, voor een stick die drijft terwijl je duim erop rust. Te hoog maakt langzaam lopen lastig. De pagina Afstellen meet hem.</tip_deadzone>
   <tip_curve>Kleine duwtjes geven minder, volle duwtjes blijven vol, voor fijnere controle rond het midden. Lost drift niet op, maar verkleint kruipen dat voorbij de dode zone komt.</tip_curve>
   <tip_edge>Laat een versleten stick volledig uitslaan in richtingen waar hij te vroeg stopt. Meet het op de pagina Afstellen.</tip_edge>
+  <rest_card>Rust nu {value} naast het midden. Open Afstellen om dit te verhelpen.</rest_card>
+  <rest_tune>Tijdens het spelen kwam deze stick steeds {value} naast het midden tot rust, op dezelfde plek. Gebruik die plek als midden en meet daarna de rand opnieuw.</rest_tune>
+  <btn_rest_left>Rustpunt gebruiken voor links</btn_rest_left>
+  <btn_rest_right>Rustpunt gebruiken voor rechts</btn_rest_right>
+  <rest_collecting>Leert waar hij rust: {n} van {total} keer losgelaten.</rest_collecting>
+  <rest_ok>Rust in het midden, gecontroleerd over {n} keer loslaten.</rest_ok>
+  <rest_unsettled>Rust elke keer ergens anders, dus nog geen nieuw midden.</rest_unsettled>
   <what_left_edge>Randrekking links</what_left_edge>
   <what_right_edge>Randrekking rechts</what_right_edge>
   <what_language>Taal</what_language>

@@ -147,6 +147,13 @@
   <tip_deadzone>Pienet liikkeet lasketaan keskiasennoksi tikulle, joka ajautuu peukalon levätessä sen päällä. Liian suuri vaikeuttaa hidasta kävelyä. Säätö-sivu mittaa sen.</tip_deadzone>
   <tip_curve>Pienet liikkeet antavat vähemmän, täydet pysyvät täysinä, tarkempaan hallintaan keskellä. Ei korjaa ajautumista, mutta pienentää kuolleen alueen ohi pääsevää ryömintää.</tip_curve>
   <tip_edge>Saa kuluneen tikun ulottumaan täyteen suunnissa, joissa se pysähtyy liian aikaisin. Mittaa se Säätö-sivulla.</tip_edge>
+  <rest_card>Lepää nyt {value} sivussa keskeltä. Korjaa se Säätö-sivulla.</rest_card>
+  <rest_tune>Pelatessa tämä tikku pysähtyi aina {value} sivuun keskeltä, samaan kohtaan. Käytä sitä kohtaa keskikohtana ja mittaa reuna sitten uudelleen.</rest_tune>
+  <btn_rest_left>Lepokohta vasemmalle</btn_rest_left>
+  <btn_rest_right>Lepokohta oikealle</btn_rest_right>
+  <rest_collecting>Opettelee lepokohtaa: {n}/{total} irrotusta.</rest_collecting>
+  <rest_ok>Lepää keskellä, tarkistettu {n} irrotuksella.</rest_ok>
+  <rest_unsettled>Lepää joka kerta eri kohdassa, joten uutta keskikohtaa ei vielä ole.</rest_unsettled>
   <what_left_edge>Vasen reunan venytys</what_left_edge>
   <what_right_edge>Oikea reunan venytys</what_right_edge>
   <what_language>Kieli</what_language>
