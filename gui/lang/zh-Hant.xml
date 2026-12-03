@@ -187,4 +187,8 @@
   <upd_rail>更新至 {version}</upd_rail>
   <upd_toast>查看新功能並選擇何時更新</upd_toast>
   <upd_whats_new>新功能</upd_whats_new>
+
+  <!-- Status page: the advanced switch for the rest point hints -->
+  <set_center_check>中心點檢查</set_center_check>
+  <tip_center_check>進階功能。觀察每支搖桿放開後停在哪裡。若該位置偏離已儲存的中心，卡片會提示，調校頁面會將它作為新中心提供。關閉時：不觀察也不提示。</tip_center_check>
 </language>

@@ -45,6 +45,7 @@ struct Config {
     EdgeReach edge[2];                     // edge stretch in use, off unless measured and on
     float edge_full[2]  = {kEdgeFullDefault, kEdgeFullDefault};   // share of the reach for full output
     bool  edge_typical[2] = {false, false};   // learn the typical push, not the furthest
+    bool  center_check = false;               // rest point watch on (ancora_rest.h)
 };
 
 struct Stick {
@@ -187,9 +188,12 @@ void publish() {
         h.last_update_ms = s.last_ms;
         h.pair_seq = s.pair.seq; h.pair_x = s.pair.x; h.pair_y = s.pair.y;
         h.gate_suspect = s.ht && g_cfg.touch_gate[i] && s.gate.suspect;
-        h.rest_count = (uint32_t)s.rest.count;
-        h.rest_moved = rest_moved(i, h.rest_x, h.rest_y) ? 1u : 0u;
-        {
+        // center point check off: nothing watched, nothing to offer
+        h.rest_count = 0; h.rest_moved = 0; h.rest_settled = 0;
+        h.rest_x = h.rest_y = h.rest_spread = 0;
+        if (g_cfg.center_check) {
+            h.rest_count = (uint32_t)s.rest.count;
+            h.rest_moved = rest_moved(i, h.rest_x, h.rest_y) ? 1u : 0u;
             float rx, ry;
             h.rest_settled = g_s[i].rest.rest(rx, ry) ? 1u : 0u;
             g_s[i].rest.approx(rx, ry, h.rest_spread);
@@ -248,6 +252,7 @@ void load_config(bool force) {
     Config c;
     std::string edge_text[2];
     c.enable = f.enable;
+    c.center_check = f.center_check;
     for (int i = 0; i < 2; ++i) {
         const ancfg::HandConfig& h = f.hand[i];
         c.hand[i] = h.enable;
@@ -265,15 +270,19 @@ void load_config(bool force) {
     }
     std::lock_guard<std::mutex> lk(g_mu);
     for (int i = 0; i < 2; ++i) g_s[i].learn.reload(c.edge[i], g_cfg.edge[i], edge_text[i], f.hand[i].edge_base);
+    // center point check switched off: the watch pauses, keeping its let-gos, so
+    // switching it on again carries on counting from there (ancora_rest.h)
+    if (!c.center_check)
+        for (int i = 0; i < 2; ++i) g_s[i].rest.pause();
     g_cfg = c;
     double now = now_precise_ms();
     for (int i = 0; i < 2; ++i) { update_average(g_s[i], i, now); repush(i, 0, now); }
     publish();
     char line[400];
     std::snprintf(line, sizeof(line),
-                  "config enable=%d left=%d gate=%d avg=%dms dz=%.2f%s center=%.3f,%.3f edge=%.2f full=%.2f%s curve=%.2f "
+                  "config enable=%d center_check=%d left=%d gate=%d avg=%dms dz=%.2f%s center=%.3f,%.3f edge=%.2f full=%.2f%s curve=%.2f "
                   "right=%d gate=%d avg=%dms dz=%.2f%s center=%.3f,%.3f edge=%.2f full=%.2f%s curve=%.2f",
-                  c.enable, c.hand[0], c.touch_gate[0], c.average_ms[0], c.deadzone[0], c.deadzone_shape[0].on ? " shaped" : "",
+                  c.enable, c.center_check, c.hand[0], c.touch_gate[0], c.average_ms[0], c.deadzone[0], c.deadzone_shape[0].on ? " shaped" : "",
                   c.center[0].x, c.center[0].y,
                   c.edge[0].on ? c.edge[0].r[edge_shortest(c.edge[0])] : 0.0f, c.edge_full[0],
                   c.edge_typical[0] ? " typical" : "", c.curve[0],
@@ -396,7 +405,7 @@ int32_t on_scalar(void* iface, uint64_t h, float* v, double dt) {
         if (s.pair.update(is_x, *v)) {
             learn_edge(i, now);
             // the touch sensor itself, not the gate setting: thumb off is thumb off
-            if (s.ht && s.rest.feed(s.pair.x, s.pair.y, s.gate.closed(now), now)) note_rest(i);
+            if (g_cfg.center_check && s.ht && s.rest.feed(s.pair.x, s.pair.y, s.gate.closed(now), now)) note_rest(i);
         }
         if (s.ht) gate_event(i, s.gate.on_stick(std::sqrt(s.raw_x * s.raw_x + s.raw_y * s.raw_y), now, s.raw_x, s.raw_y));
         update_average(s, i, now);

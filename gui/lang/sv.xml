@@ -187,4 +187,8 @@
   <upd_rail>Uppdatera till {version}</upd_rail>
   <upd_toast>Se vad som är nytt och välj när du vill uppdatera</upd_toast>
   <upd_whats_new>Nyheter</upd_whats_new>
+
+  <!-- Status page: the advanced switch for the rest point hints -->
+  <set_center_check>Mittpunktskontroll</set_center_check>
+  <tip_center_check>Avancerat. Håller koll på var varje spak stannar när du släpper den. Flyttar sig platsen från den sparade mitten säger kortet det, och sidan Justera föreslår den som ny mitt. Av: inget bevakas eller föreslås.</tip_center_check>
 </language>

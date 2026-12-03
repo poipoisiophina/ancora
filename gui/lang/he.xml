@@ -187,4 +187,8 @@
   <upd_rail>עדכון ל-{version}</upd_rail>
   <upd_toast>ראו מה חדש ובחרו מתי לעדכן</upd_toast>
   <upd_whats_new>מה חדש</upd_whats_new>
+
+  <!-- Status page: the advanced switch for the rest point hints -->
+  <set_center_check>בדיקת נקודת המרכז</set_center_check>
+  <tip_center_check>מתקדם. עוקב היכן כל סטיק נעצר כשמשחררים אותו. אם המקום הזה מתרחק מהמרכז השמור, הכרטיס מציין זאת ודף הכיוונון מציע אותו כמרכז חדש. כבוי: אין מעקב ואין הצעות.</tip_center_check>
 </language>

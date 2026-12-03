@@ -187,4 +187,8 @@
   <upd_rail>Posodobi na {version}</upd_rail>
   <upd_toast>Oglejte si novosti in izberite, kdaj posodobiti</upd_toast>
   <upd_whats_new>Novosti</upd_whats_new>
+
+  <!-- Status page: the advanced switch for the rest point hints -->
+  <set_center_check>Preverjanje središča</set_center_check>
+  <tip_center_check>Napredno. Spremlja, kje se vsaka ročica ustavi, ko jo spustite. Če se to mesto oddalji od shranjenega središča, kartica to pove, stran Nastavitev pa ga ponudi kot novo središče. Izklopljeno: nič se ne spremlja ali predlaga.</tip_center_check>
 </language>

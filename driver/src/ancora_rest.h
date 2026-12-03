@@ -43,6 +43,11 @@ struct RestWatch {
 
     void reset_run() { in_run = false; run_n = 0; sum_x = sum_y = 0; }
 
+    // center point check switched off: nothing is fed until it is back on, so the
+    // let-go in progress is dropped (its clock would run on without readings);
+    // the samples so far stay, and counting goes on from them
+    void pause() { reset_run(); sampled = false; off_since = -1; }
+
     void start_run(float x, float y, double now) {
         in_run = true;
         run_start = now;

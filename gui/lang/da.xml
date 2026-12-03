@@ -187,4 +187,8 @@
   <upd_rail>Opdater til {version}</upd_rail>
   <upd_toast>Se, hvad der er nyt, og vælg, hvornår du vil opdatere</upd_toast>
   <upd_whats_new>Nyheder</upd_whats_new>
+
+  <!-- Status page: the advanced switch for the rest point hints -->
+  <set_center_check>Midtpunktskontrol</set_center_check>
+  <tip_center_check>Avanceret. Holder øje med, hvor hver stick falder til ro, når du slipper. Flytter stedet sig fra det gemte midtpunkt, siger kortet det, og siden Justér foreslår det som nyt midtpunkt. Fra: intet overvåges eller foreslås.</tip_center_check>
 </language>

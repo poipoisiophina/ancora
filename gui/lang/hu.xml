@@ -187,4 +187,8 @@
   <upd_rail>Frissítés erre: {version}</upd_rail>
   <upd_toast>Nézd meg az újdonságokat, és válaszd ki, mikor frissítesz</upd_toast>
   <upd_whats_new>Újdonságok</upd_whats_new>
+
+  <!-- Status page: the advanced switch for the rest point hints -->
+  <set_center_check>Középpont-ellenőrzés</set_center_check>
+  <tip_center_check>Haladó. Figyeli, hol áll meg az egyes karok elengedéskor. Ha ez a pont eltávolodik a mentett középponttól, a kártya jelzi, a Hangolás oldal pedig új középpontként felajánlja. Ki: nincs figyelés és javaslat.</tip_center_check>
 </language>

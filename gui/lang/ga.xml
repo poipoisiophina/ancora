@@ -187,4 +187,8 @@
   <upd_rail>Nuashonraigh go {version}</upd_rail>
   <upd_toast>Féach cad atá nua agus roghnaigh cathain a nuashonrófar</upd_toast>
   <upd_whats_new>Cad atá nua</upd_whats_new>
+
+  <!-- Status page: the advanced switch for the rest point hints -->
+  <set_center_check>Seiceáil an lárphointe</set_center_check>
+  <tip_center_check>Ardleibhéal. Féachann sé cá stopann gach maide nuair a scaoileann tú é. Má bhogann an spota sin ón lár sábháilte, deir an cárta é agus tairgeann an leathanach Tiúnadh é mar lár nua. As: ní fhéachtar ar aon rud ná ní mholtar aon rud.</tip_center_check>
 </language>

@@ -187,4 +187,8 @@
   <upd_rail>Bijwerken naar {version}</upd_rail>
   <upd_toast>Bekijk wat er nieuw is en kies wanneer je bijwerkt</upd_toast>
   <upd_whats_new>Wat is er nieuw</upd_whats_new>
+
+  <!-- Status page: the advanced switch for the rest point hints -->
+  <set_center_check>Middelpuntcontrole</set_center_check>
+  <tip_center_check>Geavanceerd. Houdt bij waar elke stick tot rust komt als je loslaat. Ligt die plek niet meer bij het opgeslagen midden, dan meldt de kaart dat en biedt de pagina Afstellen haar aan als nieuw midden. Uit: er wordt niets gevolgd of voorgesteld.</tip_center_check>
 </language>

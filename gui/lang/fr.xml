@@ -187,4 +187,8 @@
   <upd_rail>Mettre à jour vers {version}</upd_rail>
   <upd_toast>Découvrez les nouveautés et choisissez quand mettre à jour</upd_toast>
   <upd_whats_new>Nouveautés</upd_whats_new>
+
+  <!-- Status page: the advanced switch for the rest point hints -->
+  <set_center_check>Vérification du centre</set_center_check>
+  <tip_center_check>Avancé. Observe où chaque stick s’arrête quand vous le lâchez. Si ce point s’éloigne du centre enregistré, la carte l’indique et la page Réglage le propose comme nouveau centre. Désactivé : rien n’est observé ni proposé.</tip_center_check>
 </language>

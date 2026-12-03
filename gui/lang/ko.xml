@@ -187,4 +187,8 @@
   <upd_rail>{version}(으)로 업데이트</upd_rail>
   <upd_toast>새로운 기능을 확인하고 업데이트할 시기를 고르세요</upd_toast>
   <upd_whats_new>새로운 기능</upd_whats_new>
+
+  <!-- Status page: the advanced switch for the rest point hints -->
+  <set_center_check>중심점 확인</set_center_check>
+  <tip_center_check>고급 기능. 손을 뗄 때 각 스틱이 멈추는 위치를 지켜봅니다. 그 위치가 저장된 중심에서 벗어나면 카드에 표시되고 조정 페이지에서 새 중심으로 제안합니다. 끄면: 아무것도 감시하거나 제안하지 않습니다.</tip_center_check>
 </language>

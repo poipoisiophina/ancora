@@ -114,6 +114,12 @@ stick rests. To undo it, press **Remove ... centering** on the Tune page. Measur
 the edge again after you apply a new centering if you use a stretch, since the
 stretch is measured on the centered stick.
 
+Sticks can wear and come to rest somewhere new over time. To have ancora watch
+for that, switch on **Center point check** at the top of the Status page (it is
+off by default). It learns where each stick stops when you let go, and once
+that spot has moved, the card says so and the Tune page offers it as the new
+center.
+
 ### Stick does not reach full in some directions?
 
 A worn stick can stop short on one side: for example, you push it all the way

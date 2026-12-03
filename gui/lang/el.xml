@@ -187,4 +187,8 @@
   <upd_rail>Ενημέρωση σε {version}</upd_rail>
   <upd_toast>Δείτε τι νέο υπάρχει και επιλέξτε πότε θα ενημερώσετε</upd_toast>
   <upd_whats_new>Τι νέο υπάρχει</upd_whats_new>
+
+  <!-- Status page: the advanced switch for the rest point hints -->
+  <set_center_check>Έλεγχος κέντρου</set_center_check>
+  <tip_center_check>Για προχωρημένους. Παρακολουθεί πού ηρεμεί κάθε μοχλός όταν τον αφήνετε. Αν το σημείο απομακρυνθεί από το αποθηκευμένο κέντρο, η κάρτα το δείχνει και η σελίδα ρύθμισης το προτείνει ως νέο κέντρο. Ανενεργό: τίποτα δεν παρακολουθείται ούτε προτείνεται.</tip_center_check>
 </language>

@@ -187,4 +187,8 @@
   <upd_rail>Update auf {version}</upd_rail>
   <upd_toast>Sieh dir die Neuerungen an und wähle, wann du aktualisierst</upd_toast>
   <upd_whats_new>Neuigkeiten</upd_whats_new>
+
+  <!-- Status page: the advanced switch for the rest point hints -->
+  <set_center_check>Mittelpunktprüfung</set_center_check>
+  <tip_center_check>Erweitert. Beobachtet, wo jeder Stick beim Loslassen zur Ruhe kommt. Liegt diese Stelle nicht mehr bei der gespeicherten Mitte, zeigt die Karte das an und die Seite Abstimmen bietet sie als neue Mitte an. Aus: nichts wird beobachtet oder vorgeschlagen.</tip_center_check>
 </language>

@@ -187,4 +187,8 @@
   <upd_rail>به‌روزرسانی به {version}</upd_rail>
   <upd_toast>ببینید چه چیزی تازه است و زمان به‌روزرسانی را انتخاب کنید</upd_toast>
   <upd_whats_new>چه خبر است</upd_whats_new>
+
+  <!-- Status page: the advanced switch for the rest point hints -->
+  <set_center_check>بررسی نقطهٔ مرکز</set_center_check>
+  <tip_center_check>پیشرفته. بررسی می‌کند هر استیک پس از رها کردن کجا می‌ایستد. اگر این نقطه از مرکز ذخیره‌شده دور شود، کارت آن را نشان می‌دهد و صفحهٔ تنظیم آن را به‌عنوان مرکز جدید پیشنهاد می‌کند. خاموش: هیچ پایش یا پیشنهادی نیست.</tip_center_check>
 </language>

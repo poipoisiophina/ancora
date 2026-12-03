@@ -187,4 +187,8 @@
   <upd_rail>Päivitä versioon {version}</upd_rail>
   <upd_toast>Katso, mitä uutta on, ja valitse, milloin päivität</upd_toast>
   <upd_whats_new>Mitä uutta</upd_whats_new>
+
+  <!-- Status page: the advanced switch for the rest point hints -->
+  <set_center_check>Keskipisteen tarkistus</set_center_check>
+  <tip_center_check>Lisäasetus. Seuraa, mihin kukin sauva asettuu, kun päästät irti. Jos kohta siirtyy pois tallennetusta keskipisteestä, kortti kertoo sen ja Säätö-sivu tarjoaa sitä uudeksi keskipisteeksi. Pois: mitään ei seurata eikä ehdoteta.</tip_center_check>
 </language>

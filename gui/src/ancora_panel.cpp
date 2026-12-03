@@ -709,7 +709,7 @@ enum Id { ID_NONE, ID_NAV_STATUS, ID_NAV_TUNE, ID_NAV_DIAG, ID_MASTER, ID_CORREC
           ID_TUNE_HAND, ID_TUNE_START, ID_TUNE_APPLY, ID_TUNE_RESET, ID_TUNE_EDGE, ID_TUNE_EDGE_APPLY,
           ID_TUNE_EDGE_CLEAR, ID_EDGE_ON, ID_TUNE_EDGE_FINISH, ID_TUNE_CENTER_CLEAR, ID_TUNE_REST_APPLY, ID_REST_TUNE, ID_COPY, ID_OPEN_CFG, ID_OPEN_LOG, ID_LANG,
           ID_RAIL_UPDATE, ID_CHECK_UPDATE, ID_UPD_CLOSE, ID_UPD_GROUP, ID_UPD_VER, ID_UPD_ALL, ID_UPD_SITE, ID_UPD_HELP,
-          ID_UPD_WIDE, ID_UPD_CARD, ID_UPD_SKIP, ID_UPD_NOW, ID_UPD_MORE, ID_TOAST_OPEN, ID_TOAST_CLOSE };
+          ID_UPD_WIDE, ID_UPD_CARD, ID_UPD_SKIP, ID_UPD_NOW, ID_UPD_MORE, ID_TOAST_OPEN, ID_TOAST_CLOSE, ID_CENTER_CHECK };
 struct Region { D2D1_RECT_F r; Id id; int hand; };
 std::vector<Region> g_regions;     // rebuilt every frame, in focus order
 Id g_focus = ID_NAV_STATUS;
@@ -1482,9 +1482,11 @@ void draw_hand_card(ID2D1RenderTarget* t, int i, uint64_t now) {
     if (live && h.enable && g_live.snap.enable) draw_deadzone(t, cx, cy, R, h.deadzone, hc.deadzone_shape, hc.center, false);
     if (hc.edge.on && hc.edge_on && hc.enable && g.cfg.enable) draw_edge(t, cx, cy, R, hc.edge, 1.2f, 0.7f);
     if (hc.center.on && hc.enable && g.cfg.enable) draw_center(t, cx, cy, R, hc.center);
-    if (tracked && h.rest_moved && hc.enable && g.cfg.enable) draw_rest(t, cx, cy, R, h.rest_x, h.rest_y);
+    // center point check (ancora_rest.h), only while it is switched on
+    bool watch = tracked && hc.enable && g.cfg.enable && g.cfg.center_check;
+    if (watch && h.rest_moved) draw_rest(t, cx, cy, R, h.rest_x, h.rest_y);
     // scattered: the approximate rest point, dim, with a ring as wide as its spread
-    else if (tracked && hc.enable && g.cfg.enable && !h.rest_settled && h.rest_count >= (uint32_t)kRestMinSamples &&
+    else if (watch && !h.rest_settled && h.rest_count >= (uint32_t)kRestMinSamples &&
              h.rest_spread > kRestApproxSpread) {
         circle(t, cx + h.rest_x * R, cy - h.rest_y * R, h.rest_spread * R, kBrass, 0.5f, false, 1.2f, g.dash);
         draw_rest(t, cx, cy, R, h.rest_x, h.rest_y);
@@ -1501,8 +1503,8 @@ void draw_hand_card(ID2D1RenderTarget* t, int i, uint64_t now) {
     text(t, v.word, g.f_big, x0 + 210, c.top + 92, v.color, 240);
     // the stick settles away from its center during play (ancora_rest.h): a link
     // to the Tune page, which offers that point as the new center
-    bool rest_moved = tracked && h.rest_moved && hc.enable && g.cfg.enable;
-    bool rest_line = tracked && (h.tracked & 4) && hc.enable && g.cfg.enable;   // the rest watch line below
+    bool rest_moved = watch && h.rest_moved;
+    bool rest_line = watch && (h.tracked & 4);   // the rest watch line below
     para(t, v.sub, g.f_body, x0 + 210, c.top + 134, 240, kMuted, rest_moved || rest_line ? 56.0f : 100.0f);
     if (rest_moved) {
         D2D1_RECT_F link = {x0 + 204, c.top + 192, x0 + 456, c.top + 234};
@@ -1594,13 +1596,24 @@ void draw_status(ID2D1RenderTarget* t, uint64_t now) {
     draw_switch(t, r.right - 12 - 46, r.top + 9, g.cfg.enable);
     if (focused(ID_MASTER)) ring(t, r, 22);
     region(r, ID_MASTER);
+    // center point check, an advanced feature: a brass switch left of the master switch
+    std::wstring cl = tr(S_set_center_check);
+    float cw = std::fmin(measure(cl, g.f_body) + 36 + 46 + 14, r.left - 12 - 430);
+    D2D1_RECT_F cr = {r.left - 12 - cw, 22, r.left - 12, 66};
+    fill_round(t, cr, 22, kCard);
+    text(t, cl, g.f_body, cr.left + 18, cr.top + 11, g.cfg.center_check ? kText : kMuted, cw - 36 - 46 - 8);
+    draw_switch(t, cr.right - 12 - 46, cr.top + 9, g.cfg.center_check, kBrass);
+    if (focused(ID_CENTER_CHECK)) ring(t, cr, 22);
+    region(cr, ID_CENTER_CHECK);
+    tip(cr, S_tip_center_check, ID_CENTER_CHECK, 0);
     for (int i = 0; i < 2; ++i) draw_hand_card(t, i, now);
 }
 
 // the driver found this stick settling away from its center (ancora_rest.h)
 bool rest_offered(int hand, uint64_t now) {
     const AncoraHandState& h = g_live.snap.hand[hand];
-    return live_now(now) && connected(h, now) && h.rest_moved && g.cfg.enable && g.cfg.hand[hand].enable;
+    return live_now(now) && connected(h, now) && h.rest_moved && g.cfg.enable && g.cfg.hand[hand].enable &&
+           g.cfg.center_check;
 }
 
 // how far the settled rest point lies from the saved center (0,0 without one)
@@ -2513,21 +2526,67 @@ void draw(ID2D1RenderTarget* t) {
 }
 
 // ---- data refresh ------------------------------------------------------------------------------
+// a step smaller than kViewStep (about a pixel on the plots) adds no point, so a
+// stick that only jitters below that leaves no trail that would need redrawing
+const float kViewStep = 0.01f;
+
 void push_trail(int i, float x, float y, uint64_t now) {
     Trail& tr = g.trail[i];
     const TrailPoint& last = tr.p[(tr.head - 1 + kTrail) % kTrail];
-    if (tr.count && last.x == x && last.y == y) return;
+    if (tr.count && std::fabs(last.x - x) < kViewStep && std::fabs(last.y - y) < kViewStep) return;
     tr.p[tr.head] = {x, y, now};
     tr.head = (tr.head + 1) % kTrail;
     if (tr.count < kTrail) ++tr.count;
 }
 
+// ---- redraw only on a visible change ------------------------------------------------------
+// The driver publishes on every stick report, about 500 a second per stick, also
+// while nothing moves, so a new snapshot alone is no reason to draw. view_key folds
+// what the pages show from the live state, the clock and the slow refresh into one
+// number, at the precision drawn: stick values to 0.01, as the readouts print them
+// and about a pixel on the plots. A timer draws only when the key differs from the
+// one of the last frame drawn; clicks and keys still redraw at once.
+uint64_t g_drawn_key = 0;    // view_key of the last frame drawn
+uint32_t g_cfg_gen = 0;      // bumps when ancora.ini is read again
+
+struct ViewKey {
+    uint64_t h = 1469598103934665603ull;   // FNV-1a
+    void add(int64_t v) { for (int k = 0; k < 8; ++k) { h ^= (uint8_t)(v >> (8 * k)); h *= 1099511628211ull; } }
+};
+
+int64_t q_view(float v) { return std::isfinite(v) ? (int64_t)std::lround(v / kViewStep) : INT64_MIN; }
+
+uint64_t view_key(uint64_t now) {
+    ViewKey k;
+    bool live = live_now(now);
+    k.add(g.page); k.add(live); k.add(g_live.snap.enable);
+    k.add(g.steamvr); k.add(g.registered); k.add(g_cfg_gen);
+    k.add(now < g.note_until);   // the footer note goes away on time
+    for (int i = 0; i < 2; ++i) {
+        const AncoraHandState& h = g_live.snap.hand[i];
+        bool c = connected(h, now);
+        k.add(h.enable); k.add(h.touch_gate); k.add(q_view(h.deadzone)); k.add(h.average_ms);
+        k.add(q_view(h.raw_x)); k.add(q_view(h.raw_y)); k.add(q_view(h.out_x)); k.add(q_view(h.out_y));
+        k.add(h.touch); k.add(h.tracked); k.add(c); k.add(h.gate_suspect);
+        if (!c && h.last_update_ms) k.add((int64_t)((now - h.last_update_ms) / 1000));   // "silent for n s"
+        k.add(h.rest_count); k.add(h.rest_moved); k.add(h.rest_settled);
+        k.add(q_view(h.rest_x)); k.add(q_view(h.rest_y)); k.add(q_view(h.rest_spread));
+        for (const char* p = h.model; *p && p < h.model + sizeof(h.model); ++p) k.add(*p);
+    }
+    if (g.page == PAGE_DIAG) {   // the rate and the log change every second, shown on this page only
+        k.add(g_live.snap.generation);
+        for (int i = 0; i < 2; ++i) k.add(g_live.rate[i] < 1 ? -1 : (int64_t)std::lround(g_live.rate[i]));
+        k.add((int64_t)g.log.lines.size()); k.add(g.log.tables); k.add(g.log.generation);
+        if (!g.log.lines.empty()) for (wchar_t ch : g.log.lines.back()) k.add(ch);
+    }
+    return k.h;
+}
+
 // returns true when something visible changed
 bool refresh_fast() {
     uint64_t now = GetTickCount64();
-    uint32_t before = g_live.snap.seq;
     live_poll();
-    bool changed = g_live.snap.seq != before;
+    bool changed = false;
     if (g_live.valid)
         for (int i = 0; i < 2; ++i) push_trail(i, g_live.snap.hand[i].raw_x, g_live.snap.hand[i].raw_y, g_live.snap.tick_ms);
     if (g.page == PAGE_TUNE && tune_sample(now)) changed = true;
@@ -2549,7 +2608,7 @@ bool refresh_fast() {
         changed = true;
     }
     if (toast_shown() && g_upd.toast_since && now - g_upd.toast_since < kToastSlideMs + 50) changed = true;
-    return changed || g.drag_hand >= 0 || now < g.note_until + 100 || (g_upd.open && g_upd.downloading);
+    return changed || g.drag_hand >= 0 || (g_upd.open && g_upd.downloading) || view_key(now) != g_drawn_key;
 }
 
 // "Thu Oct 29 2026 09:58:12.345 [Info] - ancora: ancora: msg" -> facts and "09:58:12  msg"
@@ -2594,6 +2653,7 @@ void refresh_slow(bool full = true) {
     if (CompareFileTime(&ft, &g.ini_time) != 0 && g.drag_hand < 0) {
         g.ini_time = ft;
         g.cfg = read_config(g_ini);   // picks up hand edits
+        ++g_cfg_gen;                  // and draws them
         if (g.cfg.language != g.lang_setting && g.dw) apply_language(g.cfg.language);
     }
     refresh_log();
@@ -2694,6 +2754,12 @@ void activate(Id id, int hand) {
         write_bool(g_ini, L"enable", g.cfg.enable);
         saved(tr(S_what_anchoring));
         break;
+    case ID_CENTER_CHECK:
+        ensure_file();
+        g.cfg.center_check = !g.cfg.center_check;
+        write_bool(g_ini, L"center_check", g.cfg.center_check);
+        saved(tr(S_set_center_check));
+        break;
     case ID_CORRECT:
         ensure_file();
         g.cfg.hand[hand].enable = !g.cfg.hand[hand].enable;
@@ -2735,7 +2801,7 @@ void activate(Id id, int hand) {
         // since the stretch is measured on the centered stick
         int i = g_tune.hand;
         const AncoraHandState& h = g_live.snap.hand[i];
-        if (!h.rest_moved) break;
+        if (!h.rest_moved || !g.cfg.center_check) break;
         g.cfg.hand[i].center = center_clamped(h.rest_x, h.rest_y);
         ensure_file();
         write_center(g_ini, i, g.cfg.hand[i].center);
@@ -2860,7 +2926,8 @@ void paint() {
     if (!g.rt) { trace("paint: no render target"); return; }
     g.rt->BeginDraw();
     draw(g.rt);
-    if (g.rt->EndDraw() == D2DERR_RECREATE_TARGET) discard_target();
+    g_drawn_key = view_key(GetTickCount64());   // what this frame shows
+    if (g.rt->EndDraw() == D2DERR_RECREATE_TARGET) { discard_target(); g_drawn_key = 0; }
 }
 
 void tray_add() {
@@ -2956,7 +3023,7 @@ LRESULT CALLBACK wndproc(HWND h, UINT m, WPARAM wp, LPARAM lp) {
         if (wp == kTimerSlow) {
             bool shown = IsWindowVisible(h) && !IsIconic(h);   // not in the tray, not minimised
             refresh_slow(shown);
-            if (shown) redraw();
+            if (shown && view_key(GetTickCount64()) != g_drawn_key) redraw();
         }
         return 0;
     case WM_PAINT: {
@@ -3328,6 +3395,7 @@ int screenshot(const std::wstring& out, const std::wstring& page, const std::wst
     }
     if (g_fake) {
         g.cfg.enable = true; g.cfg.hand[0] = {true, true, 0.0f, 0}; g.cfg.hand[1] = {true, false, 0.20f, 100};
+        g.cfg.center_check = true;   // the pictures show the rest point hints
         {   // the right stick: a deadzone wide toward forward left, and a curve
             float rad[kDzSectors];
             for (int k = 0; k < kDzSectors; ++k) {
@@ -3667,6 +3735,34 @@ int selftest() {
           "tune result on the drifting stick: peak about 0.4, forward");
     check(g_tune.result.gate_ok, "tune: thumb was off after every release -> gate alone stops it");
     tune_reset(0);
+
+    // redraw only on a visible change: a new snapshot with the same values to 0.01
+    // draws nothing, a step of 0.01, the thumb or the page does
+    {
+        AncoraState keep = g_live.snap;
+        bool valid = g_live.valid;
+        g_live.valid = true;
+        g_live.snap.tick_ms = 100000;
+        g_live.snap.hand[0].raw_x = 0.300f;
+        uint64_t k0 = view_key(100000);
+        g_live.snap.seq += 2;
+        g_live.snap.hand[0].raw_x = 0.302f;
+        bool same = view_key(100000) == k0;
+        g_live.snap.hand[0].raw_x = 0.312f;
+        bool moved = view_key(100000) != k0;
+        g_live.snap.hand[0].raw_x = 0.300f;
+        g_live.snap.hand[1].touch = !g_live.snap.hand[1].touch;
+        bool touched = view_key(100000) != k0;
+        g_live.snap.hand[1].touch = !g_live.snap.hand[1].touch;
+        g.page = PAGE_DIAG;
+        bool paged = view_key(100000) != k0;
+        g.page = PAGE_STATUS;
+        bool back = view_key(100000) == k0;
+        g_live.snap = keep;
+        g_live.valid = valid;
+        check(same && moved && touched && paged && back,
+              "redraw: same values to 0.01 draw nothing, a 0.01 step, the thumb or the page draw");
+    }
 
     // update check: versions, the release list and its notes (ancora_update.h)
     {

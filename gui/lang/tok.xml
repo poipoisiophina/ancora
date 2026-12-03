@@ -189,4 +189,8 @@
   <upd_rail>o kama {version}</upd_rail>
   <upd_toast>o lukin e ijo sin. o toki e tenpo pi sin ni</upd_toast>
   <upd_whats_new>ijo sin</upd_whats_new>
+
+  <!-- Status page: the advanced switch for the rest point hints -->
+  <set_center_check>lukin pi insa palisa</set_center_check>
+  <tip_center_check>ni li suli tawa jan sona. ona li lukin e ma pi palisa ale lon tenpo pi weka luka. ma ni li weka tan insa awen la lipu li toki e ni, la lipu ante li pana e ona sama insa sin. ni li lape la ona li lukin ala li pana ala.</tip_center_check>
 </language>

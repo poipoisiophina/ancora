@@ -187,4 +187,8 @@
   <upd_rail>Aggiorna a {version}</upd_rail>
   <upd_toast>Scopri le novità e scegli quando aggiornare</upd_toast>
   <upd_whats_new>Novità</upd_whats_new>
+
+  <!-- Status page: the advanced switch for the rest point hints -->
+  <set_center_check>Controllo del centro</set_center_check>
+  <tip_center_check>Avanzato. Osserva dove si ferma ogni stick quando lo lasci. Se quel punto si allontana dal centro salvato, la scheda lo segnala e la pagina Taratura lo propone come nuovo centro. Disattivato: nulla viene osservato o proposto.</tip_center_check>
 </language>

@@ -187,4 +187,8 @@
   <upd_rail>Atnaujinti į {version}</upd_rail>
   <upd_toast>Peržiūrėkite naujoves ir pasirinkite, kada atnaujinti</upd_toast>
   <upd_whats_new>Kas naujo</upd_whats_new>
+
+  <!-- Status page: the advanced switch for the rest point hints -->
+  <set_center_check>Centro taško patikra</set_center_check>
+  <tip_center_check>Išplėstinė. Stebi, kur kiekviena lazdelė sustoja ją paleidus. Jei ta vieta nutolsta nuo išsaugoto centro, kortelė tai parodo, o derinimo puslapis pasiūlo ją kaip naują centrą. Išjungta: niekas nestebima ir nesiūloma.</tip_center_check>
 </language>

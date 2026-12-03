@@ -187,4 +187,8 @@
   <upd_rail>Actualizați la {version}</upd_rail>
   <upd_toast>Vedeți noutățile și alegeți când actualizați</upd_toast>
   <upd_whats_new>Noutăți</upd_whats_new>
+
+  <!-- Status page: the advanced switch for the rest point hints -->
+  <set_center_check>Verificarea centrului</set_center_check>
+  <tip_center_check>Avansat. Urmărește unde se oprește fiecare stick când îl eliberați. Dacă acel loc se îndepărtează de centrul salvat, cardul vă spune, iar pagina Reglare îl propune ca centru nou. Dezactivat: nimic nu este urmărit sau sugerat.</tip_center_check>
 </language>

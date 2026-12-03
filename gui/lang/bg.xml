@@ -187,4 +187,8 @@
   <upd_rail>Обнови до {version}</upd_rail>
   <upd_toast>Вижте какво е новото и изберете кога да обновите</upd_toast>
   <upd_whats_new>Какво ново</upd_whats_new>
+
+  <!-- Status page: the advanced switch for the rest point hints -->
+  <set_center_check>Проверка на центъра</set_center_check>
+  <tip_center_check>Разширено. Следи къде спира всеки стик, когато го пуснете. Ако това място се отдалечи от записания център, картата го показва, а страницата за настройка го предлага като нов център. Изключено: нищо не се следи и не се предлага.</tip_center_check>
 </language>

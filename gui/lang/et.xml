@@ -187,4 +187,8 @@
   <upd_rail>Uuenda versioonile {version}</upd_rail>
   <upd_toast>Vaata, mis on uut, ja vali, millal uuendada</upd_toast>
   <upd_whats_new>Mis on uut</upd_whats_new>
+
+  <!-- Status page: the advanced switch for the rest point hints -->
+  <set_center_check>Keskpunkti kontroll</set_center_check>
+  <tip_center_check>Edasijõudnutele. Jälgib, kuhu iga pulk lahti lastes jääb. Kui see koht nihkub salvestatud keskpunktist eemale, ütleb kaart seda ja häälestuse leht pakub seda uueks keskpunktiks. Väljas: midagi ei jälgita ega soovitata.</tip_center_check>
 </language>

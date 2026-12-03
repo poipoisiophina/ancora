@@ -187,4 +187,8 @@
   <upd_rail>Aktualizovat na {version}</upd_rail>
   <upd_toast>Podívejte se, co je nového, a zvolte, kdy aktualizovat</upd_toast>
   <upd_whats_new>Co je nového</upd_whats_new>
+
+  <!-- Status page: the advanced switch for the rest point hints -->
+  <set_center_check>Kontrola středu</set_center_check>
+  <tip_center_check>Pokročilé. Sleduje, kde se každá páčka zastaví, když ji pustíte. Když se to místo vzdálí od uloženého středu, karta to oznámí a stránka Ladění ho nabídne jako nový střed. Vypnuto: nic se nesleduje ani nenavrhuje.</tip_center_check>
 </language>

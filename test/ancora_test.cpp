@@ -905,6 +905,20 @@ void test_rest() {
     check(r.moved(0, 0, x, y), "rest: 0.33 from 0,0 counts as moved");
     check(!r.moved(0.29f, -0.12f, x, y), "rest: within 0.05 of the saved center is not moved");
 
+    // center point check off and on again: a pause keeps the let-gos counted so far,
+    // and a let-go cut by the pause gives no sample made of readings from both sides
+    RestWatch p;
+    for (int k = 0; k < 8; ++k) let_go(p, 0.3f, -0.13f, now);
+    for (double t = 0; t < 1000; t += 2, now += 2) p.feed(0.3f, -0.13f, true, now);   // half a let-go
+    p.pause();
+    now += 60000;   // a minute off, nothing fed
+    check(p.count == 8, "rest: a pause keeps the samples", "count %d", p.count);
+    for (double t = 0; t < 300; t += 2, now += 2) p.feed(0.3f, -0.13f, true, now);
+    check(p.count == 8, "rest: after a pause the cut let-go starts over, no sample at once", "count %d", p.count);
+    for (int k = 0; k < 4; ++k) let_go(p, 0.3f, -0.13f, now);
+    check(p.count == 12 && p.rest(x, y) && near(x, 0.3, 0.01),
+          "rest: after a pause counting goes on: 8 + 4 let-gos report the rest point", "count %d", p.count);
+
     // scattered let-gos are not settled: no report, whatever their mean
     RestWatch s;
     for (int k = 0; k < 14; ++k) let_go(s, k % 2 ? 0.3f : -0.1f, 0.0f, now);

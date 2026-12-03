@@ -187,4 +187,8 @@
   <upd_rail>التحديث إلى {version}</upd_rail>
   <upd_toast>اطّلع على الجديد واختر وقت التحديث</upd_toast>
   <upd_whats_new>ما الجديد</upd_whats_new>
+
+  <!-- Status page: the advanced switch for the rest point hints -->
+  <set_center_check>فحص نقطة المركز</set_center_check>
+  <tip_center_check>متقدم. يراقب أين تستقر كل عصا عند تركها. إذا ابتعد هذا الموضع عن المركز المحفوظ، تُنبّهك البطاقة وتعرضه صفحة الضبط كمركز جديد. عند الإيقاف: لا مراقبة ولا اقتراحات.</tip_center_check>
 </language>

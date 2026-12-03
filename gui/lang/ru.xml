@@ -187,4 +187,8 @@
   <upd_rail>Обновить до {version}</upd_rail>
   <upd_toast>Посмотрите, что нового, и выберите, когда обновиться</upd_toast>
   <upd_whats_new>Что нового</upd_whats_new>
+
+  <!-- Status page: the advanced switch for the rest point hints -->
+  <set_center_check>Проверка центра</set_center_check>
+  <tip_center_check>Для опытных. Следит, где останавливается каждый стик, когда вы его отпускаете. Если это место уходит от сохранённого центра, карточка сообщит об этом, а страница настройки предложит его как новый центр. Выключено: ничего не отслеживается и не предлагается.</tip_center_check>
 </language>

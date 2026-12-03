@@ -187,4 +187,8 @@
   <upd_rail>Atjaunināt uz {version}</upd_rail>
   <upd_toast>Apskatiet jaunumus un izvēlieties, kad atjaunināt</upd_toast>
   <upd_whats_new>Jaunumi</upd_whats_new>
+
+  <!-- Status page: the advanced switch for the rest point hints -->
+  <set_center_check>Centra punkta pārbaude</set_center_check>
+  <tip_center_check>Papildu. Vēro, kur katra svira apstājas, kad to atlaižat. Ja šī vieta attālinās no saglabātā centra, kartīte to parāda un regulēšanas lapa to piedāvā kā jauno centru. Izslēgts: nekas netiek vērots vai ieteikts.</tip_center_check>
 </language>

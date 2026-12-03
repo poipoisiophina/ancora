@@ -187,4 +187,8 @@
   <upd_rail>Ažuriraj na {version}</upd_rail>
   <upd_toast>Pogledajte što je novo i odaberite kada ažurirati</upd_toast>
   <upd_whats_new>Što je novo</upd_whats_new>
+
+  <!-- Status page: the advanced switch for the rest point hints -->
+  <set_center_check>Provjera središta</set_center_check>
+  <tip_center_check>Napredno. Prati gdje se svaka palica zaustavi kad je pustite. Ako se to mjesto udalji od spremljenog središta, kartica to kaže, a stranica Podešavanje ga nudi kao novo središte. Isključeno: ništa se ne prati ni predlaže.</tip_center_check>
 </language>

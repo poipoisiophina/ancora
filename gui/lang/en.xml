@@ -214,4 +214,8 @@
   <upd_rail>Update to {version}</upd_rail>
   <upd_toast>See what's new and choose when to update</upd_toast>
   <upd_whats_new>What's new</upd_whats_new>
+
+  <!-- Status page: the advanced switch for the rest point hints -->
+  <set_center_check>Center point check</set_center_check>
+  <tip_center_check>Advanced. Watches where each stick comes to rest when you let go. When that spot moves away from the saved center, the card says so and the Tune page offers it as the new center. Off: nothing is watched or suggested.</tip_center_check>
 </language>

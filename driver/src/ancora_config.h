@@ -41,6 +41,8 @@ struct HandConfig {
 struct Config {
     bool enable = true;         // master switch; a file without the key reads as off
     HandConfig hand[2];         // 0 left, 1 right
+    bool center_check = false;  // center point check (ancora_rest.h): watch where each stick
+                                // settles and offer that as its new center; advanced, off
     std::string language = "auto";   // panel only, the driver ignores it
     bool update_check = true;        // panel only: look for a new release once a day
     std::string update_skip;         // panel only: a version the user chose to skip
@@ -154,6 +156,7 @@ inline Config parse(const std::string& text) {
     bool found;
     std::string lang = get(text, "language", &found);
     c.language = found && !lang.empty() ? lang : "auto";
+    c.center_check = get_int(text, "center_check", 0) != 0;
     c.update_check = get_int(text, "update_check", 1) != 0;
     c.update_skip = get(text, "update_skip");
     return c;
@@ -209,6 +212,9 @@ inline std::string format(const Config& c) {
         s += k + "_edge_full=" + num2(h.edge_full) + "\r\n";
         s += k + "_edge_learn=" + std::string(h.edge_typical ? "typical" : "best") + "\r\n";
     }
+    s += "; center point check (advanced, 1 = on): watch where each stick comes to rest when\r\n";
+    s += "; the thumb lets go, and offer that spot as its new center once it moved away\r\n";
+    s += "center_check=" + std::to_string(c.center_check ? 1 : 0) + "\r\n";
     s += "; panel language: auto follows Windows, or a code such as de, ar, ja, zh-Hant\r\n";
     s += "language=" + c.language + "\r\n";
     s += "; panel update check: once a day it asks GitHub for a newer release (1 = on),\r\n";

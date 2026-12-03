@@ -187,4 +187,8 @@
   <upd_rail>Aġġorna għal {version}</upd_rail>
   <upd_toast>Ara x’hemm ġdid u agħżel meta taġġorna</upd_toast>
   <upd_whats_new>X’hemm ġdid</upd_whats_new>
+
+  <!-- Status page: the advanced switch for the rest point hints -->
+  <set_center_check>Kontroll taċ-ċentru</set_center_check>
+  <tip_center_check>Avvanzat. Josserva fejn kull stick jieqaf meta titilqu. Jekk dak il-post jitbiegħed miċ-ċentru salvat, il-karta tgħidlek u l-paġna tal-Irfinar toffrih bħala ċ-ċentru l-ġdid. Mitfi: xejn ma jiġi osservat jew issuġġerit.</tip_center_check>
 </language>

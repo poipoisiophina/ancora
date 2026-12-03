@@ -187,4 +187,8 @@
   <upd_rail>{version} に更新</upd_rail>
   <upd_toast>新機能を確認して、更新するタイミングを選べます</upd_toast>
   <upd_whats_new>新機能</upd_whats_new>
+
+  <!-- Status page: the advanced switch for the rest point hints -->
+  <set_center_check>中心点チェック</set_center_check>
+  <tip_center_check>上級者向け。指を離したときに各スティックが止まる位置を見守ります。その位置が保存した中心から離れると、カードに表示され、調整ページが新しい中心として提案します。オフ: 何も監視・提案しません。</tip_center_check>
 </language>

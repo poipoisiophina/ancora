@@ -187,4 +187,8 @@
   <upd_rail>Atualizar para {version}</upd_rail>
   <upd_toast>Veja as novidades e escolha quando atualizar</upd_toast>
   <upd_whats_new>Novidades</upd_whats_new>
+
+  <!-- Status page: the advanced switch for the rest point hints -->
+  <set_center_check>Verificação do centro</set_center_check>
+  <tip_center_check>Avançado. Observa onde cada manípulo para quando o larga. Se esse ponto se afastar do centro guardado, o cartão avisa e a página Afinar propõe-no como novo centro. Desligado: nada é observado nem sugerido.</tip_center_check>
 </language>
