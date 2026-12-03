@@ -161,4 +161,30 @@
   <note_no_log>Locatie van SteamVR-logboek onbekend</note_no_log>
   <tray_open>ancora openen</tray_open>
   <tray_exit>Afsluiten</tray_exit>
+
+  <!-- update window; {version} is a version such as 0.2.7, {percent} a share such as 42% -->
+  <upd_title>ancora {version} is beschikbaar</upd_title>
+  <upd_have>Je hebt {version}</upd_have>
+  <upd_notes>Releaseopmerkingen</upd_notes>
+  <upd_all>Alle releases bekijken</upd_all>
+  <upd_help>Help</upd_help>
+  <upd_site>Website van ancora</upd_site>
+  <upd_trouble>Probleemoplossing</upd_trouble>
+  <upd_no_notes>Geen opmerkingen bij deze release.</upd_no_notes>
+  <upd_changes>Wijzigingen</upd_changes>
+  <upd_installed>geïnstalleerd</upd_installed>
+  <upd_skip>Deze versie overslaan</upd_skip>
+  <upd_now>Nu bijwerken</upd_now>
+  <upd_downloading>Downloaden {percent}</upd_downloading>
+  <upd_starting>Installatie starten</upd_starting>
+  <upd_failed>Downloaden mislukt, probeer opnieuw</upd_failed>
+  <upd_download_only>Alleen downloaden</upd_download_only>
+  <upd_open_page>Openen op GitHub</upd_open_page>
+  <upd_check>Naar updates zoeken</upd_check>
+  <upd_checking>Zoeken naar updates</upd_checking>
+  <upd_latest>ancora {version} is de nieuwste versie</upd_latest>
+  <upd_offline>GitHub niet bereikbaar</upd_offline>
+  <upd_rail>Bijwerken naar {version}</upd_rail>
+  <upd_toast>Bekijk wat er nieuw is en kies wanneer je bijwerkt</upd_toast>
+  <upd_whats_new>Wat is er nieuw</upd_whats_new>
 </language>

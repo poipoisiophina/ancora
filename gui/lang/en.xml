@@ -188,4 +188,30 @@
   <!-- tray icon menu -->
   <tray_open>Open ancora</tray_open>
   <tray_exit>Exit</tray_exit>
+
+  <!-- update window; {version} is a version such as 0.2.7, {percent} a share such as 42% -->
+  <upd_title>ancora {version} is available</upd_title>
+  <upd_have>You have {version}</upd_have>
+  <upd_notes>Release notes</upd_notes>
+  <upd_all>View all releases</upd_all>
+  <upd_help>Help</upd_help>
+  <upd_site>ancora website</upd_site>
+  <upd_trouble>Troubleshooting</upd_trouble>
+  <upd_no_notes>No notes for this release.</upd_no_notes>
+  <upd_changes>Changes</upd_changes>
+  <upd_installed>installed</upd_installed>
+  <upd_skip>Skip this version</upd_skip>
+  <upd_now>Update now</upd_now>
+  <upd_downloading>Downloading {percent}</upd_downloading>
+  <upd_starting>Starting setup</upd_starting>
+  <upd_failed>Download failed, try again</upd_failed>
+  <upd_download_only>Download only</upd_download_only>
+  <upd_open_page>Open on GitHub</upd_open_page>
+  <upd_check>Check for updates</upd_check>
+  <upd_checking>Checking for updates</upd_checking>
+  <upd_latest>ancora {version} is the newest version</upd_latest>
+  <upd_offline>Could not reach GitHub</upd_offline>
+  <upd_rail>Update to {version}</upd_rail>
+  <upd_toast>See what's new and choose when to update</upd_toast>
+  <upd_whats_new>What's new</upd_whats_new>
 </language>

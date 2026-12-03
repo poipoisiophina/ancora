@@ -161,4 +161,30 @@
   <note_no_log>Emplacement du journal SteamVR inconnu</note_no_log>
   <tray_open>Ouvrir ancora</tray_open>
   <tray_exit>Quitter</tray_exit>
+
+  <!-- update window; {version} is a version such as 0.2.7, {percent} a share such as 42% -->
+  <upd_title>ancora {version} est disponible</upd_title>
+  <upd_have>Vous avez la {version}</upd_have>
+  <upd_notes>Notes de version</upd_notes>
+  <upd_all>Voir toutes les versions</upd_all>
+  <upd_help>Aide</upd_help>
+  <upd_site>Site d’ancora</upd_site>
+  <upd_trouble>Dépannage</upd_trouble>
+  <upd_no_notes>Aucune note pour cette version.</upd_no_notes>
+  <upd_changes>Modifications</upd_changes>
+  <upd_installed>installée</upd_installed>
+  <upd_skip>Ignorer cette version</upd_skip>
+  <upd_now>Mettre à jour</upd_now>
+  <upd_downloading>Téléchargement {percent}</upd_downloading>
+  <upd_starting>Lancement de l’installation</upd_starting>
+  <upd_failed>Échec du téléchargement, réessayez</upd_failed>
+  <upd_download_only>Télécharger seulement</upd_download_only>
+  <upd_open_page>Ouvrir sur GitHub</upd_open_page>
+  <upd_check>Rechercher des mises à jour</upd_check>
+  <upd_checking>Recherche de mises à jour</upd_checking>
+  <upd_latest>ancora {version} est la version la plus récente</upd_latest>
+  <upd_offline>Impossible de joindre GitHub</upd_offline>
+  <upd_rail>Mettre à jour vers {version}</upd_rail>
+  <upd_toast>Découvrez les nouveautés et choisissez quand mettre à jour</upd_toast>
+  <upd_whats_new>Nouveautés</upd_whats_new>
 </language>

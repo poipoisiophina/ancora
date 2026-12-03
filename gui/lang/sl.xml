@@ -161,4 +161,30 @@
   <note_no_log>Mesto dnevnika SteamVR ni znano</note_no_log>
   <tray_open>Odpri ancora</tray_open>
   <tray_exit>Izhod</tray_exit>
+
+  <!-- update window; {version} is a version such as 0.2.7, {percent} a share such as 42% -->
+  <upd_title>Na voljo je ancora {version}</upd_title>
+  <upd_have>Imate {version}</upd_have>
+  <upd_notes>Opombe ob izdaji</upd_notes>
+  <upd_all>Vse izdaje</upd_all>
+  <upd_help>Pomoč</upd_help>
+  <upd_site>Spletna stran ancora</upd_site>
+  <upd_trouble>Odpravljanje težav</upd_trouble>
+  <upd_no_notes>Za to izdajo ni opomb.</upd_no_notes>
+  <upd_changes>Spremembe</upd_changes>
+  <upd_installed>nameščeno</upd_installed>
+  <upd_skip>Preskoči to različico</upd_skip>
+  <upd_now>Posodobi zdaj</upd_now>
+  <upd_downloading>Prenašanje {percent}</upd_downloading>
+  <upd_starting>Zagon namestitve</upd_starting>
+  <upd_failed>Prenos ni uspel, poskusite znova</upd_failed>
+  <upd_download_only>Samo prenos</upd_download_only>
+  <upd_open_page>Odpri na GitHubu</upd_open_page>
+  <upd_check>Preveri posodobitve</upd_check>
+  <upd_checking>Preverjanje posodobitev</upd_checking>
+  <upd_latest>ancora {version} je najnovejša različica</upd_latest>
+  <upd_offline>GitHub ni dosegljiv</upd_offline>
+  <upd_rail>Posodobi na {version}</upd_rail>
+  <upd_toast>Oglejte si novosti in izberite, kdaj posodobiti</upd_toast>
+  <upd_whats_new>Novosti</upd_whats_new>
 </language>

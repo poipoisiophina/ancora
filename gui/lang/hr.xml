@@ -161,4 +161,30 @@
   <note_no_log>Lokacija zapisnika SteamVR nepoznata</note_no_log>
   <tray_open>Otvori ancora</tray_open>
   <tray_exit>Izlaz</tray_exit>
+
+  <!-- update window; {version} is a version such as 0.2.7, {percent} a share such as 42% -->
+  <upd_title>Dostupna je ancora {version}</upd_title>
+  <upd_have>Imate {version}</upd_have>
+  <upd_notes>Bilješke o izdanju</upd_notes>
+  <upd_all>Sva izdanja</upd_all>
+  <upd_help>Pomoć</upd_help>
+  <upd_site>Web-stranica ancora</upd_site>
+  <upd_trouble>Rješavanje problema</upd_trouble>
+  <upd_no_notes>Za ovo izdanje nema bilješki.</upd_no_notes>
+  <upd_changes>Promjene</upd_changes>
+  <upd_installed>instalirano</upd_installed>
+  <upd_skip>Preskoči ovu verziju</upd_skip>
+  <upd_now>Ažuriraj sada</upd_now>
+  <upd_downloading>Preuzimanje {percent}</upd_downloading>
+  <upd_starting>Pokretanje instalacije</upd_starting>
+  <upd_failed>Preuzimanje nije uspjelo, pokušajte ponovno</upd_failed>
+  <upd_download_only>Samo preuzmi</upd_download_only>
+  <upd_open_page>Otvori na GitHubu</upd_open_page>
+  <upd_check>Provjeri ažuriranja</upd_check>
+  <upd_checking>Provjera ažuriranja</upd_checking>
+  <upd_latest>ancora {version} je najnovija verzija</upd_latest>
+  <upd_offline>GitHub nije dostupan</upd_offline>
+  <upd_rail>Ažuriraj na {version}</upd_rail>
+  <upd_toast>Pogledajte što je novo i odaberite kada ažurirati</upd_toast>
+  <upd_whats_new>Što je novo</upd_whats_new>
 </language>

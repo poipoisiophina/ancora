@@ -161,4 +161,30 @@
   <note_no_log>Suíomh loga SteamVR anaithnid</note_no_log>
   <tray_open>Oscail ancora</tray_open>
   <tray_exit>Scoir</tray_exit>
+
+  <!-- update window; {version} is a version such as 0.2.7, {percent} a share such as 42% -->
+  <upd_title>Tá ancora {version} ar fáil</upd_title>
+  <upd_have>Tá {version} agat</upd_have>
+  <upd_notes>Nótaí eisiúna</upd_notes>
+  <upd_all>Féach ar gach eisiúint</upd_all>
+  <upd_help>Cabhair</upd_help>
+  <upd_site>Suíomh gréasáin ancora</upd_site>
+  <upd_trouble>Fabhtcheartú</upd_trouble>
+  <upd_no_notes>Níl nótaí ar bith don eisiúint seo.</upd_no_notes>
+  <upd_changes>Athruithe</upd_changes>
+  <upd_installed>suiteáilte</upd_installed>
+  <upd_skip>Scipeáil an leagan seo</upd_skip>
+  <upd_now>Nuashonraigh anois</upd_now>
+  <upd_downloading>Á íoslódáil {percent}</upd_downloading>
+  <upd_starting>Suiteáil á tosú</upd_starting>
+  <upd_failed>Theip ar an íoslódáil, bain triail eile as</upd_failed>
+  <upd_download_only>Íoslódáil amháin</upd_download_only>
+  <upd_open_page>Oscail ar GitHub</upd_open_page>
+  <upd_check>Seiceáil le haghaidh nuashonruithe</upd_check>
+  <upd_checking>Nuashonruithe á seiceáil</upd_checking>
+  <upd_latest>Is é ancora {version} an leagan is nuaí</upd_latest>
+  <upd_offline>Níorbh fhéidir GitHub a bhaint amach</upd_offline>
+  <upd_rail>Nuashonraigh go {version}</upd_rail>
+  <upd_toast>Féach cad atá nua agus roghnaigh cathain a nuashonrófar</upd_toast>
+  <upd_whats_new>Cad atá nua</upd_whats_new>
 </language>

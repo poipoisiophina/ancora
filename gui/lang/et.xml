@@ -161,4 +161,30 @@
   <note_no_log>SteamVR logi asukoht teadmata</note_no_log>
   <tray_open>Ava ancora</tray_open>
   <tray_exit>Välju</tray_exit>
+
+  <!-- update window; {version} is a version such as 0.2.7, {percent} a share such as 42% -->
+  <upd_title>ancora {version} on saadaval</upd_title>
+  <upd_have>Sul on {version}</upd_have>
+  <upd_notes>Väljalaske märkmed</upd_notes>
+  <upd_all>Kõik väljalasked</upd_all>
+  <upd_help>Abi</upd_help>
+  <upd_site>ancora veebileht</upd_site>
+  <upd_trouble>Tõrkeotsing</upd_trouble>
+  <upd_no_notes>Selle väljalaske kohta märkmeid pole.</upd_no_notes>
+  <upd_changes>Muudatused</upd_changes>
+  <upd_installed>paigaldatud</upd_installed>
+  <upd_skip>Jäta see versioon vahele</upd_skip>
+  <upd_now>Uuenda kohe</upd_now>
+  <upd_downloading>Laadimine {percent}</upd_downloading>
+  <upd_starting>Paigaldaja käivitub</upd_starting>
+  <upd_failed>Allalaadimine ebaõnnestus, proovi uuesti</upd_failed>
+  <upd_download_only>Ainult laadi alla</upd_download_only>
+  <upd_open_page>Ava GitHubis</upd_open_page>
+  <upd_check>Otsi uuendusi</upd_check>
+  <upd_checking>Uuenduste otsimine</upd_checking>
+  <upd_latest>ancora {version} on uusim versioon</upd_latest>
+  <upd_offline>GitHubiga ei saanud ühendust</upd_offline>
+  <upd_rail>Uuenda versioonile {version}</upd_rail>
+  <upd_toast>Vaata, mis on uut, ja vali, millal uuendada</upd_toast>
+  <upd_whats_new>Mis on uut</upd_whats_new>
 </language>

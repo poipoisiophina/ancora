@@ -161,4 +161,30 @@
   <note_no_log>Posizione del log di SteamVR sconosciuta</note_no_log>
   <tray_open>Apri ancora</tray_open>
   <tray_exit>Esci</tray_exit>
+
+  <!-- update window; {version} is a version such as 0.2.7, {percent} a share such as 42% -->
+  <upd_title>ancora {version} è disponibile</upd_title>
+  <upd_have>Hai la {version}</upd_have>
+  <upd_notes>Note di rilascio</upd_notes>
+  <upd_all>Vedi tutte le versioni</upd_all>
+  <upd_help>Aiuto</upd_help>
+  <upd_site>Sito di ancora</upd_site>
+  <upd_trouble>Risoluzione dei problemi</upd_trouble>
+  <upd_no_notes>Nessuna nota per questa versione.</upd_no_notes>
+  <upd_changes>Modifiche</upd_changes>
+  <upd_installed>installata</upd_installed>
+  <upd_skip>Salta questa versione</upd_skip>
+  <upd_now>Aggiorna ora</upd_now>
+  <upd_downloading>Download {percent}</upd_downloading>
+  <upd_starting>Avvio dell’installazione</upd_starting>
+  <upd_failed>Download non riuscito, riprova</upd_failed>
+  <upd_download_only>Solo download</upd_download_only>
+  <upd_open_page>Apri su GitHub</upd_open_page>
+  <upd_check>Cerca aggiornamenti</upd_check>
+  <upd_checking>Ricerca aggiornamenti</upd_checking>
+  <upd_latest>ancora {version} è la versione più recente</upd_latest>
+  <upd_offline>Impossibile raggiungere GitHub</upd_offline>
+  <upd_rail>Aggiorna a {version}</upd_rail>
+  <upd_toast>Scopri le novità e scegli quando aggiornare</upd_toast>
+  <upd_whats_new>Novità</upd_whats_new>
 </language>

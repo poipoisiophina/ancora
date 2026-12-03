@@ -161,4 +161,30 @@
   <note_no_log>SteamVR žurnalo vieta nežinoma</note_no_log>
   <tray_open>Atverti ancora</tray_open>
   <tray_exit>Išeiti</tray_exit>
+
+  <!-- update window; {version} is a version such as 0.2.7, {percent} a share such as 42% -->
+  <upd_title>Yra ancora {version}</upd_title>
+  <upd_have>Jūsų versija: {version}</upd_have>
+  <upd_notes>Laidos pastabos</upd_notes>
+  <upd_all>Visos laidos</upd_all>
+  <upd_help>Pagalba</upd_help>
+  <upd_site>ancora svetainė</upd_site>
+  <upd_trouble>Trikčių šalinimas</upd_trouble>
+  <upd_no_notes>Šiai laidai pastabų nėra.</upd_no_notes>
+  <upd_changes>Pakeitimai</upd_changes>
+  <upd_installed>įdiegta</upd_installed>
+  <upd_skip>Praleisti šią versiją</upd_skip>
+  <upd_now>Atnaujinti dabar</upd_now>
+  <upd_downloading>Atsisiunčiama {percent}</upd_downloading>
+  <upd_starting>Paleidžiama diegimo programa</upd_starting>
+  <upd_failed>Atsisiųsti nepavyko, bandykite dar kartą</upd_failed>
+  <upd_download_only>Tik atsisiųsti</upd_download_only>
+  <upd_open_page>Atverti GitHub</upd_open_page>
+  <upd_check>Ieškoti naujinių</upd_check>
+  <upd_checking>Ieškoma naujinių</upd_checking>
+  <upd_latest>ancora {version} yra naujausia versija</upd_latest>
+  <upd_offline>Nepavyko pasiekti GitHub</upd_offline>
+  <upd_rail>Atnaujinti į {version}</upd_rail>
+  <upd_toast>Peržiūrėkite naujoves ir pasirinkite, kada atnaujinti</upd_toast>
+  <upd_whats_new>Kas naujo</upd_whats_new>
 </language>

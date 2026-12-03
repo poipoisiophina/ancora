@@ -161,4 +161,30 @@
   <note_no_log>محل گزارش SteamVR نامعلوم است</note_no_log>
   <tray_open>باز کردن ancora</tray_open>
   <tray_exit>خروج</tray_exit>
+
+  <!-- update window; {version} is a version such as 0.2.7, {percent} a share such as 42% -->
+  <upd_title>ancora {version} در دسترس است</upd_title>
+  <upd_have>نسخهٔ شما {version} است</upd_have>
+  <upd_notes>یادداشت‌های انتشار</upd_notes>
+  <upd_all>دیدن همهٔ نسخه‌ها</upd_all>
+  <upd_help>راهنما</upd_help>
+  <upd_site>وب‌سایت ancora</upd_site>
+  <upd_trouble>رفع مشکل</upd_trouble>
+  <upd_no_notes>این نسخه یادداشتی ندارد.</upd_no_notes>
+  <upd_changes>تغییرات</upd_changes>
+  <upd_installed>نصب‌شده</upd_installed>
+  <upd_skip>رد کردن این نسخه</upd_skip>
+  <upd_now>همین حالا به‌روزرسانی</upd_now>
+  <upd_downloading>در حال دانلود {percent}</upd_downloading>
+  <upd_starting>در حال اجرای نصب</upd_starting>
+  <upd_failed>دانلود ناموفق بود، دوباره تلاش کنید</upd_failed>
+  <upd_download_only>فقط دانلود</upd_download_only>
+  <upd_open_page>باز کردن در GitHub</upd_open_page>
+  <upd_check>بررسی به‌روزرسانی</upd_check>
+  <upd_checking>در حال بررسی به‌روزرسانی</upd_checking>
+  <upd_latest>ancora {version} جدیدترین نسخه است</upd_latest>
+  <upd_offline>دسترسی به GitHub ممکن نشد</upd_offline>
+  <upd_rail>به‌روزرسانی به {version}</upd_rail>
+  <upd_toast>ببینید چه چیزی تازه است و زمان به‌روزرسانی را انتخاب کنید</upd_toast>
+  <upd_whats_new>چه خبر است</upd_whats_new>
 </language>

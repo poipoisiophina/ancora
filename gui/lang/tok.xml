@@ -163,4 +163,30 @@
   <note_no_log>mi sona ala e ma pi lipu SteamVR</note_no_log>
   <tray_open>o open e ancora</tray_open>
   <tray_exit>o pini</tray_exit>
+
+  <!-- update window; {version} is a version such as 0.2.7, {percent} a share such as 42% -->
+  <upd_title>ancora {version} li lon</upd_title>
+  <upd_have>sina jo e {version}</upd_have>
+  <upd_notes>sitelen pi ante sin</upd_notes>
+  <upd_all>o lukin e ante ale</upd_all>
+  <upd_help>pona</upd_help>
+  <upd_site>lipu ancora</upd_site>
+  <upd_trouble>o alasa e pakala</upd_trouble>
+  <upd_no_notes>ante ni li jo ala e sitelen.</upd_no_notes>
+  <upd_changes>ante</upd_changes>
+  <upd_installed>li lon</upd_installed>
+  <upd_skip>o weka e ante ni</upd_skip>
+  <upd_now>o sin e ancora</upd_now>
+  <upd_downloading>mi kama jo {percent}</upd_downloading>
+  <upd_starting>ilo pana li open</upd_starting>
+  <upd_failed>kama jo li pakala. o pali sin</upd_failed>
+  <upd_download_only>o kama jo taso</upd_download_only>
+  <upd_open_page>o open lon GitHub</upd_open_page>
+  <upd_check>o alasa e ante sin</upd_check>
+  <upd_checking>mi alasa e ante sin</upd_checking>
+  <upd_latest>ancora {version} li sin nanpa wan</upd_latest>
+  <upd_offline>mi ken ala toki tawa GitHub</upd_offline>
+  <upd_rail>o kama {version}</upd_rail>
+  <upd_toast>o lukin e ijo sin. o toki e tenpo pi sin ni</upd_toast>
+  <upd_whats_new>ijo sin</upd_whats_new>
 </language>

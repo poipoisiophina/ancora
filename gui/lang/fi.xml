@@ -161,4 +161,30 @@
   <note_no_log>SteamVR-lokin sijainti tuntematon</note_no_log>
   <tray_open>Avaa ancora</tray_open>
   <tray_exit>Lopeta</tray_exit>
+
+  <!-- update window; {version} is a version such as 0.2.7, {percent} a share such as 42% -->
+  <upd_title>ancora {version} on saatavilla</upd_title>
+  <upd_have>Sinulla on {version}</upd_have>
+  <upd_notes>Julkaisutiedot</upd_notes>
+  <upd_all>Näytä kaikki julkaisut</upd_all>
+  <upd_help>Ohje</upd_help>
+  <upd_site>ancoran verkkosivu</upd_site>
+  <upd_trouble>Vianmääritys</upd_trouble>
+  <upd_no_notes>Tälle julkaisulle ei ole tietoja.</upd_no_notes>
+  <upd_changes>Muutokset</upd_changes>
+  <upd_installed>asennettu</upd_installed>
+  <upd_skip>Ohita tämä versio</upd_skip>
+  <upd_now>Päivitä nyt</upd_now>
+  <upd_downloading>Ladataan {percent}</upd_downloading>
+  <upd_starting>Asennus käynnistyy</upd_starting>
+  <upd_failed>Lataus epäonnistui, yritä uudelleen</upd_failed>
+  <upd_download_only>Vain lataus</upd_download_only>
+  <upd_open_page>Avaa GitHubissa</upd_open_page>
+  <upd_check>Tarkista päivitykset</upd_check>
+  <upd_checking>Tarkistetaan päivityksiä</upd_checking>
+  <upd_latest>ancora {version} on uusin versio</upd_latest>
+  <upd_offline>GitHubiin ei saatu yhteyttä</upd_offline>
+  <upd_rail>Päivitä versioon {version}</upd_rail>
+  <upd_toast>Katso, mitä uutta on, ja valitse, milloin päivität</upd_toast>
+  <upd_whats_new>Mitä uutta</upd_whats_new>
 </language>

@@ -161,4 +161,30 @@
   <note_no_log>Расположение журнала SteamVR неизвестно</note_no_log>
   <tray_open>Открыть ancora</tray_open>
   <tray_exit>Выход</tray_exit>
+
+  <!-- update window; {version} is a version such as 0.2.7, {percent} a share such as 42% -->
+  <upd_title>Доступна ancora {version}</upd_title>
+  <upd_have>У вас {version}</upd_have>
+  <upd_notes>Заметки о выпуске</upd_notes>
+  <upd_all>Все выпуски</upd_all>
+  <upd_help>Справка</upd_help>
+  <upd_site>Сайт ancora</upd_site>
+  <upd_trouble>Устранение неполадок</upd_trouble>
+  <upd_no_notes>Для этого выпуска нет заметок.</upd_no_notes>
+  <upd_changes>Изменения</upd_changes>
+  <upd_installed>установлена</upd_installed>
+  <upd_skip>Пропустить эту версию</upd_skip>
+  <upd_now>Обновить сейчас</upd_now>
+  <upd_downloading>Загрузка {percent}</upd_downloading>
+  <upd_starting>Запуск установщика</upd_starting>
+  <upd_failed>Не удалось загрузить, попробуйте ещё раз</upd_failed>
+  <upd_download_only>Только загрузить</upd_download_only>
+  <upd_open_page>Открыть на GitHub</upd_open_page>
+  <upd_check>Проверить обновления</upd_check>
+  <upd_checking>Проверка обновлений</upd_checking>
+  <upd_latest>ancora {version} — самая новая версия</upd_latest>
+  <upd_offline>Нет связи с GitHub</upd_offline>
+  <upd_rail>Обновить до {version}</upd_rail>
+  <upd_toast>Посмотрите, что нового, и выберите, когда обновиться</upd_toast>
+  <upd_whats_new>Что нового</upd_whats_new>
 </language>

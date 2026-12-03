@@ -161,4 +161,30 @@
   <note_no_log>SteamVR-loggens plats okänd</note_no_log>
   <tray_open>Öppna ancora</tray_open>
   <tray_exit>Avsluta</tray_exit>
+
+  <!-- update window; {version} is a version such as 0.2.7, {percent} a share such as 42% -->
+  <upd_title>ancora {version} finns</upd_title>
+  <upd_have>Du har {version}</upd_have>
+  <upd_notes>Versionsinformation</upd_notes>
+  <upd_all>Visa alla versioner</upd_all>
+  <upd_help>Hjälp</upd_help>
+  <upd_site>ancoras webbplats</upd_site>
+  <upd_trouble>Felsökning</upd_trouble>
+  <upd_no_notes>Ingen information om den här versionen.</upd_no_notes>
+  <upd_changes>Ändringar</upd_changes>
+  <upd_installed>installerad</upd_installed>
+  <upd_skip>Hoppa över den här versionen</upd_skip>
+  <upd_now>Uppdatera nu</upd_now>
+  <upd_downloading>Laddar ner {percent}</upd_downloading>
+  <upd_starting>Startar installationen</upd_starting>
+  <upd_failed>Nedladdningen misslyckades, försök igen</upd_failed>
+  <upd_download_only>Bara ladda ner</upd_download_only>
+  <upd_open_page>Öppna på GitHub</upd_open_page>
+  <upd_check>Sök efter uppdateringar</upd_check>
+  <upd_checking>Söker efter uppdateringar</upd_checking>
+  <upd_latest>ancora {version} är den senaste versionen</upd_latest>
+  <upd_offline>Kunde inte nå GitHub</upd_offline>
+  <upd_rail>Uppdatera till {version}</upd_rail>
+  <upd_toast>Se vad som är nytt och välj när du vill uppdatera</upd_toast>
+  <upd_whats_new>Nyheter</upd_whats_new>
 </language>

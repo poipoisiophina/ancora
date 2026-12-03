@@ -161,4 +161,30 @@
   <note_no_log>SteamVR 日志位置未知</note_no_log>
   <tray_open>打开 ancora</tray_open>
   <tray_exit>退出</tray_exit>
+
+  <!-- update window; {version} is a version such as 0.2.7, {percent} a share such as 42% -->
+  <upd_title>ancora {version} 已可用</upd_title>
+  <upd_have>当前版本 {version}</upd_have>
+  <upd_notes>发行说明</upd_notes>
+  <upd_all>查看所有版本</upd_all>
+  <upd_help>帮助</upd_help>
+  <upd_site>ancora 网站</upd_site>
+  <upd_trouble>故障排除</upd_trouble>
+  <upd_no_notes>此版本没有说明。</upd_no_notes>
+  <upd_changes>更改</upd_changes>
+  <upd_installed>已安装</upd_installed>
+  <upd_skip>跳过此版本</upd_skip>
+  <upd_now>立即更新</upd_now>
+  <upd_downloading>正在下载 {percent}</upd_downloading>
+  <upd_starting>正在启动安装程序</upd_starting>
+  <upd_failed>下载失败，请重试</upd_failed>
+  <upd_download_only>仅下载</upd_download_only>
+  <upd_open_page>在 GitHub 上打开</upd_open_page>
+  <upd_check>检查更新</upd_check>
+  <upd_checking>正在检查更新</upd_checking>
+  <upd_latest>ancora {version} 已是最新版本</upd_latest>
+  <upd_offline>无法连接 GitHub</upd_offline>
+  <upd_rail>更新到 {version}</upd_rail>
+  <upd_toast>查看新功能并选择何时更新</upd_toast>
+  <upd_whats_new>新功能</upd_whats_new>
 </language>

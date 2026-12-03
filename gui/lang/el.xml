@@ -161,4 +161,30 @@
   <note_no_log>Άγνωστη θέση αρχείου SteamVR</note_no_log>
   <tray_open>Άνοιγμα ancora</tray_open>
   <tray_exit>Έξοδος</tray_exit>
+
+  <!-- update window; {version} is a version such as 0.2.7, {percent} a share such as 42% -->
+  <upd_title>Το ancora {version} είναι διαθέσιμο</upd_title>
+  <upd_have>Έχετε την {version}</upd_have>
+  <upd_notes>Σημειώσεις έκδοσης</upd_notes>
+  <upd_all>Όλες οι εκδόσεις</upd_all>
+  <upd_help>Βοήθεια</upd_help>
+  <upd_site>Ιστότοπος ancora</upd_site>
+  <upd_trouble>Αντιμετώπιση προβλημάτων</upd_trouble>
+  <upd_no_notes>Δεν υπάρχουν σημειώσεις για αυτή την έκδοση.</upd_no_notes>
+  <upd_changes>Αλλαγές</upd_changes>
+  <upd_installed>εγκατεστημένη</upd_installed>
+  <upd_skip>Παράλειψη αυτής της έκδοσης</upd_skip>
+  <upd_now>Ενημέρωση τώρα</upd_now>
+  <upd_downloading>Λήψη {percent}</upd_downloading>
+  <upd_starting>Εκκίνηση εγκατάστασης</upd_starting>
+  <upd_failed>Η λήψη απέτυχε, δοκιμάστε ξανά</upd_failed>
+  <upd_download_only>Μόνο λήψη</upd_download_only>
+  <upd_open_page>Άνοιγμα στο GitHub</upd_open_page>
+  <upd_check>Έλεγχος για ενημερώσεις</upd_check>
+  <upd_checking>Έλεγχος για ενημερώσεις…</upd_checking>
+  <upd_latest>Το ancora {version} είναι η νεότερη έκδοση</upd_latest>
+  <upd_offline>Δεν ήταν δυνατή η σύνδεση με το GitHub</upd_offline>
+  <upd_rail>Ενημέρωση σε {version}</upd_rail>
+  <upd_toast>Δείτε τι νέο υπάρχει και επιλέξτε πότε θα ενημερώσετε</upd_toast>
+  <upd_whats_new>Τι νέο υπάρχει</upd_whats_new>
 </language>

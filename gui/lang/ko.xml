@@ -161,4 +161,30 @@
   <note_no_log>SteamVR 로그 위치를 알 수 없음</note_no_log>
   <tray_open>ancora 열기</tray_open>
   <tray_exit>종료</tray_exit>
+
+  <!-- update window; {version} is a version such as 0.2.7, {percent} a share such as 42% -->
+  <upd_title>ancora {version} 사용 가능</upd_title>
+  <upd_have>현재 버전: {version}</upd_have>
+  <upd_notes>릴리스 노트</upd_notes>
+  <upd_all>모든 릴리스 보기</upd_all>
+  <upd_help>도움말</upd_help>
+  <upd_site>ancora 웹사이트</upd_site>
+  <upd_trouble>문제 해결</upd_trouble>
+  <upd_no_notes>이 릴리스에는 노트가 없습니다.</upd_no_notes>
+  <upd_changes>변경 사항</upd_changes>
+  <upd_installed>설치됨</upd_installed>
+  <upd_skip>이 버전 건너뛰기</upd_skip>
+  <upd_now>지금 업데이트</upd_now>
+  <upd_downloading>다운로드 중 {percent}</upd_downloading>
+  <upd_starting>설치 프로그램 시작 중</upd_starting>
+  <upd_failed>다운로드 실패, 다시 시도하세요</upd_failed>
+  <upd_download_only>다운로드만</upd_download_only>
+  <upd_open_page>GitHub에서 열기</upd_open_page>
+  <upd_check>업데이트 확인</upd_check>
+  <upd_checking>업데이트 확인 중</upd_checking>
+  <upd_latest>ancora {version}이(가) 최신 버전입니다</upd_latest>
+  <upd_offline>GitHub에 연결할 수 없음</upd_offline>
+  <upd_rail>{version}(으)로 업데이트</upd_rail>
+  <upd_toast>새로운 기능을 확인하고 업데이트할 시기를 고르세요</upd_toast>
+  <upd_whats_new>새로운 기능</upd_whats_new>
 </language>

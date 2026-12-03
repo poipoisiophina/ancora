@@ -161,4 +161,30 @@
   <note_no_log>A SteamVR napló helye ismeretlen</note_no_log>
   <tray_open>ancora megnyitása</tray_open>
   <tray_exit>Kilépés</tray_exit>
+
+  <!-- update window; {version} is a version such as 0.2.7, {percent} a share such as 42% -->
+  <upd_title>Elérhető az ancora {version}</upd_title>
+  <upd_have>A tiéd: {version}</upd_have>
+  <upd_notes>Kiadási megjegyzések</upd_notes>
+  <upd_all>Összes kiadás</upd_all>
+  <upd_help>Súgó</upd_help>
+  <upd_site>Az ancora weboldala</upd_site>
+  <upd_trouble>Hibaelhárítás</upd_trouble>
+  <upd_no_notes>Ehhez a kiadáshoz nincs megjegyzés.</upd_no_notes>
+  <upd_changes>Változások</upd_changes>
+  <upd_installed>telepítve</upd_installed>
+  <upd_skip>Verzió kihagyása</upd_skip>
+  <upd_now>Frissítés most</upd_now>
+  <upd_downloading>Letöltés {percent}</upd_downloading>
+  <upd_starting>Telepítő indítása</upd_starting>
+  <upd_failed>A letöltés nem sikerült, próbáld újra</upd_failed>
+  <upd_download_only>Csak letöltés</upd_download_only>
+  <upd_open_page>Megnyitás a GitHubon</upd_open_page>
+  <upd_check>Frissítések keresése</upd_check>
+  <upd_checking>Frissítések keresése folyamatban</upd_checking>
+  <upd_latest>Az ancora {version} a legújabb verzió</upd_latest>
+  <upd_offline>A GitHub nem érhető el</upd_offline>
+  <upd_rail>Frissítés erre: {version}</upd_rail>
+  <upd_toast>Nézd meg az újdonságokat, és válaszd ki, mikor frissítesz</upd_toast>
+  <upd_whats_new>Újdonságok</upd_whats_new>
 </language>

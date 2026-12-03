@@ -161,4 +161,30 @@
   <note_no_log>Umiestnenie protokolu SteamVR neznáme</note_no_log>
   <tray_open>Otvoriť ancora</tray_open>
   <tray_exit>Ukončiť</tray_exit>
+
+  <!-- update window; {version} is a version such as 0.2.7, {percent} a share such as 42% -->
+  <upd_title>Je dostupná ancora {version}</upd_title>
+  <upd_have>Máte {version}</upd_have>
+  <upd_notes>Poznámky k verzii</upd_notes>
+  <upd_all>Zobraziť všetky verzie</upd_all>
+  <upd_help>Pomocník</upd_help>
+  <upd_site>Web ancora</upd_site>
+  <upd_trouble>Riešenie problémov</upd_trouble>
+  <upd_no_notes>K tejto verzii nie sú poznámky.</upd_no_notes>
+  <upd_changes>Zmeny</upd_changes>
+  <upd_installed>nainštalovaná</upd_installed>
+  <upd_skip>Preskočiť túto verziu</upd_skip>
+  <upd_now>Aktualizovať</upd_now>
+  <upd_downloading>Sťahovanie {percent}</upd_downloading>
+  <upd_starting>Spúšťa sa inštalácia</upd_starting>
+  <upd_failed>Stiahnutie zlyhalo, skúste to znova</upd_failed>
+  <upd_download_only>Iba stiahnuť</upd_download_only>
+  <upd_open_page>Otvoriť na GitHube</upd_open_page>
+  <upd_check>Skontrolovať aktualizácie</upd_check>
+  <upd_checking>Hľadajú sa aktualizácie</upd_checking>
+  <upd_latest>ancora {version} je najnovšia verzia</upd_latest>
+  <upd_offline>GitHub nie je dostupný</upd_offline>
+  <upd_rail>Aktualizovať na {version}</upd_rail>
+  <upd_toast>Pozrite si novinky a vyberte, kedy aktualizovať</upd_toast>
+  <upd_whats_new>Čo je nové</upd_whats_new>
 </language>

@@ -161,4 +161,30 @@
   <note_no_log>موقع سجل SteamVR غير معروف</note_no_log>
   <tray_open>فتح ancora</tray_open>
   <tray_exit>خروج</tray_exit>
+
+  <!-- update window; {version} is a version such as 0.2.7, {percent} a share such as 42% -->
+  <upd_title>الإصدار {version} من ancora متاح</upd_title>
+  <upd_have>لديك {version}</upd_have>
+  <upd_notes>ملاحظات الإصدار</upd_notes>
+  <upd_all>عرض كل الإصدارات</upd_all>
+  <upd_help>مساعدة</upd_help>
+  <upd_site>موقع ancora</upd_site>
+  <upd_trouble>حل المشكلات</upd_trouble>
+  <upd_no_notes>لا توجد ملاحظات لهذا الإصدار.</upd_no_notes>
+  <upd_changes>التغييرات</upd_changes>
+  <upd_installed>مثبّت</upd_installed>
+  <upd_skip>تخطي هذا الإصدار</upd_skip>
+  <upd_now>تحديث الآن</upd_now>
+  <upd_downloading>جارٍ التنزيل {percent}</upd_downloading>
+  <upd_starting>جارٍ تشغيل المثبّت</upd_starting>
+  <upd_failed>فشل التنزيل، حاول مرة أخرى</upd_failed>
+  <upd_download_only>تنزيل فقط</upd_download_only>
+  <upd_open_page>فتح على GitHub</upd_open_page>
+  <upd_check>البحث عن تحديثات</upd_check>
+  <upd_checking>جارٍ البحث عن تحديثات</upd_checking>
+  <upd_latest>ancora {version} هو أحدث إصدار</upd_latest>
+  <upd_offline>تعذّر الوصول إلى GitHub</upd_offline>
+  <upd_rail>التحديث إلى {version}</upd_rail>
+  <upd_toast>اطّلع على الجديد واختر وقت التحديث</upd_toast>
+  <upd_whats_new>ما الجديد</upd_whats_new>
 </language>

@@ -42,6 +42,8 @@ struct Config {
     bool enable = true;         // master switch; a file without the key reads as off
     HandConfig hand[2];         // 0 left, 1 right
     std::string language = "auto";   // panel only, the driver ignores it
+    bool update_check = true;        // panel only: look for a new release once a day
+    std::string update_skip;         // panel only: a version the user chose to skip
 };
 
 inline char lower(char c) { return c >= 'A' && c <= 'Z' ? (char)(c - 'A' + 'a') : c; }
@@ -152,6 +154,8 @@ inline Config parse(const std::string& text) {
     bool found;
     std::string lang = get(text, "language", &found);
     c.language = found && !lang.empty() ? lang : "auto";
+    c.update_check = get_int(text, "update_check", 1) != 0;
+    c.update_skip = get(text, "update_skip");
     return c;
 }
 
@@ -207,6 +211,10 @@ inline std::string format(const Config& c) {
     }
     s += "; panel language: auto follows Windows, or a code such as de, ar, ja, zh-Hant\r\n";
     s += "language=" + c.language + "\r\n";
+    s += "; panel update check: once a day it asks GitHub for a newer release (1 = on),\r\n";
+    s += "; and a version it no longer offers (the update window's Skip this version)\r\n";
+    s += "update_check=" + std::to_string(c.update_check ? 1 : 0) + "\r\n";
+    s += "update_skip=" + c.update_skip + "\r\n";
     return s;
 }
 

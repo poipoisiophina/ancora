@@ -11,16 +11,21 @@
 // mirrors the whole page: shapes through one transform, text by placing it at
 // the mirrored spot and laying it out right to left. The stick plots never
 // mirror, since their axes are physical directions.
+// Once a day the panel asks GitHub for a newer release (ancora_update.h); the
+// update window shows its notes and runs the downloaded setup.
 //
 // Usage:
 //   ancora.exe                    open the panel
 //   ancora.exe --tray             start hidden in the tray
 //   ancora.exe --steamvr          started by SteamVR: tray, exit when SteamVR exits
-//   ancora.exe --screenshot f.png [--fake] [--page status|tune|tune-idle|edge|diag] [--lang code] [--kbd KLID]
+//   ancora.exe --screenshot f.png [--fake] [--page status|tune|tune-idle|edge|diag|update|update-rail|update-toast]
+//                                 [--lang code] [--kbd KLID]
 //                                 [--tip n] (n: settings row of the right card whose tooltip shows)
 //                                 render one frame, exit (--kbd: key hints for another
 //                                 keyboard layout, such as 00000407 German)
 //                                 and list any text that does not fit its space
+//   ancora.exe --demo-update      the panel with a made up newer release, to try the update
+//                                 notice and window; the download is simulated
 //   ancora.exe --icon-png f.png   write the 16/32/48/256 px icons side by side, exit
 //   ancora.exe --icon-ico f.ico   write the app icon file that the build embeds, exit
 //   ancora.exe --selftest         check ini read/write and the tune math, exit code 0 = pass
@@ -63,6 +68,8 @@
 #include "../../driver/src/ancora_rest.h"
 #include "ancora_lang.h"
 #include "ancora_steamvr.h"
+#include "ancora_update.h"
+#include <shlobj.h>
 // written by build_driver.bat from AppVersion in packaging\ancora.iss
 #if __has_include("ancora_version.h")
 #include "ancora_version.h"
@@ -79,6 +86,7 @@
 #pragma comment(lib, "gdi32")
 #pragma comment(lib, "ole32")
 #pragma comment(lib, "winmm")
+#pragma comment(lib, "uuid")
 
 namespace {
 
@@ -97,7 +105,9 @@ const int kTrail = 120;                     // raw trail points per stick
 const uint64_t kTrailMs = 2000;
 const UINT WM_TRAY = WM_APP + 1;
 const UINT WM_SHOW_PANEL = WM_APP + 2;   // from a second launch: show the running panel
-const UINT kTimerFrame = 1, kTimerSlow = 2;
+const UINT WM_UPD_CHECKED = WM_APP + 3;  // update check thread done, lParam: CheckResult*
+const UINT WM_UPD_DOWNLOADED = WM_APP + 4;   // setup download thread done, lParam: DownloadResult*
+const UINT kTimerFrame = 1, kTimerSlow = 2, kTimerUpdate = 4;
 const UINT kFrameMs = 33;                   // at most 30 redraws a second
 
 // ---- config (ancora.ini) ---------------------------------------------------------
@@ -610,7 +620,8 @@ struct App {
     ID2D1StrokeStyle* dash = nullptr;
     IDWriteTextFormat *f_title = nullptr, *f_logo = nullptr, *f_h2 = nullptr, *f_big = nullptr, *f_body = nullptr,
                       *f_small = nullptr, *f_label = nullptr, *f_mono = nullptr, *f_mono_big = nullptr, *f_nav = nullptr,
-                      *f_path = nullptr;   // file paths: a Latin font, see make_formats
+                      *f_path = nullptr,   // file paths: a Latin font, see make_formats
+                      *f_note = nullptr, *f_note_cap = nullptr;   // release notes: English, left to right
     float dpi = 96;
 
     Page page = PAGE_STATUS;
@@ -696,7 +707,9 @@ void trace(const char* f, ...) {
 // ---- focusable regions -------------------------------------------------------------------
 enum Id { ID_NONE, ID_NAV_STATUS, ID_NAV_TUNE, ID_NAV_DIAG, ID_MASTER, ID_CORRECT, ID_GATE, ID_AVERAGE, ID_SLIDER, ID_CURVE,
           ID_TUNE_HAND, ID_TUNE_START, ID_TUNE_APPLY, ID_TUNE_RESET, ID_TUNE_EDGE, ID_TUNE_EDGE_APPLY,
-          ID_TUNE_EDGE_CLEAR, ID_EDGE_ON, ID_TUNE_EDGE_FINISH, ID_TUNE_CENTER_CLEAR, ID_TUNE_REST_APPLY, ID_REST_TUNE, ID_COPY, ID_OPEN_CFG, ID_OPEN_LOG, ID_LANG };
+          ID_TUNE_EDGE_CLEAR, ID_EDGE_ON, ID_TUNE_EDGE_FINISH, ID_TUNE_CENTER_CLEAR, ID_TUNE_REST_APPLY, ID_REST_TUNE, ID_COPY, ID_OPEN_CFG, ID_OPEN_LOG, ID_LANG,
+          ID_RAIL_UPDATE, ID_CHECK_UPDATE, ID_UPD_CLOSE, ID_UPD_GROUP, ID_UPD_VER, ID_UPD_ALL, ID_UPD_SITE, ID_UPD_HELP,
+          ID_UPD_WIDE, ID_UPD_CARD, ID_UPD_SKIP, ID_UPD_NOW, ID_UPD_MORE, ID_TOAST_OPEN, ID_TOAST_CLOSE };
 struct Region { D2D1_RECT_F r; Id id; int hand; };
 std::vector<Region> g_regions;     // rebuilt every frame, in focus order
 Id g_focus = ID_NAV_STATUS;
@@ -721,6 +734,300 @@ int g_tip_forced = -1;               // --screenshot --tip n: show row n's tip o
 void tip(D2D1_RECT_F r, Str s, Id id, int hand) { g_tips.push_back({r, s, id, hand}); }
 int tip_key(const Tip& t) { return (int)t.id * 2 + t.hand; }
 void region(D2D1_RECT_F r, Id id, int hand = 0) { g_regions.push_back({r, id, hand}); }
+
+// ---- update check ------------------------------------------------------------------------
+// ancora_update.h does the network work on a worker thread, which posts its result
+// to the panel window (WM_UPD_CHECKED, WM_UPD_DOWNLOADED). Automatic checks run once
+// a day while update_check=1; Diagnostics has a button for a check by hand. A newer
+// release shows in the rail and, while the panel is in the tray, as a tray
+// notification; the update window lists the releases with their notes.
+struct UpdateState {
+    std::vector<upd::Release> rel;      // newest first
+    upd::Version installed;             // this build; not ok for a dev build
+    bool checking = false, manual = false;
+    uint64_t last_check = 0;            // GetTickCount64 of the last finished check, 0 = none yet
+    std::wstring balloon_for;           // version the tray notification was shown for
+    // window
+    bool open = false, wide = false;
+    std::vector<char> expanded;         // per release: its notes are shown
+    std::vector<std::wstring> groups_open;   // "0.2": its versions are listed
+    float scroll = 0, tree_scroll = 0, notes_max = 0, tree_max = 0;
+    int scroll_to = -1;                 // release card to bring to the top on the next draw
+    int current = 0;                    // release card at the top of the notes
+    D2D1_RECT_F notes_view{}, tree_view{}, more_button{};
+    // setup download
+    bool downloading = false, failed = false, starting = false;
+    // the in-panel notice (a toast above the footer) and the --demo-update run
+    std::wstring toast_closed;          // version whose notice was closed in this run
+    uint64_t toast_since = 0;           // when the notice first showed, for its slide in
+    bool demo = false;                  // fixed release list, simulated download, no ini writes
+    bool demo_only = false;             // the simulated download is a Download only
+    std::atomic<uint64_t> got{0}, total{0};
+    std::atomic<bool> cancel{false};
+};
+UpdateState g_upd;
+
+struct CheckResult { bool ok = false; std::vector<upd::Release> rel; std::wstring error; };
+struct DownloadResult { bool ok = false, only = false; std::wstring path, error; };
+
+void show_panel();
+void ensure_file();
+void redraw();
+void path_lines(ID2D1RenderTarget* t, const D2D1_POINT_2F* p, int n, bool closed, uint32_t c, float w, bool fill = false);
+
+// a release list as the GitHub API sends it, for --screenshot --fake and the self test
+const char* const kFakeReleases = R"json([
+ {"tag_name":"v0.2.7","name":"ancora 0.2.7","draft":false,"prerelease":true,"published_at":"2026-12-02T10:00:00Z",
+  "html_url":"https://github.com/poipoisiophina/ancora/releases/tag/v0.2.7",
+  "body":"### New features\n- An update window: the panel looks for a new release once a day and shows its notes\n- Skip a version you do not want, or download the setup only\n\n### Improvements\n* The thumb gate fallback ends off the rim and on a frozen stick\n* Tune buttons wrap when a language needs more room\n\n### Fixes\n- The tray icon comes back after Explorer restarts by @someone in https://github.com/poipoisiophina/ancora/pull/7\n\n**Full Changelog**: https://github.com/poipoisiophina/ancora/compare/v0.2.6...v0.2.7",
+  "assets":[{"name":"ancora-setup-0.2.7.exe","size":3712345,"digest":"sha256:200026d6ec76e37c535fef29e62ed1b16d848ca5c357f966522e9660be4ad7d1",
+             "browser_download_url":"https://github.com/poipoisiophina/ancora/releases/download/v0.2.7/ancora-setup-0.2.7.exe"},
+            {"name":"panel-screenshots.zip","size":583747,"browser_download_url":"https://github.com/poipoisiophina/ancora/releases/download/v0.2.7/panel-screenshots.zip"}]},
+ {"tag_name":"v0.3.0-draft","draft":true,"prerelease":false,"published_at":null,"body":"","assets":[]},
+ {"tag_name":"v0.2.6","draft":false,"prerelease":true,"published_at":"2026-11-29T13:16:02Z","html_url":"https://github.com/poipoisiophina/ancora/releases/tag/v0.2.6",
+  "body":"**Full Changelog**: https://github.com/poipoisiophina/ancora/compare/v0.2.5...v0.2.6",
+  "assets":[{"name":"ancora-setup-0.2.6.exe","size":3633843,"browser_download_url":"https://example.com/ancora-setup-0.2.6.exe"}]},
+ {"tag_name":"v0.2.3","draft":false,"prerelease":true,"published_at":"2026-11-19T15:47:57Z","html_url":"https://github.com/poipoisiophina/ancora/releases/tag/v0.2.3",
+  "body":"## What's Changed\n* ancora: bump the actions group with 4 updates by @dependabot[bot] in https://github.com/poipoisiophina/ancora/pull/1\n\n## New Contributors\n* @dependabot[bot] made their first contribution in https://github.com/poipoisiophina/ancora/pull/1\n\n**Full Changelog**: https://github.com/poipoisiophina/ancora/compare/v0.2.2...v0.2.3","assets":[]},
+ {"tag_name":"v0.1.9","draft":false,"prerelease":true,"published_at":"2026-11-02T09:12:00Z","body":"Centering, a direction-shaped deadzone and the response curve.","assets":[]},
+ {"tag_name":"nightly","draft":false,"prerelease":true,"published_at":"2026-11-01T00:00:00Z","body":"","assets":[]}
+])json";
+
+std::wstring ver_text(const upd::Version& v) { return widen(upd::version_text(v)); }
+std::wstring user_agent() { return std::wstring(L"ancora-panel/") + ANCORA_VERSION; }
+const upd::Release* upd_newest() { return g_upd.rel.empty() ? nullptr : &g_upd.rel[0]; }
+
+bool upd_newer() {
+    const upd::Release* r = upd_newest();
+    return r && (!g_upd.installed.ok || upd::compare(r->version, g_upd.installed) > 0);
+}
+
+bool upd_skipped() {
+    const upd::Release* r = upd_newest();
+    return r && widen(g.cfg.update_skip) == ver_text(r->version);
+}
+
+// what the rail and the tray offer: a release newer than this build, not skipped
+bool upd_available() { return g_upd.installed.ok && upd_newer() && !upd_skipped(); }
+
+std::wstring group_key(const upd::Release& r) {
+    return std::to_wstring(r.version.v[0]) + L"." + std::to_wstring(r.version.v[1]);
+}
+
+bool group_is_open(const std::wstring& k) {
+    return std::find(g_upd.groups_open.begin(), g_upd.groups_open.end(), k) != g_upd.groups_open.end();
+}
+
+std::wstring size_text(uint64_t bytes) {
+    wchar_t buf[32];
+    if (bytes >= 1024 * 1024) swprintf(buf, 32, L"%.1f MB", bytes / 1048576.0);
+    else swprintf(buf, 32, L"%llu KB", (unsigned long long)((bytes + 1023) / 1024));
+    return buf;
+}
+
+void upd_open() {
+    if (g_upd.rel.empty()) return;
+    size_t n = g_upd.rel.size();
+    g_upd.open = true;
+    g_upd.expanded.assign(n, 0);
+    // the notes of every release since this build, at most three, else the newest
+    for (size_t i = 0; i < n && i < 3; ++i)
+        if (!g_upd.installed.ok || upd::compare(g_upd.rel[i].version, g_upd.installed) > 0) g_upd.expanded[i] = 1;
+    g_upd.expanded[0] = 1;
+    g_upd.groups_open = {group_key(g_upd.rel[0])};
+    g_upd.scroll = g_upd.tree_scroll = 0;
+    g_upd.current = 0;
+    g_upd.failed = g_upd.starting = false;
+    g_focus = ID_UPD_NOW;
+    g_focus_hand = 0;
+}
+
+void upd_close() {
+    g_upd.open = false;
+    if (g_upd.downloading) g_upd.cancel = true;
+    g_focus = g.page == PAGE_DIAG ? ID_CHECK_UPDATE : ID_NAV_STATUS;
+    g_focus_hand = 0;
+}
+
+void upd_open();
+
+void upd_check(bool manual) {
+    if (g_upd.demo) { if (manual) upd_open(); return; }
+    if (manual) g_upd.manual = true;
+    if (g_upd.checking) return;
+    g_upd.checking = true;
+    HWND h = g.hwnd;
+    std::wstring ua = user_agent();
+    std::thread([h, ua]() {
+        auto* r = new CheckResult;
+        r->ok = upd::fetch_releases(ua, r->rel, &r->error);
+        if (!PostMessageW(h, WM_UPD_CHECKED, 0, (LPARAM)r)) delete r;
+    }).detach();
+}
+
+// "-> 0.2.7 . 3.5 MB" after "You have 0.2.6": one left to right run, which in a
+// right to left page reads the other way round, so its arrow points left there
+std::wstring version_change(const std::wstring& to, const std::wstring& size) {
+    if (!g.rtl) return L"\u2192 " + to + (size.empty() ? L"" : L"  \u00b7  " + size);
+    return iso((size.empty() ? L"" : size + L"  \u00b7  ") + to + L" \u2190");
+}
+
+// tray notification, once per version and run; a click on it opens the update window
+void upd_balloon() {
+    const upd::Release* r = upd_newest();
+    if (!r || g_upd.balloon_for == ver_text(r->version)) return;
+    g_upd.balloon_for = ver_text(r->version);
+    NOTIFYICONDATAW n = g.nid;
+    n.uFlags = NIF_INFO;
+    n.dwInfoFlags = NIIF_INFO | NIIF_RESPECT_QUIET_TIME;
+    wcsncpy_s(n.szInfoTitle, sub(tr(S_upd_title), {{L"version", ver_text(r->version)}}).c_str(), _TRUNCATE);
+    std::wstring body = sub(tr(S_upd_have), {{L"version", ANCORA_VERSION}}) + L" " + version_change(ver_text(r->version), L"");
+    wcsncpy_s(n.szInfo, body.c_str(), _TRUNCATE);
+    Shell_NotifyIconW(NIM_MODIFY, &n);
+}
+
+void upd_checked(CheckResult* r) {
+    bool manual = g_upd.manual;
+    g_upd.checking = g_upd.manual = false;
+    uint64_t now = GetTickCount64();
+    // a failed check is tried again in about 3 hours, a good one in a day
+    g_upd.last_check = r->ok ? now : now - 21ull * 3600 * 1000;
+    trace("update check: %s, %zu release(s) %ls", r->ok ? "ok" : "failed", r->rel.size(), r->error.c_str());
+    if (r->ok && !g_upd.open) g_upd.rel = std::move(r->rel);   // never under an open window
+    bool ok = r->ok;
+    delete r;
+    if (manual) {
+        if (!ok) note(tr(S_upd_offline));
+        else if (upd_newer()) { show_panel(); upd_open(); }
+        else note(sub(tr(S_upd_latest), {{L"version", ANCORA_VERSION}}));
+    } else if (ok && upd_available() && !(IsWindowVisible(g.hwnd) && !IsIconic(g.hwnd))) {
+        upd_balloon();
+    }
+    redraw();
+}
+
+// automatic check, from the update timer: once a day, never for a dev build
+void upd_tick() {
+    if (!g.cfg.update_check || !g_upd.installed.ok || g_upd.checking) return;
+    uint64_t now = GetTickCount64();
+    if (g_upd.last_check && now - g_upd.last_check < 24ull * 3600 * 1000) return;
+    upd_check(false);
+}
+
+std::wstring downloads_folder() {
+    PWSTR p = nullptr;
+    std::wstring out;
+    if (SUCCEEDED(SHGetKnownFolderPath(FOLDERID_Downloads, 0, nullptr, &p))) out = p;
+    CoTaskMemFree(p);
+    return out;
+}
+
+// only: save to Downloads and show it there, else run it from %TEMP%\ancora-update
+void upd_download(bool only) {
+    const upd::Release* r = upd_newest();
+    if (!r || g_upd.downloading || g_upd.starting) return;
+    if (r->setup_url.empty()) {   // a release without the setup: its page instead
+        ShellExecuteW(g.hwnd, L"open", r->page.empty() ? upd::kReleasesPage : r->page.c_str(), nullptr, nullptr, SW_SHOW);
+        return;
+    }
+    std::wstring dir = only ? downloads_folder() : L"";
+    if (dir.empty()) {
+        wchar_t tmp[MAX_PATH]{};
+        GetTempPathW(MAX_PATH, tmp);
+        dir = std::wstring(tmp) + L"ancora-update";
+        CreateDirectoryW(dir.c_str(), nullptr);
+    }
+    std::wstring path = dir + L"\\" + r->setup_name;
+    if (g_upd.demo) {   // refresh_fast moves the progress, nothing is fetched
+        g_upd.downloading = true;
+        g_upd.failed = false;
+        g_upd.got = 0;
+        g_upd.total = r->setup_size ? r->setup_size : 1;
+        g_upd.demo_only = only;
+        return;
+    }
+    g_upd.downloading = true;
+    g_upd.failed = false;
+    g_upd.cancel = false;
+    g_upd.got = 0;
+    g_upd.total = r->setup_size;
+    HWND h = g.hwnd;
+    std::wstring ua = user_agent();
+    upd::Release rel = *r;
+    std::thread([h, ua, rel, path, only]() {
+        auto* res = new DownloadResult;
+        res->only = only;
+        res->path = path;
+        res->ok = upd::download_setup(rel, ua, path, g_upd.got, g_upd.total, g_upd.cancel, &res->error);
+        if (!PostMessageW(h, WM_UPD_DOWNLOADED, 0, (LPARAM)res)) delete res;
+    }).detach();
+}
+
+void upd_downloaded(DownloadResult* r) {
+    g_upd.downloading = false;
+    trace("update download: %s %ls %ls", r->ok ? "ok" : "failed", r->path.c_str(), r->error.c_str());
+    if (!r->ok) {
+        g_upd.failed = !g_upd.cancel.load();
+    } else if (r->only) {
+        std::wstring args = L"/select,\"" + r->path + L"\"";
+        ShellExecuteW(g.hwnd, L"open", L"explorer.exe", args.c_str(), nullptr, SW_SHOW);
+    } else {
+        // setup closes this panel (it already does that for every install) and starts
+        // it again once done; /SILENT shows only its progress and its own questions,
+        // such as closing SteamVR when the loader changed
+        SHELLEXECUTEINFOW se{sizeof(se)};
+        se.fMask = SEE_MASK_NOASYNC;
+        se.hwnd = g.hwnd;
+        se.lpFile = r->path.c_str();
+        se.lpParameters = L"/SILENT /NORESTART";
+        se.nShow = SW_SHOW;
+        if (ShellExecuteExW(&se)) g_upd.starting = true;
+        else g_upd.failed = true;
+    }
+    delete r;
+    redraw();
+}
+
+void upd_skip_toggle() {
+    const upd::Release* r = upd_newest();
+    if (!r) return;
+    std::wstring v = upd_skipped() ? L"" : ver_text(r->version);
+    if (g_upd.demo) { g.cfg.update_skip = ascii(v); return; }
+    ensure_file();
+    write_key(g_ini, L"update_skip", v);
+    g.cfg.update_skip = ascii(v);
+    g.ini_time = file_time(g_ini);
+}
+
+// published_at as a long date in the panel's language ("November 29, 2026"), without
+// the weekday; the plain date when Windows has no such locale (toki pona)
+std::wstring long_date(const std::wstring& ymd) {
+    SYSTEMTIME st{};
+    if (swscanf_s(ymd.c_str(), L"%hu-%hu-%hu", &st.wYear, &st.wMonth, &st.wDay) != 3) return iso(ymd);
+    const wchar_t* loc = g.lang.info.code.c_str();
+    DWORD cal = 0;
+    if (!GetLocaleInfoEx(loc, LOCALE_ICALENDARTYPE | LOCALE_RETURN_NUMBER, (LPWSTR)&cal, sizeof(cal) / sizeof(wchar_t)) ||
+        cal != CAL_GREGORIAN)
+        return iso(ymd);
+    wchar_t buf[96]{}, wd[48]{};
+    // the weekday, which the parsed date lacks: from the date itself
+    FILETIME ft;
+    if (!SystemTimeToFileTime(&st, &ft) || !FileTimeToSystemTime(&ft, &st)) return iso(ymd);
+    if (!GetDateFormatEx(loc, DATE_LONGDATE, &st, nullptr, buf, 96, nullptr)) return iso(ymd);
+    std::wstring s = buf;
+    if (GetDateFormatEx(loc, 0, &st, L"dddd", wd, 48, nullptr) && wd[0]) {
+        std::wstring w = wd;
+        size_t at = s.find(w);
+        if (at != std::wstring::npos) {
+            s.erase(at, w.size());
+            const wchar_t* seps = L" ,\u060c\u3001";
+            size_t a = s.find_first_not_of(seps), b = s.find_last_not_of(seps);
+            s = a == std::wstring::npos ? iso(ymd) : s.substr(a, b - a + 1);
+        }
+    }
+    return s;
+}
+
 
 // ---- drawing helpers -----------------------------------------------------------------
 // ui text uses the language's font and direction; mono is for numbers and log
@@ -788,11 +1095,11 @@ void text(ID2D1RenderTarget* t, const std::wstring& s, IDWriteTextFormat* f, flo
 
 // wrapped paragraph inside width w and, when given, height h (it shrinks to fit that)
 void para(ID2D1RenderTarget* t, const std::wstring& s, IDWriteTextFormat* f, float x, float y, float w, uint32_t c,
-          float h = 0) {
+          float h = 0, DWRITE_TEXT_ALIGNMENT al = DWRITE_TEXT_ALIGNMENT_LEADING) {
     IDWriteTextLayout* lay = nullptr;
     if (FAILED(g.dw->CreateTextLayout(s.c_str(), (UINT32)s.size(), f, w, 400, &lay))) return;
     lay->SetWordWrapping(DWRITE_WORD_WRAPPING_WRAP);
-    lay->SetTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
+    lay->SetTextAlignment(al);
     if (h > 0) {
         DWRITE_TEXT_METRICS m{};
         float size = f->GetFontSize();
@@ -1010,6 +1317,22 @@ void draw_nav(ID2D1RenderTarget* t, uint64_t now) {
         text(t, tr(names[i]), g.f_nav, r.left + 52, r.top + 15, sel ? kWhite : kMuted, r.right - r.left - 64);
         if (focused(ids[i])) ring(t, r, 12);
         region(r, ids[i]);
+    }
+
+    // a newer release: a brass pill above the language button, opens the update window
+    if (upd_available()) {
+        D2D1_RECT_F ub = {16, kH - 198, kNavW - 16, kH - 160};
+        fill_round(t, ub, 10, kBrass, 0.12f);
+        stroke_round(t, ub, 10, kBrass, 1, 0.55f);
+        float ax = ub.left + 27, ay = (ub.top + ub.bottom) / 2;
+        line(t, ax, ay - 7, ax, ay + 3, kBrass, 1.6f);
+        D2D1_POINT_2F p[3] = {{ax - 4.5f, ay - 1}, {ax, ay + 3.5f}, {ax + 4.5f, ay - 1}};
+        path_lines(t, p, 3, false, kBrass, 1.6f);
+        line(t, ax - 6, ay + 7, ax + 6, ay + 7, kBrass, 1.6f);
+        text(t, sub(tr(S_upd_rail), {{L"version", ver_text(g_upd.rel[0].version)}}), g.f_small, ub.left + 46, ub.top + 10,
+             kBrass, ub.right - ub.left - 58);
+        if (focused(ID_RAIL_UPDATE)) ring(t, ub, 10);
+        region(ub, ID_RAIL_UPDATE);
     }
 
     // language button: globe and the language's own name, opens the language menu
@@ -1556,8 +1879,18 @@ void draw_diag(ID2D1RenderTarget* t, uint64_t now) {
     text(t, tr(S_nav_diag), g.f_title, 292, 24, kText, 400);
     float x0 = 292, x1 = kW - 32, y = 84, tw = (x1 - x0 - 24) / 3;
     // version, so a copied report or a screenshot says which build it came from
-    text(t, iso(std::wstring(L"ancora ") + ANCORA_VERSION), g.f_body, x1 - 300, 36, kMuted, 300,
-         DWRITE_TEXT_ALIGNMENT_TRAILING);
+    // and the update check next to it
+    {
+        std::wstring s = tr(g_upd.checking ? S_upd_checking : S_upd_check);
+        float w = std::fmin(measure(s, g.f_body) + 36, 360.0f);
+        D2D1_RECT_F cb = {x1 - w, 26, x1, 62};
+        fill_round(t, cb, 10, kCard);
+        text(t, s, g.f_body, cb.left + 18, cb.top + 7, g_upd.checking ? kMuted : kText, w - 36, DWRITE_TEXT_ALIGNMENT_CENTER);
+        if (focused(ID_CHECK_UPDATE)) ring(t, cb, 10);
+        region(cb, ID_CHECK_UPDATE);
+        text(t, iso(std::wstring(L"ancora ") + ANCORA_VERSION), g.f_body, cb.left - 316, 33, kMuted, 300,
+             DWRITE_TEXT_ALIGNMENT_TRAILING);
+    }
     const LogFacts& lf = g.log;
     // the live shared state first: the log facts come from the end of SteamVR's log,
     // and a long session (Steam Link logs every few seconds) pushes the driver's
@@ -1653,6 +1986,414 @@ void draw_diag(ID2D1RenderTarget* t, uint64_t now) {
     button_left(tr(S_btn_open_log), ID_OPEN_LOG);
 }
 
+// ---- update window -------------------------------------------------------------------------
+// A dialog over the dimmed panel: header with the new version, a well with the
+// version list and help links on the left and the release notes on the right, and
+// "Skip this version" and "Update now" below. While it is open it is the only thing
+// that takes clicks and focus.
+const uint32_t kNew = 0xB08CFF, kImproved = 0x5AA9FF;
+
+uint32_t kind_color(upd::Kind k) {
+    return k == upd::KIND_NEW ? kNew : k == upd::KIND_IMPROVED ? kImproved : k == upd::KIND_FIXED ? kOut : kBrass;
+}
+
+// height of s wrapped to width w
+float para_h(const std::wstring& s, IDWriteTextFormat* f, float w) {
+    IDWriteTextLayout* lay = nullptr;
+    if (FAILED(g.dw->CreateTextLayout(s.c_str(), (UINT32)s.size(), f, w, 2000, &lay))) return 20;
+    lay->SetWordWrapping(DWRITE_WORD_WRAPPING_WRAP);
+    DWRITE_TEXT_METRICS m{};
+    lay->GetMetrics(&m);
+    lay->Release();
+    return m.height;
+}
+
+void path_lines(ID2D1RenderTarget* t, const D2D1_POINT_2F* p, int n, bool closed, uint32_t c, float w, bool fill) {
+    ID2D1PathGeometry* path = nullptr;
+    g.d2d->CreatePathGeometry(&path);
+    ID2D1GeometrySink* sink = nullptr;
+    path->Open(&sink);
+    sink->BeginFigure(p[0], fill ? D2D1_FIGURE_BEGIN_FILLED : D2D1_FIGURE_BEGIN_HOLLOW);
+    for (int i = 1; i < n; ++i) sink->AddLine(p[i]);
+    sink->EndFigure(closed ? D2D1_FIGURE_END_CLOSED : D2D1_FIGURE_END_OPEN);
+    sink->Close();
+    g.br->SetColor(rgb(c));
+    if (fill) t->FillGeometry(path, g.br);
+    else t->DrawGeometry(path, g.br, w);
+    sink->Release();
+    path->Release();
+}
+
+// chevron centred on x,y: dir 0 down, 1 up, 2 toward the reading end (right, mirrored with the page)
+void chevron(ID2D1RenderTarget* t, float x, float y, int dir, uint32_t c, float s = 4.5f) {
+    D2D1_POINT_2F p[3];
+    if (dir == 0) p[0] = {x - s, y - s / 2}, p[1] = {x, y + s / 2}, p[2] = {x + s, y - s / 2};
+    else if (dir == 1) p[0] = {x - s, y + s / 2}, p[1] = {x, y - s / 2}, p[2] = {x + s, y + s / 2};
+    else p[0] = {x - s / 2, y - s}, p[1] = {x + s / 2, y}, p[2] = {x - s / 2, y + s};
+    path_lines(t, p, 3, false, c, 1.6f);
+}
+
+// the per kind mark of a notes section: star, arrow up, check, dot
+void kind_icon(ID2D1RenderTarget* t, upd::Kind k, float x, float y, uint32_t c) {
+    if (k == upd::KIND_NEW) {
+        D2D1_POINT_2F p[10];
+        for (int i = 0; i < 10; ++i) {
+            float a = -3.14159265f / 2 + i * 3.14159265f / 5, r = i % 2 ? 2.9f : 6.8f;
+            p[i] = {x + r * std::cos(a), y + r * std::sin(a)};
+        }
+        path_lines(t, p, 10, true, c, 1.3f);
+    } else if (k == upd::KIND_IMPROVED) {
+        line(t, x, y + 6, x, y - 5, c, 1.6f);
+        chevron(t, x, y - 3, 1, c, 4.5f);
+        line(t, x - 6, y + 6.5f, x + 6, y + 6.5f, c, 1.4f);
+    } else if (k == upd::KIND_FIXED) {
+        D2D1_POINT_2F p[3] = {{x - 5.5f, y}, {x - 1.5f, y + 4}, {x + 6, y - 4.5f}};
+        path_lines(t, p, 3, false, c, 1.8f);
+    } else {
+        circle(t, x, y, 3.5f, c);
+    }
+}
+
+// opens in the browser: a box with an arrow out of its corner
+void link_icon(ID2D1RenderTarget* t, float x, float y, uint32_t c) {
+    D2D1_POINT_2F p[5] = {{x + 4, y}, {x, y}, {x, y + 10}, {x + 10, y + 10}, {x + 10, y + 6}};
+    path_lines(t, p, 5, false, c, 1.2f);
+    line(t, x + 5, y + 5, x + 11, y - 1, c, 1.2f);
+    D2D1_POINT_2F q[3] = {{x + 7, y - 1}, {x + 11, y - 1}, {x + 11, y + 3}};
+    path_lines(t, q, 3, false, c, 1.2f);
+}
+
+// the left column: versions by minor release, then help links
+void draw_update_side(ID2D1RenderTarget* t, D2D1_RECT_F r) {
+    float help_h = 44 + 2 * 40.0f;
+    D2D1_RECT_F c1 = {r.left, r.top, r.right, r.bottom - help_h - 14};
+    fill_round(t, c1, 10, kCard);
+    stroke_round(t, c1, 10, kLine);
+    // header: a page with lines
+    float ix = c1.left + 18, iy = c1.top + 15;
+    stroke_round(t, {ix, iy, ix + 13, iy + 16}, 2, kMuted, 1.3f);
+    for (int k = 0; k < 3; ++k) line(t, ix + 3, iy + 4.5f + k * 3.5f, ix + 10, iy + 4.5f + k * 3.5f, kMuted, 1.1f);
+    text(t, tr(S_upd_notes), g.f_h2, c1.left + 44, c1.top + 11, kText, c1.right - c1.left - 60);
+    line(t, c1.left, c1.top + 46, c1.right, c1.top + 46, kLine);
+
+    D2D1_RECT_F view = {c1.left + 1, c1.top + 50, c1.right - 1, c1.bottom - 44};
+    g_upd.tree_view = view;
+    // rows first, to know the height and clamp the scroll
+    struct Row { bool group; int i; std::wstring key; };
+    std::vector<Row> rows;
+    std::wstring last;
+    for (size_t i = 0; i < g_upd.rel.size(); ++i) {
+        std::wstring k = group_key(g_upd.rel[i]);
+        if (k != last) { rows.push_back({true, (int)i, k}); last = k; }
+        if (group_is_open(k)) rows.push_back({false, (int)i, k});
+    }
+    float content = 0;
+    for (auto& rw : rows) content += rw.group ? 32.0f : 27.0f;
+    g_upd.tree_max = std::fmax(0.0f, content + 8 - (view.bottom - view.top));
+    g_upd.tree_scroll = std::fmax(0.0f, std::fmin(g_upd.tree_scroll, g_upd.tree_max));
+    t->PushAxisAlignedClip(view, D2D1_ANTIALIAS_MODE_ALIASED);
+    float y = view.top + 4 - g_upd.tree_scroll;
+    for (auto& rw : rows) {
+        float h = rw.group ? 32.0f : 27.0f;
+        D2D1_RECT_F rr = {view.left + 8, y, view.right - 8, y + h};
+        bool shown = rr.bottom > view.top && rr.top < view.bottom;
+        if (rw.group) {
+            bool open = group_is_open(rw.key);
+            chevron(t, rr.left + 14, y + 16, open ? 0 : 2, kMuted);
+            text(t, iso(rw.key), g.f_h2, rr.left + 30, y + 4, kText, rr.right - rr.left - 40);
+            if (shown) {
+                if (focused(ID_UPD_GROUP, rw.i)) ring(t, rr, 8);
+                region(rr, ID_UPD_GROUP, rw.i);
+            }
+        } else {
+            const upd::Release& rel = g_upd.rel[rw.i];
+            bool cur = rw.i == g_upd.current;
+            bool here = g_upd.installed.ok && upd::compare(rel.version, g_upd.installed) == 0;
+            uint32_t c = cur ? kOut : kMuted;
+            circle(t, rr.left + 34, y + 13.5f, cur ? 3.0f : 2.2f, cur ? kOut : kDim);
+            text(t, iso(ver_text(rel.version)), g.f_small, rr.left + 46, y + 5, c, 110);
+            if (here) text(t, tr(S_upd_installed), g.f_small, rr.left + 120, y + 5, kDim, rr.right - rr.left - 128,
+                           DWRITE_TEXT_ALIGNMENT_TRAILING);
+            if (shown) {
+                if (focused(ID_UPD_VER, rw.i)) ring(t, rr, 8);
+                region(rr, ID_UPD_VER, rw.i);
+            }
+        }
+        y += h;
+    }
+    t->PopAxisAlignedClip();
+    // every release on GitHub
+    line(t, c1.left, c1.bottom - 42, c1.right, c1.bottom - 42, kLine);
+    D2D1_RECT_F all = {c1.left + 6, c1.bottom - 38, c1.right - 6, c1.bottom - 4};
+    std::wstring s = tr(S_upd_all);
+    float sw = std::fmin(measure(s, g.f_small), all.right - all.left - 44);
+    text(t, s, g.f_small, all.left + 12, all.top + 9, kMuted, sw + 2);
+    link_icon(t, all.left + 20 + sw, all.top + 12, kMuted);
+    if (focused(ID_UPD_ALL)) ring(t, all, 8);
+    region(all, ID_UPD_ALL);
+
+    // help links
+    D2D1_RECT_F c2 = {r.left, r.bottom - help_h, r.right, r.bottom};
+    fill_round(t, c2, 10, kCard);
+    stroke_round(t, c2, 10, kLine);
+    circle(t, c2.left + 24, c2.top + 23, 8, kMuted, 1, false, 1.3f);
+    text(t, L"?", g.f_label, c2.left + 16, c2.top + 14, kMuted, 16, DWRITE_TEXT_ALIGNMENT_CENTER);
+    text(t, tr(S_upd_help), g.f_h2, c2.left + 44, c2.top + 11, kText, c2.right - c2.left - 60);
+    const Str links[2] = {S_upd_site, S_upd_trouble};
+    const Id ids[2] = {ID_UPD_SITE, ID_UPD_HELP};
+    for (int k = 0; k < 2; ++k) {
+        float ly = c2.top + 44 + k * 40.0f;
+        line(t, c2.left, ly, c2.right, ly, kLine);
+        D2D1_RECT_F lr = {c2.left + 6, ly + 3, c2.right - 6, ly + 37};
+        text(t, tr(links[k]), g.f_small, lr.left + 12, lr.top + 8, kMuted, lr.right - lr.left - 50);
+        link_icon(t, lr.right - 24, lr.top + 12, kDim);
+        if (focused(ids[k])) ring(t, lr, 8);
+        region(lr, ids[k]);
+    }
+}
+
+// height of one release card at width w
+float card_h(const upd::Release& rel, bool expanded, float w) {
+    float h = 56;
+    if (!expanded) return h;
+    h += 14;
+    if (rel.notes.empty()) return h + 22 + 18;
+    for (const upd::Section& s : rel.notes) {
+        h += 32 + 10;
+        for (const std::wstring& it : s.items) h += para_h(it, g.f_note, w - 72) + 8;
+        h += 8;
+    }
+    return h + 6;
+}
+
+void draw_card(ID2D1RenderTarget* t, int i, D2D1_RECT_F c, const D2D1_RECT_F& view) {
+    const upd::Release& rel = g_upd.rel[i];
+    bool exp = g_upd.expanded[i] != 0;
+    fill_round(t, c, 10, kCard);
+    stroke_round(t, c, 10, kLine);
+    std::wstring v = ver_text(rel.version);
+    float vw = measure(v, g.f_h2);
+    text(t, iso(v), g.f_h2, c.left + 20, c.top + 16, kText, vw + 4);
+    std::wstring d = L"\u00b7   " + long_date(rel.date);
+    float x = c.left + 20 + vw + 12;
+    text(t, d, g.f_small, x, c.top + 19, kDim, std::fmax(40.0f, c.right - 120 - x));
+    bool here = g_upd.installed.ok && upd::compare(rel.version, g_upd.installed) == 0;
+    if (here) {
+        std::wstring tag = tr(S_upd_installed);
+        float tw = measure(tag, g.f_small) + 20;
+        D2D1_RECT_F p = {c.right - 54 - tw, c.top + 16, c.right - 54, c.top + 40};
+        fill_round(t, p, 12, kSel);
+        text(t, tag, g.f_small, p.left + 10, p.top + 3, kMuted, tw - 20, DWRITE_TEXT_ALIGNMENT_CENTER);
+    }
+    chevron(t, c.right - 28, c.top + 28, exp ? 1 : 0, kMuted);
+    D2D1_RECT_F head = {c.left, std::fmax(c.top, view.top), c.right, std::fmin(c.top + 56, view.bottom)};
+    if (head.bottom > head.top) {
+        if (focused(ID_UPD_CARD, i)) ring(t, {c.left, c.top, c.right, c.top + 56}, 10);
+        region(head, ID_UPD_CARD, i);
+    }
+    if (!exp) return;
+    line(t, c.left, c.top + 56, c.right, c.top + 56, kLine);
+    float y = c.top + 70, w = c.right - c.left;
+    if (rel.notes.empty()) {
+        text(t, tr(S_upd_no_notes), g.f_body, c.left + 20, y, kMuted, w - 40);
+        return;
+    }
+    for (const upd::Section& s : rel.notes) {
+        uint32_t col = kind_color(s.kind);
+        D2D1_RECT_F band = {c.left + 1, y, c.right - 1, y + 32};
+        if (band.bottom > view.top && band.top < view.bottom) {
+            g.br->SetColor(rgb(col, 0.09f));
+            t->FillRectangle(band, g.br);
+            g.br->SetColor(rgb(col));
+            t->FillRectangle({band.left, band.top, band.left + 3, band.bottom}, g.br);
+            kind_icon(t, s.kind, band.left + 24, y + 16, col);
+            std::wstring title = s.title.empty() ? tr(S_upd_changes) : s.title;
+            CharUpperBuffW(&title[0], (DWORD)title.size());
+            IDWriteTextFormat* f = s.title.empty() ? g.f_label : g.f_note_cap;
+            float tw = std::fmin(measure(title, f), w - 140);
+            text(t, title, f, band.left + 44, y + 8, col, tw + 2);
+            std::wstring n = std::to_wstring(s.items.size());
+            float pw = measure(n, g.f_small) + 16;
+            D2D1_RECT_F pill = {band.left + 54 + tw, y + 7, band.left + 54 + tw + pw, y + 25};
+            fill_round(t, pill, 9, col, 0.2f);
+            text(t, n, g.f_small, pill.left, pill.top + 1, col, pw, DWRITE_TEXT_ALIGNMENT_CENTER);
+        }
+        y += 32 + 10;
+        for (const std::wstring& it : s.items) {
+            float h = para_h(it, g.f_note, w - 72);
+            if (y + h > view.top && y < view.bottom) {
+                circle(t, c.left + 30, y + 11, 2.6f, kDim);
+                para(t, it, g.f_note, c.left + 46, y, w - 72, kText, 0,
+                     g.mirror ? DWRITE_TEXT_ALIGNMENT_TRAILING : DWRITE_TEXT_ALIGNMENT_LEADING);
+            }
+            y += h + 8;
+        }
+        y += 8;
+    }
+}
+
+void draw_update_notes(ID2D1RenderTarget* t, D2D1_RECT_F r) {
+    text(t, tr(S_upd_notes), g.f_logo, r.left, r.top - 2, kText, r.right - r.left - 60);
+    // wide: hide the left column, two arrows out to the corners (in to the middle when wide)
+    D2D1_RECT_F wb = {r.right - 38, r.top - 4, r.right - 2, r.top + 32};
+    float cx = (wb.left + wb.right) / 2, cy = (wb.top + wb.bottom) / 2, o = g_upd.wide ? 2.0f : 7.0f, i2 = g_upd.wide ? 7.0f : 2.0f;
+    for (int sx = -1; sx <= 1; sx += 2) {
+        float ax = cx + sx * o, ay = cy - sx * o;   // the tip of each arrow
+        line(t, cx + sx * i2, cy - sx * i2, ax, ay, kMuted, 1.4f);
+        float dx = g_upd.wide ? -sx * 4.0f : sx * 4.0f;
+        line(t, ax, ay, ax - dx, ay, kMuted, 1.4f);
+        line(t, ax, ay, ax, ay + dx, kMuted, 1.4f);
+    }
+    if (focused(ID_UPD_WIDE)) ring(t, wb, 8);
+    region(wb, ID_UPD_WIDE);
+
+    D2D1_RECT_F view = {r.left, r.top + 46, r.right, r.bottom - 1};
+    g_upd.notes_view = view;
+    float cw = view.right - view.left - 12, vh = view.bottom - view.top;
+    size_t n = g_upd.rel.size();
+    std::vector<float> ys(n), hs(n);
+    float total = 0;
+    for (size_t i = 0; i < n; ++i) {
+        ys[i] = total;
+        hs[i] = card_h(g_upd.rel[i], g_upd.expanded[i] != 0, cw);
+        total += hs[i] + 12;
+    }
+    total += 4;
+    g_upd.notes_max = std::fmax(0.0f, total - vh);
+    if (g_upd.scroll_to >= 0 && g_upd.scroll_to < (int)n) g_upd.scroll = ys[g_upd.scroll_to];
+    g_upd.scroll_to = -1;
+    g_upd.scroll = std::fmax(0.0f, std::fmin(g_upd.scroll, g_upd.notes_max));
+    // the card at the top marks its version in the list, as a table of contents
+    g_upd.current = 0;
+    for (size_t i = 0; i < n; ++i)
+        if (ys[i] <= g_upd.scroll + 8) g_upd.current = (int)i;
+    t->PushAxisAlignedClip(view, D2D1_ANTIALIAS_MODE_ALIASED);
+    for (size_t i = 0; i < n; ++i) {
+        float top = view.top + ys[i] - g_upd.scroll;
+        if (top > view.bottom || top + hs[i] < view.top) continue;
+        draw_card(t, (int)i, {view.left, top, view.left + cw, top + hs[i]}, view);
+    }
+    t->PopAxisAlignedClip();
+    if (g_upd.notes_max > 0) {   // scroll bar
+        float x = view.right - 4, th = std::fmax(28.0f, vh * vh / total);
+        float ty = view.top + (vh - th) * (g_upd.scroll / g_upd.notes_max);
+        fill_round(t, {x - 2, view.top, x + 2, view.bottom}, 2, kLine);
+        fill_round(t, {x - 2, ty, x + 2, ty + th}, 2, kDim);
+    }
+}
+
+void draw_update(ID2D1RenderTarget* t) {
+    if (!g_upd.open || g_upd.rel.empty()) return;
+    g_regions.clear();   // modal: the page below takes no clicks, focus or tips
+    g_tips.clear();
+    if (g_upd.expanded.size() != g_upd.rel.size()) g_upd.expanded.assign(g_upd.rel.size(), 0);
+    g.br->SetColor(rgb(0x000000, 0.62f));
+    t->FillRectangle(D2D1::RectF(0, 0, kW, kH), g.br);
+    D2D1_RECT_F d = {124, 18, kW - 124, kH - 18};
+    fill_round(t, d, 14, 0x141C25);
+    stroke_round(t, d, 14, kGrid);
+    const upd::Release& nr = g_upd.rel[0];
+    std::wstring nv = ver_text(nr.version);
+
+    // header: the anchor with a download badge, the new version, and what changes
+    D2D1_RECT_F ic = {d.left + 26, d.top + 22, d.left + 74, d.top + 70};
+    fill_round(t, ic, 12, 0x0B0F14);
+    draw_mark(t, ic.left + 24, ic.top + 24, 19, 1.1f);
+    circle(t, ic.right - 4, ic.bottom - 4, 10, kOut);
+    line(t, ic.right - 4, ic.bottom - 10, ic.right - 4, ic.bottom + 1, kBg, 1.8f);
+    chevron(t, ic.right - 4, ic.bottom - 1.5f, 0, kBg, 3.8f);
+    float hx = d.left + 92, hw = d.right - 70 - hx;
+    text(t, sub(tr(S_upd_title), {{L"version", nv}}), g.f_logo, hx, d.top + 20, kText, hw);
+    std::wstring have = sub(tr(S_upd_have), {{L"version", ANCORA_VERSION}});
+    std::wstring more = version_change(nv, nr.setup_size ? size_text(nr.setup_size) : L"");
+    float aw = measure(have, g.f_body);
+    text(t, have, g.f_body, hx, d.top + 52, kMuted, std::fmin(aw + 2, hw * 0.6f));
+    text(t, more, g.f_body, hx + std::fmin(aw + 2, hw * 0.6f) + 8, d.top + 52, kMuted, hw * 0.4f);
+    D2D1_RECT_F xb = {d.right - 52, d.top + 14, d.right - 16, d.top + 50};
+    float xc = (xb.left + xb.right) / 2, yc = (xb.top + xb.bottom) / 2;
+    line(t, xc - 6, yc - 6, xc + 6, yc + 6, kMuted, 1.5f);
+    line(t, xc - 6, yc + 6, xc + 6, yc - 6, kMuted, 1.5f);
+    if (focused(ID_UPD_CLOSE)) ring(t, xb, 8);
+    region(xb, ID_UPD_CLOSE);
+
+    // the well with the two columns
+    D2D1_RECT_F b = {d.left + 20, d.top + 88, d.right - 20, d.bottom - 78};
+    fill_round(t, b, 10, kBg);
+    float lx1 = b.left + 16 + 264;
+    if (!g_upd.wide) draw_update_side(t, {b.left + 16, b.top + 16, lx1, b.bottom - 16});
+    else g_upd.tree_view = {};
+    draw_update_notes(t, {g_upd.wide ? b.left + 24 : lx1 + 28, b.top + 18, b.right - 12, b.bottom});
+
+    // footer: skip, and the split button (Update now | more)
+    float fy = d.bottom - 58;
+    D2D1_RECT_F box = {d.left + 30, fy + 10, d.left + 52, fy + 32};
+    bool skip = upd_skipped();
+    if (skip) {
+        fill_round(t, box, 5, kOut);
+        D2D1_POINT_2F p[3] = {{box.left + 5, box.top + 11}, {box.left + 9.5f, box.top + 15.5f}, {box.left + 17, box.top + 7}};
+        path_lines(t, p, 3, false, kBg, 2);
+    } else {
+        stroke_round(t, box, 5, kMuted, 1.4f);
+    }
+    std::wstring sk = tr(S_upd_skip);
+    float skw = std::fmin(measure(sk, g.f_body), 360.0f);
+    text(t, sk, g.f_body, box.right + 12, fy + 9, kText, skw + 2);
+    D2D1_RECT_F skr = {box.left - 6, fy + 2, box.right + 20 + skw, fy + 40};
+    if (focused(ID_UPD_SKIP)) ring(t, skr, 8);
+    region(skr, ID_UPD_SKIP);
+
+    std::wstring label;
+    if (g_upd.downloading) {
+        uint64_t tot = g_upd.total.load(), got = g_upd.got.load();
+        int pct = tot ? (int)(got * 100 / tot) : 0;
+        label = sub(tr(S_upd_downloading), {{L"percent", sub(tr(S_value_percent), {{L"n", std::to_wstring(pct)}})}});
+    } else {
+        label = tr(g_upd.starting ? S_upd_starting : g_upd.failed ? S_upd_failed : nr.setup_url.empty() ? S_upd_open_page
+                                                                                                        : S_upd_now);
+    }
+    float bw = std::fmax(200.0f, std::fmin(measure(label, g.f_h2) + 48, 420.0f));
+    float bx1 = d.right - 28, by0 = fy + 2, by1 = fy + 44;
+    D2D1_RECT_F all = {bx1 - 46 - bw, by0, bx1, by1}, main = {all.left, by0, bx1 - 46, by1}, arrow = {bx1 - 46, by0, bx1, by1};
+    bool busy = g_upd.downloading || g_upd.starting;
+    fill_round(t, all, 10, busy ? kSel : g_upd.failed ? kWarn : kOut);
+    if (g_upd.downloading && g_upd.total.load()) {
+        float k = std::fmin(1.0f, (float)g_upd.got.load() / (float)g_upd.total.load());
+        t->PushAxisAlignedClip({main.left, by0, main.left + (main.right - main.left) * k, by1}, D2D1_ANTIALIAS_MODE_ALIASED);
+        fill_round(t, all, 10, kOut, 0.55f);
+        t->PopAxisAlignedClip();
+    }
+    uint32_t fg = busy ? kText : kBg;
+    text(t, label, g.f_h2, main.left + 12, by0 + 9, fg, main.right - main.left - 24, DWRITE_TEXT_ALIGNMENT_CENTER);
+    line(t, arrow.left, by0 + 1, arrow.left, by1 - 1, 0x141C25, 2);
+    chevron(t, (arrow.left + arrow.right) / 2, (by0 + by1) / 2, 0, fg);
+    g_upd.more_button = arrow;
+    if (focused(ID_UPD_NOW)) ring(t, main, 10);
+    if (focused(ID_UPD_MORE)) ring(t, arrow, 10);
+    region(main, ID_UPD_NOW);
+    region(arrow, ID_UPD_MORE);
+}
+
+float ui_scale();
+
+// the button's menu: Download only, Open on GitHub
+void update_menu() {
+    const upd::Release* r = upd_newest();
+    if (!r || g_upd.downloading || g_upd.starting) return;
+    HMENU menu = CreatePopupMenu();
+    UINT mf = MF_STRING | (g.rtl ? MFT_RIGHTORDER | MFT_RIGHTJUSTIFY : 0);
+    AppendMenuW(menu, mf | (r->setup_url.empty() ? MF_GRAYED : 0), 1, tr(S_upd_download_only).c_str());
+    AppendMenuW(menu, mf, 2, tr(S_upd_open_page).c_str());
+    float sc = ui_scale();
+    float edge = g.rtl ? kW - g_upd.more_button.right : g_upd.more_button.right;
+    POINT pt = {(LONG)(edge * sc), (LONG)(g_upd.more_button.top * sc - 4)};
+    ClientToScreen(g.hwnd, &pt);
+    UINT flags = TPM_RETURNCMD | TPM_BOTTOMALIGN | (g.rtl ? TPM_LEFTALIGN | TPM_LAYOUTRTL : TPM_RIGHTALIGN);
+    int cmd = TrackPopupMenu(menu, flags, pt.x, pt.y, 0, g.hwnd, nullptr);
+    DestroyMenu(menu);
+    if (cmd == 1) upd_download(true);
+    if (cmd == 2) ShellExecuteW(g.hwnd, L"open", r->page.empty() ? upd::kReleasesPage : r->page.c_str(), nullptr, nullptr, SW_SHOW);
+}
+
 // the tip to show now, if any: keyboard focus first, then the mouse after the delay
 const Tip* active_tip() {
     if (g.drag_hand >= 0) return nullptr;
@@ -1694,6 +2435,62 @@ void draw_tip(ID2D1RenderTarget* t) {
     para(t, s, g.f_body, box.left + pad, box.top + pad - 2, tw, kText, h - 2 * pad + 4);
 }
 
+// ---- update notice ------------------------------------------------------------------------
+// While the panel is open and a newer release is offered: a toast above the footer
+// with "What's new" (opens the update window) and a close button (until the next
+// run). It slides in once, and never shows under the update window.
+bool toast_shown() {
+    if (!upd_available() || g_upd.open) return false;
+    return g_upd.toast_closed != ver_text(g_upd.rel[0].version);
+}
+
+const uint64_t kToastSlideMs = 260;
+
+void draw_toast(ID2D1RenderTarget* t) {
+    if (!toast_shown()) { g_upd.toast_since = 0; return; }
+    uint64_t now = g_fake ? ~0ull : GetTickCount64();
+    if (!g_upd.toast_since) g_upd.toast_since = g_fake ? 1 : now;
+    float k = g_fake ? 1.0f : std::fmin(1.0f, (now - g_upd.toast_since) / (float)kToastSlideMs);
+    float ease = 1 - (1 - k) * (1 - k) * (1 - k);
+    std::wstring title = sub(tr(S_upd_title), {{L"version", ver_text(g_upd.rel[0].version)}});
+    std::wstring body = tr(S_upd_toast);
+    std::wstring btn = tr(S_upd_whats_new);
+    float bw = std::fmin(measure(btn, g.f_body) + 40, 200.0f);
+    float w = 500, x1 = kW - 24, x0 = x1 - w;
+    float tw = w - 56 - bw - 24 - 44;   // text column: after the icon, before the button and the close button
+    float th = para_h(title, g.f_h2, tw), bh = para_h(body, g.f_small, tw);
+    float h = std::fmax(84.0f, 18 + th + 4 + bh + 18);
+    float y0 = kH - kFootH - 16 - h + (1 - ease) * 40;
+    D2D1_RECT_F r = {x0, y0, x1, y0 + h};
+    // a soft shadow, then the card: dark with a green tint, green bar at the start
+    for (int i = 3; i >= 1; --i)
+        fill_round(t, {r.left - i * 2.0f, r.top - i * 1.0f, r.right + i * 2.0f, r.bottom + i * 3.0f}, 12 + i * 2.0f, 0x000000, 0.10f);
+    fill_round(t, r, 10, 0x1B2A22);
+    stroke_round(t, r, 10, kOut, 1, 0.28f);
+    t->PushAxisAlignedClip({r.left, r.top, r.left + 4, r.bottom}, D2D1_ANTIALIAS_MODE_ALIASED);
+    fill_round(t, r, 10, kOut);
+    t->PopAxisAlignedClip();
+    float cy = r.top + 18 + 11;
+    circle(t, r.left + 30, cy, 10, kOut, 1, false, 1.6f);
+    float m = g.mirror ? -1.0f : 1.0f, cx = r.left + 30;   // a check mark reads one way in every language
+    D2D1_POINT_2F ck[3] = {{cx - 5 * m, cy}, {cx - 1.5f * m, cy + 3.5f}, {cx + 5 * m, cy - 3.5f}};
+    path_lines(t, ck, 3, false, kOut, 1.8f);
+    para(t, title, g.f_h2, r.left + 56, r.top + 16, tw, kText);
+    para(t, body, g.f_small, r.left + 56, r.top + 18 + th + 4, tw, kMuted);
+    D2D1_RECT_F b = {r.right - 44 - bw, (r.top + r.bottom) / 2 - 19, r.right - 44, (r.top + r.bottom) / 2 + 19};
+    fill_round(t, b, 8, kWhite, 0.07f);
+    stroke_round(t, b, 8, kWhite, 1, 0.12f);
+    text(t, btn, g.f_body, b.left + 10, b.top + 8, kText, bw - 20, DWRITE_TEXT_ALIGNMENT_CENTER);
+    if (focused(ID_TOAST_OPEN)) ring(t, b, 8);
+    region(b, ID_TOAST_OPEN);
+    D2D1_RECT_F xb = {r.right - 34, r.top + 8, r.right - 8, r.top + 34};
+    float xc = (xb.left + xb.right) / 2, yc = (xb.top + xb.bottom) / 2;
+    line(t, xc - 5, yc - 5, xc + 5, yc + 5, kMuted, 1.3f);
+    line(t, xc - 5, yc + 5, xc + 5, yc - 5, kMuted, 1.3f);
+    if (focused(ID_TOAST_CLOSE)) ring(t, xb, 6);
+    region(xb, ID_TOAST_CLOSE);
+}
+
 void draw(ID2D1RenderTarget* t) {
     uint64_t now = g_fake ? g_live.snap.tick_ms : GetTickCount64();
     g_regions.clear();
@@ -1709,6 +2506,8 @@ void draw(ID2D1RenderTarget* t) {
     if (g.page == PAGE_DIAG) draw_diag(t, now);
     draw_footer(t);
     draw_tip(t);
+    draw_toast(t);
+    draw_update(t);
     g.mirror = false;
     t->SetTransform(D2D1::Matrix3x2F::Identity());
 }
@@ -1739,7 +2538,18 @@ bool refresh_fast() {
             const Trail& tr = g.trail[i];
             if (tr.count && now - tr.p[(tr.head - 1 + kTrail) % kTrail].t < kTrailMs + 100) changed = true;
         }
-    return changed || g.drag_hand >= 0 || now < g.note_until + 100;
+    if (g_upd.demo && g_upd.downloading) {   // --demo-update: about three seconds for the whole file
+        uint64_t got = g_upd.got.load() + g_upd.total.load() / 90 + 1;
+        g_upd.got = std::min(got, g_upd.total.load());
+        if (got >= g_upd.total.load()) {
+            g_upd.downloading = false;
+            if (g_upd.demo_only) note(L"demo: the setup would now show in Downloads");
+            else { g_upd.starting = true; note(L"demo: setup would start now and update ancora"); }
+        }
+        changed = true;
+    }
+    if (toast_shown() && g_upd.toast_since && now - g_upd.toast_since < kToastSlideMs + 50) changed = true;
+    return changed || g.drag_hand >= 0 || now < g.note_until + 100 || (g_upd.open && g_upd.downloading);
 }
 
 // "Thu Oct 29 2026 09:58:12.345 [Info] - ancora: ancora: msg" -> facts and "09:58:12  msg"
@@ -1969,6 +2779,33 @@ void activate(Id id, int hand) {
         break;
     }
     case ID_LANG:     language_menu(); break;
+    case ID_RAIL_UPDATE: upd_open(); break;
+    case ID_CHECK_UPDATE: upd_check(true); break;
+    case ID_UPD_CLOSE: upd_close(); break;
+    case ID_UPD_GROUP: {
+        std::wstring k = group_key(g_upd.rel[hand]);
+        auto it = std::find(g_upd.groups_open.begin(), g_upd.groups_open.end(), k);
+        if (it == g_upd.groups_open.end()) g_upd.groups_open.push_back(k);
+        else g_upd.groups_open.erase(it);
+        break;
+    }
+    case ID_UPD_VER:  g_upd.expanded[hand] = 1; g_upd.scroll_to = hand; break;
+    case ID_UPD_CARD: g_upd.expanded[hand] = !g_upd.expanded[hand]; break;
+    case ID_UPD_WIDE: g_upd.wide = !g_upd.wide; break;
+    case ID_UPD_ALL:  ShellExecuteW(g.hwnd, L"open", upd::kReleasesPage, nullptr, nullptr, SW_SHOW); break;
+    case ID_UPD_SITE: ShellExecuteW(g.hwnd, L"open", L"https://poipoisiophina.github.io/ancora/", nullptr, nullptr, SW_SHOW); break;
+    case ID_UPD_HELP:
+        ShellExecuteW(g.hwnd, L"open", L"https://poipoisiophina.github.io/ancora/troubleshooting.html", nullptr, nullptr, SW_SHOW);
+        break;
+    case ID_UPD_SKIP: upd_skip_toggle(); break;
+    case ID_UPD_NOW:  upd_download(false); break;
+    case ID_UPD_MORE: update_menu(); break;
+    case ID_TOAST_OPEN: upd_open(); break;
+    case ID_TOAST_CLOSE:
+        if (upd_newest()) g_upd.toast_closed = ver_text(g_upd.rel[0].version);
+        g_focus = ID_NAV_STATUS;
+        g_focus_hand = 0;
+        break;
     case ID_COPY:     copy_diagnostics(); break;
     case ID_OPEN_CFG: ensure_file(); ShellExecuteW(g.hwnd, L"open", L"notepad.exe", g_ini.c_str(), nullptr, SW_SHOW); break;
     case ID_OPEN_LOG:
@@ -2044,6 +2881,7 @@ void tray_ensure() {
 }
 
 void show_panel() {
+    g_upd.toast_since = 0;
     live_poll();      // the update count the rate starts from is the current one
     refresh_slow();   // the tray runs only the SteamVR check
     ShowWindow(g.hwnd, SW_SHOW);
@@ -2113,6 +2951,7 @@ LRESULT CALLBACK wndproc(HWND h, UINT m, WPARAM wp, LPARAM lp) {
         return TRUE;
     case WM_TIMER:
         if (wp == kTimerTip) { KillTimer(h, kTimerTip); if (active_tip()) redraw(); }
+        if (wp == kTimerUpdate) { SetTimer(h, kTimerUpdate, 3600 * 1000, nullptr); upd_tick(); }   // hourly from now on
         if (wp == kTimerFrame && refresh_fast()) redraw();
         if (wp == kTimerSlow) {
             bool shown = IsWindowVisible(h) && !IsIconic(h);   // not in the tray, not minimised
@@ -2173,6 +3012,25 @@ LRESULT CALLBACK wndproc(HWND h, UINT m, WPARAM wp, LPARAM lp) {
         }
         return 0;
     }
+    case WM_MOUSEWHEEL: {
+        if (!g_upd.open) return 0;
+        POINT pt = {GET_X_LPARAM(lp), GET_Y_LPARAM(lp)};
+        ScreenToClient(h, &pt);
+        float x = pt.x / ui_scale(), y = pt.y / ui_scale(), step = GET_WHEEL_DELTA_WPARAM(wp) / 120.0f;
+        if (g.rtl) x = kW - x;
+        if (inside(g_upd.tree_view, x, y))
+            g_upd.tree_scroll = std::fmax(0.0f, std::fmin(g_upd.tree_max, g_upd.tree_scroll - step * 54));
+        else
+            g_upd.scroll = std::fmax(0.0f, std::fmin(g_upd.notes_max, g_upd.scroll - step * 72));
+        redraw();
+        return 0;
+    }
+    case WM_UPD_CHECKED:
+        upd_checked((CheckResult*)lp);
+        return 0;
+    case WM_UPD_DOWNLOADED:
+        upd_downloaded((DownloadResult*)lp);
+        return 0;
     case WM_MOUSELEAVE: {
         g_mouse_tracked = false;
         bool was_shown = active_tip() != nullptr;
@@ -2238,8 +3096,13 @@ LRESULT CALLBACK wndproc(HWND h, UINT m, WPARAM wp, LPARAM lp) {
             }
         } else if (wp == VK_RETURN || wp == VK_SPACE) {
             if (g_focus != ID_SLIDER && g_focus != ID_AVERAGE && g_focus != ID_CURVE) activate(g_focus, g_focus_hand);
+        } else if (g_upd.open && (wp == VK_NEXT || wp == VK_PRIOR || wp == VK_HOME || wp == VK_END)) {
+            float page = g_upd.notes_view.bottom - g_upd.notes_view.top - 40;
+            g_upd.scroll = wp == VK_HOME ? 0 : wp == VK_END ? g_upd.notes_max : g_upd.scroll + (wp == VK_NEXT ? page : -page);
+            g_upd.scroll = std::fmax(0.0f, std::fmin(g_upd.notes_max, g_upd.scroll));
         } else if (wp == VK_ESCAPE) {
-            if (g.page != PAGE_STATUS) { g.page = PAGE_STATUS; g_focus = ID_NAV_STATUS; g_focus_hand = 0; }
+            if (g_upd.open) upd_close();
+            else if (g.page != PAGE_STATUS) { g.page = PAGE_STATUS; g_focus = ID_NAV_STATUS; g_focus_hand = 0; }
             else hide_panel();
         }
         redraw();
@@ -2250,6 +3113,7 @@ LRESULT CALLBACK wndproc(HWND h, UINT m, WPARAM wp, LPARAM lp) {
         redraw();
         break;                 // DefWindowProc passes it on to child windows
     case WM_TRAY:
+        if (LOWORD(lp) == NIN_BALLOONUSERCLICK && upd_newest()) { show_panel(); upd_open(); redraw(); }
         if (LOWORD(lp) == WM_LBUTTONUP) { IsWindowVisible(h) && !IsIconic(h) ? hide_panel() : show_panel(); }
         if (LOWORD(lp) == WM_RBUTTONUP) {
             HMENU menu = CreatePopupMenu();
@@ -2305,7 +3169,7 @@ Lang load_lang(const std::wstring& code) {
 
 void make_formats() {
     IDWriteTextFormat** all[] = {&g.f_title, &g.f_logo, &g.f_nav, &g.f_h2, &g.f_big, &g.f_body,
-                                 &g.f_small, &g.f_label, &g.f_mono, &g.f_mono_big, &g.f_path};
+                                 &g.f_small, &g.f_label, &g.f_mono, &g.f_mono_big, &g.f_path, &g.f_note, &g.f_note_cap};
     for (auto f : all) if (*f) { (*f)->Release(); *f = nullptr; }
     g.f_title    = make_format(28, DWRITE_FONT_WEIGHT_BOLD);
     g.f_logo     = make_format(24, DWRITE_FONT_WEIGHT_BOLD);
@@ -2321,6 +3185,11 @@ void make_formats() {
     // ones (Malgun Gothic) as a won sign, so a path in the language's font shows those
     // between its folders; paths use Segoe UI in every language
     g.f_path     = make_format(13, DWRITE_FONT_WEIGHT_NORMAL, false, L"Segoe UI");
+    // release notes come from GitHub in English: Segoe UI, read left to right in every language
+    g.f_note     = make_format(15, DWRITE_FONT_WEIGHT_NORMAL, false, L"Segoe UI");
+    g.f_note_cap = make_format(12, DWRITE_FONT_WEIGHT_BOLD, false, L"Segoe UI");
+    g.f_note->SetReadingDirection(DWRITE_READING_DIRECTION_LEFT_TO_RIGHT);
+    g.f_note_cap->SetReadingDirection(DWRITE_READING_DIRECTION_LEFT_TO_RIGHT);
 }
 
 // setting: "auto" or a language code, as in the ini; also reloads the files, so an
@@ -2448,6 +3317,15 @@ int screenshot(const std::wstring& out, const std::wstring& page, const std::wst
     g.ini_time = file_time(g_ini);   // refresh_slow below must not re-read it and undo --lang
     apply_language(lang.empty() ? g.cfg.language : lang);
     g.page = page == L"tune" || page == L"edge" || page == L"tune-idle" ? PAGE_TUNE : page == L"diag" ? PAGE_DIAG : PAGE_STATUS;
+    g_upd.installed = upd::parse_version(ascii(ANCORA_VERSION));
+    // update: the window over the status page, update-rail / update-toast: only the
+// rail's offer and the notice; all
+    // from the fixed release list
+    if (page == L"update" || page == L"update-rail" || page == L"update-toast") {
+        upd::parse_releases(kFakeReleases, g_upd.rel);
+        g_upd.installed = upd::parse_version("0.2.6");
+        if (page == L"update") upd_open();
+    }
     if (g_fake) {
         g.cfg.enable = true; g.cfg.hand[0] = {true, true, 0.0f, 0}; g.cfg.hand[1] = {true, false, 0.20f, 100};
         {   // the right stick: a deadzone wide toward forward left, and a curve
@@ -2647,6 +3525,7 @@ int icon_sheet(const std::wstring& out) {
 
 // ---- self test: ini round trip and tune math --------------------------------------------------
 int selftest() {
+    setvbuf(stdout, nullptr, _IONBF, 0);   // every line reaches the log, also before a crash
     wchar_t tmp[MAX_PATH];
     GetTempPathW(MAX_PATH, tmp);
     std::wstring p = std::wstring(tmp) + L"ancora_selftest.ini";
@@ -2788,6 +3667,41 @@ int selftest() {
           "tune result on the drifting stick: peak about 0.4, forward");
     check(g_tune.result.gate_ok, "tune: thumb was off after every release -> gate alone stops it");
     tune_reset(0);
+
+    // update check: versions, the release list and its notes (ancora_update.h)
+    {
+        upd::Version a = upd::parse_version("v0.2.10"), b = upd::parse_version("0.2.9"), d = upd::parse_version("dev");
+        check(a.ok && b.ok && !d.ok && upd::compare(a, b) > 0 && upd::compare(b, a) < 0 && upd::compare(a, a) == 0,
+              "update: versions compare by number, 0.2.10 after 0.2.9, dev is no version");
+        std::vector<upd::Release> rel;
+        check(upd::parse_releases(kFakeReleases, rel) && rel.size() == 4 && rel[0].version.v[2] == 7 && rel[3].version.v[1] == 1,
+              "update: release list read newest first, drafts and tags without a version left out");
+        rel.resize(4);   // the checks below then fail instead of reading past the end
+        check(rel[0].setup_url == L"https://github.com/poipoisiophina/ancora/releases/download/v0.2.7/ancora-setup-0.2.7.exe" &&
+                  rel[0].setup_size == 3712345 && rel[0].sha256.size() == 64 && rel[0].date == L"2026-12-02",
+              "update: the setup asset, its size and SHA-256 digest");
+        check(rel[1].setup_url.empty(), "update: a setup outside the repository's release downloads is refused");
+        const auto& n = rel[0].notes;
+        check(n.size() == 3 && n[0].kind == upd::KIND_NEW && n[0].items.size() == 2 && n[1].kind == upd::KIND_IMPROVED &&
+                  n[2].kind == upd::KIND_FIXED && n[2].items[0] == L"The tray icon comes back after Explorer restarts",
+              "update: notes in sections by heading, credits and the changelog link dropped");
+        check(rel[1].notes.empty(), "update: a release with only the changelog link has no notes");
+        check(rel[2].notes.size() == 1 && rel[2].notes[0].items.size() == 1 &&
+                  rel[2].notes[0].items[0] == L"bump the actions group with 4 updates",
+              "update: GitHub's generated notes keep the change, not the contributors");
+        check(rel[3].notes.size() == 1 && rel[3].notes[0].title.empty(), "update: plain text notes are one untitled section");
+        g_upd.rel = rel;
+        g.cfg.update_skip = "0.2.7";
+        g_upd.installed = upd::parse_version("0.2.6");
+        bool skipped = !upd_available() && upd_newer();
+        g.cfg.update_skip.clear();
+        check(skipped && upd_available(), "update: a skipped version is not offered, the next one is");
+        g_upd.installed = upd::parse_version("0.2.7");
+        check(!upd_available(), "update: nothing offered when the newest is installed");
+        g_upd.rel.clear();
+        Config uc = read_config(p);
+        check(uc.update_check && uc.update_skip.empty(), "update: check on and nothing skipped by default");
+    }
 
     // languages: every shipped file parses, has every key and no others, and keeps
     // the English placeholders; English itself is complete
@@ -2960,9 +3874,13 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE, PWSTR, int) {
                           arg_after(L"--lang", L""), arg_after(L"--kbd", L""));
     }
 
+    // --demo-update: the panel with a fixed newer release (0.2.7 over 0.2.6), to try the
+    // notice, the update window and a simulated download; runs next to a real panel
+    // (its own window class, no single instance lock) and never writes the update keys
+    g_upd.demo = has(L"--demo-update") != 0;
     // one panel at a time: a second launch just shows the first
-    HANDLE single = CreateMutexW(nullptr, TRUE, L"ancora_panel_single");
-    if (GetLastError() == ERROR_ALREADY_EXISTS) {
+    HANDLE single = g_upd.demo ? nullptr : CreateMutexW(nullptr, TRUE, L"ancora_panel_single");
+    if (!g_upd.demo && GetLastError() == ERROR_ALREADY_EXISTS) {
         if (HWND other = FindWindowW(L"ancora_panel", nullptr)) {
             // the running panel shows itself, so its frame timer starts too; a panel
             // older than 0.1.7 ignores the message, the plain show covers it
@@ -2990,7 +3908,7 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE, PWSTR, int) {
     HICON icon_small = make_icon(GetSystemMetrics(SM_CXSMICON));
     wc.hIcon = icon_big ? icon_big : LoadIcon(nullptr, IDI_APPLICATION);
     wc.hIconSm = icon_small ? icon_small : wc.hIcon;
-    wc.lpszClassName = L"ancora_panel";
+    wc.lpszClassName = g_upd.demo ? L"ancora_panel_demo" : L"ancora_panel";
     wc.hbrBackground = CreateSolidBrush(RGB(0x0E, 0x14, 0x1B));
     RegisterClassExW(&wc);
     g_msg_taskbar = RegisterWindowMessageW(L"TaskbarCreated");
@@ -3015,11 +3933,22 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE, PWSTR, int) {
     tray_add();
     refresh_slow();
     SetTimer(g.hwnd, kTimerSlow, 1000, nullptr);
+    // first update check a minute after the start, so it never slows a SteamVR launch
+    g_upd.installed = upd::parse_version(ascii(ANCORA_VERSION));
+    if (g_upd.demo) {
+        upd::parse_releases(kFakeReleases, g_upd.rel);
+        g_upd.installed = upd::parse_version("0.2.6");
+        g.cfg.update_skip.clear();
+        start_hidden = false;
+        SetWindowTextW(g.hwnd, L"ancora (update demo)");
+    } else {
+        SetTimer(g.hwnd, kTimerUpdate, 60 * 1000, nullptr);
+    }
     if (!start_hidden) show_panel();
     else SetProcessWorkingSetSize(GetCurrentProcess(), (SIZE_T)-1, (SIZE_T)-1);   // trimmed like hide_panel
 
     MSG msg;
     while (GetMessageW(&msg, nullptr, 0, 0)) { TranslateMessage(&msg); DispatchMessageW(&msg); }
-    CloseHandle(single);
+    if (single) CloseHandle(single);
     return 0;
 }

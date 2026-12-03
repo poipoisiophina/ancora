@@ -114,6 +114,23 @@ jobs:
             echo "v$VERSION is new: releasing it"
             echo "new=true" >> "$GITHUB_OUTPUT"
           fi
+      # the release notes, which the panel's update window shows: packaging/notes/<version>.md
+      # when there is one (### New features / ### Improvements / ### Fixes, "- " items),
+      # else the release commit's title, "ancora: <version>, change, change." as items
+      - uses: actions/checkout@v7
+        if: steps.check.outputs.new == 'true'
+      - name: Write the release notes
+        if: steps.check.outputs.new == 'true'
+        run: |
+          if [ -f "packaging/notes/$VERSION.md" ]; then
+            cp "packaging/notes/$VERSION.md" notes.md
+          else
+            git log -1 --format=%s "$GITHUB_SHA" \
+              | sed -E "s/^ancora: *v?$VERSION,? *//; s/\.$//" \
+              | awk -v RS=', ' 'NF { sub(/\n$/, ""); print "- " $0 }' > items.md
+            if [ -s items.md ]; then { echo "### Changes"; cat items.md; echo; } > notes.md; else : > notes.md; fi
+          fi
+          cat notes.md
       - name: Get the tested installer
         if: steps.check.outputs.new == 'true'
         uses: actions/download-artifact@v8
@@ -143,6 +160,7 @@ jobs:
             --target "$GITHUB_SHA" \
             --title "ancora $VERSION" \
             --prerelease \
+            --notes-file notes.md \
             --generate-notes
 
   # publish the website after a new release, so its screenshots are the ones of

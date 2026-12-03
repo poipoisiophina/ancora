@@ -154,6 +154,16 @@ while a stretch is on. To undo it, press **Remove ... stretch** on the Tune page
 Only needed when something is wrong. **Copy diagnostics** copies a report you
 can send to whoever helps you.
 
+### Updates
+
+Once a day the panel asks GitHub whether a newer ancora is out. If one is,
+**Update to ...** shows at the bottom left (and a Windows notification while
+the panel is in the tray). Click it to read what changed, then **Update now**:
+the panel downloads the installer, checks it, and runs it. **Skip this version**
+stops the reminder for that version. To check by hand, use **Check for
+updates** on the Diagnostics page. To turn the daily check off, set
+`update_check=0` in `ancora.ini`.
+
 ### Keyboard
 
 Tab or arrow keys move around, Enter selects, Left/Right change a slider,

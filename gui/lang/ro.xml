@@ -161,4 +161,30 @@
   <note_no_log>Locația jurnalului SteamVR necunoscută</note_no_log>
   <tray_open>Deschideți ancora</tray_open>
   <tray_exit>Ieșire</tray_exit>
+
+  <!-- update window; {version} is a version such as 0.2.7, {percent} a share such as 42% -->
+  <upd_title>ancora {version} este disponibilă</upd_title>
+  <upd_have>Aveți {version}</upd_have>
+  <upd_notes>Note de versiune</upd_notes>
+  <upd_all>Vedeți toate versiunile</upd_all>
+  <upd_help>Ajutor</upd_help>
+  <upd_site>Site-ul ancora</upd_site>
+  <upd_trouble>Depanare</upd_trouble>
+  <upd_no_notes>Nu există note pentru această versiune.</upd_no_notes>
+  <upd_changes>Modificări</upd_changes>
+  <upd_installed>instalată</upd_installed>
+  <upd_skip>Omiteți această versiune</upd_skip>
+  <upd_now>Actualizați acum</upd_now>
+  <upd_downloading>Se descarcă {percent}</upd_downloading>
+  <upd_starting>Se pornește instalarea</upd_starting>
+  <upd_failed>Descărcarea a eșuat, încercați din nou</upd_failed>
+  <upd_download_only>Doar descărcare</upd_download_only>
+  <upd_open_page>Deschideți pe GitHub</upd_open_page>
+  <upd_check>Căutați actualizări</upd_check>
+  <upd_checking>Se caută actualizări</upd_checking>
+  <upd_latest>ancora {version} este cea mai nouă versiune</upd_latest>
+  <upd_offline>GitHub nu poate fi accesat</upd_offline>
+  <upd_rail>Actualizați la {version}</upd_rail>
+  <upd_toast>Vedeți noutățile și alegeți când actualizați</upd_toast>
+  <upd_whats_new>Noutăți</upd_whats_new>
 </language>

@@ -161,4 +161,30 @@
   <note_no_log>Localização do registo do SteamVR desconhecida</note_no_log>
   <tray_open>Abrir o ancora</tray_open>
   <tray_exit>Sair</tray_exit>
+
+  <!-- update window; {version} is a version such as 0.2.7, {percent} a share such as 42% -->
+  <upd_title>O ancora {version} está disponível</upd_title>
+  <upd_have>Tem a {version}</upd_have>
+  <upd_notes>Notas da versão</upd_notes>
+  <upd_all>Ver todas as versões</upd_all>
+  <upd_help>Ajuda</upd_help>
+  <upd_site>Site do ancora</upd_site>
+  <upd_trouble>Resolução de problemas</upd_trouble>
+  <upd_no_notes>Esta versão não tem notas.</upd_no_notes>
+  <upd_changes>Alterações</upd_changes>
+  <upd_installed>instalada</upd_installed>
+  <upd_skip>Ignorar esta versão</upd_skip>
+  <upd_now>Atualizar agora</upd_now>
+  <upd_downloading>A transferir {percent}</upd_downloading>
+  <upd_starting>A iniciar a instalação</upd_starting>
+  <upd_failed>A transferência falhou, tente novamente</upd_failed>
+  <upd_download_only>Só transferir</upd_download_only>
+  <upd_open_page>Abrir no GitHub</upd_open_page>
+  <upd_check>Procurar atualizações</upd_check>
+  <upd_checking>A procurar atualizações</upd_checking>
+  <upd_latest>O ancora {version} é a versão mais recente</upd_latest>
+  <upd_offline>Não foi possível contactar o GitHub</upd_offline>
+  <upd_rail>Atualizar para {version}</upd_rail>
+  <upd_toast>Veja as novidades e escolha quando atualizar</upd_toast>
+  <upd_whats_new>Novidades</upd_whats_new>
 </language>

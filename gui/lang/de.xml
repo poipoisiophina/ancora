@@ -161,4 +161,30 @@
   <note_no_log>Ort des SteamVR-Logs unbekannt</note_no_log>
   <tray_open>ancora öffnen</tray_open>
   <tray_exit>Beenden</tray_exit>
+
+  <!-- update window; {version} is a version such as 0.2.7, {percent} a share such as 42% -->
+  <upd_title>ancora {version} ist verfügbar</upd_title>
+  <upd_have>Installiert ist {version}</upd_have>
+  <upd_notes>Versionshinweise</upd_notes>
+  <upd_all>Alle Versionen ansehen</upd_all>
+  <upd_help>Hilfe</upd_help>
+  <upd_site>ancora-Website</upd_site>
+  <upd_trouble>Problembehandlung</upd_trouble>
+  <upd_no_notes>Keine Hinweise zu dieser Version.</upd_no_notes>
+  <upd_changes>Änderungen</upd_changes>
+  <upd_installed>installiert</upd_installed>
+  <upd_skip>Diese Version überspringen</upd_skip>
+  <upd_now>Jetzt aktualisieren</upd_now>
+  <upd_downloading>Wird geladen {percent}</upd_downloading>
+  <upd_starting>Setup wird gestartet</upd_starting>
+  <upd_failed>Download fehlgeschlagen, erneut versuchen</upd_failed>
+  <upd_download_only>Nur herunterladen</upd_download_only>
+  <upd_open_page>Auf GitHub öffnen</upd_open_page>
+  <upd_check>Nach Updates suchen</upd_check>
+  <upd_checking>Suche nach Updates</upd_checking>
+  <upd_latest>ancora {version} ist die neueste Version</upd_latest>
+  <upd_offline>GitHub nicht erreichbar</upd_offline>
+  <upd_rail>Update auf {version}</upd_rail>
+  <upd_toast>Sieh dir die Neuerungen an und wähle, wann du aktualisierst</upd_toast>
+  <upd_whats_new>Neuigkeiten</upd_whats_new>
 </language>

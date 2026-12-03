@@ -161,4 +161,30 @@
   <note_no_log>Il-post tal-log ta' SteamVR mhux magħruf</note_no_log>
   <tray_open>Iftaħ ancora</tray_open>
   <tray_exit>Oħroġ</tray_exit>
+
+  <!-- update window; {version} is a version such as 0.2.7, {percent} a share such as 42% -->
+  <upd_title>ancora {version} hija disponibbli</upd_title>
+  <upd_have>Għandek {version}</upd_have>
+  <upd_notes>Noti tar-rilaxx</upd_notes>
+  <upd_all>Ara r-rilaxxi kollha</upd_all>
+  <upd_help>Għajnuna</upd_help>
+  <upd_site>Is-sit ta’ ancora</upd_site>
+  <upd_trouble>Soluzzjoni tal-problemi</upd_trouble>
+  <upd_no_notes>M’hemmx noti għal dan ir-rilaxx.</upd_no_notes>
+  <upd_changes>Bidliet</upd_changes>
+  <upd_installed>installata</upd_installed>
+  <upd_skip>Aqbeż din il-verżjoni</upd_skip>
+  <upd_now>Aġġorna issa</upd_now>
+  <upd_downloading>Qed jitniżżel {percent}</upd_downloading>
+  <upd_starting>Qed jibda l-installatur</upd_starting>
+  <upd_failed>It-tniżżil falla, erġa’ pprova</upd_failed>
+  <upd_download_only>Niżżel biss</upd_download_only>
+  <upd_open_page>Iftaħ fuq GitHub</upd_open_page>
+  <upd_check>Iċċekkja għal aġġornamenti</upd_check>
+  <upd_checking>Qed jiċċekkja għal aġġornamenti</upd_checking>
+  <upd_latest>ancora {version} hija l-aħħar verżjoni</upd_latest>
+  <upd_offline>GitHub ma setax jintlaħaq</upd_offline>
+  <upd_rail>Aġġorna għal {version}</upd_rail>
+  <upd_toast>Ara x’hemm ġdid u agħżel meta taġġorna</upd_toast>
+  <upd_whats_new>X’hemm ġdid</upd_whats_new>
 </language>
