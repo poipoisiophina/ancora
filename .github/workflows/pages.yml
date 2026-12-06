@@ -27,7 +27,7 @@ jobs:
       cancel-in-progress: false
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment.outputs.page_url || steps.deployment_retry.outputs.page_url }}
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
@@ -55,5 +55,16 @@ jobs:
       - uses: actions/upload-pages-artifact@v5
         with:
           path: site
+      # GitHub's list of this run's artifacts sometimes lags the upload by a few
+      # seconds: deploy-pages then finds only the build job's artifacts ("No artifacts
+      # named github-pages", releases 0.2.6 and 0.2.8). The artifact is there, so a
+      # second try after a short wait deploys it.
       - id: deployment
+        uses: actions/deploy-pages@v5
+        continue-on-error: true
+      - name: Wait for the artifact list to catch up
+        if: steps.deployment.outcome == 'failure'
+        run: sleep 30
+      - id: deployment_retry
+        if: steps.deployment.outcome == 'failure'
         uses: actions/deploy-pages@v5
