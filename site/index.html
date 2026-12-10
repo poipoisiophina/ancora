@@ -49,5 +49,23 @@
 <h3>Can ancora get me banned in VRChat?</h3><p>ancora never touches VRChat or its files. It is a SteamVR driver that changes the stick values your controller driver reports, inside SteamVR&#x27;s own process. A game only sees ordinary stick values. Nobody can promise anything about VRChat&#x27;s rules, but ancora does not modify the game.</p><h3>What is Thumb Gate?</h3><p>Thumb Gate is ancora&#x27;s main fix for Meta Quest thumbstick drift. Quest sticks have a thumb sensor. With your thumb off the stick, games get stick centered, so drift cannot move you. With your thumb on, the stick works as normal.</p><h3>Does ancora slow anything down?</h3><p>No. The driver does a few calculations per stick update while SteamVR runs. The panel uses a few MB of memory and draws nothing while hidden in the tray.</p><p><a href="faq.html">More questions</a></p>
 </main>
 <footer><div class="wrap"><p>ancora is free and open source (<a href="https://github.com/poipoisiophina/ancora">GitHub</a>, <a href="https://github.com/poipoisiophina/ancora/releases">downloads</a>). It is not affiliated with Meta, Valve or VRChat. Quest, SteamVR and VRChat are trademarks of their owners.</p></div></footer>
+<dialog class="lb" id="lb" aria-label="Panel picture"><button class="lbx" type="button" aria-label="Close"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button class="lbp" type="button" aria-label="Previous picture"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><figure><img id="lbi" alt=""><figcaption id="lbc"></figcaption></figure><button class="lbn" type="button" aria-label="Next picture"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></dialog>
+<script>
+// Panel pictures open in the page viewer above instead of the raw PNG. Only plain
+// left clicks are taken, so middle click and Ctrl/Shift click still open the file,
+// and browsers without <dialog> keep the plain link. Arrow keys and a one finger
+// swipe step through the pictures, Esc or a click that is not on an arrow closes.
+(function(){
+var d=document.getElementById("lb"),im=document.getElementById("lbi"),cap=document.getElementById("lbc"),box=document.querySelector(".shots"),i=0,x0=null;
+if(!box||!d.showModal)return;
+function links(){return Array.prototype.slice.call(box.querySelectorAll("a"))}
+function show(n){var a=links();if(!a.length)return d.close();i=(n+a.length)%a.length;var f=a[i].closest("figure"),c=f.querySelector("figcaption");im.src=a[i].href;im.alt=a[i].querySelector("img").alt;cap.textContent=(c?c.textContent+" ":"")+"("+(i+1)+" of "+a.length+")";d.classList.toggle("one",a.length<2)}
+box.addEventListener("click",function(e){var a=e.target.closest("a");if(!a||e.button||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;e.preventDefault();show(links().indexOf(a));d.showModal()});
+d.addEventListener("click",function(e){if(e.target.closest(".lbp"))show(i-1);else if(e.target.closest(".lbn"))show(i+1);else d.close()});
+d.addEventListener("keydown",function(e){if(e.key==="ArrowLeft"){e.preventDefault();show(i-1)}else if(e.key==="ArrowRight"){e.preventDefault();show(i+1)}});
+d.addEventListener("touchstart",function(e){x0=e.touches.length===1&&!(window.visualViewport&&visualViewport.scale>1.01)?e.touches[0].clientX:null},{passive:true});
+d.addEventListener("touchend",function(e){if(x0===null)return;var dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)>50)show(dx<0?i+1:i-1)});
+})();
+</script>
 </body>
 </html>
