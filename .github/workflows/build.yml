@@ -117,7 +117,8 @@ jobs:
           fi
       # the release notes, which the panel's update window shows: packaging/notes/<version>.md
       # when there is one (### New features / ### Improvements / ### Fixes, "- " items),
-      # else the release commit's title, "ancora: <version>, change, change." as items
+      # else the release commit's title, "ancora: <version>, change, change." as items; a
+      # comma inside parentheses, as in "(Xbox, PS4, PS5)", stays in its item
       - uses: actions/checkout@v7
         if: steps.check.outputs.new == 'true'
       - name: Write the release notes
@@ -128,7 +129,20 @@ jobs:
           else
             git log -1 --format=%s "$GITHUB_SHA" \
               | sed -E "s/^ancora: *v?$VERSION,? *//; s/\.$//" \
-              | awk -v RS=', ' 'NF { sub(/\n$/, ""); print "- " $0 }' > items.md
+              | awk '{
+                  item = ""; depth = 0
+                  for (i = 1; i <= length($0); i++) {
+                    c = substr($0, i, 1)
+                    if (c == "(") depth++
+                    else if (c == ")" && depth > 0) depth--
+                    if (c == "," && depth == 0 && substr($0, i + 1, 1) == " ") {
+                      if (item != "") print "- " item
+                      item = ""; i++; continue
+                    }
+                    item = item c
+                  }
+                  if (item != "") print "- " item
+                }' > items.md
             if [ -s items.md ]; then { echo "### Changes"; cat items.md; echo; } > notes.md; else : > notes.md; fi
           fi
           cat notes.md
