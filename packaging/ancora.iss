@@ -9,7 +9,7 @@
 ; left alone and only ancora_logic.dll (hot reloaded by the driver), the panel and
 ; the other files are replaced while SteamVR runs.
 
-#define AppVersion "0.2.9"
+#define AppVersion "0.3.0"
 
 [Setup]
 AppId={{6AB13E94-DDD3-4AAB-B3FE-6965F0462422}
