@@ -223,4 +223,27 @@
   <mouse_hint>Držite gumb in ga vlecite: palica izbranega krmilnika mu sledi, igra pa jo dobi, ko je njeno okno v ozadju. Spustite in palica je spet krmilnikova.</mouse_hint>
   <mouse_anchoring_off>{what} je izklopljeno, zato miškina palica ne naredi nič. Vklopite ga na vrhu strani {page}.</mouse_anchoring_off>
   <mouse_tip>Namig: v VR pripnite okno ancora na enega od krmilnikov v SteamVR (pogled namizja, dodajte pogled okna ancora, pripnite ga na krmilnik), da ostane ploščica med igranjem na dosegu miške.</mouse_tip>
+
+  <!-- gamepad page: a pad's stick moves a controller's stick while it is pushed; {n} is
+       a number of seconds, {name} the name a pad reports, {what} is what_anchoring,
+       {page} is nav_status -->
+  <nav_pad>Igralni plošček</nav_pad>
+  <tip_pad>Plošček Xbox ali PS4/PS5, žični ali Bluetooth, premika to palico, dokler ga potiskate; na sredini palica krmilnika deluje kot prej. Bere ga SteamVR, zato deluje tudi, ko je igra v ozadju. Najprej izberite plošček, nato njegovo palico.</tip_pad>
+  <pad_none>Brez</pad_none>
+  <pad_listen>Pritisnite gumb na ploščku</pad_listen>
+  <pad_listening>Pritisnite gumb na želenem igralnem ploščku: še {n} s</pad_listening>
+  <pad_absent>Ni povezan</pad_absent>
+  <pad_stick_off>Izklop</pad_stick_off>
+  <pad_stick_left>Leva palica</pad_stick_left>
+  <pad_stick_right>Desna palica</pad_stick_right>
+  <pad_state_none>Izberite igralni plošček, nato katera njegova palica premika palico tega krmilnika.</pad_state_none>
+  <pad_state_absent>Izbrani igralni plošček ni povezan. Vklopite ga ali ga povežite.</pad_state_absent>
+  <pad_state_ready>Premaknite palico igralnega ploščka: igre jo dobijo namesto palice tega krmilnika. Nazaj na sredini palica krmilnika deluje kot prej.</pad_state_ready>
+  <pad_anchoring_off>{what} je izklopljeno, zato igralni plošček ne naredi nič. Vklopite ga na vrhu strani {page}.</pad_anchoring_off>
+  <state_pad>Igralni plošček</state_pad>
+  <sub_pad>{name} je potisnjen, igre dobijo njegovo palico.</sub_pad>
+  <what_left_pad>Igralni plošček (Levi krmilnik)</what_left_pad>
+  <what_right_pad>Igralni plošček (Desni krmilnik)</what_right_pad>
+  <what_pad_deadzone>Mrtvo območje igralnega ploščka</what_pad_deadzone>
+  <read_pad>Plošček</read_pad>
 </language>

@@ -223,4 +223,27 @@
   <mouse_hint>Maintenez le bouton et faites-le glisser : le stick du contrôleur choisi le suit, et le jeu le reçoit pendant que sa fenêtre est en arrière-plan. Relâchez et le stick revient au contrôleur.</mouse_hint>
   <mouse_anchoring_off>{what} est désactivé, le stick souris ne fait donc rien. Activez-le en haut de la page {page}.</mouse_anchoring_off>
   <mouse_tip>Astuce : en VR, ancrez la fenêtre ancora à l'un de vos contrôleurs dans SteamVR (vue du bureau, ajouter une vue de la fenêtre ancora, l'attacher à un contrôleur), pour que le pad reste à portée de la souris pendant que vous jouez.</mouse_tip>
+
+  <!-- gamepad page: a pad's stick moves a controller's stick while it is pushed; {n} is
+       a number of seconds, {name} the name a pad reports, {what} is what_anchoring,
+       {page} is nav_status -->
+  <nav_pad>Gamepad</nav_pad>
+  <tip_pad>Un gamepad Xbox ou PS4/PS5, filaire ou Bluetooth, déplace le stick de cette manette tant que vous poussez son stick ; au centre, le stick de la manette fonctionne comme avant. SteamVR le lit, donc cela marche même quand le jeu est en arrière-plan. Choisissez d'abord le gamepad, puis son stick.</tip_pad>
+  <pad_none>Aucune</pad_none>
+  <pad_listen>Appuyez sur un bouton du gamepad</pad_listen>
+  <pad_listening>Appuyez sur un bouton du gamepad voulu : encore {n} s</pad_listening>
+  <pad_absent>Non connectée</pad_absent>
+  <pad_stick_off>Désactivé</pad_stick_off>
+  <pad_stick_left>Stick gauche</pad_stick_left>
+  <pad_stick_right>Stick droit</pad_stick_right>
+  <pad_state_none>Choisissez le gamepad, puis lequel de ses sticks déplace le stick de cette manette.</pad_state_none>
+  <pad_state_absent>Le gamepad choisi n'est pas connecté. Allumez-le ou branchez-le.</pad_state_absent>
+  <pad_state_ready>Poussez le stick du gamepad : les jeux le reçoivent à la place du stick de cette manette. Revenu au centre, le stick de la manette fonctionne comme avant.</pad_state_ready>
+  <pad_anchoring_off>{what} est désactivé, le gamepad ne fait donc rien. Activez-le en haut de la page {page}.</pad_anchoring_off>
+  <state_pad>Gamepad</state_pad>
+  <sub_pad>Le stick de {name} est poussé, les jeux reçoivent celui-ci.</sub_pad>
+  <what_left_pad>Gamepad (Manette gauche)</what_left_pad>
+  <what_right_pad>Gamepad (Manette droite)</what_right_pad>
+  <what_pad_deadzone>Zone morte du gamepad</what_pad_deadzone>
+  <read_pad>Gamepad</read_pad>
 </language>

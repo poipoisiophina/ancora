@@ -223,4 +223,27 @@
   <mouse_hint>Κρατήστε το κουμπί και σύρετέ το: ο μοχλός του επιλεγμένου χειριστηρίου το ακολουθεί, και το παιχνίδι τον παίρνει ενώ το παράθυρό του είναι στο παρασκήνιο. Αφήστε το και ο μοχλός ανήκει ξανά στο χειριστήριο.</mouse_hint>
   <mouse_anchoring_off>{what}: ανενεργό, οπότε ο μοχλός ποντικιού δεν κάνει τίποτα. Ενεργοποιήστε το στο πάνω μέρος της σελίδας {page}.</mouse_anchoring_off>
   <mouse_tip>Συμβουλή: στο VR, προσαρτήστε το παράθυρο του ancora σε ένα από τα χειριστήριά σας στο SteamVR (προβολή επιφάνειας εργασίας, προσθήκη προβολής του παραθύρου ancora, σύνδεση σε χειριστήριο), ώστε η επιφάνεια να μένει στην εμβέλεια του ποντικιού ενώ παίζετε.</mouse_tip>
+
+  <!-- gamepad page: a pad's stick moves a controller's stick while it is pushed; {n} is
+       a number of seconds, {name} the name a pad reports, {what} is what_anchoring,
+       {page} is nav_status -->
+  <nav_pad>Gamepad</nav_pad>
+  <tip_pad>Ένα gamepad Xbox ή PS4/PS5, με καλώδιο ή Bluetooth, κινεί τον μοχλό αυτού του χειριστηρίου όσο σπρώχνετε τον μοχλό του· στο κέντρο, ο μοχλός του χειριστηρίου δουλεύει όπως πριν. Το διαβάζει το SteamVR, οπότε δουλεύει και όταν το παιχνίδι είναι στο παρασκήνιο. Διαλέξτε πρώτα το gamepad, μετά τον μοχλό του.</tip_pad>
+  <pad_none>Κανένα</pad_none>
+  <pad_listen>Πατήστε ένα κουμπί στο gamepad</pad_listen>
+  <pad_listening>Πατήστε ένα κουμπί στο gamepad που θέλετε: απομένουν {n} δ</pad_listening>
+  <pad_absent>Δεν είναι συνδεδεμένο</pad_absent>
+  <pad_stick_off>Ανενεργό</pad_stick_off>
+  <pad_stick_left>Αριστερός μοχλός</pad_stick_left>
+  <pad_stick_right>Δεξιός μοχλός</pad_stick_right>
+  <pad_state_none>Επιλέξτε το gamepad και μετά ποιος μοχλός του κινεί τον μοχλό αυτού του χειριστηρίου.</pad_state_none>
+  <pad_state_absent>Το επιλεγμένο gamepad δεν είναι συνδεδεμένο. Ενεργοποιήστε το ή συνδέστε το.</pad_state_absent>
+  <pad_state_ready>Σπρώξτε τον μοχλό του gamepad: τα παιχνίδια τον παίρνουν αντί για τον μοχλό αυτού του χειριστηρίου. Πίσω στη μέση, ο μοχλός του χειριστηρίου δουλεύει όπως πριν.</pad_state_ready>
+  <pad_anchoring_off>{what}: ανενεργό, οπότε το gamepad δεν κάνει τίποτα. Ενεργοποιήστε το στο πάνω μέρος της σελίδας {page}.</pad_anchoring_off>
+  <state_pad>Gamepad</state_pad>
+  <sub_pad>Ο μοχλός του {name} πιέζεται, οπότε τα παιχνίδια παίρνουν αυτόν.</sub_pad>
+  <what_left_pad>Gamepad (Αριστερό χειριστήριο)</what_left_pad>
+  <what_right_pad>Gamepad (Δεξί χειριστήριο)</what_right_pad>
+  <what_pad_deadzone>Νεκρή ζώνη gamepad</what_pad_deadzone>
+  <read_pad>Gamepad</read_pad>
 </language>

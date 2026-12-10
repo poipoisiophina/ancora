@@ -1,5 +1,5 @@
 // panel_extras.h
-// Part of ancora_panel.cpp: the extra pages, and the first of them, the mouse stick.
+// Part of ancora_panel.cpp: the extra pages, the mouse stick and the gamepad.
 // The extra pages stay out of the rail until its logo is clicked 8 times in a row
 // (extras= in ancora.ini, LogoTaps below); 8 more clicks hide them again.
 // The mouse stick (ancora_mouse.h), for a controller whose stick no longer works:
@@ -9,6 +9,10 @@
 // only through this window's messages, captured while the button is down; the
 // logic dll sends the knob as that controller's stick, so the game gets it while
 // its window is in the background.
+// The gamepad (ancora_pad.h): a pad's stick moves the chosen controller's stick while
+// it is pushed. Its page picks the pad (from the list, or by a button pressed on it),
+// which of its sticks, and the deadzone; the logic dll reads the pad. The page reads
+// the pads too, for the list and the live values, and only while it shows.
 // Not a header of its own: ancora_panel.cpp includes the panel_*.h parts in order,
 // inside its unnamed namespace, as one translation unit.
 
@@ -34,7 +38,7 @@ struct LogoTaps {
 LogoTaps g_taps;
 
 // the pages only the unlock shows
-bool page_extra(Page p) { return p == PAGE_MOUSE; }
+bool page_extra(Page p) { return p == PAGE_MOUSE || p == PAGE_PAD; }
 
 // ---- mouse stick: the block for the logic dll ------------------------------------------------
 // The panel is the block's only writer (ancora_mouse.h). The section and the event are
@@ -220,4 +224,230 @@ void draw_mouse(ID2D1RenderTarget* t, uint64_t now) {
     y += 120;
     line(t, x0 + 4, y - 14, x1 - 4, y - 14, kLine);
     para(t, tr(S_mouse_tip), g.f_small, x0 + 4, y, x1 - x0 - 8, kDim, kH - kFootH - 24 - y);
+}
+
+// ---- gamepad ---------------------------------------------------------------------------------
+PadReader g_pad_reader;
+PadSource* g_pad_src = &g_pad_reader;   // --screenshot --fake and --selftest put a list of their own here
+const uint64_t kPadPageScanMs = 1000;   // the page looks for new pads this often, and reads them every frame
+
+struct PadPage {
+    int hand = 0;                 // the controller whose gamepad the page sets
+    uint64_t scanned = 0;         // GetTickCount64 of the last scan, 0 = no pad held open
+    PadList seen;                 // the pads as last read: the page's rows, names on the Status card
+    PadPick pick;                 // a pick by a button pressed on the pad
+    int pick_hand = 0;            // the hand it picks for
+};
+PadPage g_padp;
+
+// pad k of l as the page names it: what it reports itself; two pads with the same
+// name get " 1", " 2", ... in list order
+std::wstring pad_label(const PadList& l, int k) {
+    std::wstring w = widen(std::string(l.name[k], strnlen(l.name[k], kPadNameLen)));
+    int same = 0, nth = 0;
+    for (int j = 0; j < l.count; ++j)
+        if (std::strncmp(l.name[j], l.name[k], kPadNameLen) == 0) { ++same; if (j <= k) ++nth; }
+    return iso(same > 1 ? w + L" " + std::to_wstring(nth) : w);
+}
+
+// the pad with this id by its name when the page saw it, else by the id
+std::wstring pad_name_of(const std::string& id) {
+    int k = g_padp.seen.find(id);
+    return k >= 0 ? pad_label(g_padp.seen, k) : iso(widen(id));
+}
+
+// lets go of every pad the page reads, and of a pick by press; the names stay for the
+// Status card
+void pad_page_close() {
+    if (g_padp.scanned) g_pad_src->close();
+    g_padp.scanned = 0;
+    g_padp.pick.stop();
+}
+
+// the one pad that may move this hand's stick ("" = none). With no stick chosen yet,
+// picking a pad also chooses the one on the hand's own side (pad_first_stick); None
+// turns the stick off with it. One ini change
+void pad_choose(int hand, const std::string& id) {
+    HandConfig& hc = g.cfg.hand[hand];
+    const HandConfig& oc = g.cfg.hand[1 - hand];
+    int stick = pad_first_stick(hand, hc.pad, id, oc.pad_device, oc.pad);
+    ensure_file();
+    std::string k = hand_key(hand, "");
+    bool ok = ancfg::update(g_ini, [&](const std::string& t) {
+        return ancfg::set(ancfg::set(t, (k + "_pad_device").c_str(), id), (k + "_pad").c_str(), pad_stick_name(stick));
+    });
+    if (!committed(ok, tr(hand ? S_what_right_pad : S_what_left_pad))) return;
+    hc.pad_device = id;
+    hc.pad = stick;
+}
+
+// which stick of the picked pad: off, left or right; not one the other hand uses
+void pad_stick_choose(int hand, int stick) {
+    HandConfig& hc = g.cfg.hand[hand];
+    const HandConfig& oc = g.cfg.hand[1 - hand];
+    if (hc.pad_device.empty() || pad_taken(hc.pad_device, stick, oc.pad_device, oc.pad)) return;
+    ensure_file();
+    if (committed(write_key(g_ini, hand_key(hand, "_pad"), pad_stick_name(stick)), tr(hand ? S_what_right_pad : S_what_left_pad)))
+        hc.pad = stick;
+}
+
+void pad_listen(int hand, uint64_t now) {
+    g_padp.pick_hand = hand;
+    g_padp.pick.start(g_padp.seen, now);
+}
+
+// on every frame while the page shows: the list once a second, the pads in it on the
+// other frames, and the pick by press; true when the page shows something new
+bool pad_page_tick(uint64_t now) {
+    PadSource& src = *g_pad_src;
+    bool changed = false;
+    if (!g_padp.scanned || now - g_padp.scanned >= kPadPageScanMs) {
+        g_padp.scanned = now;
+        changed = src.scan();
+    } else {
+        for (int k = 0; k < src.list().count; ++k) src.poll(k);
+    }
+    g_padp.seen = src.list();
+    bool was = g_padp.pick.listening();
+    int hit = g_padp.pick.step(g_padp.seen, now);
+    if (hit >= 0) pad_choose(g_padp.pick_hand, g_padp.seen.id[hit]);
+    return changed || hit >= 0 || was != g_padp.pick.listening();
+}
+
+// the stick the hand uses, as the page last read it; false when there is none to read
+bool pad_reading(int hand, float& x, float& y) {
+    const HandConfig& hc = g.cfg.hand[hand];
+    int k = g_padp.seen.find(hc.pad_device);
+    x = y = 0;
+    if (k < 0 || hc.pad == PAD_OFF || !g_padp.seen.read[k].connected) return false;
+    const PadReading& r = g_padp.seen.read[k];
+    x = hc.pad == PAD_LEFT ? r.lx : r.rx;
+    y = hc.pad == PAD_LEFT ? r.ly : r.ry;
+    return true;
+}
+
+// ---- gamepad page ------------------------------------------------------------------------------
+// laid out like the Tune page: the hand selector at the top; the pad's stick, what
+// games get and the deadzone in the left card; the pads, the pick by press, which of
+// its sticks and what it does now in the column on the right
+void draw_pad(ID2D1RenderTarget* t, uint64_t now) {
+    text(t, tr(S_nav_pad), g.f_title, 292, 24, kText, 400);
+    draw_hand_select(t, g_padp.hand, ID_PAD_HAND);
+    int i = g_padp.hand;
+    const HandConfig& hc = g.cfg.hand[i];
+    const HandConfig& oc = g.cfg.hand[1 - i];
+    const AncoraHandState& h = g_live.snap.hand[i];
+    bool live = live_now(now), seen = live && (h.tracked & 3) == 3;
+    const PadList& l = g_padp.seen;
+    int found = l.find(hc.pad_device);
+    float dz = g.cfg.pad_deadzone;
+
+    // the pad's stick on its deadzone, never mirrored, like the stick plots
+    D2D1_RECT_F left = {292, 84, 672, kH - kFootH - 24};
+    fill_round(t, left, 18, kCard);
+    float R = 110, lcx = (left.left + left.right) / 2, cy = left.top + 24 + R;
+    float cx = physical(t, lcx);
+    draw_target(t, cx, cy, R, dz, true);
+    float px, py;
+    bool reading = pad_reading(i, px, py);
+    if (reading) circle(t, cx + px * R, cy - py * R, 7, kBrass, 1, false, 2);
+    if (seen && h.pad_active) {
+        circle(t, cx + h.out_x * R, cy - h.out_y * R, 15, kOut, 0.18f);
+        circle(t, cx + h.out_x * R, cy - h.out_y * R, 8, kOut);
+    }
+    unphysical(t);
+    float ry = cy + R + 16, bw = (left.right - left.left - 44 - 8) / 2;
+    const Str lab[2] = {S_read_pad, S_read_games};
+    for (int k = 0; k < 2; ++k) {
+        D2D1_RECT_F b = {left.left + 22 + k * (bw + 8), ry, left.left + 22 + k * (bw + 8) + bw, ry + 50};
+        fill_round(t, b, 10, kWell);
+        text(t, tr(lab[k]), g.f_small, b.left + 12, b.top + 5, kDim, bw - 24);
+        bool has = k == 0 ? reading : seen;
+        std::wstring v = !has ? std::wstring(L"--") : k == 0 ? fmt2(L"%+.2f %+.2f", px, py) : fmt2(L"%+.2f %+.2f", h.out_x, h.out_y);
+        text(t, v, g.f_mono, b.left + 12, b.top + 24, !has ? kDim : k == 0 ? kBrass : kOut, bw - 24);
+    }
+    D2D1_RECT_F row = {left.left + 22, ry + 62, left.right - 22, ry + 106};
+    fill_round(t, row, 12, kWell);
+    draw_slider(t, row, tr(S_set_deadzone), dz > 0 ? iso(sub(tr(S_value_percent), {{L"n", num(dz * 100, 0)}})) : tr(S_value_off),
+                dz > 0, dz / kPadDeadzoneMax, ID_PAD_DZ, 0, measure(tr(S_set_deadzone), g.f_body));
+    para(t, tr(S_tip_pad), g.f_small, left.left + 24, row.bottom + 14, left.right - left.left - 48, kDim,
+         left.bottom - row.bottom - 28);
+
+    // the pads: None, the ones connected now, and the picked one while it is away
+    float x0 = 692, x1 = kW - 32, y = 84;
+    struct Row { std::wstring s; int value; bool on; };   // value: ID_PAD_ROW's 0 none, k + 1 pad k; -1 no action
+    std::vector<Row> rows = {{tr(S_pad_none), 0, hc.pad_device.empty()}};
+    for (int k = 0; k < l.count && rows.size() < 5; ++k) rows.push_back({pad_label(l, k), k + 1, k == found});
+    if (!hc.pad_device.empty() && found < 0) {
+        if (rows.size() == 5) rows.pop_back();
+        rows.push_back({tr(S_pad_absent), -1, true});
+    }
+    const float rh = 42;
+    D2D1_RECT_F list = {x0, y, x1, y + 8 + rows.size() * rh};
+    fill_round(t, list, 14, kCard);
+    for (size_t n = 0; n < rows.size(); ++n) {
+        const Row& rw = rows[n];
+        D2D1_RECT_F r = {x0 + 4, y + 4 + n * rh, x1 - 4, y + 4 + (n + 1) * rh};
+        if (rw.on) fill_round(t, r, 10, kSel);
+        float dx = r.left + 24, dy = (r.top + r.bottom) / 2;
+        circle(t, dx, dy, 8, rw.on ? kOut : kDim, 1, false, 1.6f);
+        if (rw.on) circle(t, dx, dy, 4, kOut);
+        uint32_t c = rw.value < 0 ? kWarn : rw.on ? kWhite : kMuted;
+        text(t, rw.s, g.f_body, r.left + 44, r.top + 10, c, r.right - r.left - 56);
+        if (rw.value < 0) continue;
+        if (focused(ID_PAD_ROW, rw.value)) ring(t, r, 10);
+        region(r, ID_PAD_ROW, rw.value);
+    }
+    y = list.bottom + 12;
+
+    // the pick by press, with its countdown
+    bool picking = g_padp.pick.listening() && g_padp.pick_hand == i;
+    std::wstring bs = tr(picking ? S_btn_cancel : S_pad_listen);
+    float bwid = std::fmin(measure(bs, g.f_h2) + 44, x1 - x0);
+    draw_button(t, {x0, y, x0 + bwid, y + 48}, bs, false, ID_PAD_LISTEN);
+    if (picking)
+        text(t, sub(tr(S_pad_listening), {{L"n", std::to_wstring(g_padp.pick.seconds_left(now))}}), g.f_body, x0 + bwid + 16,
+             y + 13, kBrass, x1 - x0 - bwid - 16);
+    y += 60;
+
+    // which of the pad's sticks: off, left, right; the one the other hand uses is out
+    D2D1_RECT_F seg = {x0, y, x1, y + 44};
+    fill_round(t, seg, 12, kCard);
+    bool picked = !hc.pad_device.empty();
+    const Str sticks[3] = {S_pad_stick_off, S_pad_stick_left, S_pad_stick_right};
+    float sw = (seg.right - seg.left - 8) / 3;
+    for (int s = 0; s < 3; ++s) {
+        D2D1_RECT_F b = {seg.left + 4 + s * sw, seg.top + 4, seg.left + 4 + (s + 1) * sw, seg.bottom - 4};
+        bool sel = picked && hc.pad == s, usable = picked && !pad_taken(hc.pad_device, s, oc.pad_device, oc.pad);
+        if (sel) fill_round(t, b, 9, kGrid);
+        text(t, tr(sticks[s]), g.f_body, b.left + 6, b.top + 9, sel ? kWhite : usable ? kMuted : kGrid, b.right - b.left - 12,
+             DWRITE_TEXT_ALIGNMENT_CENTER);
+        if (!usable) continue;
+        if (focused(ID_PAD_STICK, s)) ring(t, b, 9);
+        region(b, ID_PAD_STICK, s);
+    }
+    y += 60;
+
+    // what the pad does now
+    std::wstring st = tr(S_pad_state_ready);
+    uint32_t color = kMuted;
+    if (!g.cfg.enable) {
+        st = sub(tr(S_pad_anchoring_off), {{L"what", tr(S_what_anchoring)}, {L"page", tr(S_nav_status)}});
+        color = kWarn;
+    } else if (!picked || hc.pad == PAD_OFF) {
+        st = tr(S_pad_state_none);
+    } else if (found < 0) {
+        st = tr(S_pad_state_absent);
+        color = kWarn;
+    } else if (!live) {
+        st = tr(S_sub_no_signal);
+        color = kDim;
+    } else if (!seen) {
+        st = tr(S_sub_wake);
+        color = kWarn;
+    } else if (h.pad_active) {
+        st = sub(tr(S_sub_pad), {{L"name", pad_name_of(hc.pad_device)}});
+        color = kOut;
+    }
+    para(t, st, g.f_body, x0 + 4, y, x1 - x0 - 8, color, kH - kFootH - 24 - y);
 }

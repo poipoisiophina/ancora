@@ -223,4 +223,27 @@
   <mouse_hint>Coinnigh an cnap agus tarraing é: leanann bata an rialaitheora roghnaithe é, agus faigheann an cluiche é fad atá a fhuinneog sa chúlra. Scaoil é agus is leis an rialaitheoir an bata arís.</mouse_hint>
   <mouse_anchoring_off>Tá {what} múchta, mar sin ní dhéanann an bata luiche faic. Cas air é ag barr an leathanaigh {page}.</mouse_anchoring_off>
   <mouse_tip>Leid: i VR, ceangail fuinneog ancora le ceann de do rialaitheoirí in SteamVR (amharc deisce, cuir amharc ar fhuinneog ancora leis, ceangail le rialaitheoir é), ionas go mbeidh an ceap faoi raon na luiche agus tú ag imirt.</mouse_tip>
+
+  <!-- gamepad page: a pad's stick moves a controller's stick while it is pushed; {n} is
+       a number of seconds, {name} the name a pad reports, {what} is what_anchoring,
+       {page} is nav_status -->
+  <nav_pad>Ceap stiúrtha</nav_pad>
+  <tip_pad>Bogann ceap Xbox nó PS4/PS5, le sreang nó Bluetooth, an bata seo fad is a bhrúnn tú é; sa lár, oibríonn bata an rialaitheora mar a bhí. Léann SteamVR é, mar sin oibríonn sé fiú nuair atá an cluiche sa chúlra. Roghnaigh an ceap ar dtús, ansin a bhata.</tip_pad>
+  <pad_none>Dada</pad_none>
+  <pad_listen>Brúigh cnaipe ar an gceap</pad_listen>
+  <pad_listening>Brúigh cnaipe ar an gceap stiúrtha atá uait: {n} s fágtha</pad_listening>
+  <pad_absent>Gan cheangal</pad_absent>
+  <pad_stick_off>As</pad_stick_off>
+  <pad_stick_left>Bata clé</pad_stick_left>
+  <pad_stick_right>Bata deas</pad_stick_right>
+  <pad_state_none>Roghnaigh an ceap stiúrtha, ansin cé acu dá bhataí a bhogann bata an rialtóra seo.</pad_state_none>
+  <pad_state_absent>Níl an ceap stiúrtha roghnaithe ceangailte. Cas air é nó ceangail é.</pad_state_absent>
+  <pad_state_ready>Brúigh bata an chip stiúrtha: faigheann cluichí é in ionad bhata an rialtóra seo. Ar ais sa lár, oibríonn bata an rialtóra mar a bhíodh.</pad_state_ready>
+  <pad_anchoring_off>Tá {what} múchta, mar sin ní dhéanann an ceap stiúrtha faic. Cas air é ag barr an leathanaigh {page}.</pad_anchoring_off>
+  <state_pad>Ceap stiúrtha</state_pad>
+  <sub_pad>Tá {name} á bhrú, mar sin faigheann cluichí a bhata.</sub_pad>
+  <what_left_pad>Ceap stiúrtha (Rialtóir clé)</what_left_pad>
+  <what_right_pad>Ceap stiúrtha (Rialtóir deas)</what_right_pad>
+  <what_pad_deadzone>Crios marbh an chip stiúrtha</what_pad_deadzone>
+  <read_pad>Ceap</read_pad>
 </language>

@@ -223,4 +223,27 @@
   <mouse_hint>ノブを押したままドラッグすると、選んだコントローラーのスティックがそれに従います。ゲームのウィンドウが背面にあってもゲームに届きます。離すとスティックはコントローラーに戻ります。</mouse_hint>
   <mouse_anchoring_off>{what}がオフなので、マウススティックは何もしません。{page}ページの上部でオンにしてください。</mouse_anchoring_off>
   <mouse_tip>ヒント: VR では、SteamVR で ancora のウィンドウをコントローラーのどちらかに固定してください（デスクトップビュー、ancora ウィンドウのビューを追加、コントローラーに取り付け）。プレイ中もパッドがマウスで操作できる位置に保たれます。</mouse_tip>
+
+  <!-- gamepad page: a pad's stick moves a controller's stick while it is pushed; {n} is
+       a number of seconds, {name} the name a pad reports, {what} is what_anchoring,
+       {page} is nav_status -->
+  <nav_pad>ゲームパッド</nav_pad>
+  <tip_pad>有線または Bluetooth の Xbox や PS4/PS5 のパッドで、倒している間このスティックを動かします。中央に戻すとコントローラーのスティックが今まで通り使えます。SteamVR が読み取るので、ゲームがバックグラウンドでも動きます。先にパッドを、次にスティックを選びます。</tip_pad>
+  <pad_none>なし</pad_none>
+  <pad_listen>パッドのボタンを押してください</pad_listen>
+  <pad_listening>使いたいパッドのボタンを押してください: 残り {n} 秒</pad_listening>
+  <pad_absent>未接続</pad_absent>
+  <pad_stick_off>オフ</pad_stick_off>
+  <pad_stick_left>左スティック</pad_stick_left>
+  <pad_stick_right>右スティック</pad_stick_right>
+  <pad_state_none>パッドを選び、次にこのコントローラーのスティックを動かすパッドのスティックを選びます。</pad_state_none>
+  <pad_state_absent>選んだパッドが接続されていません。電源を入れるか接続してください。</pad_state_absent>
+  <pad_state_ready>パッドのスティックを倒すと、このコントローラーのスティックの代わりにゲームに届きます。中央に戻すと、コントローラーのスティックが今まで通り使えます。</pad_state_ready>
+  <pad_anchoring_off>{what}がオフなので、ゲームパッドは何もしません。{page}ページの上部でオンにしてください。</pad_anchoring_off>
+  <state_pad>ゲームパッド</state_pad>
+  <sub_pad>{name} が倒されているので、ゲームにはそのスティックが届きます。</sub_pad>
+  <what_left_pad>ゲームパッド (左コントローラー)</what_left_pad>
+  <what_right_pad>ゲームパッド (右コントローラー)</what_right_pad>
+  <what_pad_deadzone>ゲームパッドのデッドゾーン</what_pad_deadzone>
+  <read_pad>パッド</read_pad>
 </language>

@@ -223,4 +223,27 @@
   <mouse_hint>按住旋鈕並拖曳：所選控制器的搖桿會跟著它，即使遊戲視窗在背景，遊戲也收得到。放開後搖桿回到控制器本身。</mouse_hint>
   <mouse_anchoring_off>{what}已關閉，所以滑鼠搖桿不起作用。請在{page}頁頂端開啟。</mouse_anchoring_off>
   <mouse_tip>提示：在 VR 中，請在 SteamVR 裡把 ancora 視窗停靠到你的一個控制器上（桌面檢視，新增 ancora 視窗檢視，附著到控制器），這樣遊玩時滑鼠也能操作搖桿面板。</mouse_tip>
+
+  <!-- gamepad page: a pad's stick moves a controller's stick while it is pushed; {n} is
+       a number of seconds, {name} the name a pad reports, {what} is what_anchoring,
+       {page} is nav_status -->
+  <nav_pad>遊戲手把</nav_pad>
+  <tip_pad>有線或藍牙的 Xbox 或 PS4/PS5 手把，推動時由它控制這根搖桿；回到中間時，控制器的搖桿照常運作。由 SteamVR 讀取，所以遊戲在背景時也能用。先選手把，再選它的搖桿。</tip_pad>
+  <pad_none>無</pad_none>
+  <pad_listen>按下手把上的按鍵</pad_listen>
+  <pad_listening>在想用的手把上按一個按鈕：還剩 {n} 秒</pad_listening>
+  <pad_absent>未連線</pad_absent>
+  <pad_stick_off>關</pad_stick_off>
+  <pad_stick_left>左搖桿</pad_stick_left>
+  <pad_stick_right>右搖桿</pad_stick_right>
+  <pad_state_none>先選手把，再選它的哪支搖桿來移動這個控制器的搖桿。</pad_state_none>
+  <pad_state_absent>所選手把未連線。請開啟或連接它。</pad_state_absent>
+  <pad_state_ready>推動手把的搖桿：遊戲會收到它，代替這個控制器的搖桿。回到中間後，控制器的搖桿照常運作。</pad_state_ready>
+  <pad_anchoring_off>{what}已關閉，所以遊戲手把不起作用。請在{page}頁頂端開啟。</pad_anchoring_off>
+  <state_pad>遊戲手把</state_pad>
+  <sub_pad>{name} 正在推動，遊戲收到它的搖桿。</sub_pad>
+  <what_left_pad>遊戲手把 (左控制器)</what_left_pad>
+  <what_right_pad>遊戲手把 (右控制器)</what_right_pad>
+  <what_pad_deadzone>遊戲手把死區</what_pad_deadzone>
+  <read_pad>手把</read_pad>
 </language>

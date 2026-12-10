@@ -223,4 +223,27 @@
   <mouse_hint>Ține butonul și trage-l: stick-ul controlerului ales îl urmează, iar jocul îl primește cât timp fereastra lui e în fundal. Dă drumul și stick-ul e din nou al controlerului.</mouse_hint>
   <mouse_anchoring_off>{what} e oprită, deci stick-ul mouse nu face nimic. Pornește-o în partea de sus a paginii {page}.</mouse_anchoring_off>
   <mouse_tip>Sfat: în VR, fixează fereastra ancora pe unul dintre controlere în SteamVR (vizualizare desktop, adaugă o vizualizare a ferestrei ancora, atașeaz-o la un controler), ca suprafața să rămână la îndemâna mouse-ului cât joci.</mouse_tip>
+
+  <!-- gamepad page: a pad's stick moves a controller's stick while it is pushed; {n} is
+       a number of seconds, {name} the name a pad reports, {what} is what_anchoring,
+       {page} is nav_status -->
+  <nav_pad>Gamepad</nav_pad>
+  <tip_pad>Un controler Xbox sau PS4/PS5, cu fir sau Bluetooth, mișcă acest stick cât timp îl împingi; la centru, stick-ul controlerului merge ca înainte. Îl citește SteamVR, deci merge și când jocul e în fundal. Alege întâi controlerul, apoi stick-ul lui.</tip_pad>
+  <pad_none>Niciunul</pad_none>
+  <pad_listen>Apasă un buton pe controler</pad_listen>
+  <pad_listening>Apasă un buton pe gamepadul dorit: mai sunt {n} s</pad_listening>
+  <pad_absent>Neconectat</pad_absent>
+  <pad_stick_off>Oprit</pad_stick_off>
+  <pad_stick_left>Stick stânga</pad_stick_left>
+  <pad_stick_right>Stick dreapta</pad_stick_right>
+  <pad_state_none>Alege gamepadul, apoi care dintre stick-urile lui mișcă stick-ul acestui controler.</pad_state_none>
+  <pad_state_absent>Gamepadul ales nu este conectat. Pornește-l sau conectează-l.</pad_state_absent>
+  <pad_state_ready>Împinge stick-ul gamepadului: jocurile îl primesc în locul stick-ului acestui controler. Înapoi la mijloc, stick-ul controlerului funcționează ca înainte.</pad_state_ready>
+  <pad_anchoring_off>{what} e oprită, deci gamepadul nu face nimic. Pornește-o în partea de sus a paginii {page}.</pad_anchoring_off>
+  <state_pad>Gamepad</state_pad>
+  <sub_pad>{name} e împins, jocurile primesc stick-ul lui.</sub_pad>
+  <what_left_pad>Gamepad (Controler stâng)</what_left_pad>
+  <what_right_pad>Gamepad (Controler drept)</what_right_pad>
+  <what_pad_deadzone>Zona moartă a gamepadului</what_pad_deadzone>
+  <read_pad>Gamepad</read_pad>
 </language>

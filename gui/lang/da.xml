@@ -223,4 +223,27 @@
   <mouse_hint>Hold knappen og træk den: den valgte controllers stik følger den, og spillet får det, mens dets vindue er i baggrunden. Slip, og stikket er controllerens igen.</mouse_hint>
   <mouse_anchoring_off>{what} er slået fra, så musestikket gør intet. Slå det til øverst på siden {page}.</mouse_anchoring_off>
   <mouse_tip>Tip: i VR skal du docke ancora-vinduet til en af dine controllere i SteamVR (skrivebordsvisning, tilføj en visning af ancora-vinduet, fastgør den til en controller), så pladen er inden for musens rækkevidde, mens du spiller.</mouse_tip>
+
+  <!-- gamepad page: a pad's stick moves a controller's stick while it is pushed; {n} is
+       a number of seconds, {name} the name a pad reports, {what} is what_anchoring,
+       {page} is nav_status -->
+  <nav_pad>Gamepad</nav_pad>
+  <tip_pad>En Xbox- eller PS4/PS5-pad, med kabel eller Bluetooth, flytter dette stik, mens du skubber den; i midten virker controllerens stik som før. SteamVR læser den, så det virker, også når spillet er i baggrunden. Vælg først pad'en, derefter dens stik.</tip_pad>
+  <pad_none>Ingen</pad_none>
+  <pad_listen>Tryk på en knap på pad'en</pad_listen>
+  <pad_listening>Tryk på en knap på den ønskede gamepad: {n} s tilbage</pad_listening>
+  <pad_absent>Ikke forbundet</pad_absent>
+  <pad_stick_off>Fra</pad_stick_off>
+  <pad_stick_left>Venstre stik</pad_stick_left>
+  <pad_stick_right>Højre stik</pad_stick_right>
+  <pad_state_none>Vælg gamepad'en, og derefter hvilket af dens stik der flytter denne controllers stik.</pad_state_none>
+  <pad_state_absent>Den valgte gamepad er ikke forbundet. Tænd den eller tilslut den.</pad_state_absent>
+  <pad_state_ready>Skub gamepad'ens stik: spil får det i stedet for denne controllers stik. Tilbage i midten virker controllerens stik som før.</pad_state_ready>
+  <pad_anchoring_off>{what} er slået fra, så gamepad'en gør intet. Slå det til øverst på siden {page}.</pad_anchoring_off>
+  <state_pad>Gamepad</state_pad>
+  <sub_pad>{name} skubbes, så spil får dens stik.</sub_pad>
+  <what_left_pad>Gamepad (Venstre controller)</what_left_pad>
+  <what_right_pad>Gamepad (Højre controller)</what_right_pad>
+  <what_pad_deadzone>Gamepad-dødzone</what_pad_deadzone>
+  <read_pad>Gamepad</read_pad>
 </language>

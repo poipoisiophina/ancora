@@ -223,4 +223,27 @@
   <mouse_hint>Tieni premuto il pomello e trascinalo: la levetta del controller scelto lo segue, e il gioco la riceve mentre la sua finestra è in secondo piano. Rilascia e la levetta torna al controller.</mouse_hint>
   <mouse_anchoring_off>{what} è disattivato, quindi la levetta mouse non fa nulla. Attivalo in alto nella pagina {page}.</mouse_anchoring_off>
   <mouse_tip>Suggerimento: in VR, aggancia la finestra di ancora a uno dei controller in SteamVR (vista desktop, aggiungi una vista della finestra di ancora, fissala a un controller), così il pad resta a portata del mouse mentre giochi.</mouse_tip>
+
+  <!-- gamepad page: a pad's stick moves a controller's stick while it is pushed; {n} is
+       a number of seconds, {name} the name a pad reports, {what} is what_anchoring,
+       {page} is nav_status -->
+  <nav_pad>Gamepad</nav_pad>
+  <tip_pad>Un pad Xbox o PS4/PS5, via cavo o Bluetooth, muove questa levetta mentre lo spingi; al centro, la levetta del controller funziona come prima. Lo legge SteamVR, quindi funziona anche con il gioco in secondo piano. Scegli prima il pad, poi la sua levetta.</tip_pad>
+  <pad_none>Nessuno</pad_none>
+  <pad_listen>Premi un tasto sul pad</pad_listen>
+  <pad_listening>Premi un tasto sul gamepad che vuoi: ancora {n} s</pad_listening>
+  <pad_absent>Non collegato</pad_absent>
+  <pad_stick_off>Off</pad_stick_off>
+  <pad_stick_left>Levetta sinistra</pad_stick_left>
+  <pad_stick_right>Levetta destra</pad_stick_right>
+  <pad_state_none>Scegli il gamepad, poi quale delle sue levette muove la levetta di questo controller.</pad_state_none>
+  <pad_state_absent>Il gamepad scelto non è collegato. Accendilo o collegalo.</pad_state_absent>
+  <pad_state_ready>Muovi la levetta del gamepad: i giochi ricevono quella al posto della levetta di questo controller. Tornata al centro, la levetta del controller funziona come prima.</pad_state_ready>
+  <pad_anchoring_off>{what} è disattivato, quindi il gamepad non fa nulla. Attivalo in alto nella pagina {page}.</pad_anchoring_off>
+  <state_pad>Gamepad</state_pad>
+  <sub_pad>{name} è spinto, i giochi ricevono la sua levetta.</sub_pad>
+  <what_left_pad>Gamepad (Controller sinistro)</what_left_pad>
+  <what_right_pad>Gamepad (Controller destro)</what_right_pad>
+  <what_pad_deadzone>Zona morta del gamepad</what_pad_deadzone>
+  <read_pad>Gamepad</read_pad>
 </language>

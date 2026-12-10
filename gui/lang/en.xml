@@ -250,4 +250,27 @@
   <mouse_hint>Hold the knob and drag it: the chosen controller's stick follows it, and the game gets it while its window is in the background. Let go and the stick is the controller's again.</mouse_hint>
   <mouse_anchoring_off>{what} is off, so the mouse stick does nothing. Turn it on at the top of the {page} page.</mouse_anchoring_off>
   <mouse_tip>Tip: in VR, dock the ancora window to one of your controllers in SteamVR (desktop view, add a view of the ancora window, attach it to a controller), so the pad stays in reach of the mouse while you play.</mouse_tip>
+
+  <!-- gamepad page: a pad's stick moves a controller's stick while it is pushed; {n} is
+       a number of seconds, {name} the name a pad reports, {what} is what_anchoring,
+       {page} is nav_status -->
+  <nav_pad>Gamepad</nav_pad>
+  <tip_pad>An Xbox, PS4 or PS5 pad, wired or Bluetooth, moves this stick while you push it; centered, the controller's stick works as before. SteamVR reads it, so it works while the game is in the background. Pick the pad first, then its stick.</tip_pad>
+  <pad_none>None</pad_none>
+  <pad_listen>Press a button on the pad</pad_listen>
+  <pad_listening>Press a button on the pad you want: {n} s left</pad_listening>
+  <pad_absent>Not connected</pad_absent>
+  <pad_stick_off>Off</pad_stick_off>
+  <pad_stick_left>Left stick</pad_stick_left>
+  <pad_stick_right>Right stick</pad_stick_right>
+  <pad_state_none>Pick the pad, then which of its sticks moves this controller's stick.</pad_state_none>
+  <pad_state_absent>The chosen pad is not connected. Turn it on or plug it in.</pad_state_absent>
+  <pad_state_ready>Push the pad's stick: games get it in place of this controller's stick. Back in the middle, the controller's stick works as before.</pad_state_ready>
+  <pad_anchoring_off>{what} is off, so the gamepad does nothing. Turn it on at the top of the {page} page.</pad_anchoring_off>
+  <state_pad>Gamepad</state_pad>
+  <sub_pad>{name} is pushed, so games get its stick.</sub_pad>
+  <what_left_pad>Gamepad (Left controller)</what_left_pad>
+  <what_right_pad>Gamepad (Right controller)</what_right_pad>
+  <what_pad_deadzone>Gamepad deadzone</what_pad_deadzone>
+  <read_pad>Pad</read_pad>
 </language>

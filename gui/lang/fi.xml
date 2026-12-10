@@ -223,4 +223,27 @@
   <mouse_hint>Pidä nuppia painettuna ja vedä: valitun ohjaimen sauva seuraa sitä, ja peli saa sen, kun sen ikkuna on taustalla. Päästä irti, niin sauva on taas ohjaimen.</mouse_hint>
   <mouse_anchoring_off>{what} on pois päältä, joten hiirisauva ei tee mitään. Kytke se päälle sivun {page} yläosasta.</mouse_anchoring_off>
   <mouse_tip>Vinkki: kiinnitä VR:ssä ancora-ikkuna johonkin ohjaimeesi SteamVR:ssä (työpöytänäkymä, lisää näkymä ancora-ikkunasta, kiinnitä se ohjaimeen), niin alusta pysyy hiiren ulottuvilla pelatessa.</mouse_tip>
+
+  <!-- gamepad page: a pad's stick moves a controller's stick while it is pushed; {n} is
+       a number of seconds, {name} the name a pad reports, {what} is what_anchoring,
+       {page} is nav_status -->
+  <nav_pad>Peliohjain</nav_pad>
+  <tip_pad>Xbox- tai PS4/PS5-ohjain, johdolla tai Bluetoothilla, liikuttaa tätä sauvaa, kun painat sitä; keskellä ohjaimen oma sauva toimii kuten ennen. SteamVR lukee sen, joten se toimii myös pelin ollessa taustalla. Valitse ensin ohjain, sitten sen sauva.</tip_pad>
+  <pad_none>Ei mitään</pad_none>
+  <pad_listen>Paina ohjaimen painiketta</pad_listen>
+  <pad_listening>Paina haluamasi peliohjaimen painiketta: {n} s jäljellä</pad_listening>
+  <pad_absent>Ei yhdistetty</pad_absent>
+  <pad_stick_off>Pois</pad_stick_off>
+  <pad_stick_left>Vasen sauva</pad_stick_left>
+  <pad_stick_right>Oikea sauva</pad_stick_right>
+  <pad_state_none>Valitse peliohjain ja sitten, mikä sen sauvoista liikuttaa tämän ohjaimen sauvaa.</pad_state_none>
+  <pad_state_absent>Valittu peliohjain ei ole yhdistetty. Kytke se päälle tai liitä se.</pad_state_absent>
+  <pad_state_ready>Työnnä peliohjaimen sauvaa: pelit saavat sen tämän ohjaimen sauvan sijaan. Keskellä ohjaimen sauva toimii kuten ennen.</pad_state_ready>
+  <pad_anchoring_off>{what} on pois päältä, joten peliohjain ei tee mitään. Kytke se päälle sivun {page} yläosasta.</pad_anchoring_off>
+  <state_pad>Peliohjain</state_pad>
+  <sub_pad>{name} on painettuna, joten pelit saavat sen sauvan.</sub_pad>
+  <what_left_pad>Peliohjain (Vasen ohjain)</what_left_pad>
+  <what_right_pad>Peliohjain (Oikea ohjain)</what_right_pad>
+  <what_pad_deadzone>Peliohjaimen kuollut alue</what_pad_deadzone>
+  <read_pad>Peliohjain</read_pad>
 </language>

@@ -223,4 +223,27 @@
   <mouse_hint>Przytrzymaj gałkę i przeciągnij ją: gałka wybranego kontrolera podąża za nią, a gra ją dostaje, gdy jej okno jest w tle. Puść, a gałka znów należy do kontrolera.</mouse_hint>
   <mouse_anchoring_off>{what} jest wyłączone, więc gałka myszy nic nie robi. Włącz je u góry strony {page}.</mouse_anchoring_off>
   <mouse_tip>Wskazówka: w VR przypnij okno ancora do jednego z kontrolerów w SteamVR (widok pulpitu, dodaj widok okna ancora, przypnij go do kontrolera), aby pole było w zasięgu myszy podczas gry.</mouse_tip>
+
+  <!-- gamepad page: a pad's stick moves a controller's stick while it is pushed; {n} is
+       a number of seconds, {name} the name a pad reports, {what} is what_anchoring,
+       {page} is nav_status -->
+  <nav_pad>Pad</nav_pad>
+  <tip_pad>Pad Xbox lub PS4/PS5, przewodowy lub Bluetooth, porusza tą gałką, gdy go wychylasz; w środku gałka kontrolera działa jak dotąd. Czyta go SteamVR, więc działa też, gdy gra jest w tle. Najpierw wybierz pad, potem jego gałkę.</tip_pad>
+  <pad_none>Brak</pad_none>
+  <pad_listen>Naciśnij przycisk na padzie</pad_listen>
+  <pad_listening>Naciśnij przycisk na wybranym padzie: zostało {n} s</pad_listening>
+  <pad_absent>Nie podłączony</pad_absent>
+  <pad_stick_off>Wył.</pad_stick_off>
+  <pad_stick_left>Lewa gałka</pad_stick_left>
+  <pad_stick_right>Prawa gałka</pad_stick_right>
+  <pad_state_none>Wybierz pad, a potem, która jego gałka porusza gałką tego kontrolera.</pad_state_none>
+  <pad_state_absent>Wybrany pad nie jest podłączony. Włącz go lub podłącz.</pad_state_absent>
+  <pad_state_ready>Wychyl gałkę pada: gry dostają ją zamiast gałki tego kontrolera. Po powrocie na środek gałka kontrolera działa jak wcześniej.</pad_state_ready>
+  <pad_anchoring_off>{what} jest wyłączone, więc pad nic nie robi. Włącz je u góry strony {page}.</pad_anchoring_off>
+  <state_pad>Pad</state_pad>
+  <sub_pad>{name} jest wychylony, gry dostają jego gałkę.</sub_pad>
+  <what_left_pad>Pad (Lewy kontroler)</what_left_pad>
+  <what_right_pad>Pad (Prawy kontroler)</what_right_pad>
+  <what_pad_deadzone>Martwa strefa pada</what_pad_deadzone>
+  <read_pad>Pad</read_pad>
 </language>

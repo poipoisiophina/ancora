@@ -4,8 +4,9 @@
 // called as driver_ancora.cpp calls them, also from several threads at once: the
 // thumb gate on live updates, config reloads by the worker thread, edge learning
 // saved over the edge it started from only, ancora.learn, a second device for one
-// hand, no lost or reordered values under concurrent updates, and the mouse stick's
-// thread with a fake panel writing its block.
+// hand, no lost or reordered values under concurrent updates, the mouse stick's
+// thread with a fake panel writing its block, and the gamepads' thread on a pad list
+// the test sets (no real pad is read).
 // Works in a temp folder with shared memory names and an ini lock name of its own,
 // so a running SteamVR with ancora installed is not touched. build_driver.bat builds
 // and runs it before it builds the logic dll; exit code 0 = all pass.
@@ -339,7 +340,7 @@ void test_mouse() {
     pm.write(0, 0.25f, -0.5f);
     check(wait_for([] { return last(LX) == 0.25f && last(LY) == -0.5f && last(31) == 0.25f && last(32) == -0.5f; }, 500),
           "mouse: the knob drives the left stick on both left devices", "x %.3f y %.3f second %.3f", last(LX), last(LY), last(31));
-    check(last(21) == 0.0f && last(22) == 0.0f && !g_hand[1].mouse_on && logged("mouse stick takes over left stick"),
+    check(last(21) == 0.0f && last(22) == 0.0f && !g_hand[1].mouse.on && logged("mouse stick takes over left stick"),
           "mouse: the right stick is left alone, the takeover is logged", "right %.3f %.3f", last(21), last(22));
     check(axis(LX, 0.9f) == 0 && last(LX) == 0.25f, "mouse: the controller's own readings do not get through while it is held");
     pm.write(0, 3.0f, 4.0f);
@@ -381,8 +382,75 @@ void test_mouse() {
     pm.write(1, -0.4f, 0.2f);
     kLogic.quiesce();
     kLogic.shutdown();
-    check(last(21) == 0.0f && last(41) == 0.0f && !g_hand[1].mouse_on,
+    check(last(21) == 0.0f && last(41) == 0.0f && !g_hand[1].mouse.on,
           "mouse: shutdown hands the sticks back as the controllers report them");
+}
+
+PadListSource g_fake_pads;   // every logic instance of this test reads its pads here
+
+PadList pad_list(float lx, float ly, float rx, float ry) {
+    PadList l;
+    l.count = 1;
+    strcpy_s(l.id[0], "xinput:0");
+    strcpy_s(l.name[0], "Test pad");
+    l.read[0].connected = true;
+    l.read[0].lx = lx; l.read[0].ly = ly; l.read[0].rx = rx; l.read[0].ry = ry;
+    return l;
+}
+
+void test_pad() {
+    // the left controller from before reads 0.30, 0.10 with the thumb on; the pad's right
+    // stick moves it, with a deadzone of 0.20
+    std::string t = ancfg::set(ancfg::set(ancfg::set(ancfg::set(read_ini(), "extras", "1"), "left_pad", "right"),
+                                          "left_pad_device", "xinput:0"), "pad_deadzone", "0.20");
+    write_ini(t);
+    g_fake_pads.set(pad_list(0, 0, 0, 0));
+    instance(5);
+    touch(true);
+    axis(LX, 0.3f);
+    axis(LY, 0.1f);
+    check(wait_for([] { return g_hand[0].pad_found; }, 1000) && last(LX) == 0.3f && g_fake_pads.scans() >= 1,
+          "pad: the picked pad is found, centered it leaves the controller's stick alone");
+    g_fake_pads.set(pad_list(0, 0, 0.8f, 0));
+    check(wait_for([] { return std::fabs(last(LX) - 0.75f) < 1e-6f && last(LY) == 0.0f && std::fabs(last(31) - 0.75f) < 1e-6f; }, 500),
+          "pad: its pushed right stick moves the left stick on both left devices, past the deadzone rescaled",
+          "x %.3f y %.3f second %.3f", last(LX), last(LY), last(31));
+    check(axis(LX, 0.5f) == 0 && std::fabs(last(LX) - 0.75f) < 1e-6f, "pad: the controller's own readings wait while it is pushed");
+    check(wait_for([] { std::lock_guard<std::mutex> lk(g_mu); return g_state.get() && g_state.get()->hand[0].pad_active == 1; }, 500),
+          "pad: the panel sees the pad pushed");
+    g_fake_pads.set(pad_list(0.9f, 0, 0.1f, 0));
+    check(wait_for([] { return last(LX) == 0.5f && last(LY) == 0.1f; }, 500),
+          "pad: back inside its deadzone (the other stick pushed), the controller's stick counts again");
+
+    g_fake_pads.set(pad_list(0, 0, 0, 0.6f));
+    wait_for([] { return last(LY) > 0.4f; }, 500);
+    PanelMouse pm;
+    pm.write(0, -0.5f, 0.0f);
+    check(wait_for([] { return last(LX) == -0.5f && last(LY) == 0.0f; }, 500), "pad: the held mouse stick goes before a pushed pad");
+    pm.write(-1, 0, 0);
+    check(wait_for([] { return last(LX) == 0.0f && std::fabs(last(LY) - 0.5f) < 1e-6f; }, 500), "pad: let go of the knob, the pad's push is back");
+
+    g_fake_pads.set(PadList{});
+    check(wait_for([] { return !g_hand[0].pad_found && last(LX) == 0.5f; }, 1500),
+          "pad: a pad that goes away gives the stick back to the controller");
+    g_fake_pads.set(pad_list(0, 0, 0.8f, 0));
+    check(wait_for([] { return std::fabs(last(LX) - 0.75f) < 1e-6f; }, 1500), "pad: found again at the next scan, it moves the stick again");
+
+    int closes = g_fake_pads.closes();
+    write_ini(ancfg::set(read_ini(), "extras", "0"));
+    check(wait_for([&] { return g_fake_pads.closes() > closes && last(LX) == 0.5f; }, 1500),
+          "pad: extra pages hidden, the pads are let go and the controller's stick counts");
+    int scans = g_fake_pads.scans();
+    Sleep(600);
+    check(g_fake_pads.scans() == scans, "pad: and no pad is looked for any more");
+
+    // both hands ask for the same pad stick (an ini edited by hand): the left one keeps it
+    write_ini(ancfg::set(ancfg::set(ancfg::set(read_ini(), "extras", "1"), "right_pad", "right"), "right_pad_device", "xinput:0"));
+    check(wait_for([] { return std::fabs(last(LX) - 0.75f) < 1e-6f; }, 1500) && !g_hand[1].pad.on,
+          "pad: one pad stick moves one hand, the left keeps it");
+    kLogic.quiesce();
+    kLogic.shutdown();
+    check(last(LX) == 0.5f && !g_hand[0].pad.on && g_fake_pads.closes() > closes + 1, "pad: shutdown lets go of the pads and the stick");
 }
 
 } // namespace
@@ -395,6 +463,7 @@ int main() {
     CreateDirectoryW(base.c_str(), nullptr);
     CreateDirectoryW(g_dir.c_str(), nullptr);
     g_ini_path = g_dir + L"\\ancora.ini";
+    g_pad_source = &g_fake_pads;
     DeleteFileW(g_ini_path.c_str());
     DeleteFileW((g_dir + L"\\ancora.learn").c_str());
     test_gate_and_config();
@@ -404,6 +473,7 @@ int main() {
     test_rest_without_updates();
     test_threads();
     test_mouse();
+    test_pad();
     DeleteFileW(g_ini_path.c_str());
     DeleteFileW((g_dir + L"\\ancora.learn").c_str());
     RemoveDirectoryW(g_dir.c_str());

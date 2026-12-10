@@ -3,7 +3,8 @@
 // Three pages in a SteamOS style layout: Status (both controllers, per hand
 // settings), Tune (measures drift from the live stick and suggests a deadzone)
 // and Diagnostics. Extra pages, hidden until the rail's logo is clicked 8 times:
-// the mouse stick (a knob that drives a controller's stick). Edits ancora.ini
+// the mouse stick (a knob that drives a controller's stick) and the gamepad (a
+// pad's stick that does). Edits ancora.ini
 // (the driver re-reads it within 250 ms) and reads live stick state the logic dll
 // publishes in shared memory. Redraws only
 // when something changed, at most 30 times a second, and draws nothing while
@@ -24,7 +25,7 @@
 //   ancora.exe                    open the panel
 //   ancora.exe --tray             start hidden in the tray
 //   ancora.exe --steamvr          started by SteamVR: tray, exit when SteamVR exits
-//   ancora.exe --screenshot f.png [--fake] [--page status|tune|tune-idle|edge|diag|mouse|update|update-rail|update-toast
+//   ancora.exe --screenshot f.png [--fake] [--page status|tune|tune-idle|edge|diag|mouse|pad|update|update-rail|update-toast
 //                                 |profile-name|profile-name-bad|profile-name-exists|profile-delete]
 //                                 [--lang code] [--kbd KLID]
 //                                 [--tip n] (n: settings row of the right card whose tooltip shows)
@@ -36,6 +37,8 @@
 //   ancora.exe --icon-png f.png   write the 16/32/48/256 px icons side by side, exit
 //   ancora.exe --icon-ico f.ico   write the app icon file that the build embeds, exit
 //   ancora.exe --selftest         check ini read/write and the tune math, exit code 0 = pass
+//   ancora.exe --pads [--watch]   list the gamepads as the driver sees them, with their ids;
+//                                 --watch prints their sticks and buttons for 10 seconds
 //   ancora.exe --add-missing-keys [--root dir]
 //                                 add the settings a newer version brought to an existing
 //                                 dir\ancora.ini with their defaults, exit code 0 = done
@@ -78,6 +81,7 @@
 #include "../../driver/src/ancora_ini_io.h"
 #include "../../driver/src/ancora_rest.h"
 #include "../../driver/src/ancora_mouse.h"
+#include "../../driver/src/ancora_pad_read.h"
 #include "ancora_lang.h"
 #include "ancora_steamvr.h"
 #include "ancora_update.h"
@@ -154,6 +158,7 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE, PWSTR, int) {
     CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED);
 
     if (has(L"--selftest")) { attach_console(); return selftest(); }
+    if (has(L"--pads")) { attach_console(); return pads_command(has(L"--watch") != 0); }
     if (has(L"--add-missing-keys")) {
         std::wstring root = arg_after(L"--root", (local_appdata() + L"\\ancora").c_str());
         while (root.size() > 3 && (root.back() == L'\\' || root.back() == L'/')) root.pop_back();

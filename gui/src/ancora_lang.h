@@ -18,7 +18,7 @@
 #pragma comment(lib, "shlwapi")
 
 #define ANCORA_STRINGS(X) \
-    X(nav_status) X(nav_tune) X(nav_diag) X(nav_mouse) \
+    X(nav_status) X(nav_tune) X(nav_diag) X(nav_mouse) X(nav_pad) \
     X(rail_steamvr_on) X(rail_steamvr_off) X(rail_both) X(rail_one) X(rail_none) \
     X(lang_auto) X(lang_missing) \
     X(hint_back) X(hint_apply) X(hint_select) X(hint_next) \
@@ -69,7 +69,10 @@
     X(btn_save) X(btn_cancel) X(note_profile_loaded) X(note_profile_saved) X(note_profile_deleted) \
     X(note_not_saved) X(tip_profile) \
     X(note_extras_steps) X(note_extras_hide_steps) X(note_extras_on) X(note_extras_off) \
-    X(mouse_hint) X(mouse_anchoring_off) X(mouse_tip)
+    X(mouse_hint) X(mouse_anchoring_off) X(mouse_tip) \
+    X(tip_pad) X(pad_none) X(pad_listen) X(pad_listening) X(pad_absent) \
+    X(pad_stick_off) X(pad_stick_left) X(pad_stick_right) X(pad_state_none) X(pad_state_absent) X(pad_state_ready) \
+    X(pad_anchoring_off) X(state_pad) X(sub_pad) X(what_left_pad) X(what_right_pad) X(what_pad_deadzone) X(read_pad)
 
 enum Str {
 #define ANCORA_ENUM(k) S_##k,

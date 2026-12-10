@@ -223,4 +223,27 @@
   <mouse_hint>Hoia nuppu all ja lohista: valitud kontrolleri juhtkang järgib seda ja mäng saab selle, kui mängu aken on taustal. Lase lahti ja juhtkang on taas kontrolleri oma.</mouse_hint>
   <mouse_anchoring_off>{what} on väljas, seega hiire juhtkang ei tee midagi. Lülita see sisse lehe {page} ülaosas.</mouse_anchoring_off>
   <mouse_tip>Nõuanne: VR-is kinnita ancora aken SteamVR-is ühe oma kontrolleri külge (töölauavaade, lisa ancora akna vaade, kinnita see kontrolleri külge), et alus oleks mängides hiire käeulatuses.</mouse_tip>
+
+  <!-- gamepad page: a pad's stick moves a controller's stick while it is pushed; {n} is
+       a number of seconds, {name} the name a pad reports, {what} is what_anchoring,
+       {page} is nav_status -->
+  <nav_pad>Mängupult</nav_pad>
+  <tip_pad>Xboxi või PS4/PS5 pult, juhtme või Bluetoothiga, liigutab seda juhtkangi, kui sa seda lükkad; keskel töötab kontrolleri juhtkang nagu varem. SteamVR loeb seda, nii et see töötab ka siis, kui mäng on taustal. Vali kõigepealt pult, siis selle juhtkang.</tip_pad>
+  <pad_none>Puudub</pad_none>
+  <pad_listen>Vajuta puldi nuppu</pad_listen>
+  <pad_listening>Vajuta soovitud mängupuldi nuppu: jäänud {n} s</pad_listening>
+  <pad_absent>Pole ühendatud</pad_absent>
+  <pad_stick_off>Väljas</pad_stick_off>
+  <pad_stick_left>Vasak juhtkang</pad_stick_left>
+  <pad_stick_right>Parem juhtkang</pad_stick_right>
+  <pad_state_none>Vali mängupult ja siis, milline selle juhtkang liigutab selle kontrolleri juhtkangi.</pad_state_none>
+  <pad_state_absent>Valitud mängupult pole ühendatud. Lülita see sisse või ühenda.</pad_state_absent>
+  <pad_state_ready>Liiguta mängupuldi juhtkangi: mängud saavad selle kontrolleri juhtkangi asemel just selle. Keskel tagasi töötab kontrolleri juhtkang nagu enne.</pad_state_ready>
+  <pad_anchoring_off>{what} on väljas, seega mängupult ei tee midagi. Lülita see sisse lehe {page} ülaosas.</pad_anchoring_off>
+  <state_pad>Mängupult</state_pad>
+  <sub_pad>{name} on lükatud, mängud saavad selle juhtkangi.</sub_pad>
+  <what_left_pad>Mängupult (Vasak kontroller)</what_left_pad>
+  <what_right_pad>Mängupult (Parem kontroller)</what_right_pad>
+  <what_pad_deadzone>Mängupuldi surnud tsoon</what_pad_deadzone>
+  <read_pad>Pult</read_pad>
 </language>

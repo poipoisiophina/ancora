@@ -223,4 +223,27 @@
   <mouse_hint>Żomm il-pum u kaxkru: l-istick tal-kontrollur magħżul isegwih, u l-logħba tieħdu waqt li t-tieqa tagħha tkun fl-isfond. Itlqu u l-istick ikun tal-kontrollur mill-ġdid.</mouse_hint>
   <mouse_anchoring_off>{what} mitfi, għalhekk l-istick tal-maws ma jagħmel xejn. Ixgħlu fuq nett tal-paġna {page}.</mouse_anchoring_off>
   <mouse_tip>Ħjiel: fil-VR, waħħal it-tieqa ta' ancora ma' wieħed mill-kontrolluri tiegħek f'SteamVR (veduta tad-desktop, żid veduta tat-tieqa ta' ancora, waħħalha ma' kontrollur), biex il-pad jibqa' fil-firxa tal-maws waqt li tilgħab.</mouse_tip>
+
+  <!-- gamepad page: a pad's stick moves a controller's stick while it is pushed; {n} is
+       a number of seconds, {name} the name a pad reports, {what} is what_anchoring,
+       {page} is nav_status -->
+  <nav_pad>Gamepad</nav_pad>
+  <tip_pad>Pad tal-Xbox jew PS4/PS5, bil-wajer jew Bluetooth, iċċaqlaq dan l-istick sakemm timbuttaha; fiċ-ċentru, l-istick tal-kontrollur jaħdem bħal qabel. SteamVR jaqraha, għalhekk taħdem anke meta l-logħba tkun fl-isfond. Agħżel il-pad l-ewwel, imbagħad l-istick tagħha.</tip_pad>
+  <pad_none>Xejn</pad_none>
+  <pad_listen>Agħfas buttuna fuq il-pad</pad_listen>
+  <pad_listening>Agħfas buttuna fuq il-gamepad li trid: fadal {n} s</pad_listening>
+  <pad_absent>Mhux imqabbad</pad_absent>
+  <pad_stick_off>Mitfi</pad_stick_off>
+  <pad_stick_left>Stick tax-xellug</pad_stick_left>
+  <pad_stick_right>Stick tal-lemin</pad_stick_right>
+  <pad_state_none>Agħżel il-gamepad, imbagħad liema stick tiegħu jċaqlaq l-istick ta' dan il-kontrollur.</pad_state_none>
+  <pad_state_absent>Il-gamepad magħżul mhux imqabbad. Ixgħlu jew qabbdu.</pad_state_absent>
+  <pad_state_ready>Imbotta l-istick tal-gamepad: il-logħob jieħdu minflok l-istick ta' dan il-kontrollur. Lura fin-nofs, l-istick tal-kontrollur jaħdem bħal qabel.</pad_state_ready>
+  <pad_anchoring_off>{what} mitfi, għalhekk il-gamepad ma jagħmel xejn. Ixgħlu fuq nett tal-paġna {page}.</pad_anchoring_off>
+  <state_pad>Gamepad</state_pad>
+  <sub_pad>{name} qed tiġi mbuttata, il-logħob jieħu l-istick tagħha.</sub_pad>
+  <what_left_pad>Gamepad (Kontrollur tax-xellug)</what_left_pad>
+  <what_right_pad>Gamepad (Kontrollur tal-lemin)</what_right_pad>
+  <what_pad_deadzone>Żona mejta tal-gamepad</what_pad_deadzone>
+  <read_pad>Gamepad</read_pad>
 </language>

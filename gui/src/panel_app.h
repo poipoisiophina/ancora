@@ -14,7 +14,7 @@ struct LogFacts {
 struct TrailPoint { float x, y; uint64_t t; };
 struct Trail { TrailPoint p[kTrail]; int head = 0, count = 0; };
 
-enum Page { PAGE_STATUS, PAGE_TUNE, PAGE_DIAG, PAGE_MOUSE };   // in rail order; the mouse stick is an extra page
+enum Page { PAGE_STATUS, PAGE_TUNE, PAGE_DIAG, PAGE_MOUSE, PAGE_PAD };   // in rail order; mouse stick and gamepad are extra pages
 
 struct App {
     HWND hwnd = nullptr;
@@ -39,9 +39,8 @@ struct App {
     std::wstring status_note;       // short feedback such as "saved"
     uint64_t note_until = 0;
     bool steamvr = false, registered = false;
-    int drag_hand = -1;             // per hand slider being dragged
-    bool drag_average = false;      // that slider is the average,
-    bool drag_curve = false;        // or the curve, else the deadzone
+    int drag_hand = -1;             // a slider is being dragged: its hand (0 for the gamepad deadzone)
+    int drag_id = 0;                // and its region id (is_slider)
     D2D1_RECT_F drag_track{};
     bool exiting = false, from_steamvr = false;
     NOTIFYICONDATAW nid{};
@@ -122,7 +121,8 @@ enum Id { ID_NONE, ID_NAV_STATUS, ID_NAV_TUNE, ID_NAV_DIAG, ID_MASTER, ID_CORREC
           ID_TUNE_EDGE_CLEAR, ID_EDGE_ON, ID_TUNE_EDGE_FINISH, ID_TUNE_CENTER_CLEAR, ID_TUNE_REST_APPLY, ID_REST_TUNE, ID_COPY, ID_OPEN_CFG, ID_OPEN_LOG, ID_LANG,
           ID_RAIL_UPDATE, ID_CHECK_UPDATE, ID_UPD_CLOSE, ID_UPD_GROUP, ID_UPD_VER, ID_UPD_ALL, ID_UPD_SITE, ID_UPD_HELP,
           ID_UPD_WIDE, ID_UPD_CARD, ID_UPD_SKIP, ID_UPD_NOW, ID_UPD_MORE, ID_TOAST_OPEN, ID_TOAST_CLOSE, ID_CENTER_CHECK, ID_PROFILE,
-          ID_SHEET_FIELD, ID_SHEET_CANCEL, ID_SHEET_OK, ID_NAV_MOUSE, ID_MOUSE_HAND, ID_MOUSE_PAD };
+          ID_SHEET_FIELD, ID_SHEET_CANCEL, ID_SHEET_OK, ID_NAV_MOUSE, ID_MOUSE_HAND, ID_MOUSE_PAD,
+          ID_NAV_PAD, ID_PAD_HAND, ID_PAD_ROW, ID_PAD_LISTEN, ID_PAD_STICK, ID_PAD_DZ };
 struct Region { D2D1_RECT_F r; Id id; int hand; };
 std::vector<Region> g_regions;     // rebuilt every frame, in focus order
 Id g_focus = ID_NAV_STATUS;

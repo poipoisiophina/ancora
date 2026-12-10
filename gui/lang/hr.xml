@@ -223,4 +223,27 @@
   <mouse_hint>Držite gumb i povucite ga: palica odabranog kontrolera ga prati, a igra je dobiva dok je njezin prozor u pozadini. Pustite i palica je opet kontrolerova.</mouse_hint>
   <mouse_anchoring_off>{what} je isključeno, pa palica mišem ne radi ništa. Uključite ga na vrhu stranice {page}.</mouse_anchoring_off>
   <mouse_tip>Savjet: u VR-u pričvrstite prozor ancora na jedan od kontrolera u SteamVR-u (prikaz radne površine, dodajte prikaz prozora ancora, pričvrstite ga na kontroler), kako bi podloga tijekom igre bila na dohvat miša.</mouse_tip>
+
+  <!-- gamepad page: a pad's stick moves a controller's stick while it is pushed; {n} is
+       a number of seconds, {name} the name a pad reports, {what} is what_anchoring,
+       {page} is nav_status -->
+  <nav_pad>Gamepad</nav_pad>
+  <tip_pad>Xbox ili PS4/PS5 kontroler, žičani ili Bluetooth, pomiče ovu palicu dok ga gurate; u sredini palica kontrolera radi kao prije. Čita ga SteamVR, pa radi i kad je igra u pozadini. Prvo odaberite kontroler, zatim njegovu palicu.</tip_pad>
+  <pad_none>Nijedan</pad_none>
+  <pad_listen>Pritisnite tipku na kontroleru</pad_listen>
+  <pad_listening>Pritisnite tipku na željenom gamepadu: još {n} s</pad_listening>
+  <pad_absent>Nije spojen</pad_absent>
+  <pad_stick_off>Isklj.</pad_stick_off>
+  <pad_stick_left>Lijeva palica</pad_stick_left>
+  <pad_stick_right>Desna palica</pad_stick_right>
+  <pad_state_none>Odaberite gamepad, a zatim koja njegova palica pomiče palicu ovog kontrolera.</pad_state_none>
+  <pad_state_absent>Odabrani gamepad nije spojen. Uključite ga ili ga spojite.</pad_state_absent>
+  <pad_state_ready>Pomaknite palicu gamepada: igre je dobivaju umjesto palice ovog kontrolera. Natrag u sredini, palica kontrolera radi kao prije.</pad_state_ready>
+  <pad_anchoring_off>{what} je isključeno, pa gamepad ne radi ništa. Uključite ga na vrhu stranice {page}.</pad_anchoring_off>
+  <state_pad>Gamepad</state_pad>
+  <sub_pad>{name} je pomaknut, igre dobivaju njegovu palicu.</sub_pad>
+  <what_left_pad>Gamepad (Lijevi kontroler)</what_left_pad>
+  <what_right_pad>Gamepad (Desni kontroler)</what_right_pad>
+  <what_pad_deadzone>Mrtva zona gamepada</what_pad_deadzone>
+  <read_pad>Gamepad</read_pad>
 </language>

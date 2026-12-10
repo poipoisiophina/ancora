@@ -223,4 +223,27 @@
   <mouse_hint>Tartsd lenyomva a gombot és húzd: a kiválasztott kontroller karja követi, és a játék megkapja, amíg az ablaka a háttérben van. Engedd el, és a kar újra a kontrolleré.</mouse_hint>
   <mouse_anchoring_off>{what} ki van kapcsolva, így az egérkar nem csinál semmit. Kapcsold be a(z) {page} oldal tetején.</mouse_anchoring_off>
   <mouse_tip>Tipp: VR-ben rögzítsd az ancora ablakát az egyik kontrolleredhez a SteamVR-ben (asztali nézet, add hozzá az ancora ablak nézetét, csatold egy kontrollerhez), így játék közben az egér eléri a felületet.</mouse_tip>
+
+  <!-- gamepad page: a pad's stick moves a controller's stick while it is pushed; {n} is
+       a number of seconds, {name} the name a pad reports, {what} is what_anchoring,
+       {page} is nav_status -->
+  <nav_pad>Gamepad</nav_pad>
+  <tip_pad>Egy Xbox vagy PS4/PS5 gamepad, kábellel vagy Bluetooth-on, mozgatja ennek a kontrollernek a karját, amíg a gamepad karját nyomod; középen a kontroller karja működik, mint eddig. A SteamVR olvassa, így akkor is működik, ha a játék a háttérben van. Előbb a gamepadet válaszd, aztán a karját.</tip_pad>
+  <pad_none>Nincs</pad_none>
+  <pad_listen>Nyomj meg egy gombot a gamepaden</pad_listen>
+  <pad_listening>Nyomj meg egy gombot a kívánt gamepaden: még {n} mp</pad_listening>
+  <pad_absent>Nincs csatlakoztatva</pad_absent>
+  <pad_stick_off>Ki</pad_stick_off>
+  <pad_stick_left>Bal kar</pad_stick_left>
+  <pad_stick_right>Jobb kar</pad_stick_right>
+  <pad_state_none>Válaszd ki a gamepadet, aztán hogy melyik karja mozgassa ennek a kontrollernek a karját.</pad_state_none>
+  <pad_state_absent>A kiválasztott gamepad nincs csatlakoztatva. Kapcsold be vagy csatlakoztasd.</pad_state_absent>
+  <pad_state_ready>Nyomd a gamepad karját: a játékok azt kapják ennek a kontrollernek a karja helyett. Középre visszatérve a kontroller karja működik, mint eddig.</pad_state_ready>
+  <pad_anchoring_off>{what} ki van kapcsolva, így a gamepad nem csinál semmit. Kapcsold be a(z) {page} oldal tetején.</pad_anchoring_off>
+  <state_pad>Gamepad</state_pad>
+  <sub_pad>{name} karja nyomva, így a játékok azt kapják.</sub_pad>
+  <what_left_pad>Gamepad (Bal kontroller)</what_left_pad>
+  <what_right_pad>Gamepad (Jobb kontroller)</what_right_pad>
+  <what_pad_deadzone>Gamepad holtzóna</what_pad_deadzone>
+  <read_pad>Gamepad</read_pad>
 </language>

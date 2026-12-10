@@ -223,4 +223,27 @@
   <mouse_hint>Зажмите ручку и тяните: стик выбранного контроллера следует за ней, и игра получает его, пока её окно на заднем плане. Отпустите, и стик снова у контроллера.</mouse_hint>
   <mouse_anchoring_off>{what} выключено, поэтому мышь-стик ничего не делает. Включите его вверху страницы «{page}».</mouse_anchoring_off>
   <mouse_tip>Совет: в VR прикрепите окно ancora к одному из контроллеров в SteamVR (вид рабочего стола, добавьте вид окна ancora, прикрепите его к контроллеру), чтобы площадка была в досягаемости мыши во время игры.</mouse_tip>
+
+  <!-- gamepad page: a pad's stick moves a controller's stick while it is pushed; {n} is
+       a number of seconds, {name} the name a pad reports, {what} is what_anchoring,
+       {page} is nav_status -->
+  <nav_pad>Геймпад</nav_pad>
+  <tip_pad>Геймпад Xbox или PS4/PS5, по проводу или Bluetooth, двигает этот стик, пока вы его отклоняете; в центре стик контроллера работает как раньше. Его читает SteamVR, поэтому всё работает, даже когда игра в фоне. Сначала выберите геймпад, затем его стик.</tip_pad>
+  <pad_none>Нет</pad_none>
+  <pad_listen>Нажмите кнопку на геймпаде</pad_listen>
+  <pad_listening>Нажмите кнопку на нужном геймпаде: осталось {n} с</pad_listening>
+  <pad_absent>Не подключён</pad_absent>
+  <pad_stick_off>Выкл.</pad_stick_off>
+  <pad_stick_left>Левый стик</pad_stick_left>
+  <pad_stick_right>Правый стик</pad_stick_right>
+  <pad_state_none>Выберите геймпад, а затем, какой из его стиков двигает стик этого контроллера.</pad_state_none>
+  <pad_state_absent>Выбранный геймпад не подключён. Включите или подключите его.</pad_state_absent>
+  <pad_state_ready>Отклоните стик геймпада: игры получают его вместо стика этого контроллера. В центре стик контроллера работает как раньше.</pad_state_ready>
+  <pad_anchoring_off>{what} выключено, поэтому геймпад ничего не делает. Включите его вверху страницы «{page}».</pad_anchoring_off>
+  <state_pad>Геймпад</state_pad>
+  <sub_pad>{name} отклонён, игры получают его стик.</sub_pad>
+  <what_left_pad>Геймпад (Левый контроллер)</what_left_pad>
+  <what_right_pad>Геймпад (Правый контроллер)</what_right_pad>
+  <what_pad_deadzone>Мёртвая зона геймпада</what_pad_deadzone>
+  <read_pad>Геймпад</read_pad>
 </language>

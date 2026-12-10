@@ -64,17 +64,50 @@ void commit_curve(int hand) {
     committed(write_curve(g_ini, hand, g.cfg.hand[hand].curve), tr(hand ? S_what_right_curve : S_what_left_curve));
 }
 
-// slider position (0..1) to the dragged setting
-void set_dragged(float fraction) {
-    if (g.drag_average) set_average(g.drag_hand, fraction * kMaxAverageMs);
-    else if (g.drag_curve) set_curve(g.drag_hand, fraction * kMaxCurve);
-    else set_deadzone(g.drag_hand, fraction * 0.95f);
-}
-
 void commit_deadzone(int hand) {
     ensure_file();
     committed(write_deadzone(g_ini, hand, g.cfg.hand[hand].deadzone), tr(hand ? S_what_right_deadzone : S_what_left_deadzone));
 }
+
+// the gamepad sticks' deadzone, one for both hands (ancora_pad.h)
+void set_pad_deadzone(float v) {
+    g.cfg.pad_deadzone = std::round(std::fmax(0.0f, std::fmin(kPadDeadzoneMax, v)) * 100) / 100;
+}
+
+void commit_pad_deadzone() {
+    ensure_file();
+    committed(write_key(g_ini, "pad_deadzone", ancfg::num2(g.cfg.pad_deadzone)), tr(S_what_pad_deadzone));
+}
+
+// ---- sliders: by their region id; hand is 0 for the gamepad deadzone ----------------------------
+bool is_slider(Id id) { return id == ID_SLIDER || id == ID_AVERAGE || id == ID_CURVE || id == ID_PAD_DZ; }
+
+// the slider's knob at fraction (0..1) of its track
+void slider_set(Id id, int hand, float fraction) {
+    if (id == ID_AVERAGE) set_average(hand, fraction * kMaxAverageMs);
+    else if (id == ID_CURVE) set_curve(hand, fraction * kMaxCurve);
+    else if (id == ID_PAD_DZ) set_pad_deadzone(fraction * kPadDeadzoneMax);
+    else set_deadzone(hand, fraction * 0.95f);
+}
+
+// one step up (more) or down, for the keyboard's Left and Right
+void slider_step(Id id, int hand, bool more) {
+    float d = more ? 1.0f : -1.0f;
+    if (id == ID_AVERAGE) set_average(hand, g.cfg.hand[hand].average_ms + 25.0f * d);
+    else if (id == ID_CURVE) set_curve(hand, g.cfg.hand[hand].curve + 0.05f * d);
+    else if (id == ID_PAD_DZ) set_pad_deadzone(g.cfg.pad_deadzone + 0.05f * d);
+    else set_deadzone(hand, g.cfg.hand[hand].deadzone + 0.05f * d);
+}
+
+void slider_commit(Id id, int hand) {
+    if (id == ID_AVERAGE) commit_average(hand);
+    else if (id == ID_CURVE) commit_curve(hand);
+    else if (id == ID_PAD_DZ) commit_pad_deadzone();
+    else commit_deadzone(hand);
+}
+
+// slider position (0..1) to the dragged setting
+void set_dragged(float fraction) { slider_set((Id)g.drag_id, g.drag_hand, fraction); }
 
 // text on the clipboard; false when there is none to put or the clipboard is busy
 bool clipboard_put(const std::wstring& s) {
@@ -124,6 +157,7 @@ void copy_diagnostics() {
 // only, so another page lets go of it
 void set_page(Page p) {
     if (p != g.page) mouse_end();
+    if (p != g.page && g.page == PAGE_PAD) pad_page_close();   // the panel holds no pad open elsewhere
     g.page = p;
 }
 
@@ -155,6 +189,19 @@ void activate(Id id, int hand) {
     case ID_NAV_DIAG:   set_page(PAGE_DIAG); break;
     case ID_NAV_MOUSE:  set_page(PAGE_MOUSE); break;
     case ID_MOUSE_HAND: if (!g_knob.held) g_knob.hand = hand; break;
+    case ID_NAV_PAD:    set_page(PAGE_PAD); break;
+    case ID_PAD_HAND:   // a pick by press belongs to the hand it started for
+        g_padp.hand = hand;
+        g_padp.pick.stop();
+        break;
+    case ID_PAD_ROW:    // 0 None, k + 1 pad k of the list drawn; one that went away since picks nothing
+        if (hand <= g_padp.seen.count) pad_choose(g_padp.hand, hand ? g_padp.seen.id[hand - 1] : "");
+        break;
+    case ID_PAD_STICK:  pad_stick_choose(g_padp.hand, hand); break;
+    case ID_PAD_LISTEN:
+        if (g_padp.pick.listening()) g_padp.pick.stop();
+        else pad_listen(g_padp.hand, GetTickCount64());
+        break;
     case ID_MASTER:
         toggle("enable", [](const Config& c) { return c.enable; }, tr(S_what_anchoring));
         break;

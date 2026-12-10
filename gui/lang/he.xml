@@ -223,4 +223,27 @@
   <mouse_hint>החזיקו את הידית וגררו אותה: הסטיק של הבקר שנבחר עוקב אחריה, והמשחק מקבל אותו כשהחלון שלו ברקע. שחררו והסטיק שוב של הבקר.</mouse_hint>
   <mouse_anchoring_off>{what} כבוי, ולכן סטיק העכבר לא עושה דבר. הפעילו אותו בראש עמוד {page}.</mouse_anchoring_off>
   <mouse_tip>טיפ: ב־VR, עגנו את חלון ancora לאחד הבקרים ב־SteamVR (תצוגת שולחן עבודה, הוסיפו תצוגה של חלון ancora, הצמידו אותה לבקר), כדי שהמשטח יישאר בהישג העכבר בזמן המשחק.</mouse_tip>
+
+  <!-- gamepad page: a pad's stick moves a controller's stick while it is pushed; {n} is
+       a number of seconds, {name} the name a pad reports, {what} is what_anchoring,
+       {page} is nav_status -->
+  <nav_pad>גיימפד</nav_pad>
+  <tip_pad>גיימפד של Xbox או PS4/PS5, חוטי או Bluetooth, מזיז את הסטיק של הבקר הזה כל עוד דוחפים את הסטיק שלו; במרכז, הסטיק של הבקר עובד כמו קודם. SteamVR קורא אותו, ולכן זה עובד גם כשהמשחק ברקע. בחרו קודם את הגיימפד, ואז את הסטיק שלו.</tip_pad>
+  <pad_none>ללא</pad_none>
+  <pad_listen>לחצו על כפתור בגיימפד</pad_listen>
+  <pad_listening>לחצו על כפתור בגיימפד הרצוי: נותרו {n} שניות</pad_listening>
+  <pad_absent>לא מחובר</pad_absent>
+  <pad_stick_off>כבוי</pad_stick_off>
+  <pad_stick_left>סטיק שמאלי</pad_stick_left>
+  <pad_stick_right>סטיק ימני</pad_stick_right>
+  <pad_state_none>בחרו את הגיימפד, ואז איזה מהסטיקים שלו מזיז את הסטיק של הבקר הזה.</pad_state_none>
+  <pad_state_absent>הגיימפד שנבחר אינו מחובר. הפעילו אותו או חברו אותו.</pad_state_absent>
+  <pad_state_ready>דחפו את הסטיק של הגיימפד: המשחקים מקבלים אותו במקום הסטיק של הבקר הזה. כשהוא חוזר למרכז, הסטיק של הבקר עובד כמו קודם.</pad_state_ready>
+  <pad_anchoring_off>{what} כבוי, ולכן הגיימפד לא עושה דבר. הפעילו אותו בראש עמוד {page}.</pad_anchoring_off>
+  <state_pad>גיימפד</state_pad>
+  <sub_pad>הסטיק של {name} דחוף, ולכן המשחקים מקבלים אותו.</sub_pad>
+  <what_left_pad>גיימפד (בקר שמאלי)</what_left_pad>
+  <what_right_pad>גיימפד (בקר ימני)</what_right_pad>
+  <what_pad_deadzone>אזור מת של הגיימפד</what_pad_deadzone>
+  <read_pad>גיימפד</read_pad>
 </language>

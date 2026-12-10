@@ -223,4 +223,27 @@
   <mouse_hint>Držte knoflík a táhněte jím: páčka zvoleného ovladače ho následuje a hra ji dostává, i když je její okno na pozadí. Pusťte a páčka patří zase ovladači.</mouse_hint>
   <mouse_anchoring_off>{what} je vypnuté, takže myší páčka nic nedělá. Zapněte ho nahoře na stránce {page}.</mouse_anchoring_off>
   <mouse_tip>Tip: ve VR připojte okno ancora k jednomu z ovladačů ve SteamVR (zobrazení plochy, přidejte zobrazení okna ancora, připněte ho k ovladači), aby plocha zůstala při hraní na dosah myši.</mouse_tip>
+
+  <!-- gamepad page: a pad's stick moves a controller's stick while it is pushed; {n} is
+       a number of seconds, {name} the name a pad reports, {what} is what_anchoring,
+       {page} is nav_status -->
+  <nav_pad>Gamepad</nav_pad>
+  <tip_pad>Ovladač Xbox nebo PS4/PS5, kabelem nebo přes Bluetooth, pohybuje touto páčkou, když ho tlačíte; ve středu funguje páčka ovladače jako dřív. Čte ho SteamVR, takže funguje i se hrou na pozadí. Nejprve vyberte ovladač, pak jeho páčku.</tip_pad>
+  <pad_none>Žádný</pad_none>
+  <pad_listen>Stiskněte tlačítko na ovladači</pad_listen>
+  <pad_listening>Stiskněte tlačítko na požadovaném gamepadu: zbývá {n} s</pad_listening>
+  <pad_absent>Nepřipojeno</pad_absent>
+  <pad_stick_off>Vyp.</pad_stick_off>
+  <pad_stick_left>Levá páčka</pad_stick_left>
+  <pad_stick_right>Pravá páčka</pad_stick_right>
+  <pad_state_none>Vyberte gamepad a pak, která jeho páčka pohybuje páčkou tohoto ovladače.</pad_state_none>
+  <pad_state_absent>Zvolený gamepad není připojený. Zapněte ho nebo ho připojte.</pad_state_absent>
+  <pad_state_ready>Pohněte páčkou gamepadu: hry ji dostanou místo páčky tohoto ovladače. Zpět uprostřed funguje páčka ovladače jako dřív.</pad_state_ready>
+  <pad_anchoring_off>{what} je vypnuté, takže gamepad nic nedělá. Zapněte ho nahoře na stránce {page}.</pad_anchoring_off>
+  <state_pad>Gamepad</state_pad>
+  <sub_pad>{name} je vychýlen, hry dostávají jeho páčku.</sub_pad>
+  <what_left_pad>Gamepad (Levý ovladač)</what_left_pad>
+  <what_right_pad>Gamepad (Pravý ovladač)</what_right_pad>
+  <what_pad_deadzone>Mrtvá zóna gamepadu</what_pad_deadzone>
+  <read_pad>Gamepad</read_pad>
 </language>

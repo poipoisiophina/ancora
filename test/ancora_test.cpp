@@ -2,8 +2,8 @@
 // Tests for the driver side code that the logic dll runs on every stick update:
 // edge stretch, edge measuring, edge learning during play, whole x/y pairs, the
 // learned edge bookkeeping, the moving average, the output order, the thumb gate
-// and ancora.ini (also that the shipped file is the default one), and the mouse stick's
-// block and hold (ancora_mouse.h). Plain console program, no
+// and ancora.ini (also that the shipped file is the default one), the mouse stick's
+// block and hold (ancora_mouse.h) and the gamepad stick (ancora_pad.h). Plain console program, no
 // SteamVR, no Windows API. build_driver.bat builds and runs it from the repo root
 // before it deploys the logic dll, so a failing test stops the build.
 //   ancora_test.exe        run every test, exit code 0 = all pass
@@ -26,6 +26,7 @@
 #include "../driver/src/ancora_output.h"
 #include "../driver/src/ancora_config.h"
 #include "../driver/src/ancora_mouse.h"
+#include "../driver/src/ancora_pad.h"
 #include <fstream>
 #include <sstream>
 
@@ -1340,6 +1341,127 @@ void test_extras() {
     check(!listed && parse(loaded).extras, "extras: not part of profiles, loading one keeps the pages as they are");
 }
 
+// a list of one pad, the id and the left and right stick given
+PadList one_pad(const char* id, float lx, float ly, float rx, float ry, unsigned buttons = 0) {
+    PadList l;
+    l.count = 1;
+    std::snprintf(l.id[0], kPadIdLen, "%s", id);
+    std::snprintf(l.name[0], kPadNameLen, "Test pad");
+    l.read[0].connected = true;
+    l.read[0].lx = lx; l.read[0].ly = ly; l.read[0].rx = rx; l.read[0].ry = ry;
+    l.read[0].buttons = buttons;
+    return l;
+}
+
+// the gamepad stick (ancora_pad.h): ids, the deadzone, what a hand gets, one pad stick
+// per hand, the raw values of Xbox and Sony pads, and the pick by press
+void test_pad() {
+    check(pad_stick_parse("RIGHT") == PAD_RIGHT && pad_stick_parse("left") == PAD_LEFT && pad_stick_parse("x") == PAD_OFF &&
+              std::string(pad_stick_name(PAD_RIGHT)) == "right", "pad: the stick choice reads and writes as off, left, right");
+    check(pad_device_parse("XInput:2") == "xinput:2" && pad_device_parse("hid:054c:0CE6") == "hid:054c:0ce6" &&
+              pad_device_parse("hid:054c:0ce6#2") == "hid:054c:0ce6#2", "pad: ids are kept in lower case");
+    check(pad_device_parse("xinput:4").empty() && pad_device_parse("hid:054c:0ce").empty() && pad_device_parse("hid:054c:0ce6#1").empty() &&
+              pad_device_parse("joy:054c:0ce6").empty() && pad_device_parse("hid:05zc:0ce6").empty(),
+          "pad: anything else is no id, so no pad is picked");
+
+    float x, y;
+    check(!pad_map(0.15f, 0.1f, 0.1f, x, y) && x == 0 && y == 0, "pad: inside the deadzone the pad is not pushed");
+    check(pad_map(0.20f, 0.6f, 0.0f, x, y) && near(x, 0.5, 1e-6) && y == 0, "pad: past it the push is rescaled, half way is half");
+    check(pad_map(0.15f, 0.0f, -1.0f, x, y) && near(y, -1.0, 1e-6), "pad: the rim still gives full");
+    check(pad_map(0.15f, 1.0f, 1.0f, x, y) && near(std::hypot(x, y), 1.0, 1e-6), "pad: a square pad's corner is held at full, not past it");
+    check(!pad_map(0.15f, std::numeric_limits<float>::quiet_NaN(), 0, x, y), "pad: a reading that is not a number pushes nothing");
+
+    PadList l = one_pad("xinput:0", 0.0f, 0.0f, 0.8f, 0.0f);
+    PadUse u = pad_use(PAD_RIGHT, "xinput:0", 0.2f, l);
+    check(u.index == 0 && u.on && near(u.x, 0.75, 1e-6), "pad: the chosen stick of the picked pad moves the hand");
+    u = pad_use(PAD_LEFT, "xinput:0", 0.2f, l);
+    check(u.index == 0 && !u.on, "pad: the other stick of it moves nothing");
+    u = pad_use(PAD_RIGHT, "xinput:1", 0.2f, l);
+    check(u.index == -1 && !u.on, "pad: another pad moves nothing, the picked one reads as not there");
+    l.read[0].connected = false;
+    check(!pad_use(PAD_RIGHT, "xinput:0", 0.2f, l).on, "pad: a pad that stopped answering moves nothing");
+    check(pad_use(PAD_OFF, "xinput:0", 0.2f, one_pad("xinput:0", 0, 0, 1, 0)).index == -1, "pad: stick off, the pad is not even looked for");
+
+    check(pad_taken("p", PAD_LEFT, "p", PAD_LEFT) && !pad_taken("p", PAD_LEFT, "p", PAD_RIGHT) && !pad_taken("p", PAD_LEFT, "q", PAD_LEFT) &&
+              !pad_taken("p", PAD_OFF, "p", PAD_OFF), "pad: a pad stick is taken only by the same stick of the same pad");
+    check(pad_first_stick(0, PAD_OFF, "p", "", PAD_OFF) == PAD_LEFT && pad_first_stick(1, PAD_OFF, "p", "", PAD_OFF) == PAD_RIGHT,
+          "pad: a newly picked pad starts with the hand's own side");
+    check(pad_first_stick(1, PAD_OFF, "p", "p", PAD_RIGHT) == PAD_LEFT && pad_first_stick(0, PAD_RIGHT, "p", "q", PAD_RIGHT) == PAD_RIGHT &&
+              pad_first_stick(0, PAD_LEFT, "", "", PAD_OFF) == PAD_OFF,
+          "pad: the other side when that one is the other hand's, a chosen stick stays, no pad no stick");
+
+    check(pad_xinput_axis(-32768) == -1.0f && pad_xinput_axis(32767) == 1.0f && pad_xinput_axis(0) == 0.0f, "pad: XInput axes span -1..1");
+    check(pad_axis(0, 0, 255) == -1.0f && pad_axis(255, 0, 255) == 1.0f && near(pad_axis(128, 0, 255), 0.0039, 1e-3) && pad_axis(5, 3, 3) == 0,
+          "pad: raw axes span -1..1, an empty range gives 0");
+    check(pad_sony_model(0x054C, 0x09CC) == 4 && pad_sony_model(0x054C, 0x0CE6) == 5 && pad_sony_model(0x045E, 0x0CE6) == 0,
+          "pad: DualShock 4 and DualSense told by their ids");
+    unsigned char r[64] = {};
+    r[0] = 0x01; r[1] = 255; r[2] = 0; r[3] = 128; r[4] = 255; r[5] = 0x28; r[6] = 0x01; r[7] = 0xFD;
+    PadReading p;
+    check(pad_parse_sony(4, r, 64, 64, p) && p.connected && p.lx == 1.0f && p.ly == 1.0f && p.ry == -1.0f &&
+              p.buttons == (0x20u | 0x01u << 8 | 0x01u << 16),
+          "pad: a DualShock 4 USB report: sticks with y up, the d-pad left released, its buttons, the counter left out",
+          "buttons %06x", p.buttons);
+    unsigned char bt[78] = {};
+    bt[0] = 0x31; bt[2] = 0; bt[3] = 255; bt[9] = 0x08; bt[10] = 0x02;
+    check(pad_parse_sony(5, bt, 78, 78, p) && p.lx == -1.0f && p.ly == -1.0f && p.buttons == (0x02u << 8),
+          "pad: a DualSense Bluetooth report 0x31: its sticks and buttons by their own offsets");
+    unsigned char ds[64] = {};
+    ds[0] = 0x01; ds[3] = 255; ds[8] = 0x08; ds[9] = 0x10;
+    check(pad_parse_sony(5, ds, 64, 64, p) && p.rx == 1.0f && p.buttons == (0x10u << 8), "pad: a DualSense USB report has its buttons from byte 8");
+    check(!pad_parse_sony(4, bt, 78, 78, p) && !pad_parse_sony(5, r, 5, 64, p), "pad: a report of another layout or too short is not read");
+
+    // the pick by press
+    PadList a = one_pad("xinput:0", 0, 0, 0, 0, 0x1);
+    PadPick pick;
+    pick.start(a, 1000);
+    check(pick.listening() && pick.step(a, 1100) == -1 && pick.seconds_left(1100) == 10,
+          "pick: a button held when the pick starts does not count");
+    a.read[0].buttons = 0;
+    pick.step(a, 1200);
+    a.read[0].buttons = 0x1;
+    check(pick.step(a, 1300) == 0 && !pick.listening(), "pick: let go and pressed again, it picks the pad");
+    PadList b = one_pad("hid:054c:0ce6", 0, 0, 0, 0, 0x100);
+    pick.start(a, 2000);
+    PadList both = a;
+    both.count = 2;
+    std::memcpy(both.id[1], b.id[0], kPadIdLen);
+    both.read[1] = b.read[0];
+    check(pick.step(both, 2100) == 1, "pick: a pad that shows up during the pick counts the button that woke it");
+    pick.start(a, 3000);
+    check(pick.step(a, 13000) == -1 && !pick.listening() && pick.seconds_left(13000) == 0, "pick: it ends after 10 seconds without a press");
+    PadList moved = both;   // the same pads listed the other way round
+    std::memcpy(moved.id[0], both.id[1], kPadIdLen); moved.read[0] = both.read[1];
+    std::memcpy(moved.id[1], both.id[0], kPadIdLen); moved.read[1] = both.read[0];
+    pick.start(both, 4000);
+    check(pick.step(moved, 4100) == -1, "pick: a rescan that reorders the list does not count held buttons as new");
+
+    PadList c = l;
+    check(c.same_pads(l) && l.find("xinput:0") == 0 && l.find("") == -1 && l.find("hid:0000:0000") == -1,
+          "pad: lists compare by their pads, a pad is found by its id");
+}
+
+void test_pad_config() {
+    using namespace ancfg;
+    Config c = parse("[ancora]\r\nleft_pad=right\r\nleft_pad_device=XINPUT:1\r\nright_pad=left\r\nright_pad_device=bad\r\npad_deadzone=0.9\r\n");
+    check(c.hand[0].pad == PAD_RIGHT && c.hand[0].pad_device == "xinput:1" && c.hand[1].pad == PAD_LEFT && c.hand[1].pad_device.empty() &&
+              c.pad_deadzone == 0.5f, "pad config: read per hand, a bad id is none, the deadzone held at 0.50");
+    check(parse("[ancora]\r\n").pad_deadzone == 0.15f && parse("[ancora]\r\npad_deadzone=x\r\n").pad_deadzone == 0.15f &&
+              parse("[ancora]\r\npad_deadzone=-1\r\n").pad_deadzone == 0.0f, "pad config: the deadzone defaults to 0.15, below 0 is 0");
+    Config w;
+    w.hand[1].pad = PAD_LEFT;
+    w.hand[1].pad_device = "hid:054c:0ce6#2";
+    w.pad_deadzone = 0.3f;
+    Config back = parse(format(w));
+    check(back.hand[1].pad == PAD_LEFT && back.hand[1].pad_device == "hid:054c:0ce6#2" && near(back.pad_deadzone, 0.3, 1e-6),
+          "pad config: written and read back");
+    bool listed = false;
+    for (auto& kv : profile_values(w)) listed |= kv.first.find("pad") != std::string::npos;
+    std::string got = add_missing("[ancora]\r\nenable=1\r\n");
+    check(!listed && get(got, "left_pad") == "off" && get(got, "pad_deadzone") == "0.15",
+          "pad config: not part of profiles, an older ini gets the keys with their defaults");
+}
+
 int main(int argc, char** argv) {
     // the exe is built to driver\obj, two folders below the repo root
     if (argc > 0 && argv[0]) {
@@ -1367,6 +1489,8 @@ int main(int argc, char** argv) {
     test_learned_file();
     test_mouse();
     test_extras();
+    test_pad();
+    test_pad_config();
     std::printf("%d test(s), %d failure(s)\n", g_count, g_fails);
     return g_fails ? 1 : 0;
 }

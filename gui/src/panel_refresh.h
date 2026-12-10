@@ -50,11 +50,19 @@ uint64_t view_key(uint64_t now) {
         k.add(h.touch); k.add(h.tracked); k.add(c); k.add(h.gate_suspect);
         if (!c && h.last_update_ms) k.add((int64_t)((now - h.last_update_ms) / 1000));   // "silent for n s"
         k.add(h.rest_count); k.add(h.rest_moved); k.add(h.rest_settled);
+        k.add(h.pad); k.add(h.pad_found); k.add(h.pad_active);
         k.add(q_view(h.rest_x)); k.add(q_view(h.rest_y)); k.add(q_view(h.rest_spread));
         for (const char* p = h.model; *p && p < h.model + sizeof(h.model); ++p) k.add(*p);
     }
     if (g.page == PAGE_MOUSE) {   // the knob moves with the mouse, not with the live state
         k.add(g_knob.hand); k.add(g_knob.held); k.add(q_view(g_knob.x)); k.add(q_view(g_knob.y));
+    }
+    if (g.page == PAGE_PAD) {     // the page's own reading of the pads, and the pick by press
+        const PadList& l = g_padp.seen;
+        k.add(g_padp.hand); k.add(l.count); k.add(g_padp.pick.listening()); k.add(g_padp.pick.seconds_left(now));
+        for (int n = 0; n < l.count; ++n) for (const char* p = l.id[n]; *p; ++p) k.add(*p);
+        float px, py;
+        if (pad_reading(g_padp.hand, px, py)) { k.add(q_view(px)); k.add(q_view(py)); }
     }
     if (g.page == PAGE_DIAG) {   // the rate and the log change every second, shown on this page only
         k.add(g_live.snap.generation);
@@ -74,6 +82,7 @@ bool refresh_fast() {
         for (int i = 0; i < 2; ++i) push_trail(i, g_live.snap.hand[i].raw_x, g_live.snap.hand[i].raw_y, g_live.snap.tick_ms);
     if (g.page == PAGE_TUNE && tune_sample(now)) changed = true;
     if (g.page == PAGE_TUNE && g_tune.stage == TUNE_REST) changed = true;   // progress bar
+    if (g.page == PAGE_PAD && pad_page_tick(now)) changed = true;
     // trails keep fading for a while after the last move
     if (g.page == PAGE_STATUS)
         for (int i = 0; i < 2; ++i) {

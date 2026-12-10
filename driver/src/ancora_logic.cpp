@@ -9,8 +9,9 @@
 // the panel shows it, and only its readings teach edge learning and the rest point
 // watch. The newest device starts as primary; another device that sends while the
 // primary has been silent for kPrimarySilentMs takes over.
-// The panel's mouse stick (ancora_mouse.h) replaces all of that for one hand, on
-// every device of it, while its knob is held; a thread of its own reads the knob.
+// Two takeovers replace all of that for one hand, on every device of it: the panel's
+// mouse stick (ancora_mouse.h) while its knob is held, else a gamepad's stick
+// (ancora_pad.h) while it is pushed. A thread of their own reads each.
 // Publishes live state to shared memory for the ancora panel and keeps the slowly
 // learned stick histories in ancora.learn (ancora_learn.h).
 // Rebuild this dll while SteamVR runs; the loader swaps it in. File work runs in
@@ -36,6 +37,7 @@
 #include "ancora_ini_io.h"
 #include "ancora_rest.h"
 #include "ancora_mouse.h"
+#include "ancora_pad_read.h"
 
 using namespace vr;
 
@@ -81,6 +83,21 @@ double now_precise_ms() {
 struct Settings {
     bool enable = false;          // master switch; false passes everything through
     bool center_check = false;    // rest point watch on (ancora_rest.h)
+    bool extras = false;          // the panel's extra pages shown; off, no gamepad is read
+    float pad_deadzone = kPadDeadzoneDefault;
+};
+
+// a source that takes over a hand's stick while it is on: games get (x, y)
+struct Takeover {
+    bool on = false;
+    float x = 0, y = 0;
+};
+
+// the gamepad stick a hand asks for (ancora_pad.h)
+struct PadWant {
+    std::string device;
+    int stick = PAD_OFF;
+    bool active() const { return stick != PAD_OFF && !device.empty(); }
 };
 
 // the joystick of one device
@@ -140,8 +157,9 @@ public:
     EdgeLearnState learn;               // edge learning during play, from the primary stick
     LearnedHand stored;                 // ancora.learn's entry for this hand
     bool stored_pending = false;        // stored waits for its controller to become primary
-    bool mouse_on = false;              // the panel's mouse stick holds this stick: games get mouse_x/mouse_y
-    float mouse_x = 0, mouse_y = 0;
+    Takeover mouse;                     // the panel's mouse stick, held
+    Takeover pad;                       // the gamepad's stick, pushed
+    bool pad_found = false;             // the picked pad is connected
 
     Hand() { learned_clear(stored); }
 
@@ -188,9 +206,9 @@ public:
         (axis == Stick::X ? s.hx : axis == Stick::Y ? s.hy : s.ht) = h;
         if (axis != Stick::TOUCH) s.iface = iface;
         if (d != primary) make_primary(d);   // the newest device starts as primary
-        // the mouse stick holds this hand already (a reload, the controller turned
-        // on): the knob goes out now, not at the controller's next update
-        if (mouse_on && set->enable && s.has_xy()) repush(s, 0, now_precise_ms());
+        // a takeover holds this hand already (a reload, the controller turned on): it
+        // goes out now, not at the controller's next update
+        if (taken() && s.has_xy()) repush(s, 0, now_precise_ms());
         return d;
     }
 
@@ -289,20 +307,33 @@ public:
     // the panel's mouse stick holds this hand's stick at x, y (on), or lets go of it;
     // every device of the hand sends the result. True when that changed anything
     bool set_mouse(bool on, float x, float y, double now) {
-        if (!on) x = y = 0.0f;
-        if (on == mouse_on && x == mouse_x && y == mouse_y) return false;
-        if (on != mouse_on) log(std::string("mouse stick ") + (on ? "takes over " : "released ") + name + " stick");
-        mouse_on = on;
-        mouse_x = x;
-        mouse_y = y;
-        repush_all(now);
+        bool was = mouse.on;
+        if (!take(mouse, on, x, y, now)) return false;
+        if (on != was) log(std::string("mouse stick ") + (on ? "takes over " : "released ") + name + " stick");
         return true;
+    }
+
+    // what this hand's gamepad gives now (pad_use); true when the panel should see it
+    bool set_pad(const PadUse& u, double now) {
+        bool found = u.index >= 0, seen = found != pad_found;
+        pad_found = found;
+        return take(pad, u.on, u.x, u.y, now) || seen;
+    }
+
+    // the gamepad stick this hand asks for: none while ancora is off or the extra pages
+    // are hidden
+    PadWant pad_want() const {
+        PadWant w;
+        if (!set->enable || !set->extras) return w;
+        w.device = cfg.pad_device;
+        w.stick = w.device.empty() ? PAD_OFF : cfg.pad;
+        return w;
     }
 
     // shutdown: the sticks go back unfiltered (the caller turns correcting off first)
     void release(double now) {
-        mouse_on = false;
-        mouse_x = mouse_y = 0.0f;
+        mouse = pad = Takeover{};
+        pad_found = false;
         for (Stick& s : stick)
             if (s.used()) { s.avg.reset(); repush(s, 0, now); }
     }
@@ -367,6 +398,10 @@ public:
             h.last_update_ms = 0;
             h.model[0] = 0;
         }
+        PadWant w = pad_want();
+        h.pad = w.active() ? (uint32_t)w.stick : PAD_OFF;
+        h.pad_found = w.active() && pad_found;
+        h.pad_active = set->enable && pad.on && !mouse.on;
         // center point check off: nothing watched, nothing to offer
         h.rest_count = 0; h.rest_moved = 0; h.rest_settled = 0;
         h.rest_x = h.rest_y = h.rest_spread = 0;
@@ -425,10 +460,29 @@ private:
         s.avg.add(s.raw_x, s.raw_y, now, cfg.average_ms);
     }
 
+    // the takeover games get now, nullptr when the controller's stick counts
+    const Takeover* taken() const {
+        if (!set->enable) return nullptr;
+        return mouse.on ? &mouse : pad.on ? &pad : nullptr;
+    }
+
+    // a takeover on at x, y, or off; every device of the hand sends the result. True
+    // when that changed anything
+    bool take(Takeover& t, bool on, float x, float y, double now) {
+        if (!on) x = y = 0.0f;
+        if (on == t.on && x == t.x && y == t.y) return false;
+        t.on = on;
+        t.x = x;
+        t.y = y;
+        repush_all(now);
+        return true;
+    }
+
     void output(const Stick& s, double now, float& x, float& y) const {
-        // the held mouse stick replaces the controller's stick and all its correction;
-        // with ancora off (the master switch) nothing is changed, the mouse stick included
-        if (set->enable && mouse_on) { x = mouse_x; y = mouse_y; return; }
+        // a takeover replaces the controller's stick and all its correction, the held
+        // mouse stick before a pushed pad; with ancora off (the master switch) nothing is
+        // changed, the takeovers included
+        if (const Takeover* t = taken()) { x = t->x; y = t->y; return; }
         stick_output(settings(), gate_closed(s, now), s.avg.count > 0, s.avg.avg_x(), s.avg.avg_y(), s.raw_x, s.raw_y, x, y);
     }
 
@@ -562,6 +616,7 @@ Hand g_hand[2];
 SharedState g_state;
 Worker g_worker;
 Worker g_mouse;             // the mouse stick's reader (mouse_main)
+Worker g_pads;              // the gamepads' reader (pad_main)
 
 std::wstring g_ini, g_learn_path;
 std::string g_ini_utf8;
@@ -604,6 +659,8 @@ void apply_config(const std::string& text) {
     std::lock_guard<std::mutex> lk(g_mu);
     g_set.enable = f.enable;
     g_set.center_check = f.center_check;
+    g_set.extras = f.extras;
+    g_set.pad_deadzone = f.pad_deadzone;
     for (int i = 0; i < 2; ++i) {
         if (f.hand[i].edge_bad) log(std::string(ancfg::kHandKey[i]) + "_edge unreadable, edge stretch off");
         g_hand[i].apply(f.hand[i], ancfg::get(text, (std::string(ancfg::kHandKey[i]) + "_edge").c_str()));
@@ -625,6 +682,12 @@ void apply_config(const std::string& text) {
                   r.center.x, r.center.y, er.on ? er.r[edge_shortest(er)] : 0.0f, r.edge_full,
                   r.edge_typical ? " typical" : "", r.curve);
     log(line);
+    for (const Hand& hd : g_hand) {
+        PadWant w = hd.pad_want();
+        if (w.active())
+            log(std::string(hd.name) + " stick: gamepad " + w.device + ", its " + pad_stick_name(w.stick) +
+                " stick takes over while pushed past " + ancfg::num2(g_set.pad_deadzone));
+    }
 }
 
 // learned reach into ancora.ini kEdgeSaveMs after the last change. Written only over
@@ -770,6 +833,104 @@ void mouse_main(HANDLE stop) {
     }
 }
 
+// ---- gamepads (ancora_pad.h, ancora_pad_read.h) ----------------------------------------
+PadReader g_pad_reader;
+PadSource* g_pad_source = &g_pad_reader;   // test\ancora_logic_test.cpp puts a list of its own here
+
+const uint64_t kPadScanMs = 1000;   // the pad list is looked at again this often
+const LONGLONG kPadPollMs = 4;      // the pads in use are read this often
+const DWORD kPadIdleMs = 250;       // no hand with a pad: how often the thread looks again
+
+#ifndef CREATE_WAITABLE_TIMER_HIGH_RESOLUTION
+#define CREATE_WAITABLE_TIMER_HIGH_RESOLUTION 0x00000002
+#endif
+
+// A wait of a few milliseconds: a plain Sleep or wait timeout rounds up to the system
+// tick of about 15.6 ms. High resolution where Windows has it, else a plain timer.
+class PollTimer {
+public:
+    PollTimer() {
+        timer_ = CreateWaitableTimerExW(nullptr, nullptr, CREATE_WAITABLE_TIMER_HIGH_RESOLUTION, TIMER_ALL_ACCESS);
+        if (!timer_) timer_ = CreateWaitableTimerExW(nullptr, nullptr, 0, TIMER_ALL_ACCESS);
+    }
+    ~PollTimer() { if (timer_) CloseHandle(timer_); }
+    PollTimer(const PollTimer&) = delete;
+    PollTimer& operator=(const PollTimer&) = delete;
+
+    // false when stop was set (or the wait failed)
+    bool wait(HANDLE stop, LONGLONG ms) {
+        if (!timer_) return WaitForSingleObject(stop, (DWORD)ms) == WAIT_TIMEOUT;
+        LARGE_INTEGER due;
+        due.QuadPart = -ms * 10000;   // relative, in 100 ns units
+        SetWaitableTimer(timer_, &due, 0, nullptr, nullptr, FALSE);
+        HANDLE w[2] = {stop, timer_};
+        return WaitForMultipleObjects(2, w, FALSE, INFINITE) == WAIT_OBJECT_0 + 1;
+    }
+
+private:
+    HANDLE timer_ = nullptr;
+};
+
+// what the hands ask for, under g_mu; one pad stick moves one hand, the left one
+// keeps it when both ask for the same (an ini edited by hand)
+bool pad_wants(PadWant (&want)[2]) {
+    std::lock_guard<std::mutex> lk(g_mu);
+    for (int i = 0; i < 2; ++i) want[i] = g_hand[i].pad_want();
+    if (pad_taken(want[1].device, want[1].stick, want[0].device, want[0].stick)) want[1].stick = PAD_OFF;
+    return want[0].active() || want[1].active();
+}
+
+void log_pads(const PadList& l) {
+    std::string s;
+    for (int k = 0; k < l.count; ++k) s += std::string(k ? ", " : "") + l.id[k] + " (" + l.name[k] + ")";
+    log("gamepads: " + (l.count ? s : std::string("none")));
+}
+
+// the gamepads' thread. Reads pads only while a hand asks for one: then the list
+// every kPadScanMs and the pads in use every kPadPollMs; else it holds no pad open
+// and looks at what the hands ask for every kPadIdleMs
+void pad_main(HANDLE stop) {
+    PadSource& src = *g_pad_source;
+    PollTimer timer;
+    uint64_t scanned = 0;           // GetTickCount64 of the last scan, 0 = none since the pads were let go
+    for (;;) {
+        PadWant want[2];
+        if (!pad_wants(want)) {
+            if (scanned) {
+                scanned = 0;
+                src.close();
+                std::lock_guard<std::mutex> lk(g_mu);
+                double now = now_precise_ms();
+                bool any = false;
+                for (Hand& hd : g_hand) any |= hd.set_pad(PadUse{}, now);
+                if (any) publish();
+            }
+            if (WaitForSingleObject(stop, kPadIdleMs) != WAIT_TIMEOUT) break;
+            continue;
+        }
+        uint64_t tick = GetTickCount64();
+        if (!scanned || tick - scanned >= kPadScanMs) {
+            scanned = tick;
+            if (src.scan()) log_pads(src.list());
+        } else {
+            int k0 = want[0].active() ? src.list().find(want[0].device) : -1;
+            int k1 = want[1].active() ? src.list().find(want[1].device) : -1;
+            if (k0 >= 0) src.poll(k0);
+            if (k1 >= 0 && k1 != k0) src.poll(k1);
+        }
+        {
+            std::lock_guard<std::mutex> lk(g_mu);
+            double now = now_precise_ms();
+            bool any = false;
+            for (int i = 0; i < 2; ++i)
+                any |= g_hand[i].set_pad(pad_use(want[i].stick, want[i].device, g_set.pad_deadzone, src.list()), now);
+            if (any) publish();
+        }
+        if (!timer.wait(stop, kPadPollMs)) break;
+    }
+    src.close();
+}
+
 // ---- callbacks ---------------------------------------------------------------
 void on_create(int kind, uint64_t c, const char* name, uint64_t h, void* iface) {
     int axis = -1;
@@ -834,6 +995,7 @@ void quiesce() {
     g_quiesced = true;
     g_worker.stop();
     g_mouse.stop();
+    g_pads.stop();
     save_learned_edges(now_precise_ms() + kEdgeSaveMs);
     save_learned(true);
 }
@@ -848,6 +1010,7 @@ void start(uint32_t generation) {
     g_pending_text.clear();
     g_worker.start(worker_main);
     g_mouse.start(mouse_main);
+    g_pads.start(pad_main);
 }
 
 void shutdown() {

@@ -223,4 +223,27 @@
   <mouse_hint>Turiet rokturi un velciet: izvēlētā kontroliera svira tam seko, un spēle to saņem, kamēr tās logs ir fonā. Atlaidiet, un svira atkal ir kontroliera.</mouse_hint>
   <mouse_anchoring_off>{what} ir izslēgta, tāpēc peles svira neko nedara. Ieslēdziet to lapas {page} augšā.</mouse_anchoring_off>
   <mouse_tip>Padoms: VR vidē SteamVR piestipriniet ancora logu vienam no kontrolieriem (darbvirsmas skats, pievienojiet ancora loga skatu, piestipriniet to kontrolierim), lai spēlējot laukums būtu peles sasniedzamībā.</mouse_tip>
+
+  <!-- gamepad page: a pad's stick moves a controller's stick while it is pushed; {n} is
+       a number of seconds, {name} the name a pad reports, {what} is what_anchoring,
+       {page} is nav_status -->
+  <nav_pad>Spēļu pults</nav_pad>
+  <tip_pad>Xbox vai PS4/PS5 pults, ar vadu vai Bluetooth, kustina šo sviru, kamēr to spiežat; centrā kontroliera svira darbojas kā iepriekš. To nolasa SteamVR, tāpēc tas darbojas arī tad, kad spēle ir fonā. Vispirms izvēlieties pulti, tad tās sviru.</tip_pad>
+  <pad_none>Nav</pad_none>
+  <pad_listen>Nospiediet pults pogu</pad_listen>
+  <pad_listening>Nospiediet pogu uz vēlamās spēļu pults: atlikušas {n} s</pad_listening>
+  <pad_absent>Nav savienota</pad_absent>
+  <pad_stick_off>Izsl.</pad_stick_off>
+  <pad_stick_left>Kreisā svira</pad_stick_left>
+  <pad_stick_right>Labā svira</pad_stick_right>
+  <pad_state_none>Izvēlieties spēļu pulti un tad, kura tās svira kustina šī kontroliera sviru.</pad_state_none>
+  <pad_state_absent>Izvēlētā spēļu pults nav savienota. Ieslēdziet vai pievienojiet to.</pad_state_absent>
+  <pad_state_ready>Kustiniet spēļu pults sviru: spēles to saņem šī kontroliera sviras vietā. Atpakaļ vidū kontroliera svira darbojas kā iepriekš.</pad_state_ready>
+  <pad_anchoring_off>{what} ir izslēgta, tāpēc spēļu pults neko nedara. Ieslēdziet to lapas {page} augšā.</pad_anchoring_off>
+  <state_pad>Spēļu pults</state_pad>
+  <sub_pad>{name} ir nospiesta, spēles saņem tās sviru.</sub_pad>
+  <what_left_pad>Spēļu pults (Kreisais kontrolieris)</what_left_pad>
+  <what_right_pad>Spēļu pults (Labais kontrolieris)</what_right_pad>
+  <what_pad_deadzone>Spēļu pults mirusī zona</what_pad_deadzone>
+  <read_pad>Pults</read_pad>
 </language>

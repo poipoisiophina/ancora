@@ -65,6 +65,7 @@ void show_panel() {
 void hide_panel() {
     sheet_close();   // closing the window cancels an open sheet
     mouse_end();     // and lets go of the mouse stick's knob
+    pad_page_close();   // and of the pads the Gamepad page reads
     ShowWindow(g.hwnd, SW_HIDE);
     KillTimer(g.hwnd, kTimerFrame);   // no drawing while hidden
     discard_target();                 // drop the back buffer and trim while in the tray
@@ -146,6 +147,7 @@ LRESULT CALLBACK wndproc(HWND h, UINT m, WPARAM wp, LPARAM lp) {
         // minimised to the taskbar: idle like the tray (no frames, no full refresh)
         if (wp == SIZE_MINIMIZED) {
             mouse_end();   // no frames to keep a held knob fresh
+            pad_page_close();
             KillTimer(h, kTimerFrame);
             if (tune_measuring()) tune_reset(g_tune.hand);
             SetProcessWorkingSetSize(GetCurrentProcess(), (SIZE_T)-1, (SIZE_T)-1);
@@ -237,10 +239,9 @@ LRESULT CALLBACK wndproc(HWND h, UINT m, WPARAM wp, LPARAM lp) {
         if (r) {
             g_focus = r->id;
             g_focus_hand = r->hand;
-            if (r->id == ID_SLIDER || r->id == ID_AVERAGE || r->id == ID_CURVE) {
+            if (is_slider(r->id)) {
                 g.drag_hand = r->hand;
-                g.drag_average = r->id == ID_AVERAGE;
-                g.drag_curve = r->id == ID_CURVE;
+                g.drag_id = r->id;
                 g.drag_track = {r->r.left + 12, r->r.top, r->r.right - 12, r->r.bottom};
                 SetCapture(h);
                 set_dragged((x - g.drag_track.left) / (g.drag_track.right - g.drag_track.left));
@@ -271,9 +272,7 @@ LRESULT CALLBACK wndproc(HWND h, UINT m, WPARAM wp, LPARAM lp) {
             int hand = g.drag_hand;
             g.drag_hand = -1;
             ReleaseCapture();
-            if (g.drag_average) commit_average(hand);
-            else if (g.drag_curve) commit_curve(hand);
-            else commit_deadzone(hand);
+            slider_commit((Id)g.drag_id, hand);
             redraw();
         }
         return 0;
@@ -287,26 +286,21 @@ LRESULT CALLBACK wndproc(HWND h, UINT m, WPARAM wp, LPARAM lp) {
         else if (wp == VK_UP) move_focus(-1);
         else if (wp == VK_LEFT || wp == VK_RIGHT) {
             bool more = (wp == VK_RIGHT) != g.rtl;
-            if (g_focus == ID_SLIDER) {
-                set_deadzone(g_focus_hand, g.cfg.hand[g_focus_hand].deadzone + (more ? 0.05f : -0.05f));
-                commit_deadzone(g_focus_hand);
-            } else if (g_focus == ID_AVERAGE) {
-                set_average(g_focus_hand, g.cfg.hand[g_focus_hand].average_ms + (more ? 25.0f : -25.0f));
-                commit_average(g_focus_hand);
-            } else if (g_focus == ID_CURVE) {
-                set_curve(g_focus_hand, g.cfg.hand[g_focus_hand].curve + (more ? 0.05f : -0.05f));
-                commit_curve(g_focus_hand);
+            if (is_slider(g_focus)) {
+                slider_step(g_focus, g_focus_hand, more);
+                slider_commit(g_focus, g_focus_hand);
             } else {
                 move_focus(more ? 1 : -1);
             }
         } else if (wp == VK_RETURN || wp == VK_SPACE) {
-            if (g_focus != ID_SLIDER && g_focus != ID_AVERAGE && g_focus != ID_CURVE) activate(g_focus, g_focus_hand);
+            if (!is_slider(g_focus)) activate(g_focus, g_focus_hand);
         } else if (g_upd.open && (wp == VK_NEXT || wp == VK_PRIOR || wp == VK_HOME || wp == VK_END)) {
             float page = g_upd.notes_view.bottom - g_upd.notes_view.top - 40;
             g_upd.scroll = wp == VK_HOME ? 0 : wp == VK_END ? g_upd.notes_max : g_upd.scroll + (wp == VK_NEXT ? page : -page);
             g_upd.scroll = std::fmax(0.0f, std::fmin(g_upd.notes_max, g_upd.scroll));
         } else if (wp == VK_ESCAPE) {
             if (g_knob.held) mouse_end();
+            else if (g_padp.pick.listening()) g_padp.pick.stop();
             else if (g_upd.open) upd_close();
             else if (g.page != PAGE_STATUS) { set_page(PAGE_STATUS); g_focus = ID_NAV_STATUS; g_focus_hand = 0; }
             else hide_panel();

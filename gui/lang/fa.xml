@@ -223,4 +223,27 @@
   <mouse_hint>دستگیره را نگه دارید و بکشید: استیک کنترلر انتخاب‌شده آن را دنبال می‌کند و بازی آن را می‌گیرد، حتی وقتی پنجره‌اش در پس‌زمینه است. رها کنید و استیک دوباره مال کنترلر است.</mouse_hint>
   <mouse_anchoring_off>{what} خاموش است، پس استیک ماوس کاری نمی‌کند. آن را بالای صفحه {page} روشن کنید.</mouse_anchoring_off>
   <mouse_tip>نکته: در VR، پنجره ancora را در SteamVR به یکی از کنترلرهایتان بچسبانید (نمای دسکتاپ، نمایی از پنجره ancora اضافه کنید، آن را به کنترلر وصل کنید) تا صفحه هنگام بازی در دسترس ماوس بماند.</mouse_tip>
+
+  <!-- gamepad page: a pad's stick moves a controller's stick while it is pushed; {n} is
+       a number of seconds, {name} the name a pad reports, {what} is what_anchoring,
+       {page} is nav_status -->
+  <nav_pad>گیم‌پد</nav_pad>
+  <tip_pad>یک گیم‌پد Xbox یا PS4/PS5، با سیم یا بلوتوث، تا وقتی استیک آن را فشار می‌دهید استیک این دسته را حرکت می‌دهد؛ در مرکز، استیک دسته مثل قبل کار می‌کند. SteamVR آن را می‌خواند، پس وقتی بازی در پس‌زمینه است هم کار می‌کند. اول گیم‌پد را انتخاب کنید، بعد استیک آن را.</tip_pad>
+  <pad_none>هیچ</pad_none>
+  <pad_listen>دکمه‌ای روی گیم‌پد بزنید</pad_listen>
+  <pad_listening>دکمه‌ای روی گیم‌پد دلخواه بزنید: {n} ثانیه مانده</pad_listening>
+  <pad_absent>وصل نیست</pad_absent>
+  <pad_stick_off>خاموش</pad_stick_off>
+  <pad_stick_left>استیک چپ</pad_stick_left>
+  <pad_stick_right>استیک راست</pad_stick_right>
+  <pad_state_none>گیم‌پد را انتخاب کنید، سپس اینکه کدام استیک آن استیک این دسته را حرکت دهد.</pad_state_none>
+  <pad_state_absent>گیم‌پد انتخاب‌شده وصل نیست. آن را روشن یا وصل کنید.</pad_state_absent>
+  <pad_state_ready>استیک گیم‌پد را فشار دهید: بازی‌ها آن را به‌جای استیک این دسته می‌گیرند. وقتی به مرکز برگردد، استیک دسته مثل قبل کار می‌کند.</pad_state_ready>
+  <pad_anchoring_off>{what} خاموش است، پس گیم‌پد کاری نمی‌کند. آن را بالای صفحه {page} روشن کنید.</pad_anchoring_off>
+  <state_pad>گیم‌پد</state_pad>
+  <sub_pad>استیک {name} فشار داده شده، پس بازی‌ها آن را می‌گیرند.</sub_pad>
+  <what_left_pad>گیم‌پد (دستهٔ چپ)</what_left_pad>
+  <what_right_pad>گیم‌پد (دستهٔ راست)</what_right_pad>
+  <what_pad_deadzone>ناحیهٔ مردهٔ گیم‌پد</what_pad_deadzone>
+  <read_pad>گیم‌پد</read_pad>
 </language>

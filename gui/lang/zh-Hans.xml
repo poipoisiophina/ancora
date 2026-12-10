@@ -223,4 +223,27 @@
   <mouse_hint>按住旋钮并拖动：所选控制器的摇杆会跟随它，即使游戏窗口在后台，游戏也能收到。松开后摇杆恢复为控制器自己的。</mouse_hint>
   <mouse_anchoring_off>{what}已关闭，所以鼠标摇杆不起作用。请在{page}页顶部打开它。</mouse_anchoring_off>
   <mouse_tip>提示：在 VR 中，请在 SteamVR 里把 ancora 窗口停靠到你的一个控制器上（桌面视图，添加 ancora 窗口视图，附着到控制器），这样玩的时候鼠标也能操作摇杆面板。</mouse_tip>
+
+  <!-- gamepad page: a pad's stick moves a controller's stick while it is pushed; {n} is
+       a number of seconds, {name} the name a pad reports, {what} is what_anchoring,
+       {page} is nav_status -->
+  <nav_pad>游戏手柄</nav_pad>
+  <tip_pad>有线或蓝牙的 Xbox 或 PS4/PS5 手柄，推动时由它控制这根摇杆；回到中间时，控制器的摇杆照常工作。由 SteamVR 读取，所以游戏在后台时也能用。先选手柄，再选它的摇杆。</tip_pad>
+  <pad_none>无</pad_none>
+  <pad_listen>按下手柄上的按键</pad_listen>
+  <pad_listening>在想用的手柄上按一个按钮：还剩 {n} 秒</pad_listening>
+  <pad_absent>未连接</pad_absent>
+  <pad_stick_off>关</pad_stick_off>
+  <pad_stick_left>左摇杆</pad_stick_left>
+  <pad_stick_right>右摇杆</pad_stick_right>
+  <pad_state_none>先选手柄，再选它的哪个摇杆来移动这个控制器的摇杆。</pad_state_none>
+  <pad_state_absent>所选手柄未连接。请打开或连接它。</pad_state_absent>
+  <pad_state_ready>推动手柄的摇杆：游戏会收到它，代替这个控制器的摇杆。回到中间后，控制器的摇杆照常工作。</pad_state_ready>
+  <pad_anchoring_off>{what}已关闭，所以游戏手柄不起作用。请在{page}页顶部打开它。</pad_anchoring_off>
+  <state_pad>游戏手柄</state_pad>
+  <sub_pad>{name} 正在推动，游戏收到它的摇杆。</sub_pad>
+  <what_left_pad>游戏手柄 (左控制器)</what_left_pad>
+  <what_right_pad>游戏手柄 (右控制器)</what_right_pad>
+  <what_pad_deadzone>游戏手柄死区</what_pad_deadzone>
+  <read_pad>手柄</read_pad>
 </language>

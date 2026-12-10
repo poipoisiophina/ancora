@@ -68,7 +68,7 @@ int screenshot(const std::wstring& out, const std::wstring& page, const std::wst
     g.ini_time = file_time(g_ini);   // refresh_slow below must not re-read it and undo --lang
     apply_language(lang.empty() ? lang_setting(g.cfg) : lang);
     g.page = page == L"tune" || page == L"edge" || page == L"tune-idle" ? PAGE_TUNE : page == L"diag" ? PAGE_DIAG
-           : page == L"mouse" ? PAGE_MOUSE : PAGE_STATUS;
+           : page == L"mouse" ? PAGE_MOUSE : page == L"pad" ? PAGE_PAD : PAGE_STATUS;
     g_upd.installed = upd::parse_version(ancfg::utf8(ANCORA_VERSION));
     // update: the window over the status page, update-rail / update-toast: only the
 // rail's offer and the notice; all
@@ -137,6 +137,34 @@ int screenshot(const std::wstring& out, const std::wstring& page, const std::wst
         g.profiles = {"Racing", "Social"};   // the rail's profile button
         g.profile = "Racing";
         g.profile_changed = true;
+        if (page == L"pad") {     // two pads, the left stick of the DualSense pushed for the left controller
+            static PadListSource fake;
+            PadList l;
+            l.count = 2;
+            strcpy_s(l.id[0], "xinput:0");
+            strcpy_s(l.name[0], "Controller (Xbox One For Windows)");
+            strcpy_s(l.id[1], "hid:054c:0ce6");
+            strcpy_s(l.name[1], "DualSense Wireless Controller");
+            l.read[0].connected = l.read[1].connected = true;
+            l.read[1].lx = 0.48f;
+            l.read[1].ly = 0.66f;
+            fake.set(l);
+            g_pad_src = &fake;
+            g.cfg.extras = true;
+            g.cfg.hand[0].pad_device = "hid:054c:0ce6";
+            g.cfg.hand[0].pad = PAD_LEFT;
+            g.cfg.hand[1].pad_device = "xinput:0";
+            g.cfg.hand[1].pad = PAD_RIGHT;
+            pad_page_tick(base + 60 * 33);
+            AncoraHandState& h = g_live.snap.hand[0];
+            h.pad = PAD_LEFT;
+            h.pad_found = 1;
+            h.pad_active = pad_map(g.cfg.pad_deadzone, l.read[1].lx, l.read[1].ly, h.out_x, h.out_y);
+            g_live.snap.hand[1].pad = PAD_RIGHT;
+            g_live.snap.hand[1].pad_found = 1;
+            note(sub(tr(S_note_saved), {{L"what", tr(S_what_left_pad)}}));
+            g.note_until = ~0ull;
+        }
         if (page == L"mouse") {   // the extra pages shown, the knob held up and to the right
             g.cfg.extras = true;
             g_knob.held = true;
@@ -609,6 +637,67 @@ int selftest() {
             set_page(PAGE_STATUS);
             check(!g_knob.held && block_hand() == -1, "mouse: another page lets go of the knob");
 
+            // the Gamepad page on a list of two pads: picking from the list, the stick on
+            // the hand's own side, one pad stick per hand, the pick by press, the deadzone,
+            // a pad that went away, and the pads let go when the page closes
+            {
+                PadListSource fake;
+                PadList fl;
+                fl.count = 2;
+                strcpy_s(fl.id[0], "xinput:0");
+                strcpy_s(fl.name[0], "Controller (Xbox One For Windows)");
+                strcpy_s(fl.id[1], "hid:054c:0ce6");
+                strcpy_s(fl.name[1], "DualSense Wireless Controller");
+                fl.read[0].connected = fl.read[1].connected = true;
+                fake.set(fl);
+                g_pad_src = &fake;
+                auto tick = [&]() { pad_page_tick(GetTickCount64()); frame(); };
+                auto ini = [&]() { return read_config(g_ini); };
+                tap(rect_of(ID_NAV_PAD, 0));
+                tick();
+                check(g.page == PAGE_PAD && fake.scans() == 1 && rect_of(ID_PAD_ROW, 2).left >= 0 && rect_of(ID_PAD_STICK, 1).left < 0,
+                      "pad: the page lists the pads, no stick to choose before a pad is picked");
+                tap(rect_of(ID_PAD_ROW, 2));
+                Config c1 = ini();
+                check(c1.hand[0].pad_device == "hid:054c:0ce6" && c1.hand[0].pad == PAD_LEFT,
+                      "pad: picking a pad for the left controller saves it with the pad's left stick");
+                tap(rect_of(ID_PAD_HAND, 1));
+                tap(rect_of(ID_PAD_ROW, 2));
+                c1 = ini();
+                check(c1.hand[1].pad_device == "hid:054c:0ce6" && c1.hand[1].pad == PAD_RIGHT && rect_of(ID_PAD_STICK, 1).left < 0,
+                      "pad: the same pad for the right one takes its right stick, the left stick is the left hand's");
+                tap(rect_of(ID_PAD_STICK, 0));
+                check(ini().hand[1].pad == PAD_OFF, "pad: the stick can be switched off");
+                tap(rect_of(ID_PAD_LISTEN, 0));
+                bool listening = g_padp.pick.listening();
+                fl.read[0].buttons = 1;
+                fake.set(fl);
+                tick();
+                c1 = ini();
+                check(listening && !g_padp.pick.listening() && c1.hand[1].pad_device == "xinput:0" && c1.hand[1].pad == PAD_RIGHT,
+                      "pad: a button pressed on a pad picks it for the right controller, with its right stick");
+                tap(rect_of(ID_PAD_LISTEN, 0));
+                key(VK_ESCAPE);
+                check(!g_padp.pick.listening() && g.page == PAGE_PAD, "pad: Esc ends the pick by press and stays on the page");
+                D2D1_RECT_F dz = rect_of(ID_PAD_DZ, 0);
+                send(WM_LBUTTONDOWN, (dz.left + dz.right) / 2, (dz.top + dz.bottom) / 2);
+                send(WM_LBUTTONUP, (dz.left + dz.right) / 2, (dz.top + dz.bottom) / 2);
+                check(std::fabs(ini().pad_deadzone - 0.25f) < 0.011f, "pad: the deadzone slider saves pad_deadzone, half way is 0.25");
+                tap(rect_of(ID_PAD_ROW, 0));
+                c1 = ini();
+                check(c1.hand[1].pad_device.empty() && c1.hand[1].pad == PAD_OFF, "pad: None takes the pad and its stick away");
+                tap(rect_of(ID_PAD_HAND, 0));
+                fl.count = 1;
+                fake.set(fl);
+                tick();
+                check(rect_of(ID_PAD_ROW, 2).left < 0 && g.cfg.hand[0].pad_device == "hid:054c:0ce6",
+                      "pad: a picked pad that went away stays picked, shown as not connected");
+                int closes = fake.closes();
+                set_page(PAGE_MOUSE);
+                check(fake.closes() == closes + 1 && !g_padp.scanned, "pad: leaving the page lets go of the pads");
+                g_pad_src = &g_pad_reader;
+            }
+
             set_page(PAGE_MOUSE);
             frame();
             for (int k = 0; k < 5; ++k) tap(g.logo_box);
@@ -845,6 +934,27 @@ int selftest() {
     }
     std::printf("%d test(s), %d failure(s)\n", count, fails);
     return fails ? 1 : 0;
+}
+
+// --pads: the gamepads as the driver lists them, with the ids ancora.ini uses; with
+// --watch their sticks and buttons, ten times a second for 10 seconds
+int pads_command(bool watch) {
+    PadReader r;
+    r.scan();
+    const PadList& l = r.list();
+    if (!l.count) std::printf("no gamepad found\n");
+    for (int k = 0; k < l.count; ++k) std::printf("%-16s %s\n", l.id[k], l.name[k]);
+    for (int n = 0; watch && n < 100; ++n) {
+        Sleep(100);
+        if (n % 10 == 9) r.scan();
+        else for (int k = 0; k < l.count; ++k) r.poll(k);
+        for (int k = 0; k < l.count; ++k) {
+            const PadReading& p = l.read[k];
+            std::printf("%-16s left %+.2f %+.2f  right %+.2f %+.2f  buttons %06x%s\n", l.id[k], p.lx, p.ly, p.rx, p.ry,
+                        p.buttons, p.connected ? "" : "  (not answering)");
+        }
+    }
+    return 0;
 }
 
 void attach_console() {

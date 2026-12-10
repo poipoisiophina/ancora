@@ -223,4 +223,27 @@
   <mouse_hint>Mantenha o botão premido e arraste-o: o manípulo do comando escolhido segue-o, e o jogo recebe-o enquanto a janela dele está em segundo plano. Largue e o manípulo volta a ser do comando.</mouse_hint>
   <mouse_anchoring_off>{what} está desligado, por isso o manípulo do rato não faz nada. Ligue no topo da página {page}.</mouse_anchoring_off>
   <mouse_tip>Dica: em VR, acople a janela do ancora a um dos seus comandos no SteamVR (vista do ambiente de trabalho, adicione uma vista da janela do ancora, fixe-a a um comando), para o pad ficar ao alcance do rato enquanto joga.</mouse_tip>
+
+  <!-- gamepad page: a pad's stick moves a controller's stick while it is pushed; {n} is
+       a number of seconds, {name} the name a pad reports, {what} is what_anchoring,
+       {page} is nav_status -->
+  <nav_pad>Gamepad</nav_pad>
+  <tip_pad>Um gamepad de Xbox ou PS4/PS5, com fio ou Bluetooth, move o manípulo deste comando enquanto empurra o manípulo dele; ao centro, o manípulo do comando funciona como antes. O SteamVR lê-o, por isso funciona mesmo com o jogo em segundo plano. Escolha primeiro o gamepad, depois o manípulo.</tip_pad>
+  <pad_none>Nenhum</pad_none>
+  <pad_listen>Prima um botão no gamepad</pad_listen>
+  <pad_listening>Prima um botão no gamepad que quer: faltam {n} s</pad_listening>
+  <pad_absent>Não ligado</pad_absent>
+  <pad_stick_off>Desligado</pad_stick_off>
+  <pad_stick_left>Manípulo esquerdo</pad_stick_left>
+  <pad_stick_right>Manípulo direito</pad_stick_right>
+  <pad_state_none>Escolha o gamepad e depois qual dos seus manípulos move o manípulo deste comando.</pad_state_none>
+  <pad_state_absent>O gamepad escolhido não está ligado. Ligue-o ou conecte-o.</pad_state_absent>
+  <pad_state_ready>Empurre o manípulo do gamepad: os jogos recebem-no em vez do manípulo deste comando. De volta ao centro, o manípulo do comando funciona como antes.</pad_state_ready>
+  <pad_anchoring_off>{what} está desligado, por isso o gamepad não faz nada. Ligue no topo da página {page}.</pad_anchoring_off>
+  <state_pad>Gamepad</state_pad>
+  <sub_pad>O manípulo de {name} está empurrado, por isso os jogos recebem-no.</sub_pad>
+  <what_left_pad>Gamepad (Comando esquerdo)</what_left_pad>
+  <what_right_pad>Gamepad (Comando direito)</what_right_pad>
+  <what_pad_deadzone>Zona morta do gamepad</what_pad_deadzone>
+  <read_pad>Gamepad</read_pad>
 </language>

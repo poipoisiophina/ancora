@@ -223,4 +223,27 @@
   <mouse_hint>Mantén el botón y arrástralo: el stick del controlador elegido lo sigue, y el juego lo recibe mientras su ventana está en segundo plano. Suelta y el stick vuelve a ser del controlador.</mouse_hint>
   <mouse_anchoring_off>{what} está desactivado, así que el stick de ratón no hace nada. Actívalo arriba en la página {page}.</mouse_anchoring_off>
   <mouse_tip>Consejo: en VR, acopla la ventana de ancora a uno de tus controladores en SteamVR (vista de escritorio, añade una vista de la ventana de ancora, fíjala a un controlador), para que el pad quede al alcance del ratón mientras juegas.</mouse_tip>
+
+  <!-- gamepad page: a pad's stick moves a controller's stick while it is pushed; {n} is
+       a number of seconds, {name} the name a pad reports, {what} is what_anchoring,
+       {page} is nav_status -->
+  <nav_pad>Gamepad</nav_pad>
+  <tip_pad>Un gamepad de Xbox o PS4/PS5, con cable o Bluetooth, mueve el stick de este mando mientras empujas su stick; en el centro, el stick del mando funciona como antes. SteamVR lo lee, así que funciona aunque el juego esté en segundo plano. Elige primero el gamepad y luego su stick.</tip_pad>
+  <pad_none>Ninguno</pad_none>
+  <pad_listen>Pulsa un botón del gamepad</pad_listen>
+  <pad_listening>Pulsa un botón del gamepad que quieras: quedan {n} s</pad_listening>
+  <pad_absent>No conectado</pad_absent>
+  <pad_stick_off>Desactivado</pad_stick_off>
+  <pad_stick_left>Stick izquierdo</pad_stick_left>
+  <pad_stick_right>Stick derecho</pad_stick_right>
+  <pad_state_none>Elige el gamepad y luego cuál de sus sticks mueve el stick de este mando.</pad_state_none>
+  <pad_state_absent>El gamepad elegido no está conectado. Enciéndelo o conéctalo.</pad_state_absent>
+  <pad_state_ready>Empuja el stick del gamepad: los juegos lo reciben en lugar del stick de este mando. De vuelta en el centro, el stick del mando funciona como antes.</pad_state_ready>
+  <pad_anchoring_off>{what} está desactivado, así que el gamepad no hace nada. Actívalo arriba en la página {page}.</pad_anchoring_off>
+  <state_pad>Gamepad</state_pad>
+  <sub_pad>El stick de {name} está empujado, los juegos reciben ese.</sub_pad>
+  <what_left_pad>Gamepad (Mando izquierdo)</what_left_pad>
+  <what_right_pad>Gamepad (Mando derecho)</what_right_pad>
+  <what_pad_deadzone>Zona muerta del gamepad</what_pad_deadzone>
+  <read_pad>Gamepad</read_pad>
 </language>

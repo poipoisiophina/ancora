@@ -223,4 +223,27 @@
   <mouse_hint>Håll knoppen och dra den: den valda kontrollens spak följer den, och spelet får den medan dess fönster är i bakgrunden. Släpp så är spaken kontrollens igen.</mouse_hint>
   <mouse_anchoring_off>{what} är av, så musspaken gör ingenting. Slå på det överst på sidan {page}.</mouse_anchoring_off>
   <mouse_tip>Tips: i VR, docka ancora-fönstret till en av dina kontroller i SteamVR (skrivbordsvy, lägg till en vy av ancora-fönstret, fäst den vid en kontroll), så att plattan är inom musens räckhåll medan du spelar.</mouse_tip>
+
+  <!-- gamepad page: a pad's stick moves a controller's stick while it is pushed; {n} is
+       a number of seconds, {name} the name a pad reports, {what} is what_anchoring,
+       {page} is nav_status -->
+  <nav_pad>Gamepad</nav_pad>
+  <tip_pad>En Xbox- eller PS4/PS5-gamepad, med sladd eller Bluetooth, styr den här handkontrollens spak medan du trycker gamepadens spak; i mitten fungerar handkontrollens spak som förut. SteamVR läser den, så det fungerar även när spelet är i bakgrunden. Välj först gamepaden, sedan dess spak.</tip_pad>
+  <pad_none>Ingen</pad_none>
+  <pad_listen>Tryck på en knapp på gamepaden</pad_listen>
+  <pad_listening>Tryck på en knapp på den gamepad du vill ha: {n} s kvar</pad_listening>
+  <pad_absent>Inte ansluten</pad_absent>
+  <pad_stick_off>Av</pad_stick_off>
+  <pad_stick_left>Vänster spak</pad_stick_left>
+  <pad_stick_right>Höger spak</pad_stick_right>
+  <pad_state_none>Välj gamepaden och sedan vilken av dess spakar som styr den här handkontrollens spak.</pad_state_none>
+  <pad_state_absent>Den valda gamepaden är inte ansluten. Slå på den eller anslut den.</pad_state_absent>
+  <pad_state_ready>Tryck gamepadens spak: spel får den i stället för den här handkontrollens spak. Tillbaka i mitten fungerar handkontrollens spak som förut.</pad_state_ready>
+  <pad_anchoring_off>{what} är av, så gamepaden gör ingenting. Slå på det överst på sidan {page}.</pad_anchoring_off>
+  <state_pad>Gamepad</state_pad>
+  <sub_pad>Spaken på {name} trycks, så spel får den.</sub_pad>
+  <what_left_pad>Gamepad (Vänster handkontroll)</what_left_pad>
+  <what_right_pad>Gamepad (Höger handkontroll)</what_right_pad>
+  <what_pad_deadzone>Gamepadens dödzon</what_pad_deadzone>
+  <read_pad>Gamepad</read_pad>
 </language>

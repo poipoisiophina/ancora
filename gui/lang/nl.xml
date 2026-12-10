@@ -223,4 +223,27 @@
   <mouse_hint>Houd de knop vast en sleep hem: de stick van de gekozen controller volgt hem, en het spel krijgt hem terwijl het venster op de achtergrond staat. Laat los en de stick is weer van de controller.</mouse_hint>
   <mouse_anchoring_off>{what} staat uit, dus de muisstick doet niets. Zet het aan bovenaan de pagina {page}.</mouse_anchoring_off>
   <mouse_tip>Tip: koppel in VR het ancora-venster in SteamVR aan een van je controllers (bureaubladweergave, voeg een weergave van het ancora-venster toe, maak die vast aan een controller), zodat het pad binnen bereik van de muis blijft tijdens het spelen.</mouse_tip>
+
+  <!-- gamepad page: a pad's stick moves a controller's stick while it is pushed; {n} is
+       a number of seconds, {name} the name a pad reports, {what} is what_anchoring,
+       {page} is nav_status -->
+  <nav_pad>Gamepad</nav_pad>
+  <tip_pad>Een Xbox- of PS4/PS5-pad, met kabel of Bluetooth, beweegt deze stick zolang je hem duwt; in het midden werkt de stick van de controller als voorheen. SteamVR leest hem, dus het werkt ook als het spel op de achtergrond staat. Kies eerst de pad, dan zijn stick.</tip_pad>
+  <pad_none>Geen</pad_none>
+  <pad_listen>Druk op een knop van de pad</pad_listen>
+  <pad_listening>Druk op een knop van de gewenste gamepad: nog {n} s</pad_listening>
+  <pad_absent>Niet verbonden</pad_absent>
+  <pad_stick_off>Uit</pad_stick_off>
+  <pad_stick_left>Linker stick</pad_stick_left>
+  <pad_stick_right>Rechter stick</pad_stick_right>
+  <pad_state_none>Kies de gamepad en dan welke van zijn sticks de stick van deze controller beweegt.</pad_state_none>
+  <pad_state_absent>De gekozen gamepad is niet verbonden. Zet hem aan of sluit hem aan.</pad_state_absent>
+  <pad_state_ready>Duw de stick van de gamepad: games krijgen die in plaats van de stick van deze controller. Terug in het midden werkt de stick van de controller als voorheen.</pad_state_ready>
+  <pad_anchoring_off>{what} staat uit, dus de gamepad doet niets. Zet het aan bovenaan de pagina {page}.</pad_anchoring_off>
+  <state_pad>Gamepad</state_pad>
+  <sub_pad>{name} wordt geduwd, games krijgen zijn stick.</sub_pad>
+  <what_left_pad>Gamepad (Linker controller)</what_left_pad>
+  <what_right_pad>Gamepad (Rechter controller)</what_right_pad>
+  <what_pad_deadzone>Dode zone van de gamepad</what_pad_deadzone>
+  <read_pad>Gamepad</read_pad>
 </language>

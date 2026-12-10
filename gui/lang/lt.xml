@@ -223,4 +223,27 @@
   <mouse_hint>Laikykite rankenėlę ir tempkite: pasirinkto valdiklio svirtis seka ją, o žaidimas ją gauna, kol jo langas fone. Paleiskite ir svirtis vėl valdiklio.</mouse_hint>
   <mouse_anchoring_off>{what} išjungta, todėl pelės svirtis nieko nedaro. Įjunkite puslapio {page} viršuje.</mouse_anchoring_off>
   <mouse_tip>Patarimas: VR aplinkoje SteamVR prisekite ancora langą prie vieno iš valdiklių (darbalaukio vaizdas, pridėkite ancora lango vaizdą, pritvirtinkite jį prie valdiklio), kad žaidžiant pultas būtų pasiekiamas pele.</mouse_tip>
+
+  <!-- gamepad page: a pad's stick moves a controller's stick while it is pushed; {n} is
+       a number of seconds, {name} the name a pad reports, {what} is what_anchoring,
+       {page} is nav_status -->
+  <nav_pad>Pultelis</nav_pad>
+  <tip_pad>Xbox ar PS4/PS5 pultelis, laidu ar Bluetooth, judina šią svirtį, kol ją stumiate; centre valdiklio svirtis veikia kaip anksčiau. Jį skaito SteamVR, todėl veikia ir kai žaidimas fone. Pirma pasirinkite pultelį, tada jo svirtį.</tip_pad>
+  <pad_none>Nėra</pad_none>
+  <pad_listen>Paspauskite pultelio mygtuką</pad_listen>
+  <pad_listening>Paspauskite norimo pultelio mygtuką: liko {n} s</pad_listening>
+  <pad_absent>Neprijungtas</pad_absent>
+  <pad_stick_off>Išj.</pad_stick_off>
+  <pad_stick_left>Kairė svirtis</pad_stick_left>
+  <pad_stick_right>Dešinė svirtis</pad_stick_right>
+  <pad_state_none>Pasirinkite pultelį, tada kuri jo svirtis judina šio valdiklio svirtį.</pad_state_none>
+  <pad_state_absent>Pasirinktas pultelis neprijungtas. Įjunkite arba prijunkite jį.</pad_state_absent>
+  <pad_state_ready>Pajudinkite pultelio svirtį: žaidimai ją gauna vietoj šio valdiklio svirties. Grįžus į vidurį, valdiklio svirtis veikia kaip anksčiau.</pad_state_ready>
+  <pad_anchoring_off>{what} išjungta, todėl pultelis nieko nedaro. Įjunkite puslapio {page} viršuje.</pad_anchoring_off>
+  <state_pad>Pultelis</state_pad>
+  <sub_pad>{name} stumiamas, žaidimai gauna jo svirtį.</sub_pad>
+  <what_left_pad>Pultelis (Kairysis valdiklis)</what_left_pad>
+  <what_right_pad>Pultelis (Dešinysis valdiklis)</what_right_pad>
+  <what_pad_deadzone>Pultelio mirtina zona</what_pad_deadzone>
+  <read_pad>Pultelis</read_pad>
 </language>

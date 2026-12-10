@@ -223,4 +223,27 @@
   <mouse_hint>Задръжте бутона и го плъзнете: стикът на избрания контролер го следва, а играта го получава, докато прозорецът ѝ е на заден план. Пуснете и стикът отново е на контролера.</mouse_hint>
   <mouse_anchoring_off>{what} е изключено, затова мишка-стикът не прави нищо. Включете го горе на страницата {page}.</mouse_anchoring_off>
   <mouse_tip>Съвет: във VR закачете прозореца на ancora към един от контролерите си в SteamVR (изглед на работния плот, добавете изглед на прозореца на ancora, прикачете го към контролер), за да е подложката в обсега на мишката, докато играете.</mouse_tip>
+
+  <!-- gamepad page: a pad's stick moves a controller's stick while it is pushed; {n} is
+       a number of seconds, {name} the name a pad reports, {what} is what_anchoring,
+       {page} is nav_status -->
+  <nav_pad>Геймпад</nav_pad>
+  <tip_pad>Пад за Xbox или PS4/PS5, с кабел или Bluetooth, движи този стик, докато го натискате; в центъра стикът на контролера работи както преди. SteamVR го чете, затова работи и когато играта е на заден план. Изберете първо пада, после неговия стик.</tip_pad>
+  <pad_none>Няма</pad_none>
+  <pad_listen>Натиснете бутон на пада</pad_listen>
+  <pad_listening>Натиснете бутон на желания геймпад: остават {n} с</pad_listening>
+  <pad_absent>Не е свързан</pad_absent>
+  <pad_stick_off>Изкл.</pad_stick_off>
+  <pad_stick_left>Ляв стик</pad_stick_left>
+  <pad_stick_right>Десен стик</pad_stick_right>
+  <pad_state_none>Изберете геймпада, после кой от стиковете му движи стика на този контролер.</pad_state_none>
+  <pad_state_absent>Избраният геймпад не е свързан. Включете го или го свържете.</pad_state_absent>
+  <pad_state_ready>Натиснете стика на геймпада: игрите получават него вместо стика на този контролер. Върнат в средата, стикът на контролера работи както преди.</pad_state_ready>
+  <pad_anchoring_off>{what} е изключено, затова геймпадът не прави нищо. Включете го горе на страницата {page}.</pad_anchoring_off>
+  <state_pad>Геймпад</state_pad>
+  <sub_pad>{name} е натиснат, игрите получават неговия стик.</sub_pad>
+  <what_left_pad>Геймпад (Ляв контролер)</what_left_pad>
+  <what_right_pad>Геймпад (Десен контролер)</what_right_pad>
+  <what_pad_deadzone>Мъртва зона на геймпада</what_pad_deadzone>
+  <read_pad>Геймпад</read_pad>
 </language>

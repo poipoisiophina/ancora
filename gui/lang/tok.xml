@@ -225,4 +225,27 @@
   <mouse_hint>o awen e nena o tawa e ona: palisa pi ilo luka sina li tawa sama, la musi li kama jo e ona lon tenpo ni: lipu ona li lon monsi. o pini e luka, la palisa li pali sama tenpo pini.</mouse_hint>
   <mouse_anchoring_off>{what} li lape, la palisa pi ilo luka li pali ala. o open e ona lon sewi pi lipu {page}.</mouse_anchoring_off>
   <mouse_tip>sona: lon VR la o pana e lipu ancora tawa ilo luka sina lon SteamVR (lukin pi supa lawa, o pana e lukin pi lipu ancora, o pana e ona tawa ilo luka), la ilo luka pi tawa li ken lon tenpo musi.</mouse_tip>
+
+  <!-- gamepad page: a pad's stick moves a controller's stick while it is pushed; {n} is
+       a number of seconds, {name} the name a pad reports, {what} is what_anchoring,
+       {page} is nav_status -->
+  <nav_pad>ilo musi</nav_pad>
+  <tip_pad>ilo musi Xbox anu PS4/PS5 li tawa e palisa ni lon tenpo sina tawa e ona; lon insa la palisa pi ilo luka li pali sama tenpo pini. SteamVR li lukin e ona, la ona li pali lon tenpo musi li lon monsi. o pana e ilo musi, o pana e palisa ona.</tip_pad>
+  <pad_none>ala</pad_none>
+  <pad_listen>o luka e nena lon ilo musi</pad_listen>
+  <pad_listening>o luka e nena lon ilo musi wile: tenpo {n} li awen</pad_listening>
+  <pad_absent>ilo li pana ala</pad_absent>
+  <pad_stick_off>ala</pad_stick_off>
+  <pad_stick_left>palisa open</pad_stick_left>
+  <pad_stick_right>palisa pini</pad_stick_right>
+  <pad_state_none>o kama jo e ilo musi, o kama jo e palisa ona ni: ona li tawa e palisa pi ilo luka ni.</pad_state_none>
+  <pad_state_absent>ilo musi sina li lon ala. o open e ona anu o linja e ona.</pad_state_absent>
+  <pad_state_ready>o tawa e palisa pi ilo musi: musi li kama jo e ona, li kama jo ala e palisa pi ilo luka ni. palisa li lon insa la palisa pi ilo luka li pali sama tenpo pini.</pad_state_ready>
+  <pad_anchoring_off>{what} li lape, la ilo musi li pali ala. o open e ona lon sewi pi lipu {page}.</pad_anchoring_off>
+  <state_pad>ilo musi</state_pad>
+  <sub_pad>jan li tawa e {name}, la musi li kama jo e palisa ona.</sub_pad>
+  <what_left_pad>ilo musi (ilo luka soto)</what_left_pad>
+  <what_right_pad>ilo musi (ilo luka teje)</what_right_pad>
+  <what_pad_deadzone>ma moli pi ilo musi</what_pad_deadzone>
+  <read_pad>ilo musi</read_pad>
 </language>

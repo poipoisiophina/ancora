@@ -223,4 +223,27 @@
   <mouse_hint>노브를 누른 채 드래그하면 선택한 컨트롤러의 스틱이 따라 움직이고, 게임 창이 뒤에 있어도 게임이 받습니다. 놓으면 스틱은 다시 컨트롤러 것이 됩니다.</mouse_hint>
   <mouse_anchoring_off>{what}이(가) 꺼져 있어 마우스 스틱이 아무것도 하지 않습니다. {page} 페이지 위쪽에서 켜세요.</mouse_anchoring_off>
   <mouse_tip>팁: VR에서는 SteamVR에서 ancora 창을 컨트롤러 중 하나에 고정하세요(데스크톱 보기, ancora 창 보기 추가, 컨트롤러에 부착). 플레이 중에도 패드를 마우스로 다룰 수 있습니다.</mouse_tip>
+
+  <!-- gamepad page: a pad's stick moves a controller's stick while it is pushed; {n} is
+       a number of seconds, {name} the name a pad reports, {what} is what_anchoring,
+       {page} is nav_status -->
+  <nav_pad>게임패드</nav_pad>
+  <tip_pad>유선 또는 블루투스 Xbox나 PS4/PS5 패드를 미는 동안 이 스틱을 움직입니다. 가운데에 두면 컨트롤러 스틱이 그대로 작동합니다. SteamVR이 읽으므로 게임이 백그라운드에 있어도 작동합니다. 먼저 패드를, 그다음 스틱을 고르세요.</tip_pad>
+  <pad_none>없음</pad_none>
+  <pad_listen>패드의 버튼을 누르세요</pad_listen>
+  <pad_listening>원하는 패드의 버튼을 누르세요: {n}초 남음</pad_listening>
+  <pad_absent>연결 안 됨</pad_absent>
+  <pad_stick_off>끔</pad_stick_off>
+  <pad_stick_left>왼쪽 스틱</pad_stick_left>
+  <pad_stick_right>오른쪽 스틱</pad_stick_right>
+  <pad_state_none>패드를 고른 다음, 이 컨트롤러의 스틱을 움직일 패드 스틱을 고르세요.</pad_state_none>
+  <pad_state_absent>선택한 패드가 연결되어 있지 않습니다. 켜거나 연결하세요.</pad_state_absent>
+  <pad_state_ready>패드 스틱을 밀면 게임이 이 컨트롤러 스틱 대신 그것을 받습니다. 가운데로 돌아오면 컨트롤러 스틱이 예전처럼 작동합니다.</pad_state_ready>
+  <pad_anchoring_off>{what}이(가) 꺼져 있어 게임패드가 아무것도 하지 않습니다. {page} 페이지 위쪽에서 켜세요.</pad_anchoring_off>
+  <state_pad>게임패드</state_pad>
+  <sub_pad>{name}을(를) 밀고 있어 게임이 그 스틱을 받습니다.</sub_pad>
+  <what_left_pad>게임패드 (왼쪽 컨트롤러)</what_left_pad>
+  <what_right_pad>게임패드 (오른쪽 컨트롤러)</what_right_pad>
+  <what_pad_deadzone>게임패드 데드존</what_pad_deadzone>
+  <read_pad>패드</read_pad>
 </language>

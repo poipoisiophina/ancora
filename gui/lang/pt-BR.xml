@@ -223,4 +223,27 @@
   <mouse_hint>Segure o botão e arraste: o analógico do controle escolhido o acompanha, e o jogo o recebe enquanto a janela dele está em segundo plano. Solte e o analógico volta a ser do controle.</mouse_hint>
   <mouse_anchoring_off>{what} está desligado, então o analógico do mouse não faz nada. Ligue no topo da página {page}.</mouse_anchoring_off>
   <mouse_tip>Dica: em VR, encaixe a janela do ancora em um dos seus controles no SteamVR (visão da área de trabalho, adicione uma visão da janela do ancora, prenda-a a um controle), para o pad ficar ao alcance do mouse enquanto você joga.</mouse_tip>
+
+  <!-- gamepad page: a pad's stick moves a controller's stick while it is pushed; {n} is
+       a number of seconds, {name} the name a pad reports, {what} is what_anchoring,
+       {page} is nav_status -->
+  <nav_pad>Gamepad</nav_pad>
+  <tip_pad>Um gamepad de Xbox ou PS4/PS5, com fio ou Bluetooth, move o analógico deste controle enquanto você empurra o analógico dele; no centro, o analógico do controle funciona como antes. O SteamVR o lê, então funciona mesmo com o jogo em segundo plano. Escolha primeiro o gamepad, depois o analógico dele.</tip_pad>
+  <pad_none>Nenhum</pad_none>
+  <pad_listen>Aperte um botão no gamepad</pad_listen>
+  <pad_listening>Aperte um botão no gamepad que você quer: faltam {n} s</pad_listening>
+  <pad_absent>Não conectado</pad_absent>
+  <pad_stick_off>Desligado</pad_stick_off>
+  <pad_stick_left>Analógico esquerdo</pad_stick_left>
+  <pad_stick_right>Analógico direito</pad_stick_right>
+  <pad_state_none>Escolha o gamepad e depois qual analógico dele move o analógico deste controle.</pad_state_none>
+  <pad_state_absent>O gamepad escolhido não está conectado. Ligue-o ou conecte-o.</pad_state_absent>
+  <pad_state_ready>Empurre o analógico do gamepad: os jogos recebem ele no lugar do analógico deste controle. De volta ao centro, o analógico do controle funciona como antes.</pad_state_ready>
+  <pad_anchoring_off>{what} está desligado, então o gamepad não faz nada. Ligue no topo da página {page}.</pad_anchoring_off>
+  <state_pad>Gamepad</state_pad>
+  <sub_pad>O analógico de {name} está empurrado, então os jogos recebem ele.</sub_pad>
+  <what_left_pad>Gamepad (Controle esquerdo)</what_left_pad>
+  <what_right_pad>Gamepad (Controle direito)</what_right_pad>
+  <what_pad_deadzone>Zona morta do gamepad</what_pad_deadzone>
+  <read_pad>Gamepad</read_pad>
 </language>

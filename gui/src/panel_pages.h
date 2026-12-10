@@ -4,6 +4,8 @@
 // inside its unnamed namespace, as one translation unit.
 
 // ---- status page ----------------------------------------------------------------------------
+std::wstring pad_name_of(const std::string& id);   // panel_extras.h
+
 struct HandView {
     std::wstring word, sub;
     uint32_t color;
@@ -21,6 +23,9 @@ HandView describe_hand(int i, uint64_t now) {
     if ((h.tracked & 3) != 3 || !h.last_update_ms) return {tr(S_state_not_connected), tr(S_sub_wake), kWarn};
     if (!connected(h, now))
         return {tr(S_state_not_connected), sub(tr(S_sub_silent), {{L"n", num((now - h.last_update_ms) / 1000.0, 0)}}), kWarn};
+    // a pushed gamepad stick (an extra page) replaces the stick
+    if (s.enable && h.pad_active)
+        return {tr(S_state_pad), sub(tr(S_sub_pad), {{L"name", pad_name_of(g.cfg.hand[i].pad_device)}}), kOut};
     if (!s.enable || !h.enable) return {tr(S_state_not_corrected), tr(S_sub_unchanged), kMuted};
     if (h.touch_gate && (h.tracked & 4) && !h.touch)
         return {tr(S_state_anchored), m > 0.02f ? sub(tr(S_sub_drifting), {{L"value", num(m, 2)}}) : tr(S_sub_thumb_off),

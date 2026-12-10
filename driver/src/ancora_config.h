@@ -19,6 +19,7 @@
 #include "ancora_center.h"
 #include "ancora_deadzone.h"
 #include "ancora_edge.h"
+#include "ancora_pad.h"
 
 namespace ancfg {
 
@@ -40,6 +41,8 @@ struct HandConfig {
     bool  edge_typical = false; // learn the typical push, not the furthest one
     DeadzoneShape deadzone_shape;   // share of the deadzone per direction, off = round
     float curve = 0.0f;         // response curve, 0 = off
+    int   pad = PAD_OFF;        // the gamepad stick that moves this one while pushed (ancora_pad.h)
+    std::string pad_device;     // the id of the one pad that may, "" = none picked
 };
 
 struct Config {
@@ -47,8 +50,10 @@ struct Config {
     HandConfig hand[2];         // 0 left, 1 right
     bool center_check = false;  // center point check (ancora_rest.h): watch where each stick
                                 // settles and offer that as its new center; advanced, off
-    bool extras = false;        // the panel's extra pages (mouse stick) are shown; 8 clicks
-                                // on the rail's logo switch it, not part of profiles
+    bool extras = false;        // the panel's extra pages (mouse stick, gamepad) are shown; 8
+                                // clicks on the rail's logo switch it, not part of profiles.
+                                // Off, the driver reads no gamepad
+    float pad_deadzone = kPadDeadzoneDefault;   // gamepad sticks, radial, 0..kPadDeadzoneMax
     std::string language = "auto";   // panel only, the driver ignores it
     bool update_check = true;        // panel only: look for a new release once a day
     std::string update_skip;         // panel only: a version the user chose to skip
@@ -170,12 +175,19 @@ inline Config parse(const std::string& text) {
         if (full.empty() || full_end == full.c_str()) ef = kEdgeFullDefault;   // missing or not a number
         h.edge_full = !(ef >= kEdgeFullMin) ? kEdgeFullMin : ef > 1.0f ? 1.0f : ef;
         h.edge_typical = same_nocase(get(text, (k + "_edge_learn").c_str()), "typical");
+        h.pad = pad_stick_parse(get(text, (k + "_pad").c_str()));
+        h.pad_device = pad_device_parse(get(text, (k + "_pad_device").c_str()));
     }
     bool found;
     std::string lang = get(text, "language", &found);
     c.language = found && !lang.empty() ? lang : "auto";
     c.center_check = get_int(text, "center_check", 0) != 0;
     c.extras = get_int(text, "extras", 0) != 0;
+    std::string pdz = get(text, "pad_deadzone");
+    char* pdz_end = nullptr;
+    float pd = (float)std::strtod(pdz.c_str(), &pdz_end);
+    if (pdz.empty() || pdz_end == pdz.c_str()) pd = kPadDeadzoneDefault;   // missing or not a number
+    c.pad_deadzone = !(pd >= 0.0f) ? 0.0f : pd > kPadDeadzoneMax ? kPadDeadzoneMax : pd;
     c.update_check = get_int(text, "update_check", 1) != 0;
     c.update_skip = get(text, "update_skip");
     c.profile = get(text, "profile");
@@ -215,7 +227,9 @@ inline std::string format(const Config& c) {
         "; furthest reach seen per direction (the driver keeps it; wear never lowers the\r\n"
         "; stretch more than 0.10 below it), the share of the reach that gives full\r\n"
         "; output (0.50..1.00), and what learning during play follows: best = the\r\n"
-        "; furthest push, typical = most pushes (for a stick whose reach varies)\r\n";
+        "; furthest push, typical = most pushes (for a stick whose reach varies),\r\n"
+        "; the gamepad stick that moves this one while it is pushed (extra pages): off,\r\n"
+        "; left or right, of the one pad with this id (the Gamepad page picks it; empty = none)\r\n";
     for (int i = 0; i < 2; ++i) {
         const HandConfig& h = c.hand[i];
         std::string k = kHandKey[i];
@@ -231,12 +245,16 @@ inline std::string format(const Config& c) {
         s += k + "_edge_base=" + edge_format(h.edge_base) + "\r\n";
         s += k + "_edge_full=" + num2(h.edge_full) + "\r\n";
         s += k + "_edge_learn=" + std::string(h.edge_typical ? "typical" : "best") + "\r\n";
+        s += k + "_pad=" + std::string(pad_stick_name(h.pad)) + "\r\n";
+        s += k + "_pad_device=" + h.pad_device + "\r\n";
     }
     s += "; center point check (advanced, 1 = on): watch where each stick comes to rest when\r\n";
     s += "; the thumb lets go, and offer that spot as its new center once it moved away\r\n";
     s += "center_check=" + std::to_string(c.center_check ? 1 : 0) + "\r\n";
-    s += "; the panel's extra pages, such as the mouse stick (1 = shown)\r\n";
+    s += "; the panel's extra pages, the mouse stick and the gamepad (1 = shown; 0 also\r\n";
+    s += "; stops every gamepad stick), and the gamepad sticks' deadzone (0..0.50)\r\n";
     s += "extras=" + std::to_string(c.extras ? 1 : 0) + "\r\n";
+    s += "pad_deadzone=" + num2(c.pad_deadzone) + "\r\n";
     s += "; panel language: auto follows Windows, or a code such as de, ar, ja, zh-Hant\r\n";
     s += "language=" + c.language + "\r\n";
     s += "; panel update check: once a day it asks GitHub for a newer release (1 = on),\r\n";

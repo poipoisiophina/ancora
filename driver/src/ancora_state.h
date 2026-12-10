@@ -9,7 +9,7 @@
 #define ANCORA_STATE_NAME    "Local\\ancora_state_v1"
 #endif
 #define ANCORA_STATE_MAGIC   0x41434F52u   // "ACOR"
-#define ANCORA_STATE_VERSION 9
+#define ANCORA_STATE_VERSION 10
 #define ANCORA_STATE_BYTES   4096          // section size; the struct must fit
 
 struct AncoraHandState {
@@ -43,6 +43,12 @@ struct AncoraHandState {
     float    rest_x, rest_y;      // the rest point: settled, else approximate (rest_count >= 12)
     uint32_t rest_settled;      // rest_count >= kRestMinSamples and they agree
     float    rest_spread;       // not settled: 3 in 4 let-gos lie this close to rest_x/rest_y
+    // gamepad stick (ancora_pad.h): the stick of the picked pad this hand asks for
+    // (PAD_OFF while none, the extra pages are hidden or ancora is off), whether that
+    // pad is connected, and whether its stick is pushed, so games get it now
+    uint32_t pad;
+    uint32_t pad_found;
+    uint32_t pad_active;
 };
 
 struct AncoraState {

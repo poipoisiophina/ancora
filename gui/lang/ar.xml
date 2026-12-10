@@ -223,4 +223,27 @@
   <mouse_hint>اضغط على المقبض واسحبه: تتبعه عصا وحدة التحكم المختارة، وتحصل عليها اللعبة ونافذتها في الخلفية. أفلته فتعود العصا لوحدة التحكم.</mouse_hint>
   <mouse_anchoring_off>{what} متوقف، لذا لا تفعل عصا الفأرة شيئًا. شغّله أعلى صفحة {page}.</mouse_anchoring_off>
   <mouse_tip>نصيحة: في الواقع الافتراضي، ثبّت نافذة ancora على إحدى وحدات التحكم في SteamVR (عرض سطح المكتب، أضف عرضًا لنافذة ancora، اربطه بوحدة تحكم)، لتبقى اللوحة في متناول الفأرة أثناء اللعب.</mouse_tip>
+
+  <!-- gamepad page: a pad's stick moves a controller's stick while it is pushed; {n} is
+       a number of seconds, {name} the name a pad reports, {what} is what_anchoring,
+       {page} is nav_status -->
+  <nav_pad>ذراع الألعاب</nav_pad>
+  <tip_pad>ذراع Xbox أو PS4/PS5، سلكي أو بالبلوتوث، يحرّك هذه العصا ما دمت تدفعه؛ وعند المنتصف تعمل عصا وحدة التحكم كما كانت. يقرؤه SteamVR، لذا يعمل حتى واللعبة في الخلفية. اختر الذراع أولًا ثم عصاه.</tip_pad>
+  <pad_none>لا شيء</pad_none>
+  <pad_listen>اضغط زرًا في الذراع</pad_listen>
+  <pad_listening>اضغط زرًا على ذراع الألعاب الذي تريده: بقي {n} ث</pad_listening>
+  <pad_absent>غير متصل</pad_absent>
+  <pad_stick_off>إيقاف</pad_stick_off>
+  <pad_stick_left>العصا اليسرى</pad_stick_left>
+  <pad_stick_right>العصا اليمنى</pad_stick_right>
+  <pad_state_none>اختر ذراع الألعاب، ثم أي عصا منه تحرّك عصا وحدة التحكم هذه.</pad_state_none>
+  <pad_state_absent>ذراع الألعاب المختار غير متصل. شغّله أو وصّله.</pad_state_absent>
+  <pad_state_ready>حرّك عصا ذراع الألعاب: تحصل عليها الألعاب بدل عصا وحدة التحكم هذه. وعند عودتها إلى المنتصف تعمل عصا وحدة التحكم كما كانت.</pad_state_ready>
+  <pad_anchoring_off>{what} متوقف، لذا لا يفعل ذراع الألعاب شيئًا. شغّله أعلى صفحة {page}.</pad_anchoring_off>
+  <state_pad>ذراع الألعاب</state_pad>
+  <sub_pad>{name} مدفوع، فتحصل الألعاب على عصاه.</sub_pad>
+  <what_left_pad>ذراع الألعاب (وحدة التحكم اليسرى)</what_left_pad>
+  <what_right_pad>ذراع الألعاب (وحدة التحكم اليمنى)</what_right_pad>
+  <what_pad_deadzone>المنطقة الميتة لذراع الألعاب</what_pad_deadzone>
+  <read_pad>الذراع</read_pad>
 </language>
