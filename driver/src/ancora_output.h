@@ -36,29 +36,38 @@ const float  kGateStillStep = 0.004f;   // a reading closer than this to the las
 // what on_stick found
 enum GateEvent { GATE_NONE = 0, GATE_SUSPECT = 1, GATE_STUCK = 2, GATE_LEFT = 3 };
 
+// The gate is in one of three states:
+//   TOUCH    the sensor reads the thumb: the stick passes.
+//   OFF      no thumb: the gate closes kGateReleaseMs after touch went off (at once
+//            when it was never on). A push held at the rim is timed (far_since).
+//   SUSPECT  that push looked like a thumb the sensor misses: the stick passes until
+//            the sensor reads touch (TOUCH), the stick leaves the rim for kGateLeaveMs
+//            (OFF, GATE_LEFT) or its reading freezes for kGateStuckMs (OFF, GATE_STUCK).
 struct TouchGate {
-    bool   touch = false;
+    enum State { OFF, TOUCH, SUSPECT };
+    State  state = OFF;
     double off_since = -1;      // when touch last went off, -1 = never on
-    double far_since = -1;      // start of the current push at the rim while off, -1 = none
-    bool   suspect = false;     // sensor not trusted until it reads touch again
-    double near_since = -1;     // suspect: since when the stick is off the rim, -1 = at the rim
+    double far_since = -1;      // OFF: start of the current push at the rim, -1 = none
+    double near_since = -1;     // SUSPECT: since when the stick is off the rim, -1 = at the rim
     double changed_at = -1;     // when the reading last changed, -1 = not tracked
     float  last_x = 0, last_y = 0;
 
+    bool touch() const { return state == TOUCH; }
+    bool suspect() const { return state == SUSPECT; }
+
     void on_touch(bool t, double now) {
         if (t) {
-            touch = true;
-            suspect = false;
-            far_since = -1;
-        } else if (touch) {
-            touch = false;
+            state = TOUCH;
+            far_since = near_since = -1;
+        } else if (state == TOUCH) {
+            state = OFF;
             off_since = now;
         }
     }
 
     // raw stick magnitude m, and the raw reading (x, y) when known. GATE_SUSPECT:
     // this reading made the sensor suspect; GATE_STUCK: the suspect stick froze, the
-    // gate is closed again
+    // gate is closed again; GATE_LEFT: it left the rim, the gate is closed again
     int on_stick(float m, double now, float x = NAN, float y = NAN) {
         bool tracked = std::isfinite(x) && std::isfinite(y);
         if (tracked && (changed_at < 0 || std::fabs(x - last_x) >= kGateStillStep || std::fabs(y - last_y) >= kGateStillStep)) {
@@ -66,33 +75,40 @@ struct TouchGate {
             last_x = x;
             last_y = y;
         }
-        if (suspect && !touch && tracked && now - changed_at >= kGateStuckMs) {
-            suspect = false;
-            far_since = near_since = -1;
-            return GATE_STUCK;
-        }
-        // back off the rim for kGateLeaveMs: a thumb the sensor misses has let go, or
-        // a drifting stick only touched the rim; either way the gate closes again
-        if (suspect && !touch) {
+        switch (state) {
+        case TOUCH:
+            far_since = -1;
+            return GATE_NONE;
+        case SUSPECT:
+            if (tracked && now - changed_at >= kGateStuckMs) return leave_suspect(GATE_STUCK);
+            // back off the rim for kGateLeaveMs: a thumb the sensor misses has let go, or
+            // a drifting stick only touched the rim; either way the gate closes again
             if (m >= kGateSuspectReach) near_since = -1;
             else if (near_since < 0) near_since = now;
-            else if (now - near_since >= kGateLeaveMs) {
-                suspect = false;
-                far_since = near_since = -1;
-                return GATE_LEFT;
-            }
+            else if (now - near_since >= kGateLeaveMs) return leave_suspect(GATE_LEFT);
+            return GATE_NONE;
+        case OFF:
+            if (m < kGateSuspectReach) { far_since = -1; return GATE_NONE; }
+            if (far_since < 0) { far_since = now; return GATE_NONE; }
+            if (now - far_since < kGateSuspectMs) return GATE_NONE;
+            if (tracked && changed_at <= far_since) return GATE_NONE;   // not moved since the push at the rim began
+            state = SUSPECT;
+            near_since = -1;
+            return GATE_SUSPECT;
         }
-        if (touch || suspect || m < kGateSuspectReach) { far_since = -1; return GATE_NONE; }
-        if (far_since < 0) { far_since = now; return GATE_NONE; }
-        if (now - far_since < kGateSuspectMs) return GATE_NONE;
-        if (tracked && changed_at <= far_since) return GATE_NONE;   // not moved since the push at the rim began
-        suspect = true;
-        return GATE_SUSPECT;
+        return GATE_NONE;
     }
 
     bool closed(double now) const {
-        if (touch || suspect) return false;
+        if (state != OFF) return false;
         return off_since < 0 || now - off_since >= kGateReleaseMs;
+    }
+
+private:
+    int leave_suspect(int event) {
+        state = OFF;
+        far_since = near_since = -1;
+        return event;
     }
 };
 

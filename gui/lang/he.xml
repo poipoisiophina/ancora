@@ -191,4 +191,23 @@
   <!-- Status page: the advanced switch for the rest point hints -->
   <set_center_check>בדיקת נקודת המרכז</set_center_check>
   <tip_center_check>מתקדם. עוקב היכן כל סטיק נעצר כשמשחררים אותו. אם המקום הזה מתרחק מהמרכז השמור, הכרטיס מציין זאת ודף הכיוונון מציע אותו כמרכז חדש. כבוי: אין מעקב ואין הצעות.</tip_center_check>
+
+  <!-- profiles: the button in the left rail and its menu, the name window and the
+       footer notes; {name} is a profile name the user typed -->
+  <profile_none>ללא פרופיל</profile_none>
+  <profile_changed>{name} (שונה)</profile_changed>
+  <profile_save_new>שמירה כפרופיל חדש...</profile_save_new>
+  <profile_save>שמירת השינויים ב-{name}</profile_save>
+  <profile_delete>מחיקת {name}</profile_delete>
+  <profile_delete_ask>למחוק את הפרופיל {name}? ההגדרות הנוכחיות יישארו כמות שהן.</profile_delete_ask>
+  <profile_name_title>פרופיל חדש</profile_name_title>
+  <profile_name_prompt>שם הפרופיל. הוא שומר את ההגדרות של שני הסטיקים: פועל או כבוי, שער אגודל, החלקה, אזור מת, עקומה ואפשרויות מתיחת קצה. מרכזים וקצוות שנמדדו אינם חלק ממנו.</profile_name_prompt>
+  <profile_name_bad>השתמשו ב-1 עד 32 תווים, ללא [ ] = ; או #.</profile_name_bad>
+  <btn_save>שמירה</btn_save>
+  <btn_cancel>ביטול</btn_cancel>
+  <note_profile_loaded>הפרופיל {name} נטען</note_profile_loaded>
+  <note_profile_saved>הפרופיל {name} נשמר</note_profile_saved>
+  <note_profile_deleted>הפרופיל {name} נמחק</note_profile_deleted>
+  <note_not_saved>לא נשמר: ancora.ini בשימוש או לקריאה בלבד</note_not_saved>
+  <tip_profile>פרופילים שומרים בשם את ההגדרות של שני הסטיקים, כדי שאפשר יהיה לעבור ביניהם, למשל לפי משחק. מרכזים וקצוות שנמדדו נשארים כפי שהם.</tip_profile>
 </language>

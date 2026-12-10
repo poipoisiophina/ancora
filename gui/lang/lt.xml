@@ -191,4 +191,23 @@
   <!-- Status page: the advanced switch for the rest point hints -->
   <set_center_check>Centro taško patikra</set_center_check>
   <tip_center_check>Išplėstinė. Stebi, kur kiekviena lazdelė sustoja ją paleidus. Jei ta vieta nutolsta nuo išsaugoto centro, kortelė tai parodo, o derinimo puslapis pasiūlo ją kaip naują centrą. Išjungta: niekas nestebima ir nesiūloma.</tip_center_check>
+
+  <!-- profiles: the button in the left rail and its menu, the name window and the
+       footer notes; {name} is a profile name the user typed -->
+  <profile_none>Nėra profilio</profile_none>
+  <profile_changed>{name} (pakeistas)</profile_changed>
+  <profile_save_new>Išsaugoti kaip naują profilį...</profile_save_new>
+  <profile_save>Išsaugoti pakeitimus profilyje {name}</profile_save>
+  <profile_delete>Ištrinti {name}</profile_delete>
+  <profile_delete_ask>Ištrinti profilį {name}? Naudojami nustatymai lieka tokie, kokie yra.</profile_delete_ask>
+  <profile_name_title>Naujas profilis</profile_name_title>
+  <profile_name_prompt>Profilio pavadinimas. Jame laikomi abiejų svirčių nustatymai: įjungta ar išjungta, nykščio užtvara, glotninimas, mirtina zona, kreivė ir krašto ištempimo parinktys. Išmatuoti centrai ir kraštai į jį neįeina.</profile_name_prompt>
+  <profile_name_bad>Naudokite nuo 1 iki 32 simbolių, be [ ] = ; arba #.</profile_name_bad>
+  <btn_save>Išsaugoti</btn_save>
+  <btn_cancel>Atšaukti</btn_cancel>
+  <note_profile_loaded>Profilis {name} įkeltas</note_profile_loaded>
+  <note_profile_saved>Profilis {name} išsaugotas</note_profile_saved>
+  <note_profile_deleted>Profilis {name} ištrintas</note_profile_deleted>
+  <note_not_saved>Neišsaugota: ancora.ini naudojamas arba tik skaitomas</note_not_saved>
+  <tip_profile>Profiliai pagal pavadinimą laiko abiejų svirčių nustatymus, todėl galite perjungti juos, pavyzdžiui, kiekvienam žaidimui. Išmatuoti centrai ir kraštai lieka tokie, kokie yra.</tip_profile>
 </language>

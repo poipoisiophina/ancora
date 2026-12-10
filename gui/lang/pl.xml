@@ -191,4 +191,23 @@
   <!-- Status page: the advanced switch for the rest point hints -->
   <set_center_check>Kontrola środka</set_center_check>
   <tip_center_check>Zaawansowane. Obserwuje, gdzie zatrzymuje się każda gałka po puszczeniu. Gdy to miejsce oddali się od zapisanego środka, karta o tym informuje, a strona Strojenie proponuje je jako nowy środek. Wyłączone: nic nie jest obserwowane ani proponowane.</tip_center_check>
+
+  <!-- profiles: the button in the left rail and its menu, the name window and the
+       footer notes; {name} is a profile name the user typed -->
+  <profile_none>Brak profilu</profile_none>
+  <profile_changed>{name} (zmieniony)</profile_changed>
+  <profile_save_new>Zapisz jako nowy profil...</profile_save_new>
+  <profile_save>Zapisz zmiany w {name}</profile_save>
+  <profile_delete>Usuń {name}</profile_delete>
+  <profile_delete_ask>Usunąć profil {name}? Używane ustawienia pozostaną bez zmian.</profile_delete_ask>
+  <profile_name_title>Nowy profil</profile_name_title>
+  <profile_name_prompt>Nazwa profilu. Przechowuje ustawienia obu gałek: włączenie lub wyłączenie, blokadę kciuka, wygładzanie, martwą strefę, krzywą i opcje rozciągnięcia krawędzi. Zmierzone środki i krawędzie nie wchodzą w jego skład.</profile_name_prompt>
+  <profile_name_bad>Użyj od 1 do 32 znaków, bez [ ] = ; lub #.</profile_name_bad>
+  <btn_save>Zapisz</btn_save>
+  <btn_cancel>Anuluj</btn_cancel>
+  <note_profile_loaded>Wczytano profil {name}</note_profile_loaded>
+  <note_profile_saved>Zapisano profil {name}</note_profile_saved>
+  <note_profile_deleted>Usunięto profil {name}</note_profile_deleted>
+  <note_not_saved>Nie zapisano: ancora.ini jest używany lub tylko do odczytu</note_not_saved>
+  <tip_profile>Profile przechowują pod nazwą ustawienia obu gałek, więc możesz między nimi przełączać, na przykład dla każdej gry. Zmierzone środki i krawędzie pozostają bez zmian.</tip_profile>
 </language>

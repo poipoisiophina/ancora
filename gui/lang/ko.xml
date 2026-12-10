@@ -191,4 +191,23 @@
   <!-- Status page: the advanced switch for the rest point hints -->
   <set_center_check>중심점 확인</set_center_check>
   <tip_center_check>고급 기능. 손을 뗄 때 각 스틱이 멈추는 위치를 지켜봅니다. 그 위치가 저장된 중심에서 벗어나면 카드에 표시되고 조정 페이지에서 새 중심으로 제안합니다. 끄면: 아무것도 감시하거나 제안하지 않습니다.</tip_center_check>
+
+  <!-- profiles: the button in the left rail and its menu, the name window and the
+       footer notes; {name} is a profile name the user typed -->
+  <profile_none>프로필 없음</profile_none>
+  <profile_changed>{name} (변경됨)</profile_changed>
+  <profile_save_new>새 프로필로 저장...</profile_save_new>
+  <profile_save>변경 내용 저장: {name}</profile_save>
+  <profile_delete>삭제: {name}</profile_delete>
+  <profile_delete_ask>프로필 {name}을(를) 삭제할까요? 사용 중인 설정은 그대로 유지됩니다.</profile_delete_ask>
+  <profile_name_title>새 프로필</profile_name_title>
+  <profile_name_prompt>프로필 이름입니다. 두 스틱의 설정을 저장합니다: 켜기 또는 끄기, 엄지 게이트, 스무딩, 데드존, 커브, 가장자리 보정 옵션. 측정한 중심과 가장자리는 포함되지 않습니다.</profile_name_prompt>
+  <profile_name_bad>1~32자로 입력하세요. [ ] = ; 또는 # 문자는 사용할 수 없습니다.</profile_name_bad>
+  <btn_save>저장</btn_save>
+  <btn_cancel>취소</btn_cancel>
+  <note_profile_loaded>프로필 {name} 불러옴</note_profile_loaded>
+  <note_profile_saved>프로필 {name} 저장됨</note_profile_saved>
+  <note_profile_deleted>프로필 {name} 삭제됨</note_profile_deleted>
+  <note_not_saved>저장 안 됨: ancora.ini가 사용 중이거나 읽기 전용입니다</note_not_saved>
+  <tip_profile>프로필은 두 스틱의 설정을 이름으로 저장해 두어, 예를 들어 게임별로 전환할 수 있게 합니다. 측정한 중심과 가장자리는 그대로 유지됩니다.</tip_profile>
 </language>

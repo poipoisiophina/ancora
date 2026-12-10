@@ -1,13 +1,16 @@
 // ancora_learn.h
 // The parts of the logic dll's stick handling that need no SteamVR or Windows,
 // kept here so test\ancora_test.cpp can run them: forming whole x/y pairs from
-// separate axis updates, and the bookkeeping of edge learning during play (when
-// learned reach is saved, and what a config reload keeps).
+// separate axis updates, the bookkeeping of edge learning during play (when
+// learned reach is saved, and what a config reload keeps), and what is learned
+// slowly about a stick, kept in ancora.learn between logic instances and sessions.
 
 #pragma once
 #include <cstdint>
+#include <cstring>
 #include <string>
 #include "ancora_edge.h"
+#include "ancora_rest.h"
 
 // x and y arrive as two separate updates. A pair is whole once both axes are in;
 // the same axis twice in a row means the other one did not change, so the pair
@@ -77,3 +80,112 @@ struct EdgeLearnState {
         text = loaded_text;
     }
 };
+
+// ---- ancora.learn ----------------------------------------------------------------------
+// The rest point watch needs kRestMinSamples let-gos, lowering by wear kEdgeLowerPushes
+// pushes toward one direction and typical learning kEdgeTypicalMin pushes per direction.
+// A logic reload and a new SteamVR session would start all of that over, so the logic
+// dll keeps these histories in ancora.learn, next to ancora.ini, per hand, for the
+// controller (serial number) they came from. The edge histories are measured on the
+// centered stick in a learning mode, so they only carry over while the center and the
+// mode are the same (key); the rest points are raw and carry over for the controller.
+// A file of another version or size is ignored.
+
+const uint32_t kLearnedMagic = 0x4C434E41u;   // "ANCL"
+const uint32_t kLearnedVersion = 1;
+
+struct LearnedHand {
+    char     serial[64];                 // the controller, "" = nothing stored
+    uint64_t key;                        // learn_key() the edge histories belong to
+    float    rest_x[kRestSamples], rest_y[kRestSamples];
+    int32_t  rest_head, rest_count;
+    int32_t  short_pushes[kEdgeSectors];
+    float    short_best[kEdgeSectors];
+    float    typ[kEdgeSectors][kEdgeTypicalKeep];
+    int32_t  typ_n[kEdgeSectors], typ_head[kEdgeSectors];
+};
+
+struct LearnedFile {
+    uint32_t magic, version, size, reserved;
+    LearnedHand hand[2];
+};
+
+inline void learned_clear(LearnedHand& h) { std::memset(&h, 0, sizeof h); }
+
+// center and learning mode as the ini spells them (<hand>_center, <hand>_edge_learn)
+inline uint64_t learn_key(const std::string& center_text, bool typical) {
+    uint64_t h = 1469598103934665603ull;   // FNV-1a
+    std::string s = center_text + (typical ? "|typical" : "|best");
+    for (unsigned char c : s) { h ^= c; h *= 1099511628211ull; }
+    return h;
+}
+
+// the histories of one stick into h
+inline void learned_take(LearnedHand& h, const std::string& serial, uint64_t key, const RestWatch& rest,
+                         const EdgeLearner& l) {
+    learned_clear(h);
+    std::memcpy(h.serial, serial.data(), serial.size() < sizeof h.serial ? serial.size() : sizeof h.serial - 1);
+    h.key = key;
+    for (int k = 0; k < kRestSamples; ++k) { h.rest_x[k] = rest.sx[k]; h.rest_y[k] = rest.sy[k]; }
+    h.rest_head = rest.head;
+    h.rest_count = rest.count;
+    for (int d = 0; d < kEdgeSectors; ++d) {
+        h.short_pushes[d] = l.short_pushes[d];
+        h.short_best[d] = l.short_best[d];
+        for (int k = 0; k < kEdgeTypicalKeep; ++k) h.typ[d][k] = l.typ[d][k];
+        h.typ_n[d] = l.typ_n[d];
+        h.typ_head[d] = l.typ_head[d];
+    }
+}
+
+// h's histories back into a stick: the rest points always, the edge histories when
+// key matches; a value out of range drops that part. True when anything was taken.
+inline bool learned_give(const LearnedHand& h, uint64_t key, RestWatch& rest, EdgeLearner& l) {
+    auto finite = [](float v) { return v == v && v > -2.0f && v < 2.0f; };
+    bool any = false;
+    bool rest_ok = h.rest_head >= 0 && h.rest_head < kRestSamples && h.rest_count >= 0 && h.rest_count <= kRestSamples;
+    for (int k = 0; rest_ok && k < kRestSamples; ++k) rest_ok = finite(h.rest_x[k]) && finite(h.rest_y[k]);
+    if (rest_ok) {
+        for (int k = 0; k < kRestSamples; ++k) { rest.sx[k] = h.rest_x[k]; rest.sy[k] = h.rest_y[k]; }
+        rest.head = h.rest_head;
+        rest.count = h.rest_count;
+        rest.pause();
+        any = h.rest_count > 0;
+    }
+    bool edge_ok = h.key == key;
+    for (int d = 0; edge_ok && d < kEdgeSectors; ++d) {
+        edge_ok = h.short_pushes[d] >= 0 && h.short_pushes[d] < kEdgeLowerPushes && finite(h.short_best[d]) &&
+                  h.typ_n[d] >= 0 && h.typ_n[d] <= kEdgeTypicalKeep && h.typ_head[d] >= 0 && h.typ_head[d] < kEdgeTypicalKeep;
+        for (int k = 0; edge_ok && k < kEdgeTypicalKeep; ++k) edge_ok = finite(h.typ[d][k]);
+    }
+    if (edge_ok) {
+        for (int d = 0; d < kEdgeSectors; ++d) {
+            l.short_pushes[d] = h.short_pushes[d];
+            l.short_best[d] = h.short_best[d];
+            for (int k = 0; k < kEdgeTypicalKeep; ++k) l.typ[d][k] = h.typ[d][k];
+            l.typ_n[d] = h.typ_n[d];
+            l.typ_head[d] = h.typ_head[d];
+        }
+        l.drop_push();
+        any = true;
+    }
+    return any;
+}
+
+inline std::string learned_bytes(const LearnedFile& f) { return std::string((const char*)&f, sizeof f); }
+
+// the file's bytes; false for another version, another size or a damaged header
+inline bool learned_parse(const std::string& bytes, LearnedFile& out) {
+    if (bytes.size() != sizeof(LearnedFile)) return false;
+    std::memcpy(&out, bytes.data(), sizeof out);
+    if (out.magic != kLearnedMagic || out.version != kLearnedVersion || out.size != sizeof(LearnedFile)) return false;
+    for (auto& h : out.hand) h.serial[sizeof h.serial - 1] = 0;
+    return true;
+}
+
+inline void learned_header(LearnedFile& f) {
+    f.magic = kLearnedMagic;
+    f.version = kLearnedVersion;
+    f.size = sizeof(LearnedFile);
+    f.reserved = 0;
+}

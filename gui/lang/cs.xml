@@ -191,4 +191,23 @@
   <!-- Status page: the advanced switch for the rest point hints -->
   <set_center_check>Kontrola středu</set_center_check>
   <tip_center_check>Pokročilé. Sleduje, kde se každá páčka zastaví, když ji pustíte. Když se to místo vzdálí od uloženého středu, karta to oznámí a stránka Ladění ho nabídne jako nový střed. Vypnuto: nic se nesleduje ani nenavrhuje.</tip_center_check>
+
+  <!-- profiles: the button in the left rail and its menu, the name window and the
+       footer notes; {name} is a profile name the user typed -->
+  <profile_none>Žádný profil</profile_none>
+  <profile_changed>{name} (změněno)</profile_changed>
+  <profile_save_new>Uložit jako nový profil...</profile_save_new>
+  <profile_save>Uložit změny do {name}</profile_save>
+  <profile_delete>Smazat {name}</profile_delete>
+  <profile_delete_ask>Smazat profil {name}? Používané nastavení zůstane, jak je.</profile_delete_ask>
+  <profile_name_title>Nový profil</profile_name_title>
+  <profile_name_prompt>Název profilu. Uchovává nastavení obou páček: zapnuto nebo vypnuto, palcovou bránu, vyhlazení, mrtvou zónu, křivku a volby natažení okraje. Změřené středy a okraje jeho součástí nejsou.</profile_name_prompt>
+  <profile_name_bad>Použijte 1 až 32 znaků, bez [ ] = ; nebo #.</profile_name_bad>
+  <btn_save>Uložit</btn_save>
+  <btn_cancel>Zrušit</btn_cancel>
+  <note_profile_loaded>Profil {name} načten</note_profile_loaded>
+  <note_profile_saved>Profil {name} uložen</note_profile_saved>
+  <note_profile_deleted>Profil {name} smazán</note_profile_deleted>
+  <note_not_saved>Neuloženo: ancora.ini se používá nebo je jen pro čtení</note_not_saved>
+  <tip_profile>Profily uchovávají pod jménem nastavení obou páček, takže mezi nimi můžete přepínat, například podle hry. Změřené středy a okraje zůstávají, jak jsou.</tip_profile>
 </language>

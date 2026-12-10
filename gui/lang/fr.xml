@@ -191,4 +191,23 @@
   <!-- Status page: the advanced switch for the rest point hints -->
   <set_center_check>Vérification du centre</set_center_check>
   <tip_center_check>Avancé. Observe où chaque stick s’arrête quand vous le lâchez. Si ce point s’éloigne du centre enregistré, la carte l’indique et la page Réglage le propose comme nouveau centre. Désactivé : rien n’est observé ni proposé.</tip_center_check>
+
+  <!-- profiles: the button in the left rail and its menu, the name window and the
+       footer notes; {name} is a profile name the user typed -->
+  <profile_none>Aucun profil</profile_none>
+  <profile_changed>{name} (modifié)</profile_changed>
+  <profile_save_new>Enregistrer comme nouveau profil...</profile_save_new>
+  <profile_save>Enregistrer les modifications de {name}</profile_save>
+  <profile_delete>Supprimer {name}</profile_delete>
+  <profile_delete_ask>Supprimer le profil {name} ? Les réglages en cours restent tels quels.</profile_delete_ask>
+  <profile_name_title>Nouveau profil</profile_name_title>
+  <profile_name_prompt>Nom du profil. Il garde les réglages des deux sticks : activé ou désactivé, détection du pouce, lissage, zone morte, courbe et les options d’extension du bord. Les centres et bords mesurés n’en font pas partie.</profile_name_prompt>
+  <profile_name_bad>Utilisez de 1 à 32 caractères, sans [ ] = ; ni #.</profile_name_bad>
+  <btn_save>Enregistrer</btn_save>
+  <btn_cancel>Annuler</btn_cancel>
+  <note_profile_loaded>Profil {name} chargé</note_profile_loaded>
+  <note_profile_saved>Profil {name} enregistré</note_profile_saved>
+  <note_profile_deleted>Profil {name} supprimé</note_profile_deleted>
+  <note_not_saved>Non enregistré : ancora.ini est utilisé ou en lecture seule</note_not_saved>
+  <tip_profile>Les profils gardent sous un nom les réglages des deux sticks, pour passer de l’un à l’autre, par exemple selon le jeu. Les centres et bords mesurés restent tels quels.</tip_profile>
 </language>

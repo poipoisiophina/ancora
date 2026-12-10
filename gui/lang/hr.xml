@@ -191,4 +191,23 @@
   <!-- Status page: the advanced switch for the rest point hints -->
   <set_center_check>Provjera središta</set_center_check>
   <tip_center_check>Napredno. Prati gdje se svaka palica zaustavi kad je pustite. Ako se to mjesto udalji od spremljenog središta, kartica to kaže, a stranica Podešavanje ga nudi kao novo središte. Isključeno: ništa se ne prati ni predlaže.</tip_center_check>
+
+  <!-- profiles: the button in the left rail and its menu, the name window and the
+       footer notes; {name} is a profile name the user typed -->
+  <profile_none>Bez profila</profile_none>
+  <profile_changed>{name} (promijenjeno)</profile_changed>
+  <profile_save_new>Spremi kao novi profil...</profile_save_new>
+  <profile_save>Spremi promjene u {name}</profile_save>
+  <profile_delete>Izbriši {name}</profile_delete>
+  <profile_delete_ask>Izbrisati profil {name}? Postavke u upotrebi ostaju kakve jesu.</profile_delete_ask>
+  <profile_name_title>Novi profil</profile_name_title>
+  <profile_name_prompt>Naziv profila. Čuva postavke obje palice: uključeno ili isključeno, blokadu palca, izglađivanje, mrtvu zonu, krivulju i mogućnosti rastezanja ruba. Izmjerena središta i rubovi nisu dio njega.</profile_name_prompt>
+  <profile_name_bad>Upotrijebite 1 do 32 znaka, bez [ ] = ; ili #.</profile_name_bad>
+  <btn_save>Spremi</btn_save>
+  <btn_cancel>Odustani</btn_cancel>
+  <note_profile_loaded>Profil {name} učitan</note_profile_loaded>
+  <note_profile_saved>Profil {name} spremljen</note_profile_saved>
+  <note_profile_deleted>Profil {name} izbrisan</note_profile_deleted>
+  <note_not_saved>Nije spremljeno: ancora.ini je u upotrebi ili samo za čitanje</note_not_saved>
+  <tip_profile>Profili pod nazivom čuvaju postavke obje palice pa možete prebacivati među njima, na primjer po igri. Izmjerena središta i rubovi ostaju kakvi jesu.</tip_profile>
 </language>

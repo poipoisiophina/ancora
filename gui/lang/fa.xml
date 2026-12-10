@@ -191,4 +191,23 @@
   <!-- Status page: the advanced switch for the rest point hints -->
   <set_center_check>بررسی نقطهٔ مرکز</set_center_check>
   <tip_center_check>پیشرفته. بررسی می‌کند هر استیک پس از رها کردن کجا می‌ایستد. اگر این نقطه از مرکز ذخیره‌شده دور شود، کارت آن را نشان می‌دهد و صفحهٔ تنظیم آن را به‌عنوان مرکز جدید پیشنهاد می‌کند. خاموش: هیچ پایش یا پیشنهادی نیست.</tip_center_check>
+
+  <!-- profiles: the button in the left rail and its menu, the name window and the
+       footer notes; {name} is a profile name the user typed -->
+  <profile_none>بدون نمایه</profile_none>
+  <profile_changed>{name} (تغییر کرده)</profile_changed>
+  <profile_save_new>ذخیره به‌عنوان نمایهٔ جدید...</profile_save_new>
+  <profile_save>ذخیرهٔ تغییرات در {name}</profile_save>
+  <profile_delete>حذف {name}</profile_delete>
+  <profile_delete_ask>نمایهٔ {name} حذف شود؟ تنظیمات در حال استفاده همان‌طور می‌مانند.</profile_delete_ask>
+  <profile_name_title>نمایهٔ جدید</profile_name_title>
+  <profile_name_prompt>نام نمایه. تنظیمات هر دو استیک را نگه می‌دارد: روشن یا خاموش، دروازهٔ شست، نرم‌سازی، ناحیهٔ مرده، منحنی و گزینه‌های کشش لبه. مرکزها و لبه‌های اندازه‌گیری‌شده جزو آن نیستند.</profile_name_prompt>
+  <profile_name_bad>از 1 تا 32 نویسه استفاده کنید، بدون [ ] = ; یا #.</profile_name_bad>
+  <btn_save>ذخیره</btn_save>
+  <btn_cancel>لغو</btn_cancel>
+  <note_profile_loaded>نمایهٔ {name} بارگذاری شد</note_profile_loaded>
+  <note_profile_saved>نمایهٔ {name} ذخیره شد</note_profile_saved>
+  <note_profile_deleted>نمایهٔ {name} حذف شد</note_profile_deleted>
+  <note_not_saved>ذخیره نشد: ancora.ini در حال استفاده یا فقط‌خواندنی است</note_not_saved>
+  <tip_profile>نمایه‌ها تنظیمات هر دو استیک را با یک نام نگه می‌دارند تا بتوانید بین آن‌ها جابه‌جا شوید، مثلاً برای هر بازی. مرکزها و لبه‌های اندازه‌گیری‌شده همان‌طور می‌مانند.</tip_profile>
 </language>

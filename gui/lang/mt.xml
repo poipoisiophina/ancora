@@ -191,4 +191,23 @@
   <!-- Status page: the advanced switch for the rest point hints -->
   <set_center_check>Kontroll taċ-ċentru</set_center_check>
   <tip_center_check>Avvanzat. Josserva fejn kull stick jieqaf meta titilqu. Jekk dak il-post jitbiegħed miċ-ċentru salvat, il-karta tgħidlek u l-paġna tal-Irfinar toffrih bħala ċ-ċentru l-ġdid. Mitfi: xejn ma jiġi osservat jew issuġġerit.</tip_center_check>
+
+  <!-- profiles: the button in the left rail and its menu, the name window and the
+       footer notes; {name} is a profile name the user typed -->
+  <profile_none>Ebda profil</profile_none>
+  <profile_changed>{name} (mibdul)</profile_changed>
+  <profile_save_new>Issejvja bħala profil ġdid...</profile_save_new>
+  <profile_save>Issejvja l-bidliet fi {name}</profile_save>
+  <profile_delete>Ħassar {name}</profile_delete>
+  <profile_delete_ask>Tħassar il-profil {name}? L-issettjar li qed jintuża jibqa' kif inhu.</profile_delete_ask>
+  <profile_name_title>Profil ġdid</profile_name_title>
+  <profile_name_prompt>L-isem tal-profil. Iżomm l-issettjar taż-żewġ levi: mixgħul jew mitfi, bieb tas-saba', twittija, żona mejta, kurva u l-għażliet tat-tiġbid tat-tarf. Iċ-ċentri u t-truf imkejla ma jidħlux fih.</profile_name_prompt>
+  <profile_name_bad>Uża minn 1 sa 32 karattru, mingħajr [ ] = ; jew #.</profile_name_bad>
+  <btn_save>Issejvja</btn_save>
+  <btn_cancel>Ikkanċella</btn_cancel>
+  <note_profile_loaded>Profil {name} mgħobbi</note_profile_loaded>
+  <note_profile_saved>Profil {name} issejvjat</note_profile_saved>
+  <note_profile_deleted>Profil {name} mħassar</note_profile_deleted>
+  <note_not_saved>Mhux issejvjat: ancora.ini qed jintuża jew huwa għall-qari biss</note_not_saved>
+  <tip_profile>Il-profili jżommu l-issettjar taż-żewġ levi taħt isem, biex tkun tista' tbiddel bejniethom, per eżempju għal kull logħba. Iċ-ċentri u t-truf imkejla jibqgħu kif inhuma.</tip_profile>
 </language>

@@ -5,7 +5,9 @@
 #pragma once
 #include <cstdint>
 
+#ifndef ANCORA_STATE_NAME              // test\ancora_logic_test.cpp uses a name of its own
 #define ANCORA_STATE_NAME    "Local\\ancora_state_v1"
+#endif
 #define ANCORA_STATE_MAGIC   0x41434F52u   // "ACOR"
 #define ANCORA_STATE_VERSION 9
 #define ANCORA_STATE_BYTES   4096          // section size; the struct must fit

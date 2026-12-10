@@ -191,4 +191,23 @@
   <!-- Status page: the advanced switch for the rest point hints -->
   <set_center_check>Keskipisteen tarkistus</set_center_check>
   <tip_center_check>Lisäasetus. Seuraa, mihin kukin sauva asettuu, kun päästät irti. Jos kohta siirtyy pois tallennetusta keskipisteestä, kortti kertoo sen ja Säätö-sivu tarjoaa sitä uudeksi keskipisteeksi. Pois: mitään ei seurata eikä ehdoteta.</tip_center_check>
+
+  <!-- profiles: the button in the left rail and its menu, the name window and the
+       footer notes; {name} is a profile name the user typed -->
+  <profile_none>Ei profiilia</profile_none>
+  <profile_changed>{name} (muutettu)</profile_changed>
+  <profile_save_new>Tallenna uutena profiilina...</profile_save_new>
+  <profile_save>Tallenna muutokset profiiliin {name}</profile_save>
+  <profile_delete>Poista {name}</profile_delete>
+  <profile_delete_ask>Poistetaanko profiili {name}? Käytössä olevat asetukset säilyvät ennallaan.</profile_delete_ask>
+  <profile_name_title>Uusi profiili</profile_name_title>
+  <profile_name_prompt>Profiilin nimi. Se tallentaa molempien tikkujen asetukset: päällä tai pois, peukalolukko, tasoitus, kuollut alue, käyrä ja reunan venytyksen valinnat. Mitattuja keskikohtia ja reunoja ei tallenneta siihen.</profile_name_prompt>
+  <profile_name_bad>Käytä 1-32 merkkiä. Merkit [ ] = ; tai # eivät kelpaa.</profile_name_bad>
+  <btn_save>Tallenna</btn_save>
+  <btn_cancel>Peruuta</btn_cancel>
+  <note_profile_loaded>Profiili {name} ladattu</note_profile_loaded>
+  <note_profile_saved>Profiili {name} tallennettu</note_profile_saved>
+  <note_profile_deleted>Profiili {name} poistettu</note_profile_deleted>
+  <note_not_saved>Ei tallennettu: ancora.ini on käytössä tai vain luku -tilassa</note_not_saved>
+  <tip_profile>Profiilit tallentavat molempien tikkujen asetukset nimellä, jotta voit vaihtaa niiden välillä, esimerkiksi pelikohtaisesti. Mitatut keskikohdat ja reunat pysyvät ennallaan.</tip_profile>
 </language>

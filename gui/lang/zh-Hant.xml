@@ -191,4 +191,23 @@
   <!-- Status page: the advanced switch for the rest point hints -->
   <set_center_check>中心點檢查</set_center_check>
   <tip_center_check>進階功能。觀察每支搖桿放開後停在哪裡。若該位置偏離已儲存的中心，卡片會提示，調校頁面會將它作為新中心提供。關閉時：不觀察也不提示。</tip_center_check>
+
+  <!-- profiles: the button in the left rail and its menu, the name window and the
+       footer notes; {name} is a profile name the user typed -->
+  <profile_none>無設定檔</profile_none>
+  <profile_changed>{name} (已變更)</profile_changed>
+  <profile_save_new>另存為新設定檔...</profile_save_new>
+  <profile_save>將變更儲存到 {name}</profile_save>
+  <profile_delete>刪除 {name}</profile_delete>
+  <profile_delete_ask>刪除設定檔 {name}? 正在使用的設定保持不變。</profile_delete_ask>
+  <profile_name_title>新設定檔</profile_name_title>
+  <profile_name_prompt>設定檔名稱。它儲存兩支搖桿的設定：開啟或關閉、拇指閘控、平滑、死區、曲線以及邊緣拉伸選項。測量得到的中心和邊緣不包含在內。</profile_name_prompt>
+  <profile_name_bad>請使用 1 到 32 個字元，不能包含 [ ] = ; 或 #。</profile_name_bad>
+  <btn_save>儲存</btn_save>
+  <btn_cancel>取消</btn_cancel>
+  <note_profile_loaded>已載入設定檔 {name}</note_profile_loaded>
+  <note_profile_saved>已儲存設定檔 {name}</note_profile_saved>
+  <note_profile_deleted>已刪除設定檔 {name}</note_profile_deleted>
+  <note_not_saved>未儲存：ancora.ini 正被占用或為唯讀</note_not_saved>
+  <tip_profile>設定檔以名稱儲存兩支搖桿的設定，方便切換，例如依遊戲切換。測量得到的中心和邊緣保持不變。</tip_profile>
 </language>

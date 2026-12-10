@@ -193,4 +193,23 @@
   <!-- Status page: the advanced switch for the rest point hints -->
   <set_center_check>lukin pi insa palisa</set_center_check>
   <tip_center_check>ni li suli tawa jan sona. ona li lukin e ma pi palisa ale lon tenpo pi weka luka. ma ni li weka tan insa awen la lipu li toki e ni, la lipu ante li pana e ona sama insa sin. ni li lape la ona li lukin ala li pana ala.</tip_center_check>
+
+  <!-- profiles: the button in the left rail and its menu, the name window and the
+       footer notes; {name} is a profile name the user typed -->
+  <profile_none>nasin nimi ala</profile_none>
+  <profile_changed>{name} (ante)</profile_changed>
+  <profile_save_new>o awen e nasin kepeken nimi sin...</profile_save_new>
+  <profile_save>o awen e ante lon {name}</profile_save>
+  <profile_delete>o weka e {name}</profile_delete>
+  <profile_delete_ask>o weka e nasin nimi {name} anu seme? nasin lon li awen sama.</profile_delete_ask>
+  <profile_name_title>nasin nimi sin</profile_name_title>
+  <profile_name_prompt>nimi pi nasin nimi ni. ona li awen e nasin pi palisa tu: open anu pini, lupa luka, tawa suwi, ma moli, nasin tawa, en nasin pi suli selo. ma insa en selo pi lukin li lon ala ona.</profile_name_prompt>
+  <profile_name_bad>o kepeken sitelen 1 tawa 32. [ ] = ; anu # li ken ala.</profile_name_bad>
+  <btn_save>o awen</btn_save>
+  <btn_cancel>o ala</btn_cancel>
+  <note_profile_loaded>nasin nimi {name} li kepeken</note_profile_loaded>
+  <note_profile_saved>nasin nimi {name} li awen</note_profile_saved>
+  <note_profile_deleted>nasin nimi {name} li weka</note_profile_deleted>
+  <note_not_saved>li awen ala: ilo ante li kepeken e ancora.ini anu ona li lukin taso</note_not_saved>
+  <tip_profile>nasin nimi li awen e nasin pi palisa tu kepeken nimi, la sina ken ante e ona, sama musi ale. ma insa en selo pi lukin li awen sama.</tip_profile>
 </language>

@@ -4,7 +4,8 @@
 // create, and forwards create and update events to logic\ancora_logic.dll.
 // That dll is hot reloaded when its file changes: the loader loads a private
 // copy, so the original can be rebuilt in place, and replays the recorded
-// components to each new logic instance. Runs inside vrserver only.
+// components to each new logic instance, with the last touch and stick values
+// they reported. Runs inside vrserver only.
 // Limits: only interface versions whose first four slots are known are patched,
 // and components a driver created before ancora loaded are never seen.
 
@@ -56,6 +57,10 @@ struct Component {
     // logic, since a driver may send touch only when it changes, and a new logic
     // that never saw it would keep the gate closed under a resting thumb
     volatile LONG last_bool = -1;
+    // last raw value of a scalar the logic handles (a stick axis), replayed for the
+    // same reason: games would get 0,0 from a new logic until the stick moves
+    volatile LONG last_scalar = 0;      // the float's bits
+    volatile LONG has_scalar = 0;
 };
 
 SRWLOCK g_lock = SRWLOCK_INIT;      // shared in hooks, exclusive for reload
@@ -69,6 +74,13 @@ FILETIME g_logic_time{};
 int g_generation = 0;
 int g_retries = 0;                  // failed loads of the current file, retried a few times
 const int kMaxRetries = 10;
+volatile LONG g_inflight = 0;       // hook calls running right now; Cleanup waits for them
+
+// counts a hook call for as long as it runs, including the original call it makes
+struct InFlight {
+    InFlight() { InterlockedIncrement(&g_inflight); }
+    ~InFlight() { InterlockedDecrement(&g_inflight); }
+};
 
 void log(const std::string& s) { VRDriverLog()->Log(("ancora: " + s).c_str()); }
 
@@ -154,6 +166,15 @@ bool reload_logic() {
             bool v = c.last_bool != 0;
             g_logic->on_bool(c.iface, c.handle, &v, 0);
         }
+    // stick values after touch, so the gate knows the thumb before it sees the stick;
+    // the logic sends what games get itself, the driver's own value went out before
+    for (const Component& c : g_components)
+        if (c.kind == ANCORA_SCALAR && c.has_scalar && g_logic->on_scalar) {
+            LONG bits = c.last_scalar;
+            float v;
+            std::memcpy(&v, &bits, sizeof v);
+            g_logic->on_scalar(c.iface, c.handle, &v, 0);
+        }
     ReleaseSRWLockExclusive(&g_lock);
     log("logic loaded, generation " + std::to_string(g_generation) + ", replayed " +
         std::to_string(g_components.size()) + " component(s)");
@@ -173,14 +194,26 @@ void check_logic() {
 }
 
 // ---- hooks -----------------------------------------------------------------
+// a component created again (a device that comes back) replaces its old record, so
+// the list holds one entry per device and input, however often they reconnect
 void record(int kind, PropertyContainerHandle_t c, const char* name, VRInputComponentHandle_t h, void* self) {
     AcquireSRWLockExclusive(&g_lock);
-    g_components.push_back({kind, c, name, h, self});
+    Component* found = nullptr;
+    for (Component& e : g_components)
+        if (e.kind == kind && e.container == c && e.iface == self && e.name == name) { found = &e; break; }
+    if (found) {
+        found->handle = h;
+        found->last_bool = -1;
+        found->has_scalar = 0;
+    } else {
+        g_components.push_back({kind, c, name, h, self});
+    }
     if (g_logic && g_logic->on_create) g_logic->on_create(kind, c, name, h, self);
     ReleaseSRWLockExclusive(&g_lock);
 }
 
 EVRInputError hk_create_bool(void* self, PropertyContainerHandle_t c, const char* name, VRInputComponentHandle_t* h) {
+    InFlight busy;
     Patched* t = table_of(self);
     if (!t) return VRInputError_InvalidHandle;
     EVRInputError r = t->create_bool(self, c, name, h);
@@ -190,6 +223,7 @@ EVRInputError hk_create_bool(void* self, PropertyContainerHandle_t c, const char
 
 EVRInputError hk_create_scalar(void* self, PropertyContainerHandle_t c, const char* name, VRInputComponentHandle_t* h,
                                EVRScalarType ty, EVRScalarUnits un) {
+    InFlight busy;
     Patched* t = table_of(self);
     if (!t) return VRInputError_InvalidHandle;
     EVRInputError r = t->create_scalar(self, c, name, h, ty, un);
@@ -198,6 +232,7 @@ EVRInputError hk_create_scalar(void* self, PropertyContainerHandle_t c, const ch
 }
 
 EVRInputError hk_update_bool(void* self, VRInputComponentHandle_t h, bool v, double dt) {
+    InFlight busy;
     Patched* t = table_of(self);
     if (!t) return VRInputError_InvalidHandle;
     AcquireSRWLockShared(&g_lock);
@@ -209,11 +244,24 @@ EVRInputError hk_update_bool(void* self, VRInputComponentHandle_t h, bool v, dou
 }
 
 EVRInputError hk_update_scalar(void* self, VRInputComponentHandle_t h, float v, double dt) {
+    InFlight busy;
     Patched* t = table_of(self);
     if (!t) return VRInputError_InvalidHandle;
+    float raw = v;
     AcquireSRWLockShared(&g_lock);
     int32_t handled = -1;   // the logic sent the value itself, under its own lock
     if (g_logic && g_logic->on_scalar) handled = g_logic->on_scalar(self, h, &v, dt);
+    if (handled >= 0) {
+        // a stick axis: kept for the replay; only these are looked up, not every scalar
+        LONG bits;
+        std::memcpy(&bits, &raw, sizeof bits);
+        for (Component& c : g_components)
+            if (c.kind == ANCORA_SCALAR && c.handle == h && c.iface == self) {
+                InterlockedExchange(&c.last_scalar, bits);
+                InterlockedExchange(&c.has_scalar, 1);
+                break;
+            }
+    }
     ReleaseSRWLockShared(&g_lock);
     if (handled >= 0) return (EVRInputError)handled;
     return t->update_scalar(self, h, v, dt);
@@ -322,6 +370,9 @@ public:
         unpatch_all();
         unload_logic();
         ReleaseSRWLockExclusive(&g_lock);
+        // no new call reaches a hook now; the ones already inside finish (they pass
+        // values straight through, the logic is gone) before vrserver unloads this dll
+        for (int waited = 0; g_inflight > 0 && waited < 1000; ++waited) Sleep(1);
         VR_CLEANUP_SERVER_DRIVER_CONTEXT();
     }
     const char* const* GetInterfaceVersions() override { return k_InterfaceVersions; }

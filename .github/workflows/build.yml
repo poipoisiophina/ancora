@@ -61,6 +61,7 @@ jobs:
           path: |
             package.log
             driver/obj/ancora_test.log
+            driver/obj/ancora_logic_test.log
             driver/obj/panel_test.log
           if-no-files-found: ignore
           retention-days: 7

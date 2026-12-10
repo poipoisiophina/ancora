@@ -218,4 +218,23 @@
   <!-- Status page: the advanced switch for the rest point hints -->
   <set_center_check>Center point check</set_center_check>
   <tip_center_check>Advanced. Watches where each stick comes to rest when you let go. When that spot moves away from the saved center, the card says so and the Tune page offers it as the new center. Off: nothing is watched or suggested.</tip_center_check>
+
+  <!-- profiles: the button in the left rail and its menu, the name window and the
+       footer notes; {name} is a profile name the user typed -->
+  <profile_none>No profile</profile_none>
+  <profile_changed>{name} (changed)</profile_changed>
+  <profile_save_new>Save as new profile...</profile_save_new>
+  <profile_save>Save changes to {name}</profile_save>
+  <profile_delete>Delete {name}</profile_delete>
+  <profile_delete_ask>Delete the profile {name}? The settings in use stay as they are.</profile_delete_ask>
+  <profile_name_title>New profile</profile_name_title>
+  <profile_name_prompt>Name of the profile. It keeps the settings of both sticks: on or off, thumb gate, smoothing, deadzone, curve and the edge stretch options. Measured centers and edges are not part of it.</profile_name_prompt>
+  <profile_name_bad>Use 1 to 32 characters, without [ ] = ; or #.</profile_name_bad>
+  <btn_save>Save</btn_save>
+  <btn_cancel>Cancel</btn_cancel>
+  <note_profile_loaded>Profile {name} loaded</note_profile_loaded>
+  <note_profile_saved>Profile {name} saved</note_profile_saved>
+  <note_profile_deleted>Profile {name} deleted</note_profile_deleted>
+  <note_not_saved>Not saved: ancora.ini is in use or read only</note_not_saved>
+  <tip_profile>Profiles keep the settings of both sticks under a name, so you can switch between them, for example per game. Measured centers and edges stay as they are.</tip_profile>
 </language>

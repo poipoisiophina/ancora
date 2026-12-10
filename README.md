@@ -87,6 +87,19 @@ what it does):
 
 Changes save by themselves and work immediately. No restart.
 
+### Profiles
+
+Want other settings for another game? The **profile button** in the left rail
+(above the language) saves the settings of both sticks under a name:
+**Save as new profile...**, then pick a profile from the same menu to switch.
+The button says **(changed)** when the settings differ from the profile in use.
+A profile keeps the switches, smoothing, deadzone, curve and edge stretch
+options. What the Tune page measured (centers and edges) belongs to the stick
+and stays as it is when you switch.
+
+From a shortcut or a script: `ancora.exe --profile-load "Racing"`
+(also `--profile-save`, `--profile-delete` and `--profiles` to list them).
+
 ### Tune page
 
 Not sure about the deadzone? Let ancora measure your stick:
@@ -207,8 +220,9 @@ The translations were drafted by machine. If yours reads oddly, see
    **Uninstall**.
 
 This removes ancora and its SteamVR entries. Your settings file
-`%LOCALAPPDATA%\ancora\ancora.ini` stays, so a reinstall finds your tuning again;
-delete the `ancora` folder to remove it too. Before
+`%LOCALAPPDATA%\ancora\ancora.ini` (with your profiles) and `ancora.learn` (what
+ancora learned about your sticks) stay, so a reinstall finds your tuning again;
+delete the `ancora` folder to remove them too. Before
 it changes a SteamVR settings file, ancora saves a copy to
 `%LOCALAPPDATA%\ancora-backup`, so you can put a file back if something went wrong.
 Uninstalling does not delete that folder.
@@ -251,9 +265,11 @@ No. Only the thumbstick, and only when needed. Buttons, triggers, grip,
 haptics and your SteamVR bindings are untouched.
 
 **Where are my settings?**
-In `%LOCALAPPDATA%\ancora\ancora.ini`. The panel edits it for you; you
-only need to open it for the two edge settings that are not on the panel yet
-(see "Stick does not reach full in some directions?").
+In `%LOCALAPPDATA%\ancora\ancora.ini`, your profiles too. The panel edits it for
+you; you only need to open it for the two edge settings that are not on the panel
+yet (see "Stick does not reach full in some directions?"). Next to it,
+`ancora.learn` keeps what ancora learned about each stick during play, so that
+carries on in the next session.
 
 ---
 
@@ -272,20 +288,25 @@ Everything is rebuilt from source; the repo holds no binaries.
 Needs Visual Studio 2022 Build Tools with C++ (x64), git, and Windows 10 or 11.
 
 Tests run on every build, and a failure stops it, so a failing test never
-reaches a running SteamVR or an installer. They cover the math and the file
-handling; the hook glue (`driver_ancora.cpp`, and in `ancora_logic.cpp` the
-component tracking and the update callbacks) has no automated test yet and is
-checked by running it in SteamVR:
+reaches a running SteamVR or an installer. Only the loader
+(`driver_ancora.cpp`: the vtable hooks and the replay) has no automated test
+and is checked by running it in SteamVR:
 
 - `test/ancora_test.cpp`, driver side: center offset, deadzone shape, curve,
   edge stretch, edge measuring, edge
   learning (raising and lowering), whole x/y pairs, saving learned reach,
   smoothing, the output order, the thumb gate and its fallback, ancora.ini
-  reading and key edits, and that the shipped `ancora.ini` is the default
-  file. Runs before any dll is built, also in the quick logic only build.
-- `ancora.exe --selftest`, panel side: ini files, the Tune page flow, every
-  language file, the SteamVR settings edits. Runs in `build_driver.bat all`,
-  so also in `package.bat`.
+  reading and key edits, settings profiles, `ancora.learn`, and that the
+  shipped `ancora.ini` is the default file.
+- `test/ancora_logic_test.cpp`, the logic dll's callbacks with a fake host, the
+  way the loader calls them: the gate on live updates, config reloads, learned
+  reach never written over a new measurement, a second device per hand, and
+  updates from several threads at once. Own temp folder and names, so it runs
+  next to a live SteamVR. Both driver test programs run before any dll is
+  built, also in the quick logic only build.
+- `ancora.exe --selftest`, panel side: ini files and profiles, the Tune page
+  flow, every language file, the update download checks, the SteamVR settings
+  edits. Runs in `build_driver.bat all`, so also in `package.bat`.
 
 GitHub Actions runs `package.bat` on pushes to `main` and on pull requests,
 skipping changes that only touch `.md` files (`.github/workflows/build.yml`),
@@ -305,9 +326,9 @@ Layout:
   `ancora_output.h` the stick math and the thumb gate, shared by the logic dll,
   the panel and the tests.
 - `driver/src/ancora_config.h`, `ancora_ini_io.h` ancora.ini: defaults,
-  reading, and locked, atomic key writes, shared by the driver and the panel.
-- `test/ancora_test.cpp` driver side tests.
-- `gui/src/ancora_panel.cpp` the panel.
+  reading, profiles, and locked, atomic key writes, shared by the driver and the panel.
+- `test/ancora_test.cpp`, `test/ancora_logic_test.cpp` driver side tests.
+- `gui/src/ancora_panel.cpp` the panel, with its parts by concern in `gui/src/panel_*.h`.
 - `gui/src/ancora_lang.h` panel text loading; `gui/lang/*.xml` one file per language.
 - `gui/src/ancora_steamvr.h` SteamVR registration (`ancora.exe --check`,
   `--register`, `--unregister`), used by the scripts and the installer, so the

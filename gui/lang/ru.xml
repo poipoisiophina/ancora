@@ -191,4 +191,23 @@
   <!-- Status page: the advanced switch for the rest point hints -->
   <set_center_check>Проверка центра</set_center_check>
   <tip_center_check>Для опытных. Следит, где останавливается каждый стик, когда вы его отпускаете. Если это место уходит от сохранённого центра, карточка сообщит об этом, а страница настройки предложит его как новый центр. Выключено: ничего не отслеживается и не предлагается.</tip_center_check>
+
+  <!-- profiles: the button in the left rail and its menu, the name window and the
+       footer notes; {name} is a profile name the user typed -->
+  <profile_none>Без профиля</profile_none>
+  <profile_changed>{name} (изменён)</profile_changed>
+  <profile_save_new>Сохранить как новый профиль...</profile_save_new>
+  <profile_save>Сохранить изменения в {name}</profile_save>
+  <profile_delete>Удалить {name}</profile_delete>
+  <profile_delete_ask>Удалить профиль {name}? Используемые настройки останутся как есть.</profile_delete_ask>
+  <profile_name_title>Новый профиль</profile_name_title>
+  <profile_name_prompt>Название профиля. В нём хранятся настройки обоих стиков: включён или выключен, блок по пальцу, сглаживание, мёртвая зона, кривая и параметры растяжки края. Измеренные центры и края в него не входят.</profile_name_prompt>
+  <profile_name_bad>Используйте от 1 до 32 символов, без [ ] = ; или #.</profile_name_bad>
+  <btn_save>Сохранить</btn_save>
+  <btn_cancel>Отмена</btn_cancel>
+  <note_profile_loaded>Профиль {name} загружен</note_profile_loaded>
+  <note_profile_saved>Профиль {name} сохранён</note_profile_saved>
+  <note_profile_deleted>Профиль {name} удалён</note_profile_deleted>
+  <note_not_saved>Не сохранено: ancora.ini используется или только для чтения</note_not_saved>
+  <tip_profile>Профили хранят под именем настройки обоих стиков, так что между ними можно переключаться, например для каждой игры. Измеренные центры и края остаются как есть.</tip_profile>
 </language>

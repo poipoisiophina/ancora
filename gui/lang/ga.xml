@@ -191,4 +191,23 @@
   <!-- Status page: the advanced switch for the rest point hints -->
   <set_center_check>Seiceáil an lárphointe</set_center_check>
   <tip_center_check>Ardleibhéal. Féachann sé cá stopann gach maide nuair a scaoileann tú é. Má bhogann an spota sin ón lár sábháilte, deir an cárta é agus tairgeann an leathanach Tiúnadh é mar lár nua. As: ní fhéachtar ar aon rud ná ní mholtar aon rud.</tip_center_check>
+
+  <!-- profiles: the button in the left rail and its menu, the name window and the
+       footer notes; {name} is a profile name the user typed -->
+  <profile_none>Gan próifíl</profile_none>
+  <profile_changed>{name} (athraithe)</profile_changed>
+  <profile_save_new>Sábháil mar phróifíl nua...</profile_save_new>
+  <profile_save>Sábháil na hathruithe ar {name}</profile_save>
+  <profile_delete>Scrios {name}</profile_delete>
+  <profile_delete_ask>An scriosfaidh tú an phróifíl {name}? Fanann na socruithe atá in úsáid mar atá siad.</profile_delete_ask>
+  <profile_name_title>Próifíl nua</profile_name_title>
+  <profile_name_prompt>Ainm na próifíle. Coinníonn sí socruithe an dá mhaide: ar siúl nó as, geata ordóige, mínú, crios marbh, cuar agus na roghanna síneadh imill. Ní bhaineann lár ná imill tomhaiste léi.</profile_name_prompt>
+  <profile_name_bad>Úsáid 1 go 32 carachtar, gan [ ] = ; ná #.</profile_name_bad>
+  <btn_save>Sábháil</btn_save>
+  <btn_cancel>Cealaigh</btn_cancel>
+  <note_profile_loaded>Próifíl {name} luchtaithe</note_profile_loaded>
+  <note_profile_saved>Próifíl {name} sábháilte</note_profile_saved>
+  <note_profile_deleted>Próifíl {name} scriosta</note_profile_deleted>
+  <note_not_saved>Gan sábháil: tá ancora.ini in úsáid nó léite amháin</note_not_saved>
+  <tip_profile>Coinníonn próifílí socruithe an dá mhaide faoi ainm, ionas gur féidir leat aistriú eatarthu, mar shampla in aghaidh an chluiche. Fanann lár agus imill tomhaiste mar atá siad.</tip_profile>
 </language>

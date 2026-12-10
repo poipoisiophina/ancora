@@ -1,0 +1,260 @@
+// panel_actions.h
+// Part of ancora_panel.cpp: what a click or a key does, and committing ini writes.
+// Not a header of its own: ancora_panel.cpp includes the panel_*.h parts in order,
+// inside its unnamed namespace, as one translation unit.
+
+// ---- actions ---------------------------------------------------------------------------------------
+void apply_language(const std::wstring& setting);
+void language_menu();
+void ensure_file() {
+    if (GetFileAttributesW(g_ini.c_str()) == INVALID_FILE_ATTRIBUTES) write_config_file(g_ini, g.cfg);
+}
+
+// the settings as the file has them now, also the profile state
+void reread_config() {
+    g.cfg = read_config(g_ini);
+    g.ini_time = file_time(g_ini);
+    ++g_cfg_gen;
+    profile_refresh();
+}
+
+// after a write: ok, a "saved" note (say) and the file time, so the slow refresh does
+// not read the file back; not ok, a "not saved" note and the settings the file holds,
+// so the panel never shows a setting the driver does not use. Returns ok.
+bool committed(bool ok, const std::wstring& what, bool say) {
+    if (!ok) {
+        reread_config();
+        note(tr(S_note_not_saved));
+        return false;
+    }
+    g.ini_time = file_time(g_ini);
+    profile_refresh();
+    if (say) note(sub(tr(S_note_saved), {{L"what", what}}));
+    return true;
+}
+
+// a switch flipped in the file as it is now; the cached settings follow the file
+void toggle(const char* key, bool (*get)(const Config&), const std::wstring& what) {
+    ensure_file();
+    bool now = false;
+    if (committed(ancfg::toggle(g_ini, key, get, &now), what)) g.cfg = read_config(g_ini);
+}
+
+void set_deadzone(int hand, float v) {
+    v = std::round(std::fmax(0.0f, std::fmin(0.95f, v)) * 100) / 100;
+    g.cfg.hand[hand].deadzone = v;
+}
+
+void set_average(int hand, float ms) {
+    int v = (int)std::lround(std::fmax(0.0f, std::fmin((float)kMaxAverageMs, ms)) / 5.0f) * 5;
+    g.cfg.hand[hand].average_ms = v;
+}
+
+void commit_average(int hand) {
+    ensure_file();
+    committed(write_average(g_ini, hand, g.cfg.hand[hand].average_ms), tr(hand ? S_what_right_smoothing : S_what_left_smoothing));
+}
+
+void set_curve(int hand, float v) {
+    g.cfg.hand[hand].curve = std::round(std::fmax(0.0f, std::fmin(kMaxCurve, v)) * 100) / 100;
+}
+
+void commit_curve(int hand) {
+    ensure_file();
+    committed(write_curve(g_ini, hand, g.cfg.hand[hand].curve), tr(hand ? S_what_right_curve : S_what_left_curve));
+}
+
+// slider position (0..1) to the dragged setting
+void set_dragged(float fraction) {
+    if (g.drag_average) set_average(g.drag_hand, fraction * kMaxAverageMs);
+    else if (g.drag_curve) set_curve(g.drag_hand, fraction * kMaxCurve);
+    else set_deadzone(g.drag_hand, fraction * 0.95f);
+}
+
+void commit_deadzone(int hand) {
+    ensure_file();
+    committed(write_deadzone(g_ini, hand, g.cfg.hand[hand].deadzone), tr(hand ? S_what_right_deadzone : S_what_left_deadzone));
+}
+
+// text on the clipboard; false when there is none to put or the clipboard is busy
+bool clipboard_put(const std::wstring& s) {
+    if (s.empty() || !OpenClipboard(g.hwnd)) return false;
+    EmptyClipboard();
+    bool ok = false;
+    if (HGLOBAL mem = GlobalAlloc(GMEM_MOVEABLE, (s.size() + 1) * sizeof(wchar_t))) {
+        std::memcpy(GlobalLock(mem), s.c_str(), (s.size() + 1) * sizeof(wchar_t));
+        GlobalUnlock(mem);
+        ok = SetClipboardData(CF_UNICODETEXT, mem) != nullptr;
+        if (!ok) GlobalFree(mem);
+    }
+    CloseClipboard();
+    return ok;
+}
+
+std::wstring clipboard_text() {
+    std::wstring s;
+    if (!OpenClipboard(g.hwnd)) return s;
+    if (HANDLE h = GetClipboardData(CF_UNICODETEXT))
+        if (const wchar_t* p = (const wchar_t*)GlobalLock(h)) {
+            s = p;
+            GlobalUnlock(h);
+        }
+    CloseClipboard();
+    return s;
+}
+
+void copy_diagnostics() {
+    std::wstring d = std::wstring(L"ancora ") + ANCORA_VERSION + L" diagnostics\r\nconfig: " + g_ini + L"\r\nlog: " + g.log_path + L"\r\n";
+    d += g.steamvr ? L"SteamVR running\r\n" : L"SteamVR off\r\n";
+    d += g.registered ? L"driver registered\r\n" : L"driver not registered\r\n";
+    d += L"language " + g.lang.info.code + L" (setting " + lang_setting(g.cfg) + L"), " +
+         std::to_wstring(g.lang.missing()) + L" strings missing" + (g.lang.error.empty() ? std::wstring() : L", " + g.lang.error) + L"\r\n";
+    if (!g.profile.empty()) d += L"profile " + widen(g.profile) + (g.profile_changed ? L" (changed)\r\n" : L"\r\n");
+    for (int i = 0; i < 2; ++i) {
+        const AncoraHandState& h = g_live.snap.hand[i];
+        d += widen(ancfg::kHandKey[i]) + L": " + widen(h.model) +
+             fmt2(L" tracked=%.0f touch=%.0f", h.tracked, h.touch) + fmt1(L" sensor_ignored=%.0f", h.gate_suspect) +
+             L"\r\n";
+    }
+    for (auto& l : g.log.lines) d += l + L"\r\n";
+    if (clipboard_put(d)) note(tr(S_note_copied));
+}
+
+void activate(Id id, int hand) {
+    switch (id) {
+    case ID_NAV_STATUS: g.page = PAGE_STATUS; break;
+    case ID_NAV_TUNE:   g.page = PAGE_TUNE; break;
+    case ID_NAV_DIAG:   g.page = PAGE_DIAG; break;
+    case ID_MASTER:
+        toggle("enable", [](const Config& c) { return c.enable; }, tr(S_what_anchoring));
+        break;
+    case ID_CENTER_CHECK:
+        toggle("center_check", [](const Config& c) { return c.center_check; }, tr(S_set_center_check));
+        break;
+    case ID_CORRECT:
+        if (hand) toggle("right", [](const Config& c) { return c.hand[1].enable; }, tr(S_hand_right));
+        else toggle("left", [](const Config& c) { return c.hand[0].enable; }, tr(S_hand_left));
+        break;
+    case ID_GATE:
+        if (hand) toggle("right_touch_gate", [](const Config& c) { return c.hand[1].touch_gate; }, tr(S_what_right_gate));
+        else toggle("left_touch_gate", [](const Config& c) { return c.hand[0].touch_gate; }, tr(S_what_left_gate));
+        break;
+    case ID_PROFILE: profile_menu(); break;
+    case ID_SHEET_OK: sheet_ok(); break;
+    case ID_SHEET_CANCEL: sheet_close(); break;
+    case ID_TUNE_HAND:  if (g_tune.hand != hand) tune_reset(hand); break;
+    case ID_TUNE_START: tune_start(); break;
+    case ID_TUNE_RESET: tune_reset(g_tune.hand); break;
+    case ID_TUNE_APPLY: {
+        // the center and shape go with the deadzone measured around them: a stick
+        // that now rests at 0,0 drops an earlier center, a round result a shape
+        HandConfig& hc = g.cfg.hand[g_tune.hand];
+        hc.center = g_tune.result.centered ? g_tune.result.center : CenterOffset{};
+        hc.deadzone_shape = g_tune.result.shape;
+        set_deadzone(g_tune.hand, g_tune.result.suggested);
+        ensure_file();
+        committed(write_tune(g_ini, g_tune.hand, hc), tr(g_tune.hand ? S_what_right_deadzone : S_what_left_deadzone));
+        // back to the start of the Tune page, on Measure edge: the usual next step,
+        // and the one a new center asks for, since the stretch is measured centered
+        tune_reset(g_tune.hand);
+        g_focus = ID_TUNE_EDGE;
+        g_focus_hand = 0;
+        break;
+    }
+    case ID_REST_TUNE:   // the card's "rests away from its center" line
+        g.page = PAGE_TUNE;
+        if (g_tune.hand != hand || !tune_measuring()) tune_reset(hand);
+        break;
+    case ID_TUNE_REST_APPLY: {
+        // the rest point the driver found becomes the center; then Measure edge,
+        // since the stretch is measured on the centered stick
+        int i = g_tune.hand;
+        const AncoraHandState& h = g_live.snap.hand[i];
+        if (!h.rest_moved || !g.cfg.center_check) break;
+        g.cfg.hand[i].center = center_clamped(h.rest_x, h.rest_y);
+        ensure_file();
+        committed(write_center(g_ini, i, g.cfg.hand[i].center), tr(i ? S_hand_right : S_hand_left));
+        tune_reset(i);
+        g_focus = ID_TUNE_EDGE;
+        g_focus_hand = 0;
+        break;
+    }
+    case ID_TUNE_CENTER_CLEAR:
+        g.cfg.hand[g_tune.hand].center = CenterOffset{};
+        ensure_file();
+        committed(write_center(g_ini, g_tune.hand, CenterOffset{}), tr(g_tune.hand ? S_hand_right : S_hand_left));
+        break;
+    case ID_TUNE_EDGE: tune_start_edge(true, g.cfg.hand[g_tune.hand].center); break;
+    case ID_TUNE_EDGE_FINISH: tune_finish_edge_early(); break;
+    case ID_EDGE_ON:
+        if (!g.cfg.hand[hand].edge.on) {   // nothing measured yet: open the Tune page on this hand
+            g.page = PAGE_TUNE;
+            if (g_tune.hand != hand || !tune_measuring()) tune_reset(hand);
+            break;
+        }
+        if (hand) toggle("right_edge_on", [](const Config& c) { return c.hand[1].edge_on; }, tr(S_what_right_edge));
+        else toggle("left_edge_on", [](const Config& c) { return c.hand[0].edge_on; }, tr(S_what_left_edge));
+        break;
+    case ID_TUNE_EDGE_APPLY:
+    case ID_TUNE_EDGE_CLEAR: {
+        int i = g_tune.hand;
+        g.cfg.hand[i].edge = id == ID_TUNE_EDGE_APPLY ? g_tune.edge_result : EdgeReach{};
+        if (id == ID_TUNE_EDGE_APPLY) g.cfg.hand[i].edge_on = true;   // a fresh measurement is meant to be used
+        ensure_file();
+        committed(write_edge(g_ini, i, g.cfg.hand[i].edge), tr(i ? S_what_right_edge : S_what_left_edge));
+        if (id == ID_TUNE_EDGE_APPLY) tune_reset(i);
+        break;
+    }
+    case ID_LANG:     language_menu(); break;
+    case ID_RAIL_UPDATE: upd_open(); break;
+    case ID_CHECK_UPDATE: upd_check(true); break;
+    case ID_UPD_CLOSE: upd_close(); break;
+    case ID_UPD_GROUP: {
+        std::wstring k = group_key(g_upd.rel[hand]);
+        auto it = std::find(g_upd.groups_open.begin(), g_upd.groups_open.end(), k);
+        if (it == g_upd.groups_open.end()) g_upd.groups_open.push_back(k);
+        else g_upd.groups_open.erase(it);
+        break;
+    }
+    case ID_UPD_VER:  g_upd.expanded[hand] = 1; g_upd.scroll_to = hand; break;
+    case ID_UPD_CARD: g_upd.expanded[hand] = !g_upd.expanded[hand]; break;
+    case ID_UPD_WIDE: g_upd.wide = !g_upd.wide; break;
+    case ID_UPD_ALL:  ShellExecuteW(g.hwnd, L"open", upd::kReleasesPage, nullptr, nullptr, SW_SHOW); break;
+    case ID_UPD_SITE: ShellExecuteW(g.hwnd, L"open", L"https://poipoisiophina.github.io/ancora/", nullptr, nullptr, SW_SHOW); break;
+    case ID_UPD_HELP:
+        ShellExecuteW(g.hwnd, L"open", L"https://poipoisiophina.github.io/ancora/troubleshooting.html", nullptr, nullptr, SW_SHOW);
+        break;
+    case ID_UPD_SKIP: upd_skip_toggle(); break;
+    case ID_UPD_NOW:  upd_download(false); break;
+    case ID_UPD_MORE: update_menu(); break;
+    case ID_TOAST_OPEN: upd_open(); break;
+    case ID_TOAST_CLOSE:
+        if (upd_newest()) g_upd.toast_closed = ver_text(g_upd.rel[0].version);
+        g_focus = ID_NAV_STATUS;
+        g_focus_hand = 0;
+        break;
+    case ID_COPY:     copy_diagnostics(); break;
+    case ID_OPEN_CFG: ensure_file(); ShellExecuteW(g.hwnd, L"open", L"notepad.exe", g_ini.c_str(), nullptr, SW_SHOW); break;
+    case ID_OPEN_LOG:
+        if (g.log_path.empty()) note(tr(S_note_no_log));
+        else ShellExecuteW(g.hwnd, L"open", L"notepad.exe", g.log_path.c_str(), nullptr, SW_SHOW);
+        break;
+    default: break;
+    }
+}
+
+const Region* hit_at(float x, float y) {
+    for (auto it = g_regions.rbegin(); it != g_regions.rend(); ++it)
+        if (inside(it->r, x, y)) return &*it;
+    return nullptr;
+}
+
+void move_focus(int step) {
+    if (g_regions.empty()) return;
+    int n = (int)g_regions.size(), cur = -1;
+    for (int i = 0; i < n; ++i)
+        if (g_regions[i].id == g_focus && g_regions[i].hand == g_focus_hand) cur = i;
+    int next = cur < 0 ? 0 : (cur + step + n) % n;
+    g_focus = g_regions[next].id;
+    g_focus_hand = g_regions[next].hand;
+}

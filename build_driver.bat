@@ -5,8 +5,9 @@ rem   build_driver.bat         logic only: driver\ancora\logic\ancora_logic.dll
 rem                            (hot reloaded by the running driver, no restart)
 rem   build_driver.bat all     also the loader driver_ancora.dll (needs SteamVR closed),
 rem                            the panel and the ancora_probe/ancora_reader tools in src\bin
-rem Both run the driver tests (test\ancora_test.cpp) first; "all" also runs the
-rem panel self test. Any failure stops the build, so package.bat never packs it.
+rem Both run the driver tests (test\ancora_test.cpp) and the logic glue tests
+rem (test\ancora_logic_test.cpp) first; "all" also runs the panel self test. Any
+rem failure stops the build, so package.bat never packs it.
 rem Fetches the OpenVR SDK into external\openvr first if it is missing: a pinned
 rem release, checked by its commit id, since its openvr_api.dll ships in the installer.
 setlocal
@@ -68,6 +69,17 @@ if errorlevel 1 (
     exit /b 1
 )
 for /f "delims=" %%l in ('findstr /c:"test(s)" driver\obj\ancora_test.log') do echo driver tests: %%l
+rem logic glue tests (test\ancora_logic_test.cpp): ancora_logic.cpp with a fake host, its
+rem callbacks driven the way the loader drives them, also from several threads; own
+rem temp folder, shared memory and lock names, so a running SteamVR is not touched
+cl /nologo /std:c++17 /O2 /EHsc /MT /W3 /Iexternal\openvr\headers /Fodriver\obj\ test\ancora_logic_test.cpp /Fe:driver\obj\ancora_logic_test.exe /link /NOIMPLIB /NOEXP >nul || (echo logic tests did not compile & exit /b 1)
+driver\obj\ancora_logic_test.exe > driver\obj\ancora_logic_test.log
+if errorlevel 1 (
+    findstr /v /b /c:"PASS " driver\obj\ancora_logic_test.log
+    echo logic tests failed, nothing built or deployed, full output in driver\obj\ancora_logic_test.log
+    exit /b 1
+)
+for /f "delims=" %%l in ('findstr /c:"test(s)" driver\obj\ancora_logic_test.log') do echo logic tests: %%l
 set CL_OPTS=/nologo /std:c++17 /O2 /EHsc /MT /LD /W3 /Iexternal\openvr\headers /Fodriver\obj\
 rem build to obj first, then copy, so the loader never sees a half written dll
 cl %CL_OPTS% driver\src\ancora_logic.cpp /Fe:driver\obj\ancora_logic.dll /link /NOIMPLIB /NOEXP || exit /b 1

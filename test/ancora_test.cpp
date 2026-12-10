@@ -1174,6 +1174,95 @@ void test_add_missing() {
     check(add_missing(full) == full, "add_missing: the default file needs nothing");
 }
 
+void test_profiles() {
+    using namespace ancfg;
+    Config c;
+    c.hand[0].deadzone = 0.25f;
+    c.hand[1].touch_gate = false;
+    c.hand[1].curve = 0.4f;
+    c.hand[0].center = center_clamped(0.1f, 0.2f);   // measured: never part of a profile
+    std::string t = format(c);
+    std::string s = profile_save(t, "Racing");
+    check(profile_names(s).size() == 1 && profile_names(s)[0] == "Racing" && get(s, "profile") == "Racing",
+          "profiles: saving adds a [profile Racing] section and marks it in use");
+    check(profile_values(parse(s)) == profile_values(parse(t)) && parse(s).hand[0].center.on && parse(s).hand[0].deadzone == 0.25f,
+          "profiles: saving leaves the settings in use alone");
+    size_t a, b;
+    check(profile_span(s, "racing", a, b) && s.substr(a, b - a).find("_center") == std::string::npos &&
+              s.substr(a, b - a).find("_edge=") == std::string::npos && s.substr(a, b - a).find("left_deadzone=0.25") != std::string::npos,
+          "profiles: a profile holds the chosen settings, not the measured center or edge");
+    // the driver reads [ancora] only: a profile after it changes nothing
+    std::string evil = s + "[profile X]\r\nenable=0\r\nleft_deadzone=0.90\r\n";
+    check(parse(evil).enable == parse(s).enable && parse(evil).hand[0].deadzone == 0.25f,
+          "profiles: the driver ignores profile sections");
+    // change the settings, save a second profile, load the first back
+    std::string m = set(set(s, "left_deadzone", "0.50"), "right_touch_gate", "1");
+    m = set(m, "left_center", "0.300,0.000");
+    check(!profile_matches(m, "Racing"), "profiles: a changed setting shows the profile as changed");
+    m = profile_save(m, "Social");
+    std::string l = profile_load(m, "RACING");
+    Config lc = parse(l);
+    check(lc.hand[0].deadzone == 0.25f && !lc.hand[1].touch_gate && std::fabs(lc.hand[1].curve - 0.4f) < 1e-6f &&
+              get(l, "profile") == "Racing" && profile_matches(l, "Racing"),
+          "profiles: loading puts every saved setting back, the name in any case");
+    check(std::fabs(lc.hand[0].center.x - 0.3f) < 1e-6f, "profiles: loading keeps the stick's measured center");
+    check(profile_load(m, "Nope") == m, "profiles: loading a missing profile changes nothing");
+    // a new key since the profile was saved: the setting in use stays
+    std::string older = "[ancora]\r\nenable=1\r\nleft_curve=0.70\r\n[profile Old]\r\nleft_deadzone=0.10\r\n";
+    std::string lo = profile_load(older, "Old");
+    check(parse(lo).hand[0].deadzone == 0.10f && std::fabs(parse(lo).hand[0].curve - 0.7f) < 1e-6f,
+          "profiles: a profile without a key leaves that setting as it is");
+    // resaving replaces, deleting removes and clears profile=
+    std::string r = profile_save(set(l, "left_deadzone", "0.35"), "racing");
+    check(profile_names(r).size() == 2 && profile_matches(r, "Racing"), "profiles: saving under an existing name replaces it");
+    std::string d = profile_delete(r, "Racing");
+    check(profile_names(d).size() == 1 && profile_names(d)[0] == "Social" && get(d, "profile").empty() &&
+              profile_active(d).empty() && parse(d).hand[0].deadzone == 0.35f,
+          "profiles: deleting removes the section and marks none in use, the settings stay");
+    check(profile_names(profile_delete(d, "Social")).empty(), "profiles: the last one can go too");
+    check(set(d, "left_curve", "0.20").find("[profile Social]") > set(d, "left_curve", "0.20").find("left_curve=0.20"),
+          "profiles: a key written later goes into [ancora], not into a profile");
+    check(profile_name_ok("Racing 2") && profile_name_ok("\xE6\x97\xA5\xE6\x9C\xAC") && !profile_name_ok("") && !profile_name_ok(" x") &&
+              !profile_name_ok("a]b") && !profile_name_ok("a=b") && !profile_name_ok("a;b") &&
+              !profile_name_ok("a#b") && !profile_name_ok(std::string(33, 'x')) && profile_name_ok(std::string(32, 'x')),
+          "profiles: names of 1 to 32 characters without [ ] = ; #");
+    check(profile_save(t, "bad]") == t, "profiles: a bad name saves nothing");
+    check(add_missing(r) == r, "profiles: add_missing leaves a file with profiles alone");
+}
+
+void test_learned_file() {
+    RestWatch w;
+    for (int k = 0; k < 14; ++k) { w.sx[k] = 0.1f; w.sy[k] = -0.2f; }
+    w.head = 14; w.count = 14;
+    EdgeLearner l;
+    l.short_pushes[5] = 7; l.short_best[5] = 0.8f;
+    l.typ[9][0] = 0.9f; l.typ_n[9] = 1; l.typ_head[9] = 1;
+    LearnedFile f;
+    std::memset(&f, 0, sizeof f);
+    learned_header(f);
+    uint64_t key = learn_key("0.100,0.000", false);
+    learned_take(f.hand[1], "SER123", key, w, l);
+    LearnedFile back;
+    check(learned_parse(learned_bytes(f), back) && std::string(back.hand[1].serial) == "SER123",
+          "ancora.learn: written and read back");
+    RestWatch w2;
+    EdgeLearner l2;
+    check(learned_give(back.hand[1], key, w2, l2) && w2.count == 14 && l2.short_pushes[5] == 7 && l2.typ_n[9] == 1,
+          "ancora.learn: rest points and edge histories carry over for the same center and mode");
+    RestWatch w3;
+    EdgeLearner l3;
+    learned_give(back.hand[1], learn_key("", false), w3, l3);
+    check(w3.count == 14 && l3.short_pushes[5] == 0, "ancora.learn: a new center keeps the rest points, drops the edge histories");
+    std::string bytes = learned_bytes(f);
+    bytes[4] = 9;   // another version
+    check(!learned_parse(bytes, back) && !learned_parse("short", back), "ancora.learn: another version or size is ignored");
+    f.hand[1].rest_count = 99;   // damaged
+    RestWatch w4;
+    EdgeLearner l4;
+    learned_give(f.hand[1], key, w4, l4);
+    check(w4.count == 0 && l4.short_pushes[5] == 7, "ancora.learn: a value out of range drops only its part");
+}
+
 } // namespace
 
 int main(int argc, char** argv) {
@@ -1199,6 +1288,8 @@ int main(int argc, char** argv) {
     test_gate();
     test_edge_full_and_typical();
     test_add_missing();
+    test_profiles();
+    test_learned_file();
     std::printf("%d test(s), %d failure(s)\n", g_count, g_fails);
     return g_fails ? 1 : 0;
 }

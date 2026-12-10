@@ -191,4 +191,23 @@
   <!-- Status page: the advanced switch for the rest point hints -->
   <set_center_check>فحص نقطة المركز</set_center_check>
   <tip_center_check>متقدم. يراقب أين تستقر كل عصا عند تركها. إذا ابتعد هذا الموضع عن المركز المحفوظ، تُنبّهك البطاقة وتعرضه صفحة الضبط كمركز جديد. عند الإيقاف: لا مراقبة ولا اقتراحات.</tip_center_check>
+
+  <!-- profiles: the button in the left rail and its menu, the name window and the
+       footer notes; {name} is a profile name the user typed -->
+  <profile_none>بلا ملف تعريف</profile_none>
+  <profile_changed>{name} (معدَّل)</profile_changed>
+  <profile_save_new>حفظ كملف تعريف جديد...</profile_save_new>
+  <profile_save>حفظ التغييرات في {name}</profile_save>
+  <profile_delete>حذف {name}</profile_delete>
+  <profile_delete_ask>هل تريد حذف ملف التعريف {name}؟ ستبقى الإعدادات المستخدمة كما هي.</profile_delete_ask>
+  <profile_name_title>ملف تعريف جديد</profile_name_title>
+  <profile_name_prompt>اسم ملف التعريف. يحفظ إعدادات العصاتين: التشغيل أو الإيقاف، وبوابة الإبهام، والتنعيم، والمنطقة الميتة، والمنحنى، وخيارات مدّ الحافة. أما المراكز والحواف المقيسة فليست جزءًا منه.</profile_name_prompt>
+  <profile_name_bad>استخدم من 1 إلى 32 حرفًا، دون [ ] = ; أو #.</profile_name_bad>
+  <btn_save>حفظ</btn_save>
+  <btn_cancel>إلغاء</btn_cancel>
+  <note_profile_loaded>تم تحميل ملف التعريف {name}</note_profile_loaded>
+  <note_profile_saved>تم حفظ ملف التعريف {name}</note_profile_saved>
+  <note_profile_deleted>تم حذف ملف التعريف {name}</note_profile_deleted>
+  <note_not_saved>لم يُحفظ: ancora.ini قيد الاستخدام أو للقراءة فقط</note_not_saved>
+  <tip_profile>تحفظ ملفات التعريف إعدادات العصاتين باسم، فتتنقل بينها، مثلًا لكل لعبة. تبقى المراكز والحواف المقيسة كما هي.</tip_profile>
 </language>

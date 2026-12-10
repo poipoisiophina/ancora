@@ -191,4 +191,23 @@
   <!-- Status page: the advanced switch for the rest point hints -->
   <set_center_check>Keskpunkti kontroll</set_center_check>
   <tip_center_check>Edasijõudnutele. Jälgib, kuhu iga pulk lahti lastes jääb. Kui see koht nihkub salvestatud keskpunktist eemale, ütleb kaart seda ja häälestuse leht pakub seda uueks keskpunktiks. Väljas: midagi ei jälgita ega soovitata.</tip_center_check>
+
+  <!-- profiles: the button in the left rail and its menu, the name window and the
+       footer notes; {name} is a profile name the user typed -->
+  <profile_none>Profiil puudub</profile_none>
+  <profile_changed>{name} (muudetud)</profile_changed>
+  <profile_save_new>Salvesta uue profiilina...</profile_save_new>
+  <profile_save>Salvesta muudatused profiili {name}</profile_save>
+  <profile_delete>Kustuta {name}</profile_delete>
+  <profile_delete_ask>Kas kustutada profiil {name}? Kasutusel olevad seaded jäävad samaks.</profile_delete_ask>
+  <profile_name_title>Uus profiil</profile_name_title>
+  <profile_name_prompt>Profiili nimi. See hoiab mõlema kangi seadeid: sees või väljas, pöidlavärav, silumine, surnud tsoon, kõver ja serva venituse valikud. Mõõdetud keskpunktid ja servad sinna ei kuulu.</profile_name_prompt>
+  <profile_name_bad>Kasuta 1 kuni 32 märki, ilma [ ] = ; või #.</profile_name_bad>
+  <btn_save>Salvesta</btn_save>
+  <btn_cancel>Tühista</btn_cancel>
+  <note_profile_loaded>Profiil {name} laaditud</note_profile_loaded>
+  <note_profile_saved>Profiil {name} salvestatud</note_profile_saved>
+  <note_profile_deleted>Profiil {name} kustutatud</note_profile_deleted>
+  <note_not_saved>Pole salvestatud: ancora.ini on kasutusel või kirjutuskaitstud</note_not_saved>
+  <tip_profile>Profiilid hoiavad mõlema kangi seaded nime all, nii et saad nende vahel vahetada, näiteks mängu kaupa. Mõõdetud keskpunktid ja servad jäävad samaks.</tip_profile>
 </language>

@@ -191,4 +191,23 @@
   <!-- Status page: the advanced switch for the rest point hints -->
   <set_center_check>Mittelpunktprüfung</set_center_check>
   <tip_center_check>Erweitert. Beobachtet, wo jeder Stick beim Loslassen zur Ruhe kommt. Liegt diese Stelle nicht mehr bei der gespeicherten Mitte, zeigt die Karte das an und die Seite Abstimmen bietet sie als neue Mitte an. Aus: nichts wird beobachtet oder vorgeschlagen.</tip_center_check>
+
+  <!-- profiles: the button in the left rail and its menu, the name window and the
+       footer notes; {name} is a profile name the user typed -->
+  <profile_none>Kein Profil</profile_none>
+  <profile_changed>{name} (geändert)</profile_changed>
+  <profile_save_new>Als neues Profil speichern...</profile_save_new>
+  <profile_save>Änderungen in {name} speichern</profile_save>
+  <profile_delete>{name} löschen</profile_delete>
+  <profile_delete_ask>Profil {name} löschen? Die verwendeten Einstellungen bleiben unverändert.</profile_delete_ask>
+  <profile_name_title>Neues Profil</profile_name_title>
+  <profile_name_prompt>Name des Profils. Es merkt sich die Einstellungen beider Sticks: ein oder aus, Daumensperre, Glättung, Totzone, Kurve und die Optionen für den Randausgleich. Gemessene Mitten und Ränder gehören nicht dazu.</profile_name_prompt>
+  <profile_name_bad>Verwende 1 bis 32 Zeichen, ohne [ ] = ; oder #.</profile_name_bad>
+  <btn_save>Speichern</btn_save>
+  <btn_cancel>Abbrechen</btn_cancel>
+  <note_profile_loaded>Profil {name} geladen</note_profile_loaded>
+  <note_profile_saved>Profil {name} gespeichert</note_profile_saved>
+  <note_profile_deleted>Profil {name} gelöscht</note_profile_deleted>
+  <note_not_saved>Nicht gespeichert: ancora.ini wird verwendet oder ist schreibgeschützt</note_not_saved>
+  <tip_profile>Profile speichern die Einstellungen beider Sticks unter einem Namen, sodass du zwischen ihnen wechseln kannst, zum Beispiel pro Spiel. Gemessene Mitten und Ränder bleiben unverändert.</tip_profile>
 </language>

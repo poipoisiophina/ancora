@@ -191,4 +191,23 @@
   <!-- Status page: the advanced switch for the rest point hints -->
   <set_center_check>Verificação do centro</set_center_check>
   <tip_center_check>Avançado. Observa onde cada analógico para quando você solta. Se esse ponto se afastar do centro salvo, o cartão avisa e a página Ajuste o oferece como novo centro. Desligado: nada é observado nem sugerido.</tip_center_check>
+
+  <!-- profiles: the button in the left rail and its menu, the name window and the
+       footer notes; {name} is a profile name the user typed -->
+  <profile_none>Sem perfil</profile_none>
+  <profile_changed>{name} (alterado)</profile_changed>
+  <profile_save_new>Salvar como novo perfil...</profile_save_new>
+  <profile_save>Salvar alterações em {name}</profile_save>
+  <profile_delete>Excluir {name}</profile_delete>
+  <profile_delete_ask>Excluir o perfil {name}? As configurações em uso continuam como estão.</profile_delete_ask>
+  <profile_name_title>Novo perfil</profile_name_title>
+  <profile_name_prompt>Nome do perfil. Ele guarda as configurações dos dois analógicos: ligado ou desligado, trava do polegar, suavização, zona morta, curva e as opções de ajuste de borda. Centros e bordas medidos não fazem parte dele.</profile_name_prompt>
+  <profile_name_bad>Use de 1 a 32 caracteres, sem [ ] = ; ou #.</profile_name_bad>
+  <btn_save>Salvar</btn_save>
+  <btn_cancel>Cancelar</btn_cancel>
+  <note_profile_loaded>Perfil {name} carregado</note_profile_loaded>
+  <note_profile_saved>Perfil {name} salvo</note_profile_saved>
+  <note_profile_deleted>Perfil {name} excluído</note_profile_deleted>
+  <note_not_saved>Não salvo: ancora.ini está em uso ou é somente leitura</note_not_saved>
+  <tip_profile>Perfis guardam com um nome as configurações dos dois analógicos, para você alternar entre eles, por exemplo por jogo. Centros e bordas medidos continuam como estão.</tip_profile>
 </language>

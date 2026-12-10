@@ -191,4 +191,23 @@
   <!-- Status page: the advanced switch for the rest point hints -->
   <set_center_check>Middelpuntcontrole</set_center_check>
   <tip_center_check>Geavanceerd. Houdt bij waar elke stick tot rust komt als je loslaat. Ligt die plek niet meer bij het opgeslagen midden, dan meldt de kaart dat en biedt de pagina Afstellen haar aan als nieuw midden. Uit: er wordt niets gevolgd of voorgesteld.</tip_center_check>
+
+  <!-- profiles: the button in the left rail and its menu, the name window and the
+       footer notes; {name} is a profile name the user typed -->
+  <profile_none>Geen profiel</profile_none>
+  <profile_changed>{name} (gewijzigd)</profile_changed>
+  <profile_save_new>Opslaan als nieuw profiel...</profile_save_new>
+  <profile_save>Wijzigingen in {name} opslaan</profile_save>
+  <profile_delete>{name} verwijderen</profile_delete>
+  <profile_delete_ask>Profiel {name} verwijderen? De instellingen die in gebruik zijn, blijven zoals ze zijn.</profile_delete_ask>
+  <profile_name_title>Nieuw profiel</profile_name_title>
+  <profile_name_prompt>Naam van het profiel. Het bewaart de instellingen van beide sticks: aan of uit, duimpoort, afvlakking, dode zone, curve en de opties voor randrekking. Gemeten middens en randen horen er niet bij.</profile_name_prompt>
+  <profile_name_bad>Gebruik 1 tot 32 tekens, zonder [ ] = ; of #.</profile_name_bad>
+  <btn_save>Opslaan</btn_save>
+  <btn_cancel>Annuleren</btn_cancel>
+  <note_profile_loaded>Profiel {name} geladen</note_profile_loaded>
+  <note_profile_saved>Profiel {name} opgeslagen</note_profile_saved>
+  <note_profile_deleted>Profiel {name} verwijderd</note_profile_deleted>
+  <note_not_saved>Niet opgeslagen: ancora.ini is in gebruik of alleen-lezen</note_not_saved>
+  <tip_profile>Profielen bewaren de instellingen van beide sticks onder een naam, zodat je ertussen kunt wisselen, bijvoorbeeld per game. Gemeten middens en randen blijven zoals ze zijn.</tip_profile>
 </language>

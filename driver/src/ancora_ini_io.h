@@ -12,7 +12,24 @@
 
 namespace ancfg {
 
+#ifndef ANCORA_INI_MUTEX                // test\ancora_logic_test.cpp uses a name of its own
 #define ANCORA_INI_MUTEX L"Local\\ancora_ini"
+#endif
+
+// UTF-8 <-> UTF-16, for paths and names between the ini and Windows
+inline std::wstring widen(const std::string& s) {
+    int n = MultiByteToWideChar(CP_UTF8, 0, s.c_str(), (int)s.size(), nullptr, 0);
+    std::wstring w((size_t)n, L'\0');
+    MultiByteToWideChar(CP_UTF8, 0, s.c_str(), (int)s.size(), w.data(), n);
+    return w;
+}
+
+inline std::string utf8(const std::wstring& w) {
+    int n = WideCharToMultiByte(CP_UTF8, 0, w.c_str(), (int)w.size(), nullptr, 0, nullptr, nullptr);
+    std::string s((size_t)n, '\0');
+    WideCharToMultiByte(CP_UTF8, 0, w.c_str(), (int)w.size(), s.data(), n, nullptr, nullptr);
+    return s;
+}
 
 // whole file as bytes; false when it does not exist or cannot be read
 inline bool read_file(const std::wstring& path, std::string& out) {
@@ -107,6 +124,51 @@ inline bool set_edge(const std::wstring& path, int hand, const EdgeReach& edge, 
     return update(path, [&](const std::string& t) {
         return set(set(t, (k + "_edge").c_str(), edge_format(edge)), (k + "_edge_base").c_str(), edge_format(base));
     });
+}
+
+// set_edge for reach learned during play: written only while <hand>_edge still reads
+// expected, the text the learning started from. A new measurement or a removed
+// stretch written since then (by the panel) wins: nothing is written and *stale is
+// set. True when written or stale, false when the file could not be changed.
+inline bool set_edge_if(const std::wstring& path, int hand, const EdgeReach& edge, const EdgeReach& base,
+                        const std::string& expected, bool* stale) {
+    std::string k = kHandKey[hand];
+    bool old = false;
+    bool ok = update(path, [&](const std::string& t) {
+        if (get(t, (k + "_edge").c_str()) != expected) { old = true; return t; }
+        return set(set(t, (k + "_edge").c_str(), edge_format(edge)), (k + "_edge_base").c_str(), edge_format(base));
+    });
+    if (stale) *stale = old;
+    return ok;
+}
+
+// flips a switch as the file has it now, not as a cached copy may remember it.
+// get reads the switch from the settings; *now gets its new state
+template <class Get>
+bool toggle(const std::wstring& path, const char* key, Get get_switch, bool* now) {
+    return update(path, [&](const std::string& t) {
+        bool v = !get_switch(parse(t));
+        if (now) *now = v;
+        return set(t, key, v ? "1" : "0");
+    });
+}
+
+// settings profiles (ancora_config.h) as one locked change each; found: the profile exists
+inline bool profile_save_file(const std::wstring& path, const std::string& name) {
+    if (!profile_name_ok(name)) return false;
+    return update(path, [&](const std::string& t) { return profile_save(t, name); });
+}
+
+inline bool profile_load_file(const std::wstring& path, const std::string& name, bool* found) {
+    return update(path, [&](const std::string& t) {
+        size_t a, b;
+        if (found) *found = profile_span(t, name, a, b);
+        return profile_load(t, name);
+    });
+}
+
+inline bool profile_delete_file(const std::wstring& path, const std::string& name) {
+    return update(path, [&](const std::string& t) { return profile_delete(t, name); });
 }
 
 } // namespace ancfg

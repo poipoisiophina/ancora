@@ -191,4 +191,23 @@
   <!-- Status page: the advanced switch for the rest point hints -->
   <set_center_check>中心点チェック</set_center_check>
   <tip_center_check>上級者向け。指を離したときに各スティックが止まる位置を見守ります。その位置が保存した中心から離れると、カードに表示され、調整ページが新しい中心として提案します。オフ: 何も監視・提案しません。</tip_center_check>
+
+  <!-- profiles: the button in the left rail and its menu, the name window and the
+       footer notes; {name} is a profile name the user typed -->
+  <profile_none>プロファイルなし</profile_none>
+  <profile_changed>{name} (変更あり)</profile_changed>
+  <profile_save_new>新しいプロファイルとして保存...</profile_save_new>
+  <profile_save>{name} に変更を保存</profile_save>
+  <profile_delete>{name} を削除</profile_delete>
+  <profile_delete_ask>プロファイル {name} を削除しますか? 使用中の設定はそのまま残ります。</profile_delete_ask>
+  <profile_name_title>新しいプロファイル</profile_name_title>
+  <profile_name_prompt>プロファイルの名前です。両方のスティックの設定を保存します: オンまたはオフ、親指ゲート、スムージング、デッドゾーン、カーブ、端の補正のオプション。測定した中心と端は含まれません。</profile_name_prompt>
+  <profile_name_bad>名前は1〜32文字で、[ ] = ; または # は使えません。</profile_name_bad>
+  <btn_save>保存</btn_save>
+  <btn_cancel>キャンセル</btn_cancel>
+  <note_profile_loaded>プロファイル {name} を読み込みました</note_profile_loaded>
+  <note_profile_saved>プロファイル {name} を保存しました</note_profile_saved>
+  <note_profile_deleted>プロファイル {name} を削除しました</note_profile_deleted>
+  <note_not_saved>保存できませんでした: ancora.ini が使用中か読み取り専用です</note_not_saved>
+  <tip_profile>プロファイルは、両方のスティックの設定に名前を付けて保存します。ゲームごとなどに切り替えられます。測定した中心と端はそのままです。</tip_profile>
 </language>

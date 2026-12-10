@@ -191,4 +191,23 @@
   <!-- Status page: the advanced switch for the rest point hints -->
   <set_center_check>Έλεγχος κέντρου</set_center_check>
   <tip_center_check>Για προχωρημένους. Παρακολουθεί πού ηρεμεί κάθε μοχλός όταν τον αφήνετε. Αν το σημείο απομακρυνθεί από το αποθηκευμένο κέντρο, η κάρτα το δείχνει και η σελίδα ρύθμισης το προτείνει ως νέο κέντρο. Ανενεργό: τίποτα δεν παρακολουθείται ούτε προτείνεται.</tip_center_check>
+
+  <!-- profiles: the button in the left rail and its menu, the name window and the
+       footer notes; {name} is a profile name the user typed -->
+  <profile_none>Χωρίς προφίλ</profile_none>
+  <profile_changed>{name} (αλλαγμένο)</profile_changed>
+  <profile_save_new>Αποθήκευση ως νέο προφίλ...</profile_save_new>
+  <profile_save>Αποθήκευση αλλαγών στο {name}</profile_save>
+  <profile_delete>Διαγραφή του {name}</profile_delete>
+  <profile_delete_ask>Να διαγραφεί το προφίλ {name}; Οι ρυθμίσεις που χρησιμοποιούνται μένουν ως έχουν.</profile_delete_ask>
+  <profile_name_title>Νέο προφίλ</profile_name_title>
+  <profile_name_prompt>Όνομα του προφίλ. Κρατά τις ρυθμίσεις και των δύο στικ: ενεργό ή ανενεργό, πύλη αντίχειρα, εξομάλυνση, νεκρή ζώνη, καμπύλη και επιλογές επέκτασης άκρου. Τα μετρημένα κέντρα και άκρα δεν περιλαμβάνονται.</profile_name_prompt>
+  <profile_name_bad>Χρησιμοποιήστε 1 έως 32 χαρακτήρες, χωρίς [ ] = ; ή #.</profile_name_bad>
+  <btn_save>Αποθήκευση</btn_save>
+  <btn_cancel>Άκυρο</btn_cancel>
+  <note_profile_loaded>Φορτώθηκε το προφίλ {name}</note_profile_loaded>
+  <note_profile_saved>Αποθηκεύτηκε το προφίλ {name}</note_profile_saved>
+  <note_profile_deleted>Διαγράφηκε το προφίλ {name}</note_profile_deleted>
+  <note_not_saved>Δεν αποθηκεύτηκε: το ancora.ini χρησιμοποιείται ή είναι μόνο για ανάγνωση</note_not_saved>
+  <tip_profile>Τα προφίλ κρατούν με ένα όνομα τις ρυθμίσεις και των δύο στικ, ώστε να εναλλάσσεστε μεταξύ τους, για παράδειγμα ανά παιχνίδι. Τα μετρημένα κέντρα και άκρα μένουν ως έχουν.</tip_profile>
 </language>

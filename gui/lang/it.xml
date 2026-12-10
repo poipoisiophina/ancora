@@ -191,4 +191,23 @@
   <!-- Status page: the advanced switch for the rest point hints -->
   <set_center_check>Controllo del centro</set_center_check>
   <tip_center_check>Avanzato. Osserva dove si ferma ogni stick quando lo lasci. Se quel punto si allontana dal centro salvato, la scheda lo segnala e la pagina Taratura lo propone come nuovo centro. Disattivato: nulla viene osservato o proposto.</tip_center_check>
+
+  <!-- profiles: the button in the left rail and its menu, the name window and the
+       footer notes; {name} is a profile name the user typed -->
+  <profile_none>Nessun profilo</profile_none>
+  <profile_changed>{name} (modificato)</profile_changed>
+  <profile_save_new>Salva come nuovo profilo...</profile_save_new>
+  <profile_save>Salva le modifiche in {name}</profile_save>
+  <profile_delete>Elimina {name}</profile_delete>
+  <profile_delete_ask>Eliminare il profilo {name}? Le impostazioni in uso restano come sono.</profile_delete_ask>
+  <profile_name_title>Nuovo profilo</profile_name_title>
+  <profile_name_prompt>Nome del profilo. Conserva le impostazioni di entrambi gli stick: attivo o disattivo, blocco pollice, levigatura, zona morta, curva e le opzioni di estensione bordo. I centri e i bordi misurati non ne fanno parte.</profile_name_prompt>
+  <profile_name_bad>Usa da 1 a 32 caratteri, senza [ ] = ; o #.</profile_name_bad>
+  <btn_save>Salva</btn_save>
+  <btn_cancel>Annulla</btn_cancel>
+  <note_profile_loaded>Profilo {name} caricato</note_profile_loaded>
+  <note_profile_saved>Profilo {name} salvato</note_profile_saved>
+  <note_profile_deleted>Profilo {name} eliminato</note_profile_deleted>
+  <note_not_saved>Non salvato: ancora.ini è in uso o in sola lettura</note_not_saved>
+  <tip_profile>I profili conservano con un nome le impostazioni di entrambi gli stick, così puoi cambiare profilo, per esempio per ogni gioco. I centri e i bordi misurati restano come sono.</tip_profile>
 </language>

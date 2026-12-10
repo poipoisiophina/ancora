@@ -191,4 +191,23 @@
   <!-- Status page: the advanced switch for the rest point hints -->
   <set_center_check>Középpont-ellenőrzés</set_center_check>
   <tip_center_check>Haladó. Figyeli, hol áll meg az egyes karok elengedéskor. Ha ez a pont eltávolodik a mentett középponttól, a kártya jelzi, a Hangolás oldal pedig új középpontként felajánlja. Ki: nincs figyelés és javaslat.</tip_center_check>
+
+  <!-- profiles: the button in the left rail and its menu, the name window and the
+       footer notes; {name} is a profile name the user typed -->
+  <profile_none>Nincs profil</profile_none>
+  <profile_changed>{name} (módosítva)</profile_changed>
+  <profile_save_new>Mentés új profilként...</profile_save_new>
+  <profile_save>Módosítások mentése ide: {name}</profile_save>
+  <profile_delete>Törlés: {name}</profile_delete>
+  <profile_delete_ask>Törlöd a(z) {name} profilt? A használatban lévő beállítások megmaradnak.</profile_delete_ask>
+  <profile_name_title>Új profil</profile_name_title>
+  <profile_name_prompt>A profil neve. Mindkét kar beállításait őrzi: be vagy ki, ujjkapu, simítás, holtzóna, görbe és a peremnyújtás beállításai. A mért középpontok és peremek nem tartoznak bele.</profile_name_prompt>
+  <profile_name_bad>Használj 1 és 32 közötti számú karaktert, [ ] = ; vagy # nélkül.</profile_name_bad>
+  <btn_save>Mentés</btn_save>
+  <btn_cancel>Mégse</btn_cancel>
+  <note_profile_loaded>{name} profil betöltve</note_profile_loaded>
+  <note_profile_saved>{name} profil mentve</note_profile_saved>
+  <note_profile_deleted>{name} profil törölve</note_profile_deleted>
+  <note_not_saved>Nem mentve: az ancora.ini használatban van vagy csak olvasható</note_not_saved>
+  <tip_profile>A profilok név alatt őrzik mindkét kar beállításait, így válthatsz közöttük, például játékonként. A mért középpontok és peremek változatlanok maradnak.</tip_profile>
 </language>

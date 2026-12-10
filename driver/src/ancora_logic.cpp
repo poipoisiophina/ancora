@@ -4,8 +4,16 @@
 // ancora.ini, in this order (ancora_output.h): touch gate (thumb off the cap ->
 // 0,0), optional moving average, optional center offset, optional deadzone (in
 // its shape) and edge stretch, optional curve.
-// Publishes live state to shared memory for the ancora panel.
-// Rebuild this dll while SteamVR runs; the loader swaps it in.
+// Every device that creates joystick inputs for a hand (up to kDevices) is
+// corrected with that hand's settings. One of them is the hand's primary device:
+// the panel shows it, and only its readings teach edge learning and the rest point
+// watch. The newest device starts as primary; another device that sends while the
+// primary has been silent for kPrimarySilentMs takes over.
+// Publishes live state to shared memory for the ancora panel and keeps the slowly
+// learned stick histories in ancora.learn (ancora_learn.h).
+// Rebuild this dll while SteamVR runs; the loader swaps it in. File work runs in
+// ancora_logic_init, on the worker thread and in quiesce(), never in start() or
+// shutdown(), which run under the loader's exclusive lock.
 
 #include <openvr_driver.h>
 #include <windows.h>
@@ -32,59 +40,12 @@ namespace {
 
 const AncoraHost* H = nullptr;
 
-// per hand values: index 0 left, 1 right
-struct Config {
-    bool  enable        = false;           // master switch; false passes everything through
-    bool  hand[2]       = {true, true};    // correct this stick at all
-    bool  touch_gate[2] = {true, true};
-    float deadzone[2]   = {0.0f, 0.0f};
-    CenterOffset center[2];                // rest point moved back to 0,0, off unless measured
-    DeadzoneShape deadzone_shape[2];       // share of the deadzone per direction, off = round
-    float curve[2]      = {0.0f, 0.0f};    // response curve, 0 = off
-    int   average_ms[2] = {0, 0};          // moving average window, 0 = off
-    EdgeReach edge[2];                     // edge stretch in use, off unless measured and on
-    float edge_full[2]  = {kEdgeFullDefault, kEdgeFullDefault};   // share of the reach for full output
-    bool  edge_typical[2] = {false, false};   // learn the typical push, not the furthest
-    bool  center_check = false;               // rest point watch on (ancora_rest.h)
-};
-
-struct Stick {
-    // 0 = not found; written under g_mu, read by on_scalar/on_bool before they take it
-    std::atomic<uint64_t> hx{0}, hy{0}, ht{0};
-    uint64_t container = 0;            // the device the three handles belong to
-    float raw_x = 0, raw_y = 0;
-    bool  touch = false;
-    void* iface = nullptr;
-    uint64_t last_ms = 0;               // last update from the controller driver
-    StickPair pair;                     // whole x/y pairs (ancora_learn.h)
-    RestWatch rest;                     // where it settles with the thumb off (ancora_rest.h)
-    bool  rest_logged = false;          // "rest point moved" said once
-    EdgeLearnState learn;               // edge learning during play
-    StickAverage avg;
-    TouchGate gate;                     // debounce and suspect sensor (ancora_output.h)
-    float sent_x = 0, sent_y = 0;       // last values games received
-    bool  sent = false;                 // sent_x/sent_y hold real values
-    bool  was_closed = false;           // gate state at the last push
-};
-
-const char* kHand[2] = {"left", "right"};
-std::mutex g_mu;
-Config g_cfg;
-Stick g_s[2];
-std::wstring g_ini;
-std::string g_ini_utf8;
-FILETIME g_ini_time{};
-uint64_t g_last_check = 0;
-uint64_t g_start_ms = 0;
-bool g_missing_warned[2] = {false, false};
-uint32_t g_updates[2] = {0, 0};
-std::string g_model[2];
-
+const int kDevices = 4;                   // devices tracked per hand
+const uint64_t kPrimarySilentMs = 500;    // a primary silent this long gives way to a device that sends
 const uint64_t kConfigPollMs = 250;
-const uint64_t kMissingWarnMs = 20000;   // no stick seen this long after start: say so once
-
-HANDLE g_state_map = nullptr;
-AncoraState* g_state = nullptr;
+const uint64_t kMissingWarnMs = 20000;    // no stick seen this long after start: say so once
+const uint64_t kLearnedSaveMs = 60000;    // ancora.learn is written at most this often while running
+const double kRestRepeatMs = 50;          // a still stick without readings feeds the rest watch this often
 
 void log(const std::string& s) { H->log(s.c_str()); }
 
@@ -113,382 +74,679 @@ double now_precise_ms() {
     return c.QuadPart * ms_per_tick;
 }
 
-// no touch component found -> never gate on touch, so the stick cannot lock
-bool gate_closed(const Stick& s, int i, double now) { return g_cfg.touch_gate[i] && s.ht && s.gate.closed(now); }
+// settings that are not per hand
+struct Settings {
+    bool enable = false;          // master switch; false passes everything through
+    bool center_check = false;    // rest point watch on (ancora_rest.h)
+};
 
-bool correcting(int i) { return g_cfg.enable && g_cfg.hand[i]; }
+// the joystick of one device
+struct Stick {
+    enum Axis { X = 0, Y = 1, TOUCH = 2 };
+    // 0 = not found; written under g_mu, read by on_scalar/on_bool before they take it
+    std::atomic<uint64_t> hx{0}, hy{0}, ht{0};
+    uint64_t container = 0;             // the device the three handles belong to, 0 = slot free
+    void* iface = nullptr;
+    std::string model, serial;
+    float raw_x = 0, raw_y = 0;
+    bool  touch = false;
+    uint64_t last_ms = 0;               // last update from the controller driver
+    uint32_t updates = 0;
+    StickPair pair;                     // whole x/y pairs (ancora_learn.h)
+    double last_pair_ms = 0;            // when the rest watch last got a pair
+    StickAverage avg;
+    TouchGate gate;                     // debounce and suspect sensor (ancora_output.h)
+    float sent_x = 0, sent_y = 0;       // last values games received
+    bool  sent = false;                 // sent_x/sent_y hold real values
+    bool  was_closed = false;           // gate state at the last push
 
-// feed the current raw position to the average; emptied while it is unused, so
-// old positions never leak in when the gate opens; g_mu held
-void update_average(Stick& s, int i, double now) {
-    if (!correcting(i) || g_cfg.average_ms[i] <= 0 || gate_closed(s, i, now)) {
-        s.avg.reset();
-        return;
+    Stick() { avg.reset(); }
+    bool used() const { return container != 0; }
+    bool has_xy() const { return iface && hx && hy; }
+    float magnitude() const { return std::sqrt(raw_x * raw_x + raw_y * raw_y); }
+
+    void clear() {
+        hx = 0; hy = 0; ht = 0;
+        container = 0;
+        iface = nullptr;
+        model.clear(); serial.clear();
+        raw_x = raw_y = 0;
+        touch = false;
+        last_ms = 0;
+        updates = 0;
+        pair = StickPair{};
+        last_pair_ms = 0;
+        avg.reset();
+        gate = TouchGate{};
+        sent_x = sent_y = 0;
+        sent = was_closed = false;
     }
-    s.avg.add(s.raw_x, s.raw_y, now, g_cfg.average_ms[i]);
-}
+};
 
-void output(const Stick& s, int i, double now, float& x, float& y) {
-    StickSettings st;
-    st.correct = correcting(i);
-    st.deadzone = g_cfg.deadzone[i];
-    st.center = g_cfg.center[i];
-    st.deadzone_shape = g_cfg.deadzone_shape[i];
-    st.curve = g_cfg.curve[i];
-    st.edge = g_cfg.edge[i];
-    st.edge_full = g_cfg.edge_full[i];
-    stick_output(st, gate_closed(s, i, now), s.avg.count > 0, s.avg.avg_x(), s.avg.avg_y(), s.raw_x, s.raw_y, x, y);
-}
+// One hand: its settings, the devices that report its stick, and what is learned
+// from the primary one. Every method runs with g_mu held.
+class Hand {
+public:
+    int index = 0;
+    const char* name = "";
+    const Settings* set = nullptr;
+    ancfg::HandConfig cfg;              // as read; cfg.edge is the reach in use, raised and lowered by learning
+    Stick stick[kDevices];
+    int primary = -1;                   // index into stick, -1 = no device yet
+    RestWatch rest;                     // where the primary stick settles with the thumb off
+    EdgeLearnState learn;               // edge learning during play, from the primary stick
+    LearnedHand stored;                 // ancora.learn's entry for this hand
+    bool stored_pending = false;        // stored waits for its controller to become primary
 
-// the stick settles further than kRestMoved from its saved center (0,0 without
-// one); x, y: the settled rest point, or 0,0 while there is none yet; g_mu held
-bool rest_moved(int i, float& x, float& y) {
-    const CenterOffset& c = g_cfg.center[i];
-    return g_s[i].rest.moved(c.on ? c.x : 0.0f, c.on ? c.y : 0.0f, x, y);
-}
+    Hand() { learned_clear(stored); }
 
-// a let-go gave a rest sample: say once when the stick has settled somewhere
-// else, and again after it is back near its center; g_mu held
-void note_rest(int i) {
-    float x, y;
-    bool moved = rest_moved(i, x, y);
-    if (moved == g_s[i].rest_logged) return;
-    g_s[i].rest_logged = moved;
-    char line[160];
-    if (moved)
-        std::snprintf(line, sizeof(line), "%s stick now rests at %.3f,%.3f with the thumb off, away from its center",
-                      kHand[i], x, y);
-    else
-        std::snprintf(line, sizeof(line), "%s stick rests at its center again", kHand[i]);
-    log(line);
-}
+    bool correcting() const { return set->enable && cfg.enable; }
+    uint64_t key() const { return learn_key(center_format(cfg.center), cfg.edge_typical); }
+    bool gate_closed(const Stick& s, double now) const { return cfg.touch_gate && s.ht && s.gate.closed(now); }
 
-// copy current state to shared memory for the panel; g_mu held
-void publish() {
-    if (!g_state) return;
-    double now = now_precise_ms();
-    g_state->seq = g_state->seq + 1;   // odd: write in progress
-    MemoryBarrier();
-    g_state->tick_ms = GetTickCount64();
-    g_state->enable  = g_cfg.enable;
-    for (int i = 0; i < 2; ++i) {
-        const Stick& s = g_s[i];
-        AncoraHandState& h = g_state->hand[i];
-        h.enable = g_cfg.hand[i];
-        h.touch_gate = g_cfg.touch_gate[i];
-        h.deadzone = g_cfg.deadzone[i];
-        h.average_ms = (uint32_t)g_cfg.average_ms[i];
-        h.raw_x = s.raw_x; h.raw_y = s.raw_y;
-        output(s, i, now, h.out_x, h.out_y);
-        h.touch = s.touch;
-        h.tracked = (s.hx ? 1u : 0u) | (s.hy ? 2u : 0u) | (s.ht ? 4u : 0u);
-        bool moving = s.raw_x != 0.0f || s.raw_y != 0.0f;
-        h.gated = moving && h.out_x == 0.0f && h.out_y == 0.0f;
-        h.updates = g_updates[i];
-        h.last_update_ms = s.last_ms;
-        h.pair_seq = s.pair.seq; h.pair_x = s.pair.x; h.pair_y = s.pair.y;
-        h.gate_suspect = s.ht && g_cfg.touch_gate[i] && s.gate.suspect;
-        // center point check off: nothing watched, nothing to offer
-        h.rest_count = 0; h.rest_moved = 0; h.rest_settled = 0;
-        h.rest_x = h.rest_y = h.rest_spread = 0;
-        if (g_cfg.center_check) {
-            h.rest_count = (uint32_t)s.rest.count;
-            h.rest_moved = rest_moved(i, h.rest_x, h.rest_y) ? 1u : 0u;
-            float rx, ry;
-            h.rest_settled = g_s[i].rest.rest(rx, ry) ? 1u : 0u;
-            g_s[i].rest.approx(rx, ry, h.rest_spread);
-            if (h.rest_settled) h.rest_spread = 0;
+    StickSettings settings() const {
+        StickSettings st;
+        st.correct = correcting();
+        st.deadzone = cfg.deadzone;
+        st.center = cfg.center;
+        st.deadzone_shape = cfg.deadzone_shape;
+        st.curve = cfg.curve;
+        st.edge = ancfg::effective_edge(cfg);
+        st.edge_full = cfg.edge_full;
+        return st;
+    }
+
+    // the device a handle belongs to, and its axis; -1 when none of this hand's
+    int find(uint64_t h, int& axis) const {
+        if (!h) return -1;
+        for (int d = 0; d < kDevices; ++d) {
+            const Stick& s = stick[d];
+            if (s.hx == h) { axis = Stick::X; return d; }
+            if (s.hy == h) { axis = Stick::Y; return d; }
+            if (s.ht == h) { axis = Stick::TOUCH; return d; }
         }
-        strncpy_s(h.model, g_model[i].c_str(), _TRUNCATE);
+        return -1;
     }
-    MemoryBarrier();
-    g_state->seq = g_state->seq + 1;   // even: consistent
-}
 
-void open_state(uint32_t generation) {
-    static_assert(sizeof(AncoraState) <= ANCORA_STATE_BYTES, "state must fit the section");
-    g_state_map = CreateFileMappingW(INVALID_HANDLE_VALUE, nullptr, PAGE_READWRITE, 0, ANCORA_STATE_BYTES,
-                                     L"" ANCORA_STATE_NAME);
-    if (!g_state_map) { log("state shared memory failed " + std::to_string(GetLastError())); return; }
-    g_state = (AncoraState*)MapViewOfFile(g_state_map, FILE_MAP_WRITE, 0, 0, ANCORA_STATE_BYTES);
-    if (!g_state) { CloseHandle(g_state_map); g_state_map = nullptr; return; }
-    g_state->magic = ANCORA_STATE_MAGIC;
-    g_state->version = ANCORA_STATE_VERSION;
-    g_state->generation = generation;
-    // a previous instance stopped mid write: start from a consistent (even) count
-    if (g_state->seq & 1) g_state->seq = g_state->seq + 1;
-}
-
-void close_state() {
-    if (g_state) UnmapViewOfFile(g_state);
-    if (g_state_map) CloseHandle(g_state_map);
-    g_state = nullptr; g_state_map = nullptr;
-}
-
-// re-send both axes, after a change that does not come with a stick update
-// (touch, config, the gate's debounce running out, the average settling); g_mu held
-void repush(int i, double dt, double now) {
-    Stick& s = g_s[i];
-    s.was_closed = gate_closed(s, i, now);
-    if (!s.iface || !s.hx || !s.hy) return;
-    float x, y;
-    output(s, i, now, x, y);
-    H->send_scalar(s.iface, s.hx, x, dt);
-    H->send_scalar(s.iface, s.hy, y, dt);
-    s.sent_x = x; s.sent_y = y; s.sent = true;
-}
-
-void load_config(bool force) {
-    WIN32_FILE_ATTRIBUTE_DATA fa;
-    if (!GetFileAttributesExW(g_ini.c_str(), GetFileExInfoStandard, &fa)) {
-        if (force) log("no config at " + g_ini_utf8 + ", disabled");
-        return;
-    }
-    if (!force && CompareFileTime(&fa.ftLastWriteTime, &g_ini_time) == 0) return;
-    std::string text;
-    if (!ancfg::read_file(g_ini, text)) return;   // retried on the next poll
-    g_ini_time = fa.ftLastWriteTime;
-    ancfg::Config f = ancfg::parse(text);
-    Config c;
-    std::string edge_text[2];
-    c.enable = f.enable;
-    c.center_check = f.center_check;
-    for (int i = 0; i < 2; ++i) {
-        const ancfg::HandConfig& h = f.hand[i];
-        c.hand[i] = h.enable;
-        c.touch_gate[i] = h.touch_gate;
-        c.deadzone[i] = h.deadzone;
-        c.center[i] = h.center;
-        c.deadzone_shape[i] = h.deadzone_shape;
-        c.curve[i] = h.curve;
-        c.average_ms[i] = h.average_ms;
-        c.edge[i] = ancfg::effective_edge(h);
-        c.edge_full[i] = h.edge_full;
-        c.edge_typical[i] = h.edge_typical;
-        if (h.edge_bad) log(std::string(kHand[i]) + "_edge unreadable, edge stretch off");
-        edge_text[i] = ancfg::get(text, (std::string(kHand[i]) + "_edge").c_str());
-    }
-    std::lock_guard<std::mutex> lk(g_mu);
-    for (int i = 0; i < 2; ++i) g_s[i].learn.reload(c.edge[i], g_cfg.edge[i], edge_text[i], f.hand[i].edge_base);
-    // center point check switched off: the watch pauses, keeping its let-gos, so
-    // switching it on again carries on counting from there (ancora_rest.h)
-    if (!c.center_check)
-        for (int i = 0; i < 2; ++i) g_s[i].rest.pause();
-    g_cfg = c;
-    double now = now_precise_ms();
-    for (int i = 0; i < 2; ++i) { update_average(g_s[i], i, now); repush(i, 0, now); }
-    publish();
-    char line[400];
-    std::snprintf(line, sizeof(line),
-                  "config enable=%d center_check=%d left=%d gate=%d avg=%dms dz=%.2f%s center=%.3f,%.3f edge=%.2f full=%.2f%s curve=%.2f "
-                  "right=%d gate=%d avg=%dms dz=%.2f%s center=%.3f,%.3f edge=%.2f full=%.2f%s curve=%.2f",
-                  c.enable, c.center_check, c.hand[0], c.touch_gate[0], c.average_ms[0], c.deadzone[0], c.deadzone_shape[0].on ? " shaped" : "",
-                  c.center[0].x, c.center[0].y,
-                  c.edge[0].on ? c.edge[0].r[edge_shortest(c.edge[0])] : 0.0f, c.edge_full[0],
-                  c.edge_typical[0] ? " typical" : "", c.curve[0],
-                  c.hand[1], c.touch_gate[1], c.average_ms[1], c.deadzone[1], c.deadzone_shape[1].on ? " shaped" : "",
-                  c.center[1].x, c.center[1].y,
-                  c.edge[1].on ? c.edge[1].r[edge_shortest(c.edge[1])] : 0.0f, c.edge_full[1],
-                  c.edge_typical[1] ? " typical" : "", c.curve[1]);
-    log(line);
-}
-
-// ---- callbacks ---------------------------------------------------------------
-void on_create(int kind, uint64_t c, const char* name, uint64_t h, void* iface) {
-    bool x = kind == ANCORA_SCALAR && std::strcmp(name, "/input/joystick/x") == 0;
-    bool y = kind == ANCORA_SCALAR && std::strcmp(name, "/input/joystick/y") == 0;
-    bool t = kind == ANCORA_BOOL && std::strcmp(name, "/input/joystick/touch") == 0;
-    if (!x && !y && !t) return;
-    int i = hand_of(c);
-    if (i < 0) return;
-    std::lock_guard<std::mutex> lk(g_mu);
-    Stick& s = g_s[i];
-    // x, y and touch must come from one device: a second device (an emulator, a
-    // second runtime) creating inputs for the same hand starts a fresh slot, so its
-    // handles never mix with the first one's
-    if (s.container != c) {
-        s.hx = 0; s.hy = 0; s.ht = 0;
-        s.iface = nullptr;
-        s.container = c;
-    }
-    if (x) s.hx = h;
-    if (y) s.hy = h;
-    if (t) s.ht = h;
-    if (x || y) s.iface = iface;
-    g_model[i] = str_prop(c, Prop_ModelNumber_String);
-    publish();
-    log(std::string("tracking ") + kHand[i] + " " + name + " of " + str_prop(c, Prop_ModelNumber_String));
-}
-
-void on_bool(void*, uint64_t h, bool* v, double dt) {
-    for (int i = 0; i < 2; ++i) {
-        if (!g_s[i].ht || h != g_s[i].ht) continue;
-        std::lock_guard<std::mutex> lk(g_mu);
-        Stick& s = g_s[i];
-        s.last_ms = GetTickCount64();
-        if (*v != s.touch) {
-            double now = now_precise_ms();
-            s.touch = *v;
-            s.gate.on_touch(*v, now);
-            update_average(s, i, now);
-            repush(i, dt, now);
-            publish();
+    // a component of device c was created (also replayed after a reload); x, y and
+    // touch of one device share a slot, so handles of two devices never mix
+    int add(int axis, uint64_t c, uint64_t h, void* iface) {
+        int d = slot_for(c);
+        Stick& s = stick[d];
+        if (s.container != c) {
+            s.clear();
+            s.container = c;
+            s.model = str_prop(c, Prop_ModelNumber_String);
+            s.serial = str_prop(c, Prop_SerialNumber_String);
+            if (s.serial.empty()) s.serial = s.model;
         }
+        (axis == Stick::X ? s.hx : axis == Stick::Y ? s.hy : s.ht) = h;
+        if (axis != Stick::TOUCH) s.iface = iface;
+        if (d != primary) make_primary(d);   // the newest device starts as primary
+        return d;
     }
-}
 
-// edge learning during play (ancora_edge.h); saved to the ini kEdgeSaveMs after
-// the last change; g_mu held. The stretch acts on the centered stick, so it
-// learns from centered pairs too
-// what the thumb gate's fallback found (ancora_output.h); g_mu held. The caller's
-// output step sends the result, or on_frame's change check does.
-void gate_event(int i, int e) {
-    if (e == GATE_SUSPECT)
-        log(std::string(kHand[i]) + " stick held at the rim while the thumb sensor reads off: "
-            "gate paused until the sensor reads touch again");
-    else if (e == GATE_STUCK)
-        log(std::string(kHand[i]) + " stick frozen at the rim with the thumb sensor off: "
-            "stuck, not a thumb, gate closed again");
-}
-
-void learn_edge(int i, double now) {
-    if (!correcting(i) || !g_cfg.edge[i].on) return;
-    float x, y;
-    center_map(g_cfg.center[i], g_s[i].pair.x, g_s[i].pair.y, x, y);
-    g_s[i].learn.on_pair(g_cfg.edge[i], x, y, now, g_cfg.edge_typical[i]);
-}
-
-// write learned reach to the ini once the stick has stopped changing it; the
-// file change reloads the config, which then holds the same values
-void save_learned(double now) {
-    for (int i = 0; i < 2; ++i) {
-        EdgeReach edge, best;
-        {
-            std::lock_guard<std::mutex> lk(g_mu);
-            if (!g_s[i].learn.save_due(now)) continue;
-            g_s[i].learn.dirty = false;
-            edge = g_cfg.edge[i];
-            best = g_s[i].learn.best;
-        }
-        if (!edge.on) continue;
-        if (ancfg::set_edge(g_ini, i, edge, best)) {
-            log(std::string(kHand[i]) + " edge learned during play, saved");
-        } else {
-            // kept for the next try; the ini lock or the file was busy
-            std::lock_guard<std::mutex> lk(g_mu);
-            g_s[i].learn.dirty = true;
-            log(std::string(kHand[i]) + " edge save failed " + std::to_string(GetLastError()) + ", will retry");
-        }
-    }
-}
-
-// file work (saving learned reach, reading the config) runs here, on its own
-// thread, so a slow disk or a held ini lock never stalls SteamVR's frame
-std::thread g_worker;
-HANDLE g_worker_stop = nullptr;
-
-void worker() {
-    while (WaitForSingleObject(g_worker_stop, (DWORD)kConfigPollMs) == WAIT_TIMEOUT) {
-        save_learned(now_precise_ms());
-        load_config(false);
-    }
-}
-
-int32_t on_scalar(void* iface, uint64_t h, float* v, double dt) {
-    for (int i = 0; i < 2; ++i) {
-        Stick& s = g_s[i];
-        bool is_x = s.hx && h == s.hx, is_y = s.hy && h == s.hy;
-        if (!is_x && !is_y) continue;
-        std::lock_guard<std::mutex> lk(g_mu);
+    // one axis update from device d. The value games get goes out through send_scalar,
+    // and the other axis too when this update changed what that should read (the
+    // deadzone, the stretch and the gate depend on both axes, and a driver that only
+    // sends changed axes would leave it stale). Every send happens under g_mu, so games
+    // receive values in the order they were computed, whichever thread computed them.
+    int32_t on_axis(int d, bool is_x, float* v, double dt, void* iface, uint64_t h) {
+        Stick& s = stick[d];
         double now = now_precise_ms();
+        uint64_t tick = GetTickCount64();
         (is_x ? s.raw_x : s.raw_y) = *v;
-        if (s.pair.update(is_x, *v)) {
-            learn_edge(i, now);
-            // the touch sensor itself, not the gate setting: thumb off is thumb off
-            if (g_cfg.center_check && s.ht && s.rest.feed(s.pair.x, s.pair.y, s.gate.closed(now), now)) note_rest(i);
-        }
-        if (s.ht) gate_event(i, s.gate.on_stick(std::sqrt(s.raw_x * s.raw_x + s.raw_y * s.raw_y), now, s.raw_x, s.raw_y));
-        update_average(s, i, now);
+        s.last_ms = tick;
+        ++s.updates;
+        if (d != primary && (primary < 0 || tick - stick[primary].last_ms > kPrimarySilentMs)) make_primary(d);
+        if (s.pair.update(is_x, *v) && d == primary) on_pair(s, now);
+        if (s.ht) gate_event(s.gate.on_stick(s.magnitude(), now, s.raw_x, s.raw_y));
+        update_average(s, now);
         float x, y;
-        output(s, i, now, x, y);
+        output(s, now, x, y);
         *v = is_x ? x : y;
-        // every send happens under g_mu, so the order of values a game receives is the
-        // order they were computed in, whichever thread computed them
-        // the deadzone, edge stretch and gate depend on both axes: when this update
-        // changed what the other axis should be, send that too, since a driver that
-        // only sends changed axes would leave it stale
         float other = is_x ? y : x;
         float& other_sent = is_x ? s.sent_y : s.sent_x;
-        if (s.iface && s.hx && s.hy && (!s.sent || other != other_sent)) {
+        if (s.has_xy() && (!s.sent || other != other_sent)) {
             H->send_scalar(s.iface, is_x ? s.hy : s.hx, other, dt);
             other_sent = other;
         }
         (is_x ? s.sent_x : s.sent_y) = *v;
         s.sent = true;
-        s.was_closed = gate_closed(s, i, now);
-        ++g_updates[i];
-        s.last_ms = GetTickCount64();
-        publish();
+        s.was_closed = gate_closed(s, now);
         return H->send_scalar(iface, h, *v, dt);
+    }
+
+    // the thumb sensor of device d; true when it changed
+    bool on_touch(int d, bool v, double dt) {
+        Stick& s = stick[d];
+        s.last_ms = GetTickCount64();
+        if (v == s.touch) return false;
+        double now = now_precise_ms();
+        s.touch = v;
+        s.gate.on_touch(v, now);
+        update_average(s, now);
+        repush(s, dt, now);
+        return true;
+    }
+
+    // what changes without a new reading, once per server frame; true when the panel
+    // should see it now
+    bool frame(double now) {
+        bool changed = false;
+        for (int d = 0; d < kDevices; ++d) {
+            Stick& s = stick[d];
+            if (!s.used()) continue;
+            // a stick frozen at its rim sends no new values from a driver that only
+            // sends changes: the stuck check (ancora_output.h) has to run here too
+            if (s.ht && s.gate.suspect()) gate_event(s.gate.on_stick(s.magnitude(), now, s.raw_x, s.raw_y));
+            // keep the average moving when a driver only sends changes: a stick that
+            // stopped must still settle on its real position
+            if (s.avg.count) {
+                update_average(s, now);
+                repush(s, 0, now, true);
+            } else if (gate_closed(s, now) != s.was_closed) {   // the release debounce ran out
+                update_average(s, now);
+                repush(s, 0, now);
+                changed = true;
+            }
+            // the same for the rest watch: a still stick gets its last pair again
+            if (d == primary && set->center_check && s.ht && s.pair.seq && now - s.last_pair_ms >= kRestRepeatMs) {
+                s.last_pair_ms = now;
+                if (rest.feed(s.pair.x, s.pair.y, s.gate.closed(now), now)) note_rest();
+            }
+        }
+        return changed;
+    }
+
+    // a new ancora.ini; edge_text: <hand>_edge as written there
+    void apply(ancfg::HandConfig c, const std::string& edge_text) {
+        EdgeReach eff = ancfg::effective_edge(c);
+        learn.reload(eff, ancfg::effective_edge(cfg), edge_text, c.edge_base);
+        if (eff.on) c.edge = eff;   // keeps learning not saved yet
+        // the edge histories are measured on the centered stick in one learning mode
+        if (learn_key(center_format(c.center), c.edge_typical) != key()) learn.learner = EdgeLearner{};
+        // center point check off: the watch pauses, keeping its let-gos, so switching
+        // it on again carries on counting from there (ancora_rest.h)
+        if (!set->center_check) rest.pause();
+        cfg = c;
+    }
+
+    // after a config change or a shutdown: every stick sends again
+    void repush_all(double now) {
+        for (Stick& s : stick)
+            if (s.used()) { update_average(s, now); repush(s, 0, now); }
+    }
+
+    // shutdown: the sticks go back unfiltered (the caller turns correcting off first)
+    void release(double now) {
+        for (Stick& s : stick)
+            if (s.used()) { s.avg.reset(); repush(s, 0, now); }
+    }
+
+    // learned reach due for ancora.ini: its values, and the edge text it started from
+    bool take_edge_save(double now, EdgeReach& edge, EdgeReach& best, std::string& expected) {
+        if (!learn.save_due(now)) return false;
+        learn.dirty = false;
+        if (!cfg.edge_on || !cfg.edge.on) return false;
+        edge = cfg.edge;
+        best = learn.best;
+        expected = learn.text;
+        return true;
+    }
+
+    // ancora.learn's entry: what the primary stick has, else what the file had
+    void snapshot(LearnedHand& out) const {
+        if (primary >= 0 && !stick[primary].serial.empty())
+            learned_take(out, stick[primary].serial, key(), rest, learn.learner);
+        else
+            out = stored;
+    }
+
+    // ancora.learn was read: its entry goes to the stick it came from, now or once
+    // that controller shows up
+    void stored_loaded(const LearnedHand& h) {
+        stored = h;
+        stored_pending = h.serial[0] != 0;
+        take_stored();
+    }
+
+    void warn_missing(uint64_t since_start) {
+        if (missing_warned || since_start < kMissingWarnMs) return;
+        for (const Stick& s : stick) if (s.hx) return;
+        missing_warned = true;
+        // components a controller driver created before ancora loaded are never seen
+        log(std::string("no ") + name + " stick seen yet: the controller is off, or its driver "
+            "created its inputs before ancora loaded (restart SteamVR with the controller on)");
+    }
+
+    void publish(AncoraHandState& h, double now) const {
+        h.enable = cfg.enable;
+        h.touch_gate = cfg.touch_gate;
+        h.deadzone = cfg.deadzone;
+        h.average_ms = (uint32_t)cfg.average_ms;
+        const Stick* s = primary >= 0 ? &stick[primary] : nullptr;
+        if (s) {
+            h.raw_x = s->raw_x; h.raw_y = s->raw_y;
+            output(*s, now, h.out_x, h.out_y);
+            h.touch = s->touch;
+            h.tracked = (s->hx ? 1u : 0u) | (s->hy ? 2u : 0u) | (s->ht ? 4u : 0u);
+            bool moving = s->raw_x != 0.0f || s->raw_y != 0.0f;
+            h.gated = moving && h.out_x == 0.0f && h.out_y == 0.0f;
+            h.updates = s->updates;
+            h.last_update_ms = s->last_ms;
+            h.pair_seq = s->pair.seq; h.pair_x = s->pair.x; h.pair_y = s->pair.y;
+            h.gate_suspect = s->ht && cfg.touch_gate && s->gate.suspect();
+            strncpy_s(h.model, s->model.c_str(), _TRUNCATE);
+        } else {
+            h.raw_x = h.raw_y = h.out_x = h.out_y = 0;
+            h.touch = h.tracked = h.gated = h.updates = h.gate_suspect = 0;
+            h.last_update_ms = 0;
+            h.model[0] = 0;
+        }
+        // center point check off: nothing watched, nothing to offer
+        h.rest_count = 0; h.rest_moved = 0; h.rest_settled = 0;
+        h.rest_x = h.rest_y = h.rest_spread = 0;
+        if (set->center_check) {
+            h.rest_count = (uint32_t)rest.count;
+            h.rest_moved = rest_moved(h.rest_x, h.rest_y) ? 1u : 0u;
+            float rx, ry;
+            h.rest_settled = rest.rest(rx, ry) ? 1u : 0u;
+            rest.approx(rx, ry, h.rest_spread);
+            if (h.rest_settled) h.rest_spread = 0;
+        }
+    }
+
+private:
+    bool rest_logged = false;           // "rest point moved" said once
+    bool missing_warned = false;
+
+    // the slot of device c: its own, a free one, else the one heard from least recently
+    int slot_for(uint64_t c) {
+        for (int d = 0; d < kDevices; ++d) if (stick[d].container == c) return d;
+        for (int d = 0; d < kDevices; ++d) if (!stick[d].used()) return d;
+        int old = -1;
+        for (int d = 0; d < kDevices; ++d)
+            if (d != primary && (old < 0 || stick[d].last_ms < stick[old].last_ms)) old = d;
+        log(std::string(name) + " stick: more than " + std::to_string(kDevices) + " devices, " +
+            stick[old].model + " no longer tracked");
+        stick[old].clear();
+        return old;
+    }
+
+    void make_primary(int d) {
+        if (primary >= 0 && primary != d)
+            log(std::string(name) + " stick: following " + stick[d].model + " now");
+        primary = d;
+        learn.learner.drop_push();   // a push of another device is no push of this one
+        rest.pause();
+        take_stored();
+    }
+
+    void take_stored() {
+        if (!stored_pending || primary < 0) return;
+        const Stick& s = stick[primary];
+        if (s.serial.empty() || s.serial != stored.serial) return;
+        stored_pending = false;
+        if (learned_give(stored, key(), rest, learn.learner))
+            log(std::string(name) + " stick: carried on from ancora.learn, " + std::to_string(rest.count) + " let-go(s)");
+    }
+
+    // feed the current raw position to the average; emptied while it is unused, so
+    // old positions never leak in when the gate opens
+    void update_average(Stick& s, double now) {
+        if (!correcting() || cfg.average_ms <= 0 || gate_closed(s, now)) {
+            s.avg.reset();
+            return;
+        }
+        s.avg.add(s.raw_x, s.raw_y, now, cfg.average_ms);
+    }
+
+    void output(const Stick& s, double now, float& x, float& y) const {
+        stick_output(settings(), gate_closed(s, now), s.avg.count > 0, s.avg.avg_x(), s.avg.avg_y(), s.raw_x, s.raw_y, x, y);
+    }
+
+    // re-send both axes, after a change that does not come with a stick update (touch,
+    // config, the gate's debounce running out, the average settling); only_changed:
+    // nothing is sent when games already have these values
+    void repush(Stick& s, double dt, double now, bool only_changed = false) {
+        s.was_closed = gate_closed(s, now);
+        if (!s.has_xy()) return;
+        float x, y;
+        output(s, now, x, y);
+        if (only_changed && s.sent && x == s.sent_x && y == s.sent_y) return;
+        H->send_scalar(s.iface, s.hx, x, dt);
+        H->send_scalar(s.iface, s.hy, y, dt);
+        s.sent_x = x; s.sent_y = y; s.sent = true;
+    }
+
+    // a whole pair from the primary stick
+    void on_pair(Stick& s, double now) {
+        s.last_pair_ms = now;
+        // edge learning during play (ancora_edge.h). The stretch acts on the centered
+        // stick, so it learns from centered pairs too
+        if (correcting() && cfg.edge_on && cfg.edge.on) {
+            float x, y;
+            center_map(cfg.center, s.pair.x, s.pair.y, x, y);
+            learn.on_pair(cfg.edge, x, y, now, cfg.edge_typical);
+        }
+        // the touch sensor itself, not the gate setting: thumb off is thumb off
+        if (set->center_check && s.ht && rest.feed(s.pair.x, s.pair.y, s.gate.closed(now), now)) note_rest();
+    }
+
+    // the stick settles further than kRestMoved from its saved center (0,0 without
+    // one); x, y: the settled rest point, or 0,0 while there is none yet
+    bool rest_moved(float& x, float& y) const {
+        return rest.moved(cfg.center.on ? cfg.center.x : 0.0f, cfg.center.on ? cfg.center.y : 0.0f, x, y);
+    }
+
+    // a let-go gave a rest sample: say once when the stick has settled somewhere
+    // else, and again after it is back near its center
+    void note_rest() {
+        float x, y;
+        bool moved = rest_moved(x, y);
+        if (moved == rest_logged) return;
+        rest_logged = moved;
+        char line[160];
+        if (moved)
+            std::snprintf(line, sizeof(line), "%s stick now rests at %.3f,%.3f with the thumb off, away from its center",
+                          name, x, y);
+        else
+            std::snprintf(line, sizeof(line), "%s stick rests at its center again", name);
+        log(line);
+    }
+
+    // what the thumb gate's fallback found (ancora_output.h). The caller's output step
+    // sends the result, or frame()'s change check does.
+    void gate_event(int e) const {
+        if (e == GATE_SUSPECT)
+            log(std::string(name) + " stick held at the rim while the thumb sensor reads off: "
+                "gate paused until the sensor reads touch again");
+        else if (e == GATE_STUCK)
+            log(std::string(name) + " stick frozen at the rim with the thumb sensor off: "
+                "stuck, not a thumb, gate closed again");
+    }
+};
+
+// The panel's view of the live state: a named section with one writer, a seqlock
+// (ancora_state.h). Closed by shutdown(), or at the latest when the dll unloads.
+class SharedState {
+public:
+    ~SharedState() { close(); }
+
+    void open(uint32_t generation) {
+        static_assert(sizeof(AncoraState) <= ANCORA_STATE_BYTES, "state must fit the section");
+        map_ = CreateFileMappingW(INVALID_HANDLE_VALUE, nullptr, PAGE_READWRITE, 0, ANCORA_STATE_BYTES,
+                                  L"" ANCORA_STATE_NAME);
+        if (!map_) { log("state shared memory failed " + std::to_string(GetLastError())); return; }
+        view_ = (AncoraState*)MapViewOfFile(map_, FILE_MAP_WRITE, 0, 0, ANCORA_STATE_BYTES);
+        if (!view_) { close(); return; }
+        view_->magic = ANCORA_STATE_MAGIC;
+        view_->version = ANCORA_STATE_VERSION;
+        view_->generation = generation;
+        // a previous instance stopped mid write: start from a consistent (even) count
+        if (view_->seq & 1) view_->seq = view_->seq + 1;
+    }
+
+    void close() {
+        if (view_) UnmapViewOfFile(view_);
+        if (map_) CloseHandle(map_);
+        view_ = nullptr;
+        map_ = nullptr;
+    }
+
+    AncoraState* get() const { return view_; }
+
+private:
+    HANDLE map_ = nullptr;
+    AncoraState* view_ = nullptr;
+};
+
+// The thread that does the file work, so a slow disk or a held ini lock never
+// stalls SteamVR's frame. stop() joins it; quiesce() calls that before the loader
+// unloads the dll, so the destructor only has a thread left when that went wrong.
+class Worker {
+public:
+    ~Worker() {
+        if (thread_.joinable()) { SetEvent(stop_); thread_.detach(); }
+    }
+
+    void start(void (*body)(HANDLE stop)) {
+        stop_ = CreateEventW(nullptr, TRUE, FALSE, nullptr);
+        if (stop_) thread_ = std::thread(body, stop_);
+    }
+
+    void stop() {
+        if (thread_.joinable()) {
+            SetEvent(stop_);
+            thread_.join();
+        }
+        if (stop_) { CloseHandle(stop_); stop_ = nullptr; }
+    }
+
+private:
+    std::thread thread_;
+    HANDLE stop_ = nullptr;
+};
+
+std::mutex g_mu;            // guards g_set, g_hand and the shared state
+Settings g_set;
+Hand g_hand[2];
+SharedState g_state;
+Worker g_worker;
+
+std::wstring g_ini, g_learn_path;
+std::string g_ini_utf8;
+FILETIME g_ini_time{};      // of the ancora.ini text last applied; init, then the worker
+std::string g_pending_text; // read by ancora_logic_init, applied by start
+bool g_pending_ok = false;
+std::string g_learned_written;   // ancora.learn as last read or written; worker, then quiesce
+uint64_t g_learned_saved_at = 0;
+uint64_t g_start_ms = 0, g_last_beat = 0;
+bool g_quiesced = false;
+
+// copy the current state to shared memory for the panel; g_mu held
+void publish() {
+    AncoraState* st = g_state.get();
+    if (!st) return;
+    double now = now_precise_ms();
+    st->seq = st->seq + 1;   // odd: write in progress
+    MemoryBarrier();
+    st->tick_ms = GetTickCount64();
+    st->enable = g_set.enable;
+    for (int i = 0; i < 2; ++i) g_hand[i].publish(st->hand[i], now);
+    MemoryBarrier();
+    st->seq = st->seq + 1;   // even: consistent
+}
+
+// ancora.ini when it changed since the text last read (force: whatever its time);
+// false when it is missing, unchanged or could not be read now (tried again later)
+bool read_config(bool force, std::string& text) {
+    WIN32_FILE_ATTRIBUTE_DATA fa;
+    if (!GetFileAttributesExW(g_ini.c_str(), GetFileExInfoStandard, &fa)) return false;
+    if (!force && CompareFileTime(&fa.ftLastWriteTime, &g_ini_time) == 0) return false;
+    if (!ancfg::read_file(g_ini, text)) return false;
+    g_ini_time = fa.ftLastWriteTime;
+    return true;
+}
+
+// ancora.ini's text into use; no file work, so start() can run it under the loader's lock
+void apply_config(const std::string& text) {
+    ancfg::Config f = ancfg::parse(text);
+    std::lock_guard<std::mutex> lk(g_mu);
+    g_set.enable = f.enable;
+    g_set.center_check = f.center_check;
+    for (int i = 0; i < 2; ++i) {
+        if (f.hand[i].edge_bad) log(std::string(ancfg::kHandKey[i]) + "_edge unreadable, edge stretch off");
+        g_hand[i].apply(f.hand[i], ancfg::get(text, (std::string(ancfg::kHandKey[i]) + "_edge").c_str()));
+    }
+    double now = now_precise_ms();
+    for (Hand& hd : g_hand) hd.repush_all(now);
+    publish();
+    char line[400];
+    const ancfg::HandConfig& l = g_hand[0].cfg;
+    const ancfg::HandConfig& r = g_hand[1].cfg;
+    EdgeReach el = ancfg::effective_edge(l), er = ancfg::effective_edge(r);
+    std::snprintf(line, sizeof(line),
+                  "config enable=%d center_check=%d left=%d gate=%d avg=%dms dz=%.2f%s center=%.3f,%.3f edge=%.2f full=%.2f%s curve=%.2f "
+                  "right=%d gate=%d avg=%dms dz=%.2f%s center=%.3f,%.3f edge=%.2f full=%.2f%s curve=%.2f",
+                  g_set.enable, g_set.center_check, l.enable, l.touch_gate, l.average_ms, l.deadzone,
+                  l.deadzone_shape.on ? " shaped" : "", l.center.x, l.center.y, el.on ? el.r[edge_shortest(el)] : 0.0f,
+                  l.edge_full, l.edge_typical ? " typical" : "", l.curve,
+                  r.enable, r.touch_gate, r.average_ms, r.deadzone, r.deadzone_shape.on ? " shaped" : "",
+                  r.center.x, r.center.y, er.on ? er.r[edge_shortest(er)] : 0.0f, r.edge_full,
+                  r.edge_typical ? " typical" : "", r.curve);
+    log(line);
+}
+
+// learned reach into ancora.ini kEdgeSaveMs after the last change. Written only over
+// the edge the learning started from, so a measurement or removal the panel wrote
+// in the meantime is never overwritten (ancfg::set_edge_if). The file change
+// reloads the config, which then holds the same values.
+void save_learned_edges(double now) {
+    for (int i = 0; i < 2; ++i) {
+        Hand& hd = g_hand[i];
+        EdgeReach edge, best;
+        std::string expected;
+        {
+            std::lock_guard<std::mutex> lk(g_mu);
+            if (!hd.take_edge_save(now, edge, best, expected)) continue;
+        }
+        bool stale = false;
+        if (!ancfg::set_edge_if(g_ini, i, edge, best, expected, &stale)) {
+            // kept for the next try; the ini lock or the file was busy
+            std::lock_guard<std::mutex> lk(g_mu);
+            hd.learn.dirty = true;
+            log(std::string(hd.name) + " edge save failed " + std::to_string(GetLastError()) + ", will retry");
+        } else if (stale) {
+            log(std::string(hd.name) + " edge learned during play not saved: ancora.ini has a new edge since");
+        } else {
+            std::lock_guard<std::mutex> lk(g_mu);
+            if (hd.learn.text == expected) hd.learn.text = edge_format(edge);   // the file's edge now
+            log(std::string(hd.name) + " edge learned during play, saved");
+        }
+    }
+}
+
+// ancora.learn from an earlier logic instance or session
+void load_learned() {
+    std::string bytes;
+    if (!ancfg::read_file(g_learn_path, bytes)) return;
+    LearnedFile f;
+    if (!learned_parse(bytes, f)) {
+        log("ancora.learn is from another version or damaged, learning starts over");
+        return;
+    }
+    std::lock_guard<std::mutex> lk(g_mu);
+    for (int i = 0; i < 2; ++i) g_hand[i].stored_loaded(f.hand[i]);
+    g_learned_written = bytes;
+}
+
+// ancora.learn when it changed, at most every kLearnedSaveMs unless now_please
+void save_learned(bool now_please) {
+    LearnedFile f;
+    std::memset(&f, 0, sizeof f);
+    learned_header(f);
+    {
+        std::lock_guard<std::mutex> lk(g_mu);
+        for (int i = 0; i < 2; ++i) g_hand[i].snapshot(f.hand[i]);
+    }
+    if (!f.hand[0].serial[0] && !f.hand[1].serial[0]) return;   // nothing learned about any stick
+    std::string bytes = learned_bytes(f);
+    if (bytes == g_learned_written) return;
+    uint64_t tick = GetTickCount64();
+    if (!now_please && g_learned_saved_at && tick - g_learned_saved_at < kLearnedSaveMs) return;
+    if (ancfg::write_file(g_learn_path, bytes)) {
+        g_learned_written = bytes;
+        g_learned_saved_at = tick;
+    }
+}
+
+void worker_main(HANDLE stop) {
+    load_learned();
+    while (WaitForSingleObject(stop, (DWORD)kConfigPollMs) == WAIT_TIMEOUT) {
+        std::string text;
+        if (read_config(false, text)) apply_config(text);
+        save_learned_edges(now_precise_ms());
+        save_learned(false);
+    }
+}
+
+// ---- callbacks ---------------------------------------------------------------
+void on_create(int kind, uint64_t c, const char* name, uint64_t h, void* iface) {
+    int axis = -1;
+    if (kind == ANCORA_SCALAR && std::strcmp(name, "/input/joystick/x") == 0) axis = Stick::X;
+    else if (kind == ANCORA_SCALAR && std::strcmp(name, "/input/joystick/y") == 0) axis = Stick::Y;
+    else if (kind == ANCORA_BOOL && std::strcmp(name, "/input/joystick/touch") == 0) axis = Stick::TOUCH;
+    if (axis < 0) return;
+    int i = hand_of(c);
+    if (i < 0) return;
+    std::lock_guard<std::mutex> lk(g_mu);
+    int d = g_hand[i].add(axis, c, h, iface);
+    publish();
+    log(std::string("tracking ") + ancfg::kHandKey[i] + " " + name + " of " + g_hand[i].stick[d].model);
+}
+
+void on_bool(void*, uint64_t h, bool* v, double dt) {
+    for (Hand& hd : g_hand) {
+        int axis = -1, d = hd.find(h, axis);
+        if (d < 0 || axis != Stick::TOUCH) continue;
+        std::lock_guard<std::mutex> lk(g_mu);
+        if (hd.stick[d].ht != h) return;   // the slot went to another device meanwhile
+        if (hd.on_touch(d, *v, dt)) publish();
+        return;
+    }
+}
+
+int32_t on_scalar(void* iface, uint64_t h, float* v, double dt) {
+    for (Hand& hd : g_hand) {
+        int axis = -1, d = hd.find(h, axis);
+        if (d < 0 || axis == Stick::TOUCH) continue;
+        std::lock_guard<std::mutex> lk(g_mu);
+        const Stick& s = hd.stick[d];
+        if ((axis == Stick::X ? s.hx : s.hy) != h) return -1;   // the slot went to another device meanwhile
+        int32_t r = hd.on_axis(d, axis == Stick::X, v, dt, iface, h);
+        publish();
+        return r;
     }
     return -1;
 }
 
 void on_frame() {
     double now = now_precise_ms();
-    for (int i = 0; i < 2; ++i) {
-        std::lock_guard<std::mutex> lk(g_mu);
-        Stick& s = g_s[i];
-        // a stick frozen at its rim sends no new values from a driver that only
-        // sends changes: the stuck check (ancora_output.h) has to run here too
-        if (s.ht && s.gate.suspect)
-            gate_event(i, s.gate.on_stick(std::sqrt(s.raw_x * s.raw_x + s.raw_y * s.raw_y), now, s.raw_x, s.raw_y));
-        // keep the average moving when a driver only sends changes: a stick that
-        // stopped must still settle on its real position
-        if (s.avg.count) { update_average(s, i, now); repush(i, 0, now); }
-        // the gate's release debounce ran out with no update from the controller
-        else if (gate_closed(s, i, now) != s.was_closed) { update_average(s, i, now); repush(i, 0, now); publish(); }
-    }
     uint64_t tick = GetTickCount64();
-    if (tick - g_last_check >= kConfigPollMs) {
-        g_last_check = tick;
-        std::lock_guard<std::mutex> lk(g_mu);
-        // components a controller driver created before ancora loaded are never seen
-        for (int i = 0; i < 2; ++i)
-            if (!g_missing_warned[i] && !g_s[i].hx && tick - g_start_ms >= kMissingWarnMs) {
-                g_missing_warned[i] = true;
-                log(std::string("no ") + kHand[i] + " stick seen yet: the controller is off, or its driver "
-                    "created its inputs before ancora loaded (restart SteamVR with the controller on)");
-            }
-        // heartbeat, so the panel can tell an idle stick from a stopped driver
-        publish();
+    std::lock_guard<std::mutex> lk(g_mu);
+    bool changed = false;
+    for (Hand& hd : g_hand) changed |= hd.frame(now);
+    if (tick - g_last_beat >= kConfigPollMs) {
+        g_last_beat = tick;
+        for (Hand& hd : g_hand) hd.warn_missing(tick - g_start_ms);
+        changed = true;   // heartbeat, so the panel can tell an idle stick from a stopped driver
     }
+    if (changed) publish();
 }
 
-bool g_quiesced = false;
-
-// stops the worker and saves a learned reach not saved yet. The loader calls this
-// before it takes its exclusive lock: both can wait on the ini lock for seconds,
-// and while the exclusive lock is held every driver's input updates wait too. A
-// reach learned between this call and shutdown() is not saved
+// stops the worker and saves what is learned and not saved yet. The loader calls this
+// before it takes its exclusive lock: both can wait on the ini lock for seconds, and
+// while the exclusive lock is held every driver's input updates wait too. What is
+// learned between this call and shutdown() is not saved
 void quiesce() {
     if (g_quiesced) return;
     g_quiesced = true;
-    if (g_worker.joinable()) {
-        SetEvent(g_worker_stop);
-        g_worker.join();
-    }
-    if (g_worker_stop) { CloseHandle(g_worker_stop); g_worker_stop = nullptr; }
-    save_learned(now_precise_ms() + kEdgeSaveMs);
+    g_worker.stop();
+    save_learned_edges(now_precise_ms() + kEdgeSaveMs);
+    save_learned(true);
 }
 
+// under the loader's exclusive lock: no file work here (the config was read by init)
 void start(uint32_t generation) {
     g_quiesced = false;
     g_start_ms = GetTickCount64();
-    open_state(generation);
-    load_config(true);
-    g_worker_stop = CreateEventW(nullptr, TRUE, FALSE, nullptr);
-    if (g_worker_stop) g_worker = std::thread(worker);
+    g_state.open(generation);
+    if (g_pending_ok) apply_config(g_pending_text);
+    else { std::lock_guard<std::mutex> lk(g_mu); publish(); }
+    g_pending_text.clear();
+    g_worker.start(worker_main);
 }
 
 void shutdown() {
@@ -496,34 +754,37 @@ void shutdown() {
     quiesce();
     // hand the sticks back unfiltered so nothing stays parked at 0
     std::lock_guard<std::mutex> lk(g_mu);
-    g_cfg.enable = false;
+    g_set.enable = false;
     double now = now_precise_ms();
-    for (int i = 0; i < 2; ++i) { g_s[i].avg.reset(); repush(i, 0, now); }
+    for (Hand& hd : g_hand) hd.release(now);
     publish();
-    close_state();
+    g_state.close();
     log("logic shutdown");
 }
 
 const AncoraLogic kLogic{ANCORA_API_VERSION, start, on_create, on_bool, on_scalar, on_frame, quiesce, shutdown};
 
-std::wstring widen(const std::string& s) {
-    int n = MultiByteToWideChar(CP_UTF8, 0, s.c_str(), (int)s.size(), nullptr, 0);
-    std::wstring w((size_t)n, L'\0');
-    MultiByteToWideChar(CP_UTF8, 0, s.c_str(), (int)s.size(), w.data(), n);
-    return w;
-}
-
 } // namespace
 
-// checks the host and finds the config; touches no shared state (see start)
+// checks the host, finds the files and reads ancora.ini, so start() has no file
+// work to do; touches no shared state (see start)
 extern "C" __declspec(dllexport) const AncoraLogic* ancora_logic_init(const AncoraHost* host) {
     if (!host || host->version != ANCORA_API_VERSION) return nullptr;
     H = host;
+    for (int i = 0; i < 2; ++i) {
+        g_hand[i].index = i;
+        g_hand[i].name = ancfg::kHandKey[i];
+        g_hand[i].set = &g_set;
+    }
     // config lives two levels above the driver root: %LOCALAPPDATA%\ancora\ancora.ini
     std::string top(host->driver_dir);
     for (int up = 0; up < 2; ++up) top = top.substr(0, top.find_last_of("\\/"));
     g_ini_utf8 = top + "\\ancora.ini";
-    g_ini = widen(g_ini_utf8);
+    g_ini = ancfg::widen(g_ini_utf8);
+    g_learn_path = ancfg::widen(top + "\\ancora.learn");
     log("config file " + g_ini_utf8);
+    g_pending_ok = read_config(true, g_pending_text);
+    if (!g_pending_ok && GetFileAttributesW(g_ini.c_str()) == INVALID_FILE_ATTRIBUTES)
+        log("no config at " + g_ini_utf8 + ", disabled");
     return &kLogic;
 }

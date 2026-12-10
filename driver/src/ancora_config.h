@@ -1,16 +1,20 @@
 // ancora_config.h
-// ancora.ini in one place: defaults, reading, the text of a new file, and
-// changing single keys. Plain C++ on the file's text, no Windows API, so the
-// logic dll, the panel and test\ancora_test.cpp all use the same code. File I/O
-// (with a lock and an atomic swap) is in ancora_ini_io.h.
-// Format: one [ancora] section, key=value lines, ';' comments. Keys are matched
-// without regard to case, the first match wins, values are trimmed.
+// ancora.ini in one place: defaults, reading, the text of a new file, changing
+// single keys, and settings profiles. Plain C++ on the file's text, no Windows
+// API, so the logic dll, the panel and test\ancora_test.cpp all use the same code.
+// File I/O (with a lock and an atomic swap) is in ancora_ini_io.h.
+// Format: an [ancora] section with the settings in use, then any number of
+// [profile <name>] sections the panel saved; key=value lines, ';' comments. Keys
+// are matched without regard to case, the first match wins, values are trimmed.
+// The driver reads [ancora] only.
 
 #pragma once
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
 #include <string>
+#include <utility>
+#include <vector>
 #include "ancora_average.h"
 #include "ancora_center.h"
 #include "ancora_deadzone.h"
@@ -46,9 +50,11 @@ struct Config {
     std::string language = "auto";   // panel only, the driver ignores it
     bool update_check = true;        // panel only: look for a new release once a day
     std::string update_skip;         // panel only: a version the user chose to skip
+    std::string profile;             // panel only: the profile last saved or loaded, UTF-8
 };
 
 inline char lower(char c) { return c >= 'A' && c <= 'Z' ? (char)(c - 'A' + 'a') : c; }
+inline std::string lower_str(std::string s) { for (char& c : s) c = lower(c); return s; }
 
 inline bool same_nocase(const std::string& a, const char* b) {
     size_t n = std::strlen(b);
@@ -88,21 +94,31 @@ inline Line parse_line(const std::string& raw) {
     return l;
 }
 
-// calls f(line_start, line_end, Line, in_ancora) for every line; line_end excludes the newline
+// calls f(line_start, line_end, Line, section) for every line; section is the name
+// of the section the line is in ("" before the first header, a header line is in
+// its own section); line_end excludes the newline
 template <class F>
-void each_line(const std::string& text, F f) {
-    bool in = false;
+void each_line_in(const std::string& text, F f) {
+    std::string sec;
     size_t a = 0;
     if (text.size() >= 3 && (unsigned char)text[0] == 0xEF && (unsigned char)text[1] == 0xBB && (unsigned char)text[2] == 0xBF) a = 3;
     while (a <= text.size()) {
         size_t b = text.find('\n', a);
         if (b == std::string::npos) b = text.size();
         Line l = parse_line(text.substr(a, b - a));
-        if (l.kind == 1) in = same_nocase(l.name, "ancora");
-        if (!f(a, b, l, in)) return;
+        if (l.kind == 1) sec = l.name;
+        if (!f(a, b, l, (const std::string&)sec)) return;
         if (b == text.size()) break;
         a = b + 1;
     }
+}
+
+// calls f(line_start, line_end, Line, in_ancora) for every line; line_end excludes the newline
+template <class F>
+void each_line(const std::string& text, F f) {
+    each_line_in(text, [&](size_t a, size_t b, const Line& l, const std::string& sec) {
+        return f(a, b, l, same_nocase(sec, "ancora"));
+    });
 }
 
 // value of key in [ancora]; found = false when the key is missing
@@ -159,6 +175,7 @@ inline Config parse(const std::string& text) {
     c.center_check = get_int(text, "center_check", 0) != 0;
     c.update_check = get_int(text, "update_check", 1) != 0;
     c.update_skip = get(text, "update_skip");
+    c.profile = get(text, "profile");
     return c;
 }
 
@@ -221,6 +238,10 @@ inline std::string format(const Config& c) {
     s += "; and a version it no longer offers (the update window's Skip this version)\r\n";
     s += "update_check=" + std::to_string(c.update_check ? 1 : 0) + "\r\n";
     s += "update_skip=" + c.update_skip + "\r\n";
+    s += "; settings profile last saved or loaded on the panel. Profiles follow this section\r\n";
+    s += "; as [profile <name>] sections, each with the per hand keys above except the\r\n";
+    s += "; measured ones (center, deadzone shape, edge, edge base), which stay with the stick\r\n";
+    s += "profile=" + c.profile + "\r\n";
     return s;
 }
 
@@ -271,6 +292,158 @@ inline std::string add_missing(const std::string& text) {
         return true;
     });
     return out;
+}
+
+// ---- settings profiles ---------------------------------------------------------------
+// A profile is a named copy of the per hand settings a player picks: on or off, thumb
+// gate, smoothing, deadzone, curve and the edge stretch options. What is measured on a
+// stick (center, deadzone shape, edge, edge base) is not part of it: that belongs to
+// the stick and stays as it is when a profile is loaded. Profiles are kept as
+// [profile <name>] sections after [ancora]; [ancora] holds the settings in use and
+// profile=, the profile last saved or loaded. Names compare without regard to case.
+
+const int kProfileNameMax = 32;           // characters
+
+// 1 to kProfileNameMax characters (UTF-8), no control characters, none of [ ] = ; #,
+// and no space at either end
+inline bool profile_name_ok(const std::string& n) {
+    if (n.empty() || n != trim(n)) return false;
+    int chars = 0;
+    for (unsigned char c : n) {
+        if (c < 0x20 || c == 0x7F || c == '[' || c == ']' || c == '=' || c == ';' || c == '#') return false;
+        if ((c & 0xC0) != 0x80) ++chars;   // not a UTF-8 continuation byte
+    }
+    return chars <= kProfileNameMax;
+}
+
+inline bool same_name(const std::string& a, const std::string& b) { return same_nocase(a, b.c_str()); }
+
+// the profile a section header names, "" when the section is not a profile
+inline std::string profile_of_section(const std::string& sec) {
+    if (sec.size() <= 8) return "";
+    std::string head = sec.substr(0, 8);
+    if (!same_nocase(head, "profile ")) return "";
+    return trim(sec.substr(8));
+}
+
+// every profile in the file, in file order; of two sections with the same name the first counts
+inline std::vector<std::string> profile_names(const std::string& text) {
+    std::vector<std::string> out;
+    each_line_in(text, [&](size_t, size_t, const Line& l, const std::string&) {
+        if (l.kind != 1) return true;
+        std::string p = profile_of_section(l.name);
+        if (p.empty()) return true;
+        for (auto& o : out) if (same_name(o, p)) return true;
+        out.push_back(p);
+        return true;
+    });
+    return out;
+}
+
+// [a, b) of the section of profile name, from its header line to the next header
+// (or the end); false when there is none
+inline bool profile_span(const std::string& text, const std::string& name, size_t& a, size_t& b) {
+    bool in = false, found = false;
+    a = b = std::string::npos;
+    each_line_in(text, [&](size_t la, size_t, const Line& l, const std::string&) {
+        if (l.kind != 1) return true;
+        if (in) { b = la; return false; }   // the next section starts here
+        if (same_name(profile_of_section(l.name), name)) { in = found = true; a = la; }
+        return true;
+    });
+    if (found && b == std::string::npos) b = text.size();
+    return found;
+}
+
+// the profile keys with their values, as format() writes them, for the settings c
+inline std::vector<std::pair<std::string, std::string>> profile_values(const Config& c) {
+    std::vector<std::pair<std::string, std::string>> v;
+    for (int i = 0; i < 2; ++i) {
+        const HandConfig& h = c.hand[i];
+        std::string k = kHandKey[i];
+        v.push_back({k, h.enable ? "1" : "0"});
+        v.push_back({k + "_touch_gate", h.touch_gate ? "1" : "0"});
+        v.push_back({k + "_average_ms", std::to_string(h.average_ms)});
+        v.push_back({k + "_deadzone", num2(h.deadzone)});
+        v.push_back({k + "_curve", num2(h.curve)});
+        v.push_back({k + "_edge_on", h.edge_on ? "1" : "0"});
+        v.push_back({k + "_edge_full", num2(h.edge_full)});
+        v.push_back({k + "_edge_learn", h.edge_typical ? "typical" : "best"});
+    }
+    return v;
+}
+
+// the values a saved profile holds, read the way the driver reads them; keys the
+// section lacks (a profile from an older version) are left out
+inline std::vector<std::pair<std::string, std::string>> profile_read(const std::string& text, const std::string& name) {
+    std::vector<std::pair<std::string, std::string>> out;
+    size_t a, b;
+    if (!profile_span(text, name, a, b)) return out;
+    // the section's lines read as if they were [ancora], so values clamp and default alike
+    std::string body = "[ancora]\n", present = "\n";
+    each_line_in(text.substr(a, b - a), [&](size_t, size_t, const Line& l, const std::string&) {
+        if (l.kind == 2) { body += l.name + "=" + l.value + "\n"; present += lower_str(l.name) + "\n"; }
+        return true;
+    });
+    for (auto& kv : profile_values(parse(body)))
+        if (present.find("\n" + kv.first + "\n") != std::string::npos) out.push_back(kv);
+    return out;
+}
+
+// text with the settings in use saved as profile name (replacing a profile of that
+// name) and profile= set to it
+inline std::string profile_save(const std::string& text, const std::string& name) {
+    if (!profile_name_ok(name)) return text;
+    std::string nl = text.find("\r\n") != std::string::npos || text.empty() ? "\r\n" : "\n";
+    std::string out = text;
+    size_t a, b;
+    while (profile_span(out, name, a, b)) out.erase(a, b - a);   // also a second section of that name
+    out = set(out, "profile", name);
+    if (!out.empty() && out.back() != '\n') out += nl;
+    out += "[profile " + name + "]" + nl;
+    for (auto& kv : profile_values(parse(text))) out += kv.first + "=" + kv.second + nl;
+    return out;
+}
+
+// text with profile name's values put in use and profile= set to it; unchanged when
+// there is no such profile
+inline std::string profile_load(const std::string& text, const std::string& name) {
+    size_t a, b;
+    if (!profile_span(text, name, a, b)) return text;
+    std::string out = text;
+    for (auto& kv : profile_read(text, name)) out = set(out, kv.first.c_str(), kv.second);
+    for (auto& p : profile_names(text))   // the name as the section spells it
+        if (same_name(p, name)) return set(out, "profile", p);
+    return out;
+}
+
+// text without profile name; profile= is emptied when it named that profile
+inline std::string profile_delete(const std::string& text, const std::string& name) {
+    std::string out = text;
+    size_t a, b;
+    if (!profile_span(out, name, a, b)) return text;
+    while (profile_span(out, name, a, b)) out.erase(a, b - a);
+    if (same_name(get(out, "profile"), name)) out = set(out, "profile", "");
+    return out;
+}
+
+// the settings in use are what profile name holds
+inline bool profile_matches(const std::string& text, const std::string& name) {
+    size_t a, b;
+    if (!profile_span(text, name, a, b)) return false;
+    auto now = profile_values(parse(text));
+    for (auto& kv : profile_read(text, name))
+        for (auto& cur : now)
+            if (cur.first == kv.first && cur.second != kv.second) return false;
+    return true;
+}
+
+// profile= when that profile exists, else ""
+inline std::string profile_active(const std::string& text) {
+    std::string p = get(text, "profile");
+    if (p.empty()) return "";
+    for (auto& n : profile_names(text)) if (same_name(n, p)) return n;
+    return "";
 }
 
 } // namespace ancfg

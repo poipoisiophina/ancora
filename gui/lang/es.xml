@@ -191,4 +191,23 @@
   <!-- Status page: the advanced switch for the rest point hints -->
   <set_center_check>Comprobación del centro</set_center_check>
   <tip_center_check>Avanzado. Observa dónde se queda cada stick al soltarlo. Si ese punto se aleja del centro guardado, la tarjeta lo indica y la página Ajuste lo ofrece como nuevo centro. Desactivado: no se observa ni se sugiere nada.</tip_center_check>
+
+  <!-- profiles: the button in the left rail and its menu, the name window and the
+       footer notes; {name} is a profile name the user typed -->
+  <profile_none>Sin perfil</profile_none>
+  <profile_changed>{name} (modificado)</profile_changed>
+  <profile_save_new>Guardar como perfil nuevo...</profile_save_new>
+  <profile_save>Guardar cambios en {name}</profile_save>
+  <profile_delete>Eliminar {name}</profile_delete>
+  <profile_delete_ask>¿Eliminar el perfil {name}? Los ajustes en uso se quedan como están.</profile_delete_ask>
+  <profile_name_title>Perfil nuevo</profile_name_title>
+  <profile_name_prompt>Nombre del perfil. Guarda los ajustes de ambos sticks: activado o desactivado, bloqueo por pulgar, suavizado, zona muerta, curva y las opciones de ajuste de borde. Los centros y bordes medidos no forman parte de él.</profile_name_prompt>
+  <profile_name_bad>Usa de 1 a 32 caracteres, sin [ ] = ; ni #.</profile_name_bad>
+  <btn_save>Guardar</btn_save>
+  <btn_cancel>Cancelar</btn_cancel>
+  <note_profile_loaded>Perfil {name} cargado</note_profile_loaded>
+  <note_profile_saved>Perfil {name} guardado</note_profile_saved>
+  <note_profile_deleted>Perfil {name} eliminado</note_profile_deleted>
+  <note_not_saved>No guardado: ancora.ini está en uso o es de solo lectura</note_not_saved>
+  <tip_profile>Los perfiles guardan con un nombre los ajustes de ambos sticks, para que puedas cambiar entre ellos, por ejemplo según el juego. Los centros y bordes medidos se quedan como están.</tip_profile>
 </language>

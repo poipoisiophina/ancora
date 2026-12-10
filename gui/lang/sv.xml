@@ -191,4 +191,23 @@
   <!-- Status page: the advanced switch for the rest point hints -->
   <set_center_check>Mittpunktskontroll</set_center_check>
   <tip_center_check>Avancerat. Håller koll på var varje spak stannar när du släpper den. Flyttar sig platsen från den sparade mitten säger kortet det, och sidan Justera föreslår den som ny mitt. Av: inget bevakas eller föreslås.</tip_center_check>
+
+  <!-- profiles: the button in the left rail and its menu, the name window and the
+       footer notes; {name} is a profile name the user typed -->
+  <profile_none>Ingen profil</profile_none>
+  <profile_changed>{name} (ändrad)</profile_changed>
+  <profile_save_new>Spara som ny profil...</profile_save_new>
+  <profile_save>Spara ändringar i {name}</profile_save>
+  <profile_delete>Ta bort {name}</profile_delete>
+  <profile_delete_ask>Ta bort profilen {name}? Inställningarna som används ändras inte.</profile_delete_ask>
+  <profile_name_title>Ny profil</profile_name_title>
+  <profile_name_prompt>Profilens namn. Den sparar inställningarna för båda spakarna: på eller av, tumspärr, utjämning, dödzon, kurva och alternativen för kantsträckning. Uppmätta mitter och kanter ingår inte.</profile_name_prompt>
+  <profile_name_bad>Använd 1 till 32 tecken, utan [ ] = ; eller #.</profile_name_bad>
+  <btn_save>Spara</btn_save>
+  <btn_cancel>Avbryt</btn_cancel>
+  <note_profile_loaded>Profilen {name} lästes in</note_profile_loaded>
+  <note_profile_saved>Profilen {name} sparades</note_profile_saved>
+  <note_profile_deleted>Profilen {name} togs bort</note_profile_deleted>
+  <note_not_saved>Inte sparat: ancora.ini används eller är skrivskyddad</note_not_saved>
+  <tip_profile>Profiler sparar inställningarna för båda spakarna under ett namn, så att du kan växla mellan dem, till exempel per spel. Uppmätta mitter och kanter förblir som de är.</tip_profile>
 </language>

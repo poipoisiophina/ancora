@@ -229,6 +229,14 @@ struct EdgeLearner {
         return changed;
     }
 
+    // forget the push in progress without counting it (another device took over the
+    // hand, or the history came from an earlier session); the counts stay
+    void drop_push() {
+        run = false;
+        recent_n = recent_head = 0;
+        push_peak = 0;
+    }
+
 private:
     void start_held(float x, float y, float m, double now) {
         held_t0 = now;

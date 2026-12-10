@@ -24,6 +24,7 @@
 #include <vector>
 #include <algorithm>
 #include "ancora_steamvr.h"
+#include "../../driver/src/ancora_config.h"
 
 #pragma comment(lib, "winhttp")
 #pragma comment(lib, "bcrypt")
@@ -73,12 +74,8 @@ inline std::string version_text(const Version& v) {
 }
 
 // ---- release notes ------------------------------------------------------------------
-inline std::string trim(const std::string& s) {
-    size_t a = 0, b = s.size();
-    while (a < b && (s[a] == ' ' || s[a] == '\t' || s[a] == '\r')) ++a;
-    while (b > a && (s[b - 1] == ' ' || s[b - 1] == '\t' || s[b - 1] == '\r')) --b;
-    return s.substr(a, b - a);
-}
+using ancfg::trim;        // the ini's, the same rules
+using ancfg::lower_str;
 
 enum Kind { KIND_OTHER, KIND_NEW, KIND_IMPROVED, KIND_FIXED };
 
@@ -88,13 +85,8 @@ struct Section {
     std::vector<std::wstring> items;
 };
 
-inline std::string lower_ascii(std::string s) {
-    for (char& c : s) if (c >= 'A' && c <= 'Z') c = (char)(c - 'A' + 'a');
-    return s;
-}
-
 inline Kind kind_of(const std::string& title) {
-    std::string t = lower_ascii(title);
+    std::string t = lower_str(title);
     auto has = [&](const char* w) { return t.find(w) != std::string::npos; };
     if (has("fix") || has("bug")) return KIND_FIXED;
     if (has("feature") || has("new") || has("added")) return KIND_NEW;
@@ -153,18 +145,18 @@ inline std::vector<Section> parse_notes(const std::string& body) {
             flush();
             size_t h = ln.find_first_not_of('#');
             std::string title = md_plain(h == std::string::npos ? std::string() : ln.substr(h));
-            skip = lower_ascii(title).find("contributor") != std::string::npos;
+            skip = lower_str(title).find("contributor") != std::string::npos;
             cur.title = svr::wide(title);
             cur.kind = kind_of(title);
             continue;
         }
         if (skip) continue;
         std::string plain = md_plain(ln);
-        if (lower_ascii(plain).rfind("full changelog", 0) == 0) continue;
+        if (lower_str(plain).rfind("full changelog", 0) == 0) continue;
         if ((ln[0] == '*' || ln[0] == '-' || ln[0] == '+') && ln.size() > 1 && ln[1] == ' ') plain = md_plain(ln.substr(2));
         plain = trim(drop_credit(plain));
         // commit titles carry the project name as a prefix ("ancora: ...")
-        if (lower_ascii(plain).rfind("ancora: ", 0) == 0) plain = plain.substr(8);
+        if (lower_str(plain).rfind("ancora: ", 0) == 0) plain = plain.substr(8);
         if (!plain.empty()) cur.items.push_back(svr::wide(plain));
     }
     flush();
@@ -215,11 +207,15 @@ inline bool parse_releases(const std::string& text, std::vector<Release>& out) {
                 if (a.type != svr::Json::Obj || json_str(a, "name") != want) continue;
                 std::string url = json_str(a, "browser_download_url");
                 if (url.rfind(kDownloadPrefix, 0) != 0) continue;   // only the repository's own downloads
+                // only a setup the download can be checked against: without GitHub's
+                // digest the panel offers the release page instead of running it
+                std::string digest = lower_str(json_str(a, "digest"));
+                if (digest.rfind("sha256:", 0) != 0 || digest.size() != 7 + 64 ||
+                    digest.find_first_not_of("0123456789abcdef", 7) != std::string::npos) continue;
+                rel.sha256 = digest.substr(7);
                 rel.setup_url = svr::wide(url);
                 rel.setup_name = svr::wide(want);
                 if (svr::Json* size = a.find("size")) rel.setup_size = std::strtoull(size->s.c_str(), nullptr, 10);
-                std::string digest = lower_ascii(json_str(a, "digest"));
-                if (digest.rfind("sha256:", 0) == 0 && digest.size() == 7 + 64) rel.sha256 = digest.substr(7);
             }
         out.push_back(std::move(rel));
     }
@@ -325,6 +321,7 @@ inline bool download_setup(const Release& rel, const std::wstring& agent, const 
                            std::atomic<uint64_t>& got, std::atomic<uint64_t>& total,
                            const std::atomic<bool>& cancel, std::wstring* error) {
     if (rel.setup_url.empty()) { if (error) *error = L"no setup in this release"; return false; }
+    if (rel.sha256.size() != 64) { if (error) *error = L"no checksum for this setup"; return false; }
     std::wstring part = path + L".part";
     HANDLE f = CreateFileW(part.c_str(), GENERIC_WRITE, 0, nullptr, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
     if (f == INVALID_HANDLE_VALUE) { if (error) *error = L"cannot write " + part; return false; }
@@ -342,7 +339,7 @@ inline bool download_setup(const Release& rel, const std::wstring& agent, const 
     }, &length, &cancel, error);
     CloseHandle(f);
     if (ok && rel.setup_size && got != rel.setup_size) { ok = false; if (error) *error = L"incomplete download"; }
-    if (ok && !rel.sha256.empty() && sha.hex() != rel.sha256) { ok = false; if (error) *error = L"checksum mismatch"; }
+    if (ok && sha.hex() != rel.sha256) { ok = false; if (error) *error = L"checksum mismatch"; }
     if (ok && !MoveFileExW(part.c_str(), path.c_str(), MOVEFILE_REPLACE_EXISTING)) {
         ok = false;
         if (error) *error = L"cannot write " + path;

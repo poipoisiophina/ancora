@@ -191,4 +191,23 @@
   <!-- Status page: the advanced switch for the rest point hints -->
   <set_center_check>Preverjanje središča</set_center_check>
   <tip_center_check>Napredno. Spremlja, kje se vsaka ročica ustavi, ko jo spustite. Če se to mesto oddalji od shranjenega središča, kartica to pove, stran Nastavitev pa ga ponudi kot novo središče. Izklopljeno: nič se ne spremlja ali predlaga.</tip_center_check>
+
+  <!-- profiles: the button in the left rail and its menu, the name window and the
+       footer notes; {name} is a profile name the user typed -->
+  <profile_none>Brez profila</profile_none>
+  <profile_changed>{name} (spremenjen)</profile_changed>
+  <profile_save_new>Shrani kot nov profil...</profile_save_new>
+  <profile_save>Shrani spremembe v {name}</profile_save>
+  <profile_delete>Izbriši {name}</profile_delete>
+  <profile_delete_ask>Izbrišem profil {name}? Uporabljene nastavitve ostanejo, kot so.</profile_delete_ask>
+  <profile_name_title>Nov profil</profile_name_title>
+  <profile_name_prompt>Ime profila. Hrani nastavitve obeh palic: vklopljeno ali izklopljeno, palčno zaporo, glajenje, mrtvo območje, krivuljo in možnosti raztezanja roba. Izmerjena središča in robovi niso del njega.</profile_name_prompt>
+  <profile_name_bad>Uporabite od 1 do 32 znakov, brez [ ] = ; ali #.</profile_name_bad>
+  <btn_save>Shrani</btn_save>
+  <btn_cancel>Prekliči</btn_cancel>
+  <note_profile_loaded>Profil {name} naložen</note_profile_loaded>
+  <note_profile_saved>Profil {name} shranjen</note_profile_saved>
+  <note_profile_deleted>Profil {name} izbrisan</note_profile_deleted>
+  <note_not_saved>Ni shranjeno: ancora.ini se uporablja ali je samo za branje</note_not_saved>
+  <tip_profile>Profili pod imenom hranijo nastavitve obeh palic, tako da lahko preklapljate med njimi, na primer po igrah. Izmerjena središča in robovi ostanejo, kot so.</tip_profile>
 </language>

@@ -191,4 +191,23 @@
   <!-- Status page: the advanced switch for the rest point hints -->
   <set_center_check>Verificarea centrului</set_center_check>
   <tip_center_check>Avansat. Urmărește unde se oprește fiecare stick când îl eliberați. Dacă acel loc se îndepărtează de centrul salvat, cardul vă spune, iar pagina Reglare îl propune ca centru nou. Dezactivat: nimic nu este urmărit sau sugerat.</tip_center_check>
+
+  <!-- profiles: the button in the left rail and its menu, the name window and the
+       footer notes; {name} is a profile name the user typed -->
+  <profile_none>Fără profil</profile_none>
+  <profile_changed>{name} (modificat)</profile_changed>
+  <profile_save_new>Salvare ca profil nou...</profile_save_new>
+  <profile_save>Salvare modificări în {name}</profile_save>
+  <profile_delete>Ștergere {name}</profile_delete>
+  <profile_delete_ask>Ștergeți profilul {name}? Setările în uz rămân neschimbate.</profile_delete_ask>
+  <profile_name_title>Profil nou</profile_name_title>
+  <profile_name_prompt>Numele profilului. Păstrează setările ambelor stickuri: pornit sau oprit, poarta degetului, netezire, zonă moartă, curbă și opțiunile de întindere a marginii. Centrele și marginile măsurate nu fac parte din el.</profile_name_prompt>
+  <profile_name_bad>Folosiți de la 1 la 32 de caractere, fără [ ] = ; sau #.</profile_name_bad>
+  <btn_save>Salvare</btn_save>
+  <btn_cancel>Anulare</btn_cancel>
+  <note_profile_loaded>Profil {name} încărcat</note_profile_loaded>
+  <note_profile_saved>Profil {name} salvat</note_profile_saved>
+  <note_profile_deleted>Profil {name} șters</note_profile_deleted>
+  <note_not_saved>Nesalvat: ancora.ini este în uz sau doar pentru citire</note_not_saved>
+  <tip_profile>Profilurile păstrează sub un nume setările ambelor stickuri, ca să poți trece de la unul la altul, de exemplu pentru fiecare joc. Centrele și marginile măsurate rămân cum sunt.</tip_profile>
 </language>

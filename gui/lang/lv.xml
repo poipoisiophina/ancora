@@ -191,4 +191,23 @@
   <!-- Status page: the advanced switch for the rest point hints -->
   <set_center_check>Centra punkta pārbaude</set_center_check>
   <tip_center_check>Papildu. Vēro, kur katra svira apstājas, kad to atlaižat. Ja šī vieta attālinās no saglabātā centra, kartīte to parāda un regulēšanas lapa to piedāvā kā jauno centru. Izslēgts: nekas netiek vērots vai ieteikts.</tip_center_check>
+
+  <!-- profiles: the button in the left rail and its menu, the name window and the
+       footer notes; {name} is a profile name the user typed -->
+  <profile_none>Nav profila</profile_none>
+  <profile_changed>{name} (mainīts)</profile_changed>
+  <profile_save_new>Saglabāt kā jaunu profilu...</profile_save_new>
+  <profile_save>Saglabāt izmaiņas profilā {name}</profile_save>
+  <profile_delete>Dzēst {name}</profile_delete>
+  <profile_delete_ask>Vai dzēst profilu {name}? Izmantotie iestatījumi paliek nemainīti.</profile_delete_ask>
+  <profile_name_title>Jauns profils</profile_name_title>
+  <profile_name_prompt>Profila nosaukums. Tajā tiek glabāti abu sviru iestatījumi: ieslēgts vai izslēgts, īkšķa vārti, izlīdzināšana, mirusī zona, līkne un malas izstiepšanas opcijas. Izmērītie centri un malas tajā neietilpst.</profile_name_prompt>
+  <profile_name_bad>Izmantojiet 1 līdz 32 rakstzīmes, bez [ ] = ; vai #.</profile_name_bad>
+  <btn_save>Saglabāt</btn_save>
+  <btn_cancel>Atcelt</btn_cancel>
+  <note_profile_loaded>Profils {name} ielādēts</note_profile_loaded>
+  <note_profile_saved>Profils {name} saglabāts</note_profile_saved>
+  <note_profile_deleted>Profils {name} izdzēsts</note_profile_deleted>
+  <note_not_saved>Nav saglabāts: ancora.ini tiek izmantots vai ir tikai lasāms</note_not_saved>
+  <tip_profile>Profili saglabā abu sviru iestatījumus ar nosaukumu, lai varētu pārslēgties starp tiem, piemēram, katrai spēlei. Izmērītie centri un malas paliek nemainīti.</tip_profile>
 </language>
