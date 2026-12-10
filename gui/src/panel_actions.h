@@ -120,11 +120,41 @@ void copy_diagnostics() {
     if (clipboard_put(d)) note(tr(S_note_copied));
 }
 
+// every page change goes through here: the mouse stick's knob is on its own page
+// only, so another page lets go of it
+void set_page(Page p) {
+    if (p != g.page) mouse_end();
+    g.page = p;
+}
+
+// a click on the rail's logo: the last clicks before the 8th count down in the
+// footer, the 8th shows or hides the extra pages (panel_extras.h)
+void extras_click(uint64_t now) {
+    int left = g_taps.tap(now);
+    if (left > kExtrasCountdown) return;
+    if (left) {
+        note(sub(tr(g.cfg.extras ? S_note_extras_hide_steps : S_note_extras_steps), {{L"n", std::to_wstring(left)}}));
+        return;
+    }
+    ensure_file();
+    bool on = false;
+    if (!committed(ancfg::toggle(g_ini, "extras", [](const Config& c) { return c.extras; }, &on), L"", false)) return;
+    g.cfg = read_config(g_ini);
+    if (!g.cfg.extras && page_extra(g.page)) {
+        set_page(PAGE_STATUS);
+        g_focus = ID_NAV_STATUS;
+        g_focus_hand = 0;
+    }
+    note(tr(g.cfg.extras ? S_note_extras_on : S_note_extras_off));
+}
+
 void activate(Id id, int hand) {
     switch (id) {
-    case ID_NAV_STATUS: g.page = PAGE_STATUS; break;
-    case ID_NAV_TUNE:   g.page = PAGE_TUNE; break;
-    case ID_NAV_DIAG:   g.page = PAGE_DIAG; break;
+    case ID_NAV_STATUS: set_page(PAGE_STATUS); break;
+    case ID_NAV_TUNE:   set_page(PAGE_TUNE); break;
+    case ID_NAV_DIAG:   set_page(PAGE_DIAG); break;
+    case ID_NAV_MOUSE:  set_page(PAGE_MOUSE); break;
+    case ID_MOUSE_HAND: if (!g_knob.held) g_knob.hand = hand; break;
     case ID_MASTER:
         toggle("enable", [](const Config& c) { return c.enable; }, tr(S_what_anchoring));
         break;
@@ -162,7 +192,7 @@ void activate(Id id, int hand) {
         break;
     }
     case ID_REST_TUNE:   // the card's "rests away from its center" line
-        g.page = PAGE_TUNE;
+        set_page(PAGE_TUNE);
         if (g_tune.hand != hand || !tune_measuring()) tune_reset(hand);
         break;
     case ID_TUNE_REST_APPLY: {
@@ -188,7 +218,7 @@ void activate(Id id, int hand) {
     case ID_TUNE_EDGE_FINISH: tune_finish_edge_early(); break;
     case ID_EDGE_ON:
         if (!g.cfg.hand[hand].edge.on) {   // nothing measured yet: open the Tune page on this hand
-            g.page = PAGE_TUNE;
+            set_page(PAGE_TUNE);
             if (g_tune.hand != hand || !tune_measuring()) tune_reset(hand);
             break;
         }

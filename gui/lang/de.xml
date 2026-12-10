@@ -210,4 +210,17 @@
   <note_profile_deleted>Profil {name} gelöscht</note_profile_deleted>
   <note_not_saved>Nicht gespeichert: ancora.ini wird verwendet oder ist schreibgeschützt</note_not_saved>
   <tip_profile>Profile speichern die Einstellungen beider Sticks unter einem Namen, sodass du zwischen ihnen wechseln kannst, zum Beispiel pro Spiel. Gemessene Mitten und Ränder bleiben unverändert.</tip_profile>
+
+  <!-- extra pages, shown after 8 clicks on the rail's logo; {n} is a number of clicks -->
+  <note_extras_steps>Verbleibende Klicks zum Einblenden der Zusatzseiten: {n}</note_extras_steps>
+  <note_extras_hide_steps>Verbleibende Klicks zum Ausblenden der Zusatzseiten: {n}</note_extras_hide_steps>
+  <note_extras_on>Zusatzseiten eingeblendet</note_extras_on>
+  <note_extras_off>Zusatzseiten ausgeblendet</note_extras_off>
+
+  <!-- mouse stick page: a knob dragged with the mouse drives a controller's stick;
+       {what} is what_anchoring, {page} is nav_status -->
+  <nav_mouse>Maus-Stick</nav_mouse>
+  <mouse_hint>Halte den Knopf und ziehe ihn: Der Stick des gewählten Controllers folgt ihm, und das Spiel bekommt ihn, während sein Fenster im Hintergrund ist. Loslassen, und der Stick gehört wieder dem Controller.</mouse_hint>
+  <mouse_anchoring_off>{what} ist aus, daher bewirkt der Maus-Stick nichts. Schalte es oben auf der Seite {page} ein.</mouse_anchoring_off>
+  <mouse_tip>Tipp: Docke in VR das ancora-Fenster in SteamVR an einen deiner Controller (Desktopansicht, Ansicht des ancora-Fensters hinzufügen, an einen Controller anheften), damit das Pad beim Spielen in Reichweite der Maus bleibt.</mouse_tip>
 </language>

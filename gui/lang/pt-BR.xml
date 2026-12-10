@@ -210,4 +210,17 @@
   <note_profile_deleted>Perfil {name} excluído</note_profile_deleted>
   <note_not_saved>Não salvo: ancora.ini está em uso ou é somente leitura</note_not_saved>
   <tip_profile>Perfis guardam com um nome as configurações dos dois analógicos, para você alternar entre eles, por exemplo por jogo. Centros e bordas medidos continuam como estão.</tip_profile>
+
+  <!-- extra pages, shown after 8 clicks on the rail's logo; {n} is a number of clicks -->
+  <note_extras_steps>Cliques restantes para mostrar as páginas extras: {n}</note_extras_steps>
+  <note_extras_hide_steps>Cliques restantes para ocultar as páginas extras: {n}</note_extras_hide_steps>
+  <note_extras_on>Páginas extras visíveis</note_extras_on>
+  <note_extras_off>Páginas extras ocultas</note_extras_off>
+
+  <!-- mouse stick page: a knob dragged with the mouse drives a controller's stick;
+       {what} is what_anchoring, {page} is nav_status -->
+  <nav_mouse>Analógico do mouse</nav_mouse>
+  <mouse_hint>Segure o botão e arraste: o analógico do controle escolhido o acompanha, e o jogo o recebe enquanto a janela dele está em segundo plano. Solte e o analógico volta a ser do controle.</mouse_hint>
+  <mouse_anchoring_off>{what} está desligado, então o analógico do mouse não faz nada. Ligue no topo da página {page}.</mouse_anchoring_off>
+  <mouse_tip>Dica: em VR, encaixe a janela do ancora em um dos seus controles no SteamVR (visão da área de trabalho, adicione uma visão da janela do ancora, prenda-a a um controle), para o pad ficar ao alcance do mouse enquanto você joga.</mouse_tip>
 </language>

@@ -210,4 +210,17 @@
   <note_profile_deleted>Profil {name} șters</note_profile_deleted>
   <note_not_saved>Nesalvat: ancora.ini este în uz sau doar pentru citire</note_not_saved>
   <tip_profile>Profilurile păstrează sub un nume setările ambelor stickuri, ca să poți trece de la unul la altul, de exemplu pentru fiecare joc. Centrele și marginile măsurate rămân cum sunt.</tip_profile>
+
+  <!-- extra pages, shown after 8 clicks on the rail's logo; {n} is a number of clicks -->
+  <note_extras_steps>Clicuri rămase până la afișarea paginilor suplimentare: {n}</note_extras_steps>
+  <note_extras_hide_steps>Clicuri rămase până la ascunderea paginilor suplimentare: {n}</note_extras_hide_steps>
+  <note_extras_on>Paginile suplimentare sunt afișate</note_extras_on>
+  <note_extras_off>Paginile suplimentare sunt ascunse</note_extras_off>
+
+  <!-- mouse stick page: a knob dragged with the mouse drives a controller's stick;
+       {what} is what_anchoring, {page} is nav_status -->
+  <nav_mouse>Stick mouse</nav_mouse>
+  <mouse_hint>Ține butonul și trage-l: stick-ul controlerului ales îl urmează, iar jocul îl primește cât timp fereastra lui e în fundal. Dă drumul și stick-ul e din nou al controlerului.</mouse_hint>
+  <mouse_anchoring_off>{what} e oprită, deci stick-ul mouse nu face nimic. Pornește-o în partea de sus a paginii {page}.</mouse_anchoring_off>
+  <mouse_tip>Sfat: în VR, fixează fereastra ancora pe unul dintre controlere în SteamVR (vizualizare desktop, adaugă o vizualizare a ferestrei ancora, atașeaz-o la un controler), ca suprafața să rămână la îndemâna mouse-ului cât joci.</mouse_tip>
 </language>

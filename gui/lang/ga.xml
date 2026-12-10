@@ -210,4 +210,17 @@
   <note_profile_deleted>Próifíl {name} scriosta</note_profile_deleted>
   <note_not_saved>Gan sábháil: tá ancora.ini in úsáid nó léite amháin</note_not_saved>
   <tip_profile>Coinníonn próifílí socruithe an dá mhaide faoi ainm, ionas gur féidir leat aistriú eatarthu, mar shampla in aghaidh an chluiche. Fanann lár agus imill tomhaiste mar atá siad.</tip_profile>
+
+  <!-- extra pages, shown after 8 clicks on the rail's logo; {n} is a number of clicks -->
+  <note_extras_steps>Cliceanna fágtha chun na leathanaigh bhreise a thaispeáint: {n}</note_extras_steps>
+  <note_extras_hide_steps>Cliceanna fágtha chun na leathanaigh bhreise a cheilt: {n}</note_extras_hide_steps>
+  <note_extras_on>Na leathanaigh bhreise ar taispeáint</note_extras_on>
+  <note_extras_off>Na leathanaigh bhreise i bhfolach</note_extras_off>
+
+  <!-- mouse stick page: a knob dragged with the mouse drives a controller's stick;
+       {what} is what_anchoring, {page} is nav_status -->
+  <nav_mouse>Bata luiche</nav_mouse>
+  <mouse_hint>Coinnigh an cnap agus tarraing é: leanann bata an rialaitheora roghnaithe é, agus faigheann an cluiche é fad atá a fhuinneog sa chúlra. Scaoil é agus is leis an rialaitheoir an bata arís.</mouse_hint>
+  <mouse_anchoring_off>Tá {what} múchta, mar sin ní dhéanann an bata luiche faic. Cas air é ag barr an leathanaigh {page}.</mouse_anchoring_off>
+  <mouse_tip>Leid: i VR, ceangail fuinneog ancora le ceann de do rialaitheoirí in SteamVR (amharc deisce, cuir amharc ar fhuinneog ancora leis, ceangail le rialaitheoir é), ionas go mbeidh an ceap faoi raon na luiche agus tú ag imirt.</mouse_tip>
 </language>

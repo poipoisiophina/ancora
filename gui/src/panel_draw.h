@@ -269,9 +269,13 @@ void nav_icon(ID2D1RenderTarget* t, int which, float x, float y, uint32_t c) {
         line(t, x + 4, y + 15, x + 18, y + 15, c, 1.8f);
         circle(t, x + 8, y + 7, 2.6f, c);
         circle(t, x + 14, y + 15, 2.6f, c);
-    } else {                     // diagnostics: pulse line
+    } else if (which == 2) {     // diagnostics: pulse line
         float px[6] = {3, 7, 9, 13, 15, 19}, py[6] = {12, 12, 7, 17, 12, 12};
         for (int i = 0; i < 5; ++i) line(t, x + px[i], y + py[i], x + px[i + 1], y + py[i + 1], c, 1.8f);
+    } else {                     // mouse stick: a mouse, its wheel and button seam
+        stroke_round(t, {x + 5, y + 1, x + 17, y + 21}, 6, c, 1.8f);
+        line(t, x + 11, y + 4, x + 11, y + 8, c, 1.8f);
+        line(t, x + 5, y + 10, x + 17, y + 10, c, 1.2f);
     }
 }
 
@@ -287,10 +291,14 @@ void draw_nav(ID2D1RenderTarget* t, uint64_t now) {
     t->FillRectangle(D2D1::RectF(0, 0, kNavW, kH), g.br);
     draw_mark(t, 48, 46, 19);
     text(t, L"ancora", g.f_logo, 78, 30, kText);
+    // the logo takes clicks, though it is no focus region: 8 of them show or hide the
+    // extra pages (panel_extras.h), which nothing on the page hints at
+    g.logo_box = {16, 20, 78 + measure(L"ancora", g.f_logo) + 8, 74};
 
-    const Str names[3] = {S_nav_status, S_nav_tune, S_nav_diag};
-    Id ids[3] = {ID_NAV_STATUS, ID_NAV_TUNE, ID_NAV_DIAG};
-    for (int i = 0; i < 3; ++i) {
+    // the extra pages follow the three pages, while they are shown
+    const Str names[4] = {S_nav_status, S_nav_tune, S_nav_diag, S_nav_mouse};
+    Id ids[4] = {ID_NAV_STATUS, ID_NAV_TUNE, ID_NAV_DIAG, ID_NAV_MOUSE};
+    for (int i = 0; i < (g.cfg.extras ? 4 : 3); ++i) {
         D2D1_RECT_F r = {16, 98 + i * 62.0f, kNavW - 16, 154 + i * 62.0f};
         bool sel = g.page == (Page)i;
         if (sel) fill_round(t, r, 12, kSel);

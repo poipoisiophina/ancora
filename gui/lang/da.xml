@@ -210,4 +210,17 @@
   <note_profile_deleted>Profilen {name} er slettet</note_profile_deleted>
   <note_not_saved>Ikke gemt: ancora.ini er i brug eller skrivebeskyttet</note_not_saved>
   <tip_profile>Profiler gemmer indstillingerne for begge pinde under et navn, så du kan skifte mellem dem, for eksempel pr. spil. Målte midtpunkter og kanter forbliver, som de er.</tip_profile>
+
+  <!-- extra pages, shown after 8 clicks on the rail's logo; {n} is a number of clicks -->
+  <note_extras_steps>Klik tilbage for at vise de ekstra sider: {n}</note_extras_steps>
+  <note_extras_hide_steps>Klik tilbage for at skjule de ekstra sider: {n}</note_extras_hide_steps>
+  <note_extras_on>De ekstra sider vises</note_extras_on>
+  <note_extras_off>De ekstra sider er skjult</note_extras_off>
+
+  <!-- mouse stick page: a knob dragged with the mouse drives a controller's stick;
+       {what} is what_anchoring, {page} is nav_status -->
+  <nav_mouse>Musestik</nav_mouse>
+  <mouse_hint>Hold knappen og træk den: den valgte controllers stik følger den, og spillet får det, mens dets vindue er i baggrunden. Slip, og stikket er controllerens igen.</mouse_hint>
+  <mouse_anchoring_off>{what} er slået fra, så musestikket gør intet. Slå det til øverst på siden {page}.</mouse_anchoring_off>
+  <mouse_tip>Tip: i VR skal du docke ancora-vinduet til en af dine controllere i SteamVR (skrivebordsvisning, tilføj en visning af ancora-vinduet, fastgør den til en controller), så pladen er inden for musens rækkevidde, mens du spiller.</mouse_tip>
 </language>

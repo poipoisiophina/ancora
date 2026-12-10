@@ -2,8 +2,10 @@
 // ancora control panel: Win32 + Direct2D (software target), no web runtime.
 // Three pages in a SteamOS style layout: Status (both controllers, per hand
 // settings), Tune (measures drift from the live stick and suggests a deadzone)
-// and Diagnostics. Edits ancora.ini (the driver re-reads it within 250 ms) and
-// reads live stick state the logic dll publishes in shared memory. Redraws only
+// and Diagnostics. Extra pages, hidden until the rail's logo is clicked 8 times:
+// the mouse stick (a knob that drives a controller's stick). Edits ancora.ini
+// (the driver re-reads it within 250 ms) and reads live stick state the logic dll
+// publishes in shared memory. Redraws only
 // when something changed, at most 30 times a second, and draws nothing while
 // hidden in the tray. Keyboard: Tab or arrows move focus, Enter or Space
 // selects, Left/Right adjust a focused slider, Esc goes back.
@@ -15,14 +17,14 @@
 // update window shows its notes and runs the downloaded setup.
 // The code is split by concern into the panel_*.h parts below, which this file
 // includes in order as one translation unit: config and files, live state, Tune
-// measurements, app state, update check, drawing, pages, update window, refresh,
-// actions, settings profiles, window, and the tools (screenshots, self test).
+// measurements, app state, update check, drawing, pages, extra pages, update window,
+// refresh, actions, settings profiles, window, and the tools (screenshots, self test).
 //
 // Usage:
 //   ancora.exe                    open the panel
 //   ancora.exe --tray             start hidden in the tray
 //   ancora.exe --steamvr          started by SteamVR: tray, exit when SteamVR exits
-//   ancora.exe --screenshot f.png [--fake] [--page status|tune|tune-idle|edge|diag|update|update-rail|update-toast
+//   ancora.exe --screenshot f.png [--fake] [--page status|tune|tune-idle|edge|diag|mouse|update|update-rail|update-toast
 //                                 |profile-name|profile-name-bad|profile-name-exists|profile-delete]
 //                                 [--lang code] [--kbd KLID]
 //                                 [--tip n] (n: settings row of the right card whose tooltip shows)
@@ -75,6 +77,7 @@
 #include "../../driver/src/ancora_config.h"
 #include "../../driver/src/ancora_ini_io.h"
 #include "../../driver/src/ancora_rest.h"
+#include "../../driver/src/ancora_mouse.h"
 #include "ancora_lang.h"
 #include "ancora_steamvr.h"
 #include "ancora_update.h"
@@ -127,6 +130,7 @@ const UINT kFrameMs = 33;                   // at most 30 redraws a second
 #include "panel_update.h"
 #include "panel_draw.h"
 #include "panel_pages.h"
+#include "panel_extras.h"
 #include "panel_update_view.h"
 #include "panel_refresh.h"
 #include "panel_actions.h"

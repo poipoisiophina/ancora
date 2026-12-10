@@ -67,7 +67,8 @@ int screenshot(const std::wstring& out, const std::wstring& page, const std::wst
     g.cfg = read_config(g_ini);
     g.ini_time = file_time(g_ini);   // refresh_slow below must not re-read it and undo --lang
     apply_language(lang.empty() ? lang_setting(g.cfg) : lang);
-    g.page = page == L"tune" || page == L"edge" || page == L"tune-idle" ? PAGE_TUNE : page == L"diag" ? PAGE_DIAG : PAGE_STATUS;
+    g.page = page == L"tune" || page == L"edge" || page == L"tune-idle" ? PAGE_TUNE : page == L"diag" ? PAGE_DIAG
+           : page == L"mouse" ? PAGE_MOUSE : PAGE_STATUS;
     g_upd.installed = upd::parse_version(ancfg::utf8(ANCORA_VERSION));
     // update: the window over the status page, update-rail / update-toast: only the
 // rail's offer and the notice; all
@@ -136,6 +137,15 @@ int screenshot(const std::wstring& out, const std::wstring& page, const std::wst
         g.profiles = {"Racing", "Social"};   // the rail's profile button
         g.profile = "Racing";
         g.profile_changed = true;
+        if (page == L"mouse") {   // the extra pages shown, the knob held up and to the right
+            g.cfg.extras = true;
+            g_knob.held = true;
+            g_knob.x = 0.42f;
+            g_knob.y = 0.55f;
+            for (AncoraHandState& h : g_live.snap.hand) { h.out_x = g_knob.x; h.out_y = g_knob.y; }
+            note(tr(S_note_extras_on));
+            g.note_until = ~0ull;
+        }
     } else {
         refresh_slow();
         live_poll();
@@ -539,6 +549,80 @@ int selftest() {
         key(VK_TAB);
         key(VK_RETURN);
         check(!g_sheet.kind && names().empty(), "sheet: Tab to Delete and Enter deletes the profile");
+
+        // the extra pages and the mouse stick through the same window: 8 clicks on the
+        // logo, the knob grabbed, dragged and let go. The knob goes into a block of its
+        // own, so a SteamVR that runs keeps its stick
+        {
+            g_mouse_block.rename(L"Local\\ancora_mouse_selftest", L"Local\\ancora_mouse_selftest_changed");
+            auto send = [&](UINT m, float x, float y) { SendMessageW(g.hwnd, m, m == WM_LBUTTONUP ? 0 : MK_LBUTTON, MAKELPARAM((int)x, (int)y)); };
+            auto tap = [&](const D2D1_RECT_F& r) {
+                send(WM_LBUTTONDOWN, (r.left + r.right) / 2, (r.top + r.bottom) / 2);
+                send(WM_LBUTTONUP, (r.left + r.right) / 2, (r.top + r.bottom) / 2);
+                frame();
+            };
+            auto rect_of = [&](Id id, int hand) {
+                for (const Region& r : g_regions) if (r.id == id && r.hand == hand) return r.r;
+                return D2D1_RECT_F{-100, -100, -100, -100};
+            };
+            auto has = [&](Id id) { return rect_of(id, 0).left >= 0; };
+            const AncoraMouse* blk = nullptr;
+            auto block_hand = [&]() { blk = g_mouse_block.view(); return blk ? blk->hand : -2; };
+
+            LogoTaps lt;
+            check(lt.tap(1000) == 7 && lt.tap(2400) == 6 && lt.tap(4000) == 7,
+                  "extras: a pause over 1.5 s between two logo clicks starts the count again");
+            g_taps = LogoTaps{};
+            frame();
+            check(!g.cfg.extras && !has(ID_NAV_MOUSE) && g.logo_box.right > g.logo_box.left,
+                  "extras: hidden at first, the rail has no Mouse stick entry");
+            for (int k = 0; k < 7; ++k) tap(g.logo_box);
+            check(!g.cfg.extras && g.status_note == sub(tr(S_note_extras_steps), {{L"n", L"1"}}),
+                  "extras: 7 logo clicks count down in the footer and show nothing yet");
+            tap(g.logo_box);
+            check(g.cfg.extras && read_config(g_ini).extras && has(ID_NAV_MOUSE) && g.status_note == tr(S_note_extras_on),
+                  "extras: the 8th click saves extras=1 and the rail shows the Mouse stick entry");
+
+            tap(rect_of(ID_NAV_MOUSE, 0));
+            tap(rect_of(ID_MOUSE_HAND, 1));
+            check(g.page == PAGE_MOUSE && g_knob.hand == 1 && has(ID_MOUSE_PAD), "mouse: the page opens, the right controller chosen");
+            float cx = g_knob.cx, cy = g_knob.cy, R = g_knob.R;
+            send(WM_LBUTTONDOWN, cx + R * 0.95f, cy - R * 0.95f);
+            check(!g_knob.held, "mouse: a press in the corner of the pad's square grabs nothing");
+            send(WM_LBUTTONDOWN, cx + 10, cy + 10);
+            check(g_knob.held && block_hand() == 1 && blk->x == 0 && blk->y == 0 && blk->magic == ANCORA_MOUSE_MAGIC,
+                  "mouse: grabbing the knob holds the right stick, centered wherever it was grabbed");
+            activate(ID_MOUSE_HAND, 0);
+            check(g_knob.hand == 1 && g_knob.held, "mouse: the controller cannot change while the knob is held");
+            send(WM_MOUSEMOVE, cx + 10 + R / 2, cy + 10);
+            bool half = block_hand() == 1 && std::fabs(blk->x - 0.5f) < 0.01f && blk->y == 0;
+            send(WM_MOUSEMOVE, cx + 10, cy + 10 - 3 * R);
+            bool rim = std::fabs(blk->x) < 1e-6f && std::fabs(blk->y - 1.0f) < 1e-6f;
+            check(half && rim, "mouse: half the radius to the right is half right, far up the screen holds full forward");
+            send(WM_LBUTTONUP, cx + 10, cy + 10);
+            check(!g_knob.held && block_hand() == -1 && blk->x == 0 && blk->y == 0 && (blk->seq & 1) == 0,
+                  "mouse: letting go gives the stick back");
+            send(WM_LBUTTONDOWN, cx, cy);
+            key(VK_ESCAPE);
+            check(!g_knob.held && block_hand() == -1 && g.page == PAGE_MOUSE, "mouse: Esc lets go of the knob and stays on the page");
+            send(WM_LBUTTONDOWN, cx, cy);
+            set_page(PAGE_STATUS);
+            check(!g_knob.held && block_hand() == -1, "mouse: another page lets go of the knob");
+
+            set_page(PAGE_MOUSE);
+            frame();
+            for (int k = 0; k < 5; ++k) tap(g.logo_box);
+            check(g.cfg.extras && g.status_note == sub(tr(S_note_extras_hide_steps), {{L"n", L"3"}}),
+                  "extras: the count down says the clicks hide the pages once they are shown");
+            for (int k = 0; k < 3; ++k) tap(g.logo_box);
+            check(!g.cfg.extras && !read_config(g_ini).extras && g.page == PAGE_STATUS && !has(ID_NAV_MOUSE) &&
+                      g.status_note == tr(S_note_extras_off),
+                  "extras: 8 more clicks hide the pages, from the Mouse stick page back to Status");
+            bool in_profile = false;
+            for (auto& kv : ancfg::profile_values(g.cfg)) in_profile |= kv.first == "extras";
+            check(ancfg::get(read_file(g_ini), "extras") == "0" && !in_profile, "extras: kept in [ancora], not part of profiles");
+            g_mouse_block.rename(L"" ANCORA_MOUSE_NAME, L"" ANCORA_MOUSE_EVENT);
+        }
         if (bmp) bmp->Release();
         if (wic) wic->Release();
         g.hwnd = nullptr;   // the window goes with the process

@@ -210,4 +210,17 @@
   <note_profile_deleted>Profils {name} izdzēsts</note_profile_deleted>
   <note_not_saved>Nav saglabāts: ancora.ini tiek izmantots vai ir tikai lasāms</note_not_saved>
   <tip_profile>Profili saglabā abu sviru iestatījumus ar nosaukumu, lai varētu pārslēgties starp tiem, piemēram, katrai spēlei. Izmērītie centri un malas paliek nemainīti.</tip_profile>
+
+  <!-- extra pages, shown after 8 clicks on the rail's logo; {n} is a number of clicks -->
+  <note_extras_steps>Atlikušie klikšķi līdz papildu lapu parādīšanai: {n}</note_extras_steps>
+  <note_extras_hide_steps>Atlikušie klikšķi līdz papildu lapu paslēpšanai: {n}</note_extras_hide_steps>
+  <note_extras_on>Papildu lapas ir parādītas</note_extras_on>
+  <note_extras_off>Papildu lapas ir paslēptas</note_extras_off>
+
+  <!-- mouse stick page: a knob dragged with the mouse drives a controller's stick;
+       {what} is what_anchoring, {page} is nav_status -->
+  <nav_mouse>Peles svira</nav_mouse>
+  <mouse_hint>Turiet rokturi un velciet: izvēlētā kontroliera svira tam seko, un spēle to saņem, kamēr tās logs ir fonā. Atlaidiet, un svira atkal ir kontroliera.</mouse_hint>
+  <mouse_anchoring_off>{what} ir izslēgta, tāpēc peles svira neko nedara. Ieslēdziet to lapas {page} augšā.</mouse_anchoring_off>
+  <mouse_tip>Padoms: VR vidē SteamVR piestipriniet ancora logu vienam no kontrolieriem (darbvirsmas skats, pievienojiet ancora loga skatu, piestipriniet to kontrolierim), lai spēlējot laukums būtu peles sasniedzamībā.</mouse_tip>
 </language>

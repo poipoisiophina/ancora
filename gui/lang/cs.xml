@@ -210,4 +210,17 @@
   <note_profile_deleted>Profil {name} smazán</note_profile_deleted>
   <note_not_saved>Neuloženo: ancora.ini se používá nebo je jen pro čtení</note_not_saved>
   <tip_profile>Profily uchovávají pod jménem nastavení obou páček, takže mezi nimi můžete přepínat, například podle hry. Změřené středy a okraje zůstávají, jak jsou.</tip_profile>
+
+  <!-- extra pages, shown after 8 clicks on the rail's logo; {n} is a number of clicks -->
+  <note_extras_steps>Zbývající kliknutí do zobrazení dalších stránek: {n}</note_extras_steps>
+  <note_extras_hide_steps>Zbývající kliknutí do skrytí dalších stránek: {n}</note_extras_hide_steps>
+  <note_extras_on>Další stránky jsou zobrazeny</note_extras_on>
+  <note_extras_off>Další stránky jsou skryty</note_extras_off>
+
+  <!-- mouse stick page: a knob dragged with the mouse drives a controller's stick;
+       {what} is what_anchoring, {page} is nav_status -->
+  <nav_mouse>Myší páčka</nav_mouse>
+  <mouse_hint>Držte knoflík a táhněte jím: páčka zvoleného ovladače ho následuje a hra ji dostává, i když je její okno na pozadí. Pusťte a páčka patří zase ovladači.</mouse_hint>
+  <mouse_anchoring_off>{what} je vypnuté, takže myší páčka nic nedělá. Zapněte ho nahoře na stránce {page}.</mouse_anchoring_off>
+  <mouse_tip>Tip: ve VR připojte okno ancora k jednomu z ovladačů ve SteamVR (zobrazení plochy, přidejte zobrazení okna ancora, připněte ho k ovladači), aby plocha zůstala při hraní na dosah myši.</mouse_tip>
 </language>

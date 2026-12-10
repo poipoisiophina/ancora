@@ -210,4 +210,17 @@
   <note_profile_deleted>Profilen {name} togs bort</note_profile_deleted>
   <note_not_saved>Inte sparat: ancora.ini används eller är skrivskyddad</note_not_saved>
   <tip_profile>Profiler sparar inställningarna för båda spakarna under ett namn, så att du kan växla mellan dem, till exempel per spel. Uppmätta mitter och kanter förblir som de är.</tip_profile>
+
+  <!-- extra pages, shown after 8 clicks on the rail's logo; {n} is a number of clicks -->
+  <note_extras_steps>Klick kvar för att visa extrasidorna: {n}</note_extras_steps>
+  <note_extras_hide_steps>Klick kvar för att dölja extrasidorna: {n}</note_extras_hide_steps>
+  <note_extras_on>Extrasidorna visas</note_extras_on>
+  <note_extras_off>Extrasidorna är dolda</note_extras_off>
+
+  <!-- mouse stick page: a knob dragged with the mouse drives a controller's stick;
+       {what} is what_anchoring, {page} is nav_status -->
+  <nav_mouse>Musspak</nav_mouse>
+  <mouse_hint>Håll knoppen och dra den: den valda kontrollens spak följer den, och spelet får den medan dess fönster är i bakgrunden. Släpp så är spaken kontrollens igen.</mouse_hint>
+  <mouse_anchoring_off>{what} är av, så musspaken gör ingenting. Slå på det överst på sidan {page}.</mouse_anchoring_off>
+  <mouse_tip>Tips: i VR, docka ancora-fönstret till en av dina kontroller i SteamVR (skrivbordsvy, lägg till en vy av ancora-fönstret, fäst den vid en kontroll), så att plattan är inom musens räckhåll medan du spelar.</mouse_tip>
 </language>

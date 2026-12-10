@@ -220,6 +220,21 @@ float rest_offset(const AncoraHandState& h, const HandConfig& hc) {
 }
 
 // ---- tune page ---------------------------------------------------------------------------------
+// the left / right controller choice at the top right of a page (Tune, Mouse stick):
+// region id, with the hand as its hand
+void draw_hand_select(ID2D1RenderTarget* t, int sel, Id id) {
+    D2D1_RECT_F seg = {kW - 32 - 320, 22, kW - 32, 66};
+    fill_round(t, seg, 12, kCard);
+    for (int i = 0; i < 2; ++i) {
+        D2D1_RECT_F b = {seg.left + 4 + i * 156.0f, seg.top + 4, seg.left + 160 + i * 156.0f, seg.bottom - 4};
+        if (sel == i) fill_round(t, b, 9, kGrid);
+        text(t, tr(i ? S_hand_right : S_hand_left), g.f_body, b.left + 6, b.top + 9, sel == i ? kWhite : kMuted,
+             b.right - b.left - 12, DWRITE_TEXT_ALIGNMENT_CENTER);
+        if (focused(id, i)) ring(t, b, 9);
+        region(b, id, i);
+    }
+}
+
 void draw_step(ID2D1RenderTarget* t, D2D1_RECT_F r, int n, int state, const std::wstring& title, const std::wstring& sub,
                float progress) {
     // state: 0 waiting, 1 active, 2 done
@@ -250,18 +265,7 @@ void draw_step(ID2D1RenderTarget* t, D2D1_RECT_F r, int n, int state, const std:
 
 void draw_tune(ID2D1RenderTarget* t, uint64_t now) {
     text(t, tr(S_nav_tune), g.f_title, 292, 24, kText, 400);
-    // hand selector
-    D2D1_RECT_F seg = {kW - 32 - 320, 22, kW - 32, 66};
-    fill_round(t, seg, 12, kCard);
-    for (int i = 0; i < 2; ++i) {
-        D2D1_RECT_F b = {seg.left + 4 + i * 156.0f, seg.top + 4, seg.left + 160 + i * 156.0f, seg.bottom - 4};
-        bool sel = g_tune.hand == i;
-        if (sel) fill_round(t, b, 9, kGrid);
-        text(t, tr(i ? S_hand_right : S_hand_left), g.f_body, b.left + 6, b.top + 9, sel ? kWhite : kMuted,
-             b.right - b.left - 12, DWRITE_TEXT_ALIGNMENT_CENTER);
-        if (focused(ID_TUNE_HAND, i)) ring(t, b, 9);
-        region(b, ID_TUNE_HAND, i);
-    }
+    draw_hand_select(t, g_tune.hand, ID_TUNE_HAND);
 
     // measurement target
     D2D1_RECT_F left = {292, 84, 672, kH - kFootH - 24};

@@ -9,6 +9,8 @@
 // the panel shows it, and only its readings teach edge learning and the rest point
 // watch. The newest device starts as primary; another device that sends while the
 // primary has been silent for kPrimarySilentMs takes over.
+// The panel's mouse stick (ancora_mouse.h) replaces all of that for one hand, on
+// every device of it, while its knob is held; a thread of its own reads the knob.
 // Publishes live state to shared memory for the ancora panel and keeps the slowly
 // learned stick histories in ancora.learn (ancora_learn.h).
 // Rebuild this dll while SteamVR runs; the loader swaps it in. File work runs in
@@ -33,6 +35,7 @@
 #include "ancora_config.h"
 #include "ancora_ini_io.h"
 #include "ancora_rest.h"
+#include "ancora_mouse.h"
 
 using namespace vr;
 
@@ -137,6 +140,8 @@ public:
     EdgeLearnState learn;               // edge learning during play, from the primary stick
     LearnedHand stored;                 // ancora.learn's entry for this hand
     bool stored_pending = false;        // stored waits for its controller to become primary
+    bool mouse_on = false;              // the panel's mouse stick holds this stick: games get mouse_x/mouse_y
+    float mouse_x = 0, mouse_y = 0;
 
     Hand() { learned_clear(stored); }
 
@@ -183,6 +188,9 @@ public:
         (axis == Stick::X ? s.hx : axis == Stick::Y ? s.hy : s.ht) = h;
         if (axis != Stick::TOUCH) s.iface = iface;
         if (d != primary) make_primary(d);   // the newest device starts as primary
+        // the mouse stick holds this hand already (a reload, the controller turned
+        // on): the knob goes out now, not at the controller's next update
+        if (mouse_on && set->enable && s.has_xy()) repush(s, 0, now_precise_ms());
         return d;
     }
 
@@ -278,8 +286,23 @@ public:
             if (s.used()) { update_average(s, now); repush(s, 0, now); }
     }
 
+    // the panel's mouse stick holds this hand's stick at x, y (on), or lets go of it;
+    // every device of the hand sends the result. True when that changed anything
+    bool set_mouse(bool on, float x, float y, double now) {
+        if (!on) x = y = 0.0f;
+        if (on == mouse_on && x == mouse_x && y == mouse_y) return false;
+        if (on != mouse_on) log(std::string("mouse stick ") + (on ? "takes over " : "released ") + name + " stick");
+        mouse_on = on;
+        mouse_x = x;
+        mouse_y = y;
+        repush_all(now);
+        return true;
+    }
+
     // shutdown: the sticks go back unfiltered (the caller turns correcting off first)
     void release(double now) {
+        mouse_on = false;
+        mouse_x = mouse_y = 0.0f;
         for (Stick& s : stick)
             if (s.used()) { s.avg.reset(); repush(s, 0, now); }
     }
@@ -403,6 +426,9 @@ private:
     }
 
     void output(const Stick& s, double now, float& x, float& y) const {
+        // the held mouse stick replaces the controller's stick and all its correction;
+        // with ancora off (the master switch) nothing is changed, the mouse stick included
+        if (set->enable && mouse_on) { x = mouse_x; y = mouse_y; return; }
         stick_output(settings(), gate_closed(s, now), s.avg.count > 0, s.avg.avg_x(), s.avg.avg_y(), s.raw_x, s.raw_y, x, y);
     }
 
@@ -502,9 +528,10 @@ private:
     AncoraState* view_ = nullptr;
 };
 
-// The thread that does the file work, so a slow disk or a held ini lock never
-// stalls SteamVR's frame. stop() joins it; quiesce() calls that before the loader
-// unloads the dll, so the destructor only has a thread left when that went wrong.
+// A background thread and its stop event: the one that does the file work, so a
+// slow disk or a held ini lock never stalls SteamVR's frame, and the mouse stick's
+// reader. stop() joins it; quiesce() calls that before the loader unloads the dll,
+// so the destructor only has a thread left when that went wrong.
 class Worker {
 public:
     ~Worker() {
@@ -534,6 +561,7 @@ Settings g_set;
 Hand g_hand[2];
 SharedState g_state;
 Worker g_worker;
+Worker g_mouse;             // the mouse stick's reader (mouse_main)
 
 std::wstring g_ini, g_learn_path;
 std::string g_ini_utf8;
@@ -672,6 +700,76 @@ void worker_main(HANDLE stop) {
     }
 }
 
+// ---- mouse stick (ancora_mouse.h) ----------------------------------------------
+// The panel's knob block, read only, and the event the panel sets on every write.
+class MouseReader {
+public:
+    ~MouseReader() { close(); }
+
+    bool open() {
+        static_assert(sizeof(AncoraMouse) <= ANCORA_MOUSE_BYTES, "mouse block must fit the section");
+        map_ = CreateFileMappingW(INVALID_HANDLE_VALUE, nullptr, PAGE_READWRITE, 0, ANCORA_MOUSE_BYTES,
+                                  L"" ANCORA_MOUSE_NAME);
+        if (map_) view_ = (const AncoraMouse*)MapViewOfFile(map_, FILE_MAP_READ, 0, 0, ANCORA_MOUSE_BYTES);
+        changed_ = CreateEventW(nullptr, FALSE, FALSE, L"" ANCORA_MOUSE_EVENT);
+        if (view_ && changed_) return true;
+        log("mouse stick shared memory failed " + std::to_string(GetLastError()) + ", mouse stick off");
+        close();
+        return false;
+    }
+
+    void close() {
+        if (view_) UnmapViewOfFile(view_);
+        if (map_) CloseHandle(map_);
+        if (changed_) CloseHandle(changed_);
+        view_ = nullptr;
+        map_ = changed_ = nullptr;
+    }
+
+    HANDLE changed() const { return changed_; }
+
+    // the block as one consistent copy; false when the panel was writing every try
+    bool read(AncoraMouse& out) const {
+        for (int tries = 0; tries < 4; ++tries) {
+            uint32_t a = view_->seq;
+            MemoryBarrier();
+            out.magic = view_->magic;
+            out.tick_ms = view_->tick_ms;
+            out.hand = view_->hand;
+            out.x = view_->x;
+            out.y = view_->y;
+            MemoryBarrier();
+            if (!(a & 1) && a == view_->seq) return true;
+        }
+        return false;
+    }
+
+private:
+    HANDLE map_ = nullptr, changed_ = nullptr;
+    const AncoraMouse* view_ = nullptr;
+};
+
+// the mouse stick's thread: wakes on every write of the panel, and while a knob is
+// held every kMouseCheckMs too (MouseHold says what the block means now)
+void mouse_main(HANDLE stop) {
+    MouseReader block;
+    if (!block.open()) return;
+    MouseHold hold;
+    for (;;) {
+        HANDLE w[2] = {stop, block.changed()};
+        DWORD r = WaitForMultipleObjects(2, w, FALSE, hold.held() ? kMouseCheckMs : INFINITE);
+        if (r == WAIT_OBJECT_0 || r == WAIT_FAILED) break;
+        AncoraMouse m{};
+        bool read = block.read(m);
+        if (!hold.step(read, m, GetTickCount64())) continue;
+        std::lock_guard<std::mutex> lk(g_mu);
+        double now = now_precise_ms();
+        bool any = false;
+        for (int i = 0; i < 2; ++i) any |= g_hand[i].set_mouse(hold.holds(i), hold.x, hold.y, now);
+        if (any) publish();
+    }
+}
+
 // ---- callbacks ---------------------------------------------------------------
 void on_create(int kind, uint64_t c, const char* name, uint64_t h, void* iface) {
     int axis = -1;
@@ -726,7 +824,8 @@ void on_frame() {
     if (changed) publish();
 }
 
-// stops the worker and saves what is learned and not saved yet. The loader calls this
+// stops the worker and the mouse stick's reader (a held knob stays until shutdown()
+// lets go of it) and saves what is learned and not saved yet. The loader calls this
 // before it takes its exclusive lock: both can wait on the ini lock for seconds, and
 // while the exclusive lock is held every driver's input updates wait too. What is
 // learned between this call and shutdown() is not saved
@@ -734,6 +833,7 @@ void quiesce() {
     if (g_quiesced) return;
     g_quiesced = true;
     g_worker.stop();
+    g_mouse.stop();
     save_learned_edges(now_precise_ms() + kEdgeSaveMs);
     save_learned(true);
 }
@@ -747,6 +847,7 @@ void start(uint32_t generation) {
     else { std::lock_guard<std::mutex> lk(g_mu); publish(); }
     g_pending_text.clear();
     g_worker.start(worker_main);
+    g_mouse.start(mouse_main);
 }
 
 void shutdown() {

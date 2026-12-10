@@ -210,4 +210,17 @@
   <note_profile_deleted>프로필 {name} 삭제됨</note_profile_deleted>
   <note_not_saved>저장 안 됨: ancora.ini가 사용 중이거나 읽기 전용입니다</note_not_saved>
   <tip_profile>프로필은 두 스틱의 설정을 이름으로 저장해 두어, 예를 들어 게임별로 전환할 수 있게 합니다. 측정한 중심과 가장자리는 그대로 유지됩니다.</tip_profile>
+
+  <!-- extra pages, shown after 8 clicks on the rail's logo; {n} is a number of clicks -->
+  <note_extras_steps>추가 페이지 표시까지 남은 클릭: {n}</note_extras_steps>
+  <note_extras_hide_steps>추가 페이지 숨기기까지 남은 클릭: {n}</note_extras_hide_steps>
+  <note_extras_on>추가 페이지가 표시됨</note_extras_on>
+  <note_extras_off>추가 페이지가 숨겨짐</note_extras_off>
+
+  <!-- mouse stick page: a knob dragged with the mouse drives a controller's stick;
+       {what} is what_anchoring, {page} is nav_status -->
+  <nav_mouse>마우스 스틱</nav_mouse>
+  <mouse_hint>노브를 누른 채 드래그하면 선택한 컨트롤러의 스틱이 따라 움직이고, 게임 창이 뒤에 있어도 게임이 받습니다. 놓으면 스틱은 다시 컨트롤러 것이 됩니다.</mouse_hint>
+  <mouse_anchoring_off>{what}이(가) 꺼져 있어 마우스 스틱이 아무것도 하지 않습니다. {page} 페이지 위쪽에서 켜세요.</mouse_anchoring_off>
+  <mouse_tip>팁: VR에서는 SteamVR에서 ancora 창을 컨트롤러 중 하나에 고정하세요(데스크톱 보기, ancora 창 보기 추가, 컨트롤러에 부착). 플레이 중에도 패드를 마우스로 다룰 수 있습니다.</mouse_tip>
 </language>

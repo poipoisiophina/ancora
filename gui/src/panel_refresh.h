@@ -38,7 +38,7 @@ uint64_t view_key(uint64_t now) {
     ViewKey k;
     bool live = live_now(now);
     k.add(g.page); k.add(live); k.add(g_live.snap.enable);
-    k.add(g.steamvr); k.add(g.registered); k.add(g_cfg_gen);
+    k.add(g.steamvr); k.add(g.registered); k.add(g_cfg_gen); k.add(g.cfg.extras);
     k.add(now < g.note_until);   // the footer note goes away on time
     k.add(g_sheet.kind);
     if (g_sheet.kind == SHEET_NAME && g_focus == ID_SHEET_FIELD) k.add(caret_on(now));   // the caret blinks
@@ -52,6 +52,9 @@ uint64_t view_key(uint64_t now) {
         k.add(h.rest_count); k.add(h.rest_moved); k.add(h.rest_settled);
         k.add(q_view(h.rest_x)); k.add(q_view(h.rest_y)); k.add(q_view(h.rest_spread));
         for (const char* p = h.model; *p && p < h.model + sizeof(h.model); ++p) k.add(*p);
+    }
+    if (g.page == PAGE_MOUSE) {   // the knob moves with the mouse, not with the live state
+        k.add(g_knob.hand); k.add(g_knob.held); k.add(q_view(g_knob.x)); k.add(q_view(g_knob.y));
     }
     if (g.page == PAGE_DIAG) {   // the rate and the log change every second, shown on this page only
         k.add(g_live.snap.generation);

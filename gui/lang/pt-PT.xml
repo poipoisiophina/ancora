@@ -210,4 +210,17 @@
   <note_profile_deleted>Perfil {name} eliminado</note_profile_deleted>
   <note_not_saved>Não guardado: ancora.ini está em uso ou é só de leitura</note_not_saved>
   <tip_profile>Os perfis guardam, com um nome, as configurações dos dois manípulos, para poder alternar entre eles, por exemplo por jogo. Os centros e bordas medidos mantêm-se como estão.</tip_profile>
+
+  <!-- extra pages, shown after 8 clicks on the rail's logo; {n} is a number of clicks -->
+  <note_extras_steps>Cliques restantes para mostrar as páginas extra: {n}</note_extras_steps>
+  <note_extras_hide_steps>Cliques restantes para ocultar as páginas extra: {n}</note_extras_hide_steps>
+  <note_extras_on>Páginas extra visíveis</note_extras_on>
+  <note_extras_off>Páginas extra ocultas</note_extras_off>
+
+  <!-- mouse stick page: a knob dragged with the mouse drives a controller's stick;
+       {what} is what_anchoring, {page} is nav_status -->
+  <nav_mouse>Manípulo do rato</nav_mouse>
+  <mouse_hint>Mantenha o botão premido e arraste-o: o manípulo do comando escolhido segue-o, e o jogo recebe-o enquanto a janela dele está em segundo plano. Largue e o manípulo volta a ser do comando.</mouse_hint>
+  <mouse_anchoring_off>{what} está desligado, por isso o manípulo do rato não faz nada. Ligue no topo da página {page}.</mouse_anchoring_off>
+  <mouse_tip>Dica: em VR, acople a janela do ancora a um dos seus comandos no SteamVR (vista do ambiente de trabalho, adicione uma vista da janela do ancora, fixe-a a um comando), para o pad ficar ao alcance do rato enquanto joga.</mouse_tip>
 </language>

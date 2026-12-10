@@ -210,4 +210,17 @@
   <note_profile_deleted>نمایهٔ {name} حذف شد</note_profile_deleted>
   <note_not_saved>ذخیره نشد: ancora.ini در حال استفاده یا فقط‌خواندنی است</note_not_saved>
   <tip_profile>نمایه‌ها تنظیمات هر دو استیک را با یک نام نگه می‌دارند تا بتوانید بین آن‌ها جابه‌جا شوید، مثلاً برای هر بازی. مرکزها و لبه‌های اندازه‌گیری‌شده همان‌طور می‌مانند.</tip_profile>
+
+  <!-- extra pages, shown after 8 clicks on the rail's logo; {n} is a number of clicks -->
+  <note_extras_steps>کلیک‌های باقی‌مانده برای نمایش صفحه‌های اضافی: {n}</note_extras_steps>
+  <note_extras_hide_steps>کلیک‌های باقی‌مانده برای پنهان کردن صفحه‌های اضافی: {n}</note_extras_hide_steps>
+  <note_extras_on>صفحه‌های اضافی نمایش داده شدند</note_extras_on>
+  <note_extras_off>صفحه‌های اضافی پنهان شدند</note_extras_off>
+
+  <!-- mouse stick page: a knob dragged with the mouse drives a controller's stick;
+       {what} is what_anchoring, {page} is nav_status -->
+  <nav_mouse>استیک ماوس</nav_mouse>
+  <mouse_hint>دستگیره را نگه دارید و بکشید: استیک کنترلر انتخاب‌شده آن را دنبال می‌کند و بازی آن را می‌گیرد، حتی وقتی پنجره‌اش در پس‌زمینه است. رها کنید و استیک دوباره مال کنترلر است.</mouse_hint>
+  <mouse_anchoring_off>{what} خاموش است، پس استیک ماوس کاری نمی‌کند. آن را بالای صفحه {page} روشن کنید.</mouse_anchoring_off>
+  <mouse_tip>نکته: در VR، پنجره ancora را در SteamVR به یکی از کنترلرهایتان بچسبانید (نمای دسکتاپ، نمایی از پنجره ancora اضافه کنید، آن را به کنترلر وصل کنید) تا صفحه هنگام بازی در دسترس ماوس بماند.</mouse_tip>
 </language>

@@ -18,7 +18,7 @@
 #pragma comment(lib, "shlwapi")
 
 #define ANCORA_STRINGS(X) \
-    X(nav_status) X(nav_tune) X(nav_diag) \
+    X(nav_status) X(nav_tune) X(nav_diag) X(nav_mouse) \
     X(rail_steamvr_on) X(rail_steamvr_off) X(rail_both) X(rail_one) X(rail_none) \
     X(lang_auto) X(lang_missing) \
     X(hint_back) X(hint_apply) X(hint_select) X(hint_next) \
@@ -67,7 +67,9 @@
     X(profile_none) X(profile_changed) X(profile_save_new) X(profile_save) X(profile_delete) \
     X(profile_delete_ask) X(profile_name_title) X(profile_name_prompt) X(profile_name_bad) \
     X(btn_save) X(btn_cancel) X(note_profile_loaded) X(note_profile_saved) X(note_profile_deleted) \
-    X(note_not_saved) X(tip_profile)
+    X(note_not_saved) X(tip_profile) \
+    X(note_extras_steps) X(note_extras_hide_steps) X(note_extras_on) X(note_extras_off) \
+    X(mouse_hint) X(mouse_anchoring_off) X(mouse_tip)
 
 enum Str {
 #define ANCORA_ENUM(k) S_##k,

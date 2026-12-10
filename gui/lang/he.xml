@@ -210,4 +210,17 @@
   <note_profile_deleted>הפרופיל {name} נמחק</note_profile_deleted>
   <note_not_saved>לא נשמר: ancora.ini בשימוש או לקריאה בלבד</note_not_saved>
   <tip_profile>פרופילים שומרים בשם את ההגדרות של שני הסטיקים, כדי שאפשר יהיה לעבור ביניהם, למשל לפי משחק. מרכזים וקצוות שנמדדו נשארים כפי שהם.</tip_profile>
+
+  <!-- extra pages, shown after 8 clicks on the rail's logo; {n} is a number of clicks -->
+  <note_extras_steps>לחיצות שנותרו להצגת הדפים הנוספים: {n}</note_extras_steps>
+  <note_extras_hide_steps>לחיצות שנותרו להסתרת הדפים הנוספים: {n}</note_extras_hide_steps>
+  <note_extras_on>הדפים הנוספים מוצגים</note_extras_on>
+  <note_extras_off>הדפים הנוספים הוסתרו</note_extras_off>
+
+  <!-- mouse stick page: a knob dragged with the mouse drives a controller's stick;
+       {what} is what_anchoring, {page} is nav_status -->
+  <nav_mouse>סטיק עכבר</nav_mouse>
+  <mouse_hint>החזיקו את הידית וגררו אותה: הסטיק של הבקר שנבחר עוקב אחריה, והמשחק מקבל אותו כשהחלון שלו ברקע. שחררו והסטיק שוב של הבקר.</mouse_hint>
+  <mouse_anchoring_off>{what} כבוי, ולכן סטיק העכבר לא עושה דבר. הפעילו אותו בראש עמוד {page}.</mouse_anchoring_off>
+  <mouse_tip>טיפ: ב־VR, עגנו את חלון ancora לאחד הבקרים ב־SteamVR (תצוגת שולחן עבודה, הוסיפו תצוגה של חלון ancora, הצמידו אותה לבקר), כדי שהמשטח יישאר בהישג העכבר בזמן המשחק.</mouse_tip>
 </language>

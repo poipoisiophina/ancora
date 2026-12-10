@@ -2,7 +2,8 @@
 // Tests for the driver side code that the logic dll runs on every stick update:
 // edge stretch, edge measuring, edge learning during play, whole x/y pairs, the
 // learned edge bookkeeping, the moving average, the output order, the thumb gate
-// and ancora.ini (also that the shipped file is the default one). Plain console program, no
+// and ancora.ini (also that the shipped file is the default one), and the mouse stick's
+// block and hold (ancora_mouse.h). Plain console program, no
 // SteamVR, no Windows API. build_driver.bat builds and runs it from the repo root
 // before it deploys the logic dll, so a failing test stops the build.
 //   ancora_test.exe        run every test, exit code 0 = all pass
@@ -24,6 +25,7 @@
 #include "../driver/src/ancora_learn.h"
 #include "../driver/src/ancora_output.h"
 #include "../driver/src/ancora_config.h"
+#include "../driver/src/ancora_mouse.h"
 #include <fstream>
 #include <sstream>
 
@@ -1265,6 +1267,79 @@ void test_learned_file() {
 
 } // namespace
 
+// the mouse stick (ancora_mouse.h): the knob from a drag, and what the logic makes of
+// the block it reads, wake by wake
+void test_mouse() {
+    float x, y;
+    mouse_knob(0, 0, 150, x, y);
+    check(x == 0 && y == 0, "mouse: a grab without a drag is centered");
+    mouse_knob(75, 0, 150, x, y);
+    check(near(x, 0.5, 1e-6) && y == 0, "mouse: half the radius to the right is half right");
+    mouse_knob(0, -150, 150, x, y);
+    check(x == 0 && near(y, 1.0, 1e-6), "mouse: up the screen is forward");
+    mouse_knob(600, 600, 150, x, y);
+    check(near(std::hypot(x, y), 1.0, 1e-5) && near(x, -y, 1e-5) && x > 0, "mouse: past the rim holds full push, direction kept");
+    mouse_knob(10, 10, 0, x, y);
+    check(x == 0 && y == 0, "mouse: a pad without a size gives nothing");
+    x = 1e30f; y = 0;
+    mouse_rim(x, y);
+    check(near(x, 1.0, 1e-6) && y == 0, "mouse: a huge knob keeps its direction at the rim, no overflow to 0,0");
+
+    AncoraMouse m{};
+    m.magic = 0x534D4341u; m.hand = 1; m.tick_ms = 10000; m.x = 0.5f; m.y = 0.25f;
+    check(mouse_holds(m, 1, 10000) && !mouse_holds(m, 0, 10000), "mouse: a block holds only its own hand");
+    check(mouse_holds(m, 1, 10250) && !mouse_holds(m, 1, 10251), "mouse: a block holds for 250 ms, then it is stale");
+    check(mouse_holds(m, 1, 9950) && !mouse_holds(m, 1, 9949), "mouse: a block up to 50 ms ahead of the clock holds, further is refused");
+    AncoraMouse bad = m;
+    bad.x = std::numeric_limits<float>::quiet_NaN();
+    bool nan_no = !mouse_holds(bad, 1, 10000);
+    bad.x = 0; bad.y = std::numeric_limits<float>::infinity();
+    bool inf_no = !mouse_holds(bad, 1, 10000);
+    bad = m; bad.magic = 0;
+    check(nan_no && inf_no && !mouse_holds(bad, 1, 10000), "mouse: no number, no limit or no panel magic holds nothing");
+
+    // the hold, wake by wake
+    MouseHold h;
+    check(h.step(true, m, 10000) && h.holds(1) && !h.holds(0) && h.x == 0.5f && h.y == 0.25f,
+          "hold: a fresh block takes the right stick at the knob");
+    check(!h.step(true, m, 10040), "hold: the same knob again changes nothing, nothing is sent again");
+    m.x = 0.6f; m.tick_ms = 10050;
+    check(h.step(true, m, 10060) && h.x == 0.6f, "hold: a moved knob is followed");
+    check(!h.step(true, m, 10300) && h.held() && h.step(true, m, 10301) && !h.held() && h.hand == -1 && h.x == 0,
+          "hold: a panel that stops writing lets go once its block is 250 ms old");
+    m.tick_ms = 20000;
+    h.step(true, m, 20000);
+    check(!h.step(false, m, 20100) && h.held(), "hold: a copy caught mid write keeps the knob for now");
+    check(!h.step(false, m, 20250) && h.step(false, m, 20251) && !h.held(),
+          "hold: no whole copy for 250 ms (the panel stopped mid write) lets go");
+    MouseHold free_hold;
+    check(!free_hold.step(false, m, 99999) && !free_hold.held(), "hold: nothing held and nothing readable: nothing happens");
+    m.tick_ms = 30000; m.hand = -1;
+    h.step(true, m, 30000);
+    check(!h.held(), "hold: a block for no hand holds nothing");
+    m.hand = 0; m.x = 3; m.y = 4;
+    check(h.step(true, m, 30001) && h.holds(0) && near(h.x, 0.6, 1e-6) && near(h.y, 0.8, 1e-6),
+          "hold: a knob past the rim from another writer is held at the rim");
+    m.hand = 1;
+    check(h.step(true, m, 30002) && h.holds(1) && !h.holds(0), "hold: the knob moved to the other hand lets go of the first");
+}
+
+void test_extras() {
+    using namespace ancfg;
+    check(!parse("[ancora]\r\nenable=1\r\n").extras && parse("[ancora]\r\nextras=1\r\n").extras,
+          "extras: hidden unless extras=1");
+    Config c;
+    c.extras = true;
+    check(parse(format(c)).extras, "extras: written and read back");
+    bool found;
+    std::string got = add_missing("[ancora]\r\nenable=1\r\n");
+    check(get(got, "extras", &found) == "0" && found, "extras: an older ini gets extras=0");
+    bool listed = false;
+    for (auto& kv : profile_values(c)) listed |= kv.first == "extras";
+    std::string loaded = profile_load(profile_save(format(c), "P"), "P");
+    check(!listed && parse(loaded).extras, "extras: not part of profiles, loading one keeps the pages as they are");
+}
+
 int main(int argc, char** argv) {
     // the exe is built to driver\obj, two folders below the repo root
     if (argc > 0 && argv[0]) {
@@ -1290,6 +1365,8 @@ int main(int argc, char** argv) {
     test_add_missing();
     test_profiles();
     test_learned_file();
+    test_mouse();
+    test_extras();
     std::printf("%d test(s), %d failure(s)\n", g_count, g_fails);
     return g_fails ? 1 : 0;
 }

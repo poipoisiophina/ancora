@@ -210,4 +210,17 @@
   <note_profile_deleted>Διαγράφηκε το προφίλ {name}</note_profile_deleted>
   <note_not_saved>Δεν αποθηκεύτηκε: το ancora.ini χρησιμοποιείται ή είναι μόνο για ανάγνωση</note_not_saved>
   <tip_profile>Τα προφίλ κρατούν με ένα όνομα τις ρυθμίσεις και των δύο στικ, ώστε να εναλλάσσεστε μεταξύ τους, για παράδειγμα ανά παιχνίδι. Τα μετρημένα κέντρα και άκρα μένουν ως έχουν.</tip_profile>
+
+  <!-- extra pages, shown after 8 clicks on the rail's logo; {n} is a number of clicks -->
+  <note_extras_steps>Κλικ που απομένουν για εμφάνιση των επιπλέον σελίδων: {n}</note_extras_steps>
+  <note_extras_hide_steps>Κλικ που απομένουν για απόκρυψη των επιπλέον σελίδων: {n}</note_extras_hide_steps>
+  <note_extras_on>Οι επιπλέον σελίδες εμφανίζονται</note_extras_on>
+  <note_extras_off>Οι επιπλέον σελίδες αποκρύφτηκαν</note_extras_off>
+
+  <!-- mouse stick page: a knob dragged with the mouse drives a controller's stick;
+       {what} is what_anchoring, {page} is nav_status -->
+  <nav_mouse>Μοχλός ποντικιού</nav_mouse>
+  <mouse_hint>Κρατήστε το κουμπί και σύρετέ το: ο μοχλός του επιλεγμένου χειριστηρίου το ακολουθεί, και το παιχνίδι τον παίρνει ενώ το παράθυρό του είναι στο παρασκήνιο. Αφήστε το και ο μοχλός ανήκει ξανά στο χειριστήριο.</mouse_hint>
+  <mouse_anchoring_off>{what}: ανενεργό, οπότε ο μοχλός ποντικιού δεν κάνει τίποτα. Ενεργοποιήστε το στο πάνω μέρος της σελίδας {page}.</mouse_anchoring_off>
+  <mouse_tip>Συμβουλή: στο VR, προσαρτήστε το παράθυρο του ancora σε ένα από τα χειριστήριά σας στο SteamVR (προβολή επιφάνειας εργασίας, προσθήκη προβολής του παραθύρου ancora, σύνδεση σε χειριστήριο), ώστε η επιφάνεια να μένει στην εμβέλεια του ποντικιού ενώ παίζετε.</mouse_tip>
 </language>

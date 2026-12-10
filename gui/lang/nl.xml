@@ -210,4 +210,17 @@
   <note_profile_deleted>Profiel {name} verwijderd</note_profile_deleted>
   <note_not_saved>Niet opgeslagen: ancora.ini is in gebruik of alleen-lezen</note_not_saved>
   <tip_profile>Profielen bewaren de instellingen van beide sticks onder een naam, zodat je ertussen kunt wisselen, bijvoorbeeld per game. Gemeten middens en randen blijven zoals ze zijn.</tip_profile>
+
+  <!-- extra pages, shown after 8 clicks on the rail's logo; {n} is a number of clicks -->
+  <note_extras_steps>Resterende klikken om de extra pagina's te tonen: {n}</note_extras_steps>
+  <note_extras_hide_steps>Resterende klikken om de extra pagina's te verbergen: {n}</note_extras_hide_steps>
+  <note_extras_on>Extra pagina's getoond</note_extras_on>
+  <note_extras_off>Extra pagina's verborgen</note_extras_off>
+
+  <!-- mouse stick page: a knob dragged with the mouse drives a controller's stick;
+       {what} is what_anchoring, {page} is nav_status -->
+  <nav_mouse>Muisstick</nav_mouse>
+  <mouse_hint>Houd de knop vast en sleep hem: de stick van de gekozen controller volgt hem, en het spel krijgt hem terwijl het venster op de achtergrond staat. Laat los en de stick is weer van de controller.</mouse_hint>
+  <mouse_anchoring_off>{what} staat uit, dus de muisstick doet niets. Zet het aan bovenaan de pagina {page}.</mouse_anchoring_off>
+  <mouse_tip>Tip: koppel in VR het ancora-venster in SteamVR aan een van je controllers (bureaubladweergave, voeg een weergave van het ancora-venster toe, maak die vast aan een controller), zodat het pad binnen bereik van de muis blijft tijdens het spelen.</mouse_tip>
 </language>

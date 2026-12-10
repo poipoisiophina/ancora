@@ -47,6 +47,8 @@ struct Config {
     HandConfig hand[2];         // 0 left, 1 right
     bool center_check = false;  // center point check (ancora_rest.h): watch where each stick
                                 // settles and offer that as its new center; advanced, off
+    bool extras = false;        // the panel's extra pages (mouse stick) are shown; 8 clicks
+                                // on the rail's logo switch it, not part of profiles
     std::string language = "auto";   // panel only, the driver ignores it
     bool update_check = true;        // panel only: look for a new release once a day
     std::string update_skip;         // panel only: a version the user chose to skip
@@ -173,6 +175,7 @@ inline Config parse(const std::string& text) {
     std::string lang = get(text, "language", &found);
     c.language = found && !lang.empty() ? lang : "auto";
     c.center_check = get_int(text, "center_check", 0) != 0;
+    c.extras = get_int(text, "extras", 0) != 0;
     c.update_check = get_int(text, "update_check", 1) != 0;
     c.update_skip = get(text, "update_skip");
     c.profile = get(text, "profile");
@@ -232,6 +235,8 @@ inline std::string format(const Config& c) {
     s += "; center point check (advanced, 1 = on): watch where each stick comes to rest when\r\n";
     s += "; the thumb lets go, and offer that spot as its new center once it moved away\r\n";
     s += "center_check=" + std::to_string(c.center_check ? 1 : 0) + "\r\n";
+    s += "; the panel's extra pages, such as the mouse stick (1 = shown)\r\n";
+    s += "extras=" + std::to_string(c.extras ? 1 : 0) + "\r\n";
     s += "; panel language: auto follows Windows, or a code such as de, ar, ja, zh-Hant\r\n";
     s += "language=" + c.language + "\r\n";
     s += "; panel update check: once a day it asks GitHub for a newer release (1 = on),\r\n";

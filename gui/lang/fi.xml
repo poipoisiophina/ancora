@@ -210,4 +210,17 @@
   <note_profile_deleted>Profiili {name} poistettu</note_profile_deleted>
   <note_not_saved>Ei tallennettu: ancora.ini on käytössä tai vain luku -tilassa</note_not_saved>
   <tip_profile>Profiilit tallentavat molempien tikkujen asetukset nimellä, jotta voit vaihtaa niiden välillä, esimerkiksi pelikohtaisesti. Mitatut keskikohdat ja reunat pysyvät ennallaan.</tip_profile>
+
+  <!-- extra pages, shown after 8 clicks on the rail's logo; {n} is a number of clicks -->
+  <note_extras_steps>Napsautuksia jäljellä lisäsivujen näyttämiseen: {n}</note_extras_steps>
+  <note_extras_hide_steps>Napsautuksia jäljellä lisäsivujen piilottamiseen: {n}</note_extras_hide_steps>
+  <note_extras_on>Lisäsivut näkyvissä</note_extras_on>
+  <note_extras_off>Lisäsivut piilotettu</note_extras_off>
+
+  <!-- mouse stick page: a knob dragged with the mouse drives a controller's stick;
+       {what} is what_anchoring, {page} is nav_status -->
+  <nav_mouse>Hiirisauva</nav_mouse>
+  <mouse_hint>Pidä nuppia painettuna ja vedä: valitun ohjaimen sauva seuraa sitä, ja peli saa sen, kun sen ikkuna on taustalla. Päästä irti, niin sauva on taas ohjaimen.</mouse_hint>
+  <mouse_anchoring_off>{what} on pois päältä, joten hiirisauva ei tee mitään. Kytke se päälle sivun {page} yläosasta.</mouse_anchoring_off>
+  <mouse_tip>Vinkki: kiinnitä VR:ssä ancora-ikkuna johonkin ohjaimeesi SteamVR:ssä (työpöytänäkymä, lisää näkymä ancora-ikkunasta, kiinnitä se ohjaimeen), niin alusta pysyy hiiren ulottuvilla pelatessa.</mouse_tip>
 </language>

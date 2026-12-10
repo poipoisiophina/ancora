@@ -210,4 +210,17 @@
   <note_profile_deleted>Profil {name} mħassar</note_profile_deleted>
   <note_not_saved>Mhux issejvjat: ancora.ini qed jintuża jew huwa għall-qari biss</note_not_saved>
   <tip_profile>Il-profili jżommu l-issettjar taż-żewġ levi taħt isem, biex tkun tista' tbiddel bejniethom, per eżempju għal kull logħba. Iċ-ċentri u t-truf imkejla jibqgħu kif inhuma.</tip_profile>
+
+  <!-- extra pages, shown after 8 clicks on the rail's logo; {n} is a number of clicks -->
+  <note_extras_steps>Klikks li fadal biex jidhru l-paġni żejda: {n}</note_extras_steps>
+  <note_extras_hide_steps>Klikks li fadal biex jinħbew il-paġni żejda: {n}</note_extras_hide_steps>
+  <note_extras_on>Il-paġni żejda qed jidhru</note_extras_on>
+  <note_extras_off>Il-paġni żejda moħbija</note_extras_off>
+
+  <!-- mouse stick page: a knob dragged with the mouse drives a controller's stick;
+       {what} is what_anchoring, {page} is nav_status -->
+  <nav_mouse>Stick tal-maws</nav_mouse>
+  <mouse_hint>Żomm il-pum u kaxkru: l-istick tal-kontrollur magħżul isegwih, u l-logħba tieħdu waqt li t-tieqa tagħha tkun fl-isfond. Itlqu u l-istick ikun tal-kontrollur mill-ġdid.</mouse_hint>
+  <mouse_anchoring_off>{what} mitfi, għalhekk l-istick tal-maws ma jagħmel xejn. Ixgħlu fuq nett tal-paġna {page}.</mouse_anchoring_off>
+  <mouse_tip>Ħjiel: fil-VR, waħħal it-tieqa ta' ancora ma' wieħed mill-kontrolluri tiegħek f'SteamVR (veduta tad-desktop, żid veduta tat-tieqa ta' ancora, waħħalha ma' kontrollur), biex il-pad jibqa' fil-firxa tal-maws waqt li tilgħab.</mouse_tip>
 </language>

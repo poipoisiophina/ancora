@@ -210,4 +210,17 @@
   <note_profile_deleted>Профил {name} е изтрит</note_profile_deleted>
   <note_not_saved>Не е запазено: ancora.ini се използва или е само за четене</note_not_saved>
   <tip_profile>Профилите пазят под име настройките на двата стика, така че можете да превключвате между тях, например за всяка игра. Измерените центрове и ръбове остават както са.</tip_profile>
+
+  <!-- extra pages, shown after 8 clicks on the rail's logo; {n} is a number of clicks -->
+  <note_extras_steps>Оставащи щраквания до показване на допълнителните страници: {n}</note_extras_steps>
+  <note_extras_hide_steps>Оставащи щраквания до скриване на допълнителните страници: {n}</note_extras_hide_steps>
+  <note_extras_on>Допълнителните страници са показани</note_extras_on>
+  <note_extras_off>Допълнителните страници са скрити</note_extras_off>
+
+  <!-- mouse stick page: a knob dragged with the mouse drives a controller's stick;
+       {what} is what_anchoring, {page} is nav_status -->
+  <nav_mouse>Мишка-стик</nav_mouse>
+  <mouse_hint>Задръжте бутона и го плъзнете: стикът на избрания контролер го следва, а играта го получава, докато прозорецът ѝ е на заден план. Пуснете и стикът отново е на контролера.</mouse_hint>
+  <mouse_anchoring_off>{what} е изключено, затова мишка-стикът не прави нищо. Включете го горе на страницата {page}.</mouse_anchoring_off>
+  <mouse_tip>Съвет: във VR закачете прозореца на ancora към един от контролерите си в SteamVR (изглед на работния плот, добавете изглед на прозореца на ancora, прикачете го към контролер), за да е подложката в обсега на мишката, докато играете.</mouse_tip>
 </language>

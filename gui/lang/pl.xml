@@ -210,4 +210,17 @@
   <note_profile_deleted>Usunięto profil {name}</note_profile_deleted>
   <note_not_saved>Nie zapisano: ancora.ini jest używany lub tylko do odczytu</note_not_saved>
   <tip_profile>Profile przechowują pod nazwą ustawienia obu gałek, więc możesz między nimi przełączać, na przykład dla każdej gry. Zmierzone środki i krawędzie pozostają bez zmian.</tip_profile>
+
+  <!-- extra pages, shown after 8 clicks on the rail's logo; {n} is a number of clicks -->
+  <note_extras_steps>Pozostałe kliknięcia do pokazania dodatkowych stron: {n}</note_extras_steps>
+  <note_extras_hide_steps>Pozostałe kliknięcia do ukrycia dodatkowych stron: {n}</note_extras_hide_steps>
+  <note_extras_on>Dodatkowe strony są widoczne</note_extras_on>
+  <note_extras_off>Dodatkowe strony są ukryte</note_extras_off>
+
+  <!-- mouse stick page: a knob dragged with the mouse drives a controller's stick;
+       {what} is what_anchoring, {page} is nav_status -->
+  <nav_mouse>Gałka myszy</nav_mouse>
+  <mouse_hint>Przytrzymaj gałkę i przeciągnij ją: gałka wybranego kontrolera podąża za nią, a gra ją dostaje, gdy jej okno jest w tle. Puść, a gałka znów należy do kontrolera.</mouse_hint>
+  <mouse_anchoring_off>{what} jest wyłączone, więc gałka myszy nic nie robi. Włącz je u góry strony {page}.</mouse_anchoring_off>
+  <mouse_tip>Wskazówka: w VR przypnij okno ancora do jednego z kontrolerów w SteamVR (widok pulpitu, dodaj widok okna ancora, przypnij go do kontrolera), aby pole było w zasięgu myszy podczas gry.</mouse_tip>
 </language>

@@ -210,4 +210,17 @@
   <note_profile_deleted>已删除配置文件 {name}</note_profile_deleted>
   <note_not_saved>未保存：ancora.ini 正被占用或为只读</note_not_saved>
   <tip_profile>配置文件以名称保存两根摇杆的设置，方便切换，例如按游戏切换。测量得到的中心和边缘保持不变。</tip_profile>
+
+  <!-- extra pages, shown after 8 clicks on the rail's logo; {n} is a number of clicks -->
+  <note_extras_steps>再点击 {n} 次即可显示额外页面</note_extras_steps>
+  <note_extras_hide_steps>再点击 {n} 次即可隐藏额外页面</note_extras_hide_steps>
+  <note_extras_on>额外页面已显示</note_extras_on>
+  <note_extras_off>额外页面已隐藏</note_extras_off>
+
+  <!-- mouse stick page: a knob dragged with the mouse drives a controller's stick;
+       {what} is what_anchoring, {page} is nav_status -->
+  <nav_mouse>鼠标摇杆</nav_mouse>
+  <mouse_hint>按住旋钮并拖动：所选控制器的摇杆会跟随它，即使游戏窗口在后台，游戏也能收到。松开后摇杆恢复为控制器自己的。</mouse_hint>
+  <mouse_anchoring_off>{what}已关闭，所以鼠标摇杆不起作用。请在{page}页顶部打开它。</mouse_anchoring_off>
+  <mouse_tip>提示：在 VR 中，请在 SteamVR 里把 ancora 窗口停靠到你的一个控制器上（桌面视图，添加 ancora 窗口视图，附着到控制器），这样玩的时候鼠标也能操作摇杆面板。</mouse_tip>
 </language>

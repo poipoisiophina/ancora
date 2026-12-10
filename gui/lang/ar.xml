@@ -210,4 +210,17 @@
   <note_profile_deleted>تم حذف ملف التعريف {name}</note_profile_deleted>
   <note_not_saved>لم يُحفظ: ancora.ini قيد الاستخدام أو للقراءة فقط</note_not_saved>
   <tip_profile>تحفظ ملفات التعريف إعدادات العصاتين باسم، فتتنقل بينها، مثلًا لكل لعبة. تبقى المراكز والحواف المقيسة كما هي.</tip_profile>
+
+  <!-- extra pages, shown after 8 clicks on the rail's logo; {n} is a number of clicks -->
+  <note_extras_steps>نقرات متبقية لإظهار الصفحات الإضافية: {n}</note_extras_steps>
+  <note_extras_hide_steps>نقرات متبقية لإخفاء الصفحات الإضافية: {n}</note_extras_hide_steps>
+  <note_extras_on>تم إظهار الصفحات الإضافية</note_extras_on>
+  <note_extras_off>تم إخفاء الصفحات الإضافية</note_extras_off>
+
+  <!-- mouse stick page: a knob dragged with the mouse drives a controller's stick;
+       {what} is what_anchoring, {page} is nav_status -->
+  <nav_mouse>عصا الفأرة</nav_mouse>
+  <mouse_hint>اضغط على المقبض واسحبه: تتبعه عصا وحدة التحكم المختارة، وتحصل عليها اللعبة ونافذتها في الخلفية. أفلته فتعود العصا لوحدة التحكم.</mouse_hint>
+  <mouse_anchoring_off>{what} متوقف، لذا لا تفعل عصا الفأرة شيئًا. شغّله أعلى صفحة {page}.</mouse_anchoring_off>
+  <mouse_tip>نصيحة: في الواقع الافتراضي، ثبّت نافذة ancora على إحدى وحدات التحكم في SteamVR (عرض سطح المكتب، أضف عرضًا لنافذة ancora، اربطه بوحدة تحكم)، لتبقى اللوحة في متناول الفأرة أثناء اللعب.</mouse_tip>
 </language>

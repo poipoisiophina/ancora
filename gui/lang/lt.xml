@@ -210,4 +210,17 @@
   <note_profile_deleted>Profilis {name} ištrintas</note_profile_deleted>
   <note_not_saved>Neišsaugota: ancora.ini naudojamas arba tik skaitomas</note_not_saved>
   <tip_profile>Profiliai pagal pavadinimą laiko abiejų svirčių nustatymus, todėl galite perjungti juos, pavyzdžiui, kiekvienam žaidimui. Išmatuoti centrai ir kraštai lieka tokie, kokie yra.</tip_profile>
+
+  <!-- extra pages, shown after 8 clicks on the rail's logo; {n} is a number of clicks -->
+  <note_extras_steps>Liko paspaudimų iki papildomų puslapių rodymo: {n}</note_extras_steps>
+  <note_extras_hide_steps>Liko paspaudimų iki papildomų puslapių slėpimo: {n}</note_extras_hide_steps>
+  <note_extras_on>Papildomi puslapiai rodomi</note_extras_on>
+  <note_extras_off>Papildomi puslapiai paslėpti</note_extras_off>
+
+  <!-- mouse stick page: a knob dragged with the mouse drives a controller's stick;
+       {what} is what_anchoring, {page} is nav_status -->
+  <nav_mouse>Pelės svirtis</nav_mouse>
+  <mouse_hint>Laikykite rankenėlę ir tempkite: pasirinkto valdiklio svirtis seka ją, o žaidimas ją gauna, kol jo langas fone. Paleiskite ir svirtis vėl valdiklio.</mouse_hint>
+  <mouse_anchoring_off>{what} išjungta, todėl pelės svirtis nieko nedaro. Įjunkite puslapio {page} viršuje.</mouse_anchoring_off>
+  <mouse_tip>Patarimas: VR aplinkoje SteamVR prisekite ancora langą prie vieno iš valdiklių (darbalaukio vaizdas, pridėkite ancora lango vaizdą, pritvirtinkite jį prie valdiklio), kad žaidžiant pultas būtų pasiekiamas pele.</mouse_tip>
 </language>

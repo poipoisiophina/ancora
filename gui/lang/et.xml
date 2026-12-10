@@ -210,4 +210,17 @@
   <note_profile_deleted>Profiil {name} kustutatud</note_profile_deleted>
   <note_not_saved>Pole salvestatud: ancora.ini on kasutusel või kirjutuskaitstud</note_not_saved>
   <tip_profile>Profiilid hoiavad mõlema kangi seaded nime all, nii et saad nende vahel vahetada, näiteks mängu kaupa. Mõõdetud keskpunktid ja servad jäävad samaks.</tip_profile>
+
+  <!-- extra pages, shown after 8 clicks on the rail's logo; {n} is a number of clicks -->
+  <note_extras_steps>Lisalehtede kuvamiseni jäänud klõpse: {n}</note_extras_steps>
+  <note_extras_hide_steps>Lisalehtede peitmiseni jäänud klõpse: {n}</note_extras_hide_steps>
+  <note_extras_on>Lisalehed on nähtaval</note_extras_on>
+  <note_extras_off>Lisalehed on peidetud</note_extras_off>
+
+  <!-- mouse stick page: a knob dragged with the mouse drives a controller's stick;
+       {what} is what_anchoring, {page} is nav_status -->
+  <nav_mouse>Hiire juhtkang</nav_mouse>
+  <mouse_hint>Hoia nuppu all ja lohista: valitud kontrolleri juhtkang järgib seda ja mäng saab selle, kui mängu aken on taustal. Lase lahti ja juhtkang on taas kontrolleri oma.</mouse_hint>
+  <mouse_anchoring_off>{what} on väljas, seega hiire juhtkang ei tee midagi. Lülita see sisse lehe {page} ülaosas.</mouse_anchoring_off>
+  <mouse_tip>Nõuanne: VR-is kinnita ancora aken SteamVR-is ühe oma kontrolleri külge (töölauavaade, lisa ancora akna vaade, kinnita see kontrolleri külge), et alus oleks mängides hiire käeulatuses.</mouse_tip>
 </language>

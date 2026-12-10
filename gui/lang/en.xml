@@ -237,4 +237,17 @@
   <note_profile_deleted>Profile {name} deleted</note_profile_deleted>
   <note_not_saved>Not saved: ancora.ini is in use or read only</note_not_saved>
   <tip_profile>Profiles keep the settings of both sticks under a name, so you can switch between them, for example per game. Measured centers and edges stay as they are.</tip_profile>
+
+  <!-- extra pages, shown after 8 clicks on the rail's logo; {n} is a number of clicks -->
+  <note_extras_steps>Clicks left to show the extra pages: {n}</note_extras_steps>
+  <note_extras_hide_steps>Clicks left to hide the extra pages: {n}</note_extras_hide_steps>
+  <note_extras_on>Extra pages shown</note_extras_on>
+  <note_extras_off>Extra pages hidden</note_extras_off>
+
+  <!-- mouse stick page: a knob dragged with the mouse drives a controller's stick;
+       {what} is what_anchoring, {page} is nav_status -->
+  <nav_mouse>Mouse stick</nav_mouse>
+  <mouse_hint>Hold the knob and drag it: the chosen controller's stick follows it, and the game gets it while its window is in the background. Let go and the stick is the controller's again.</mouse_hint>
+  <mouse_anchoring_off>{what} is off, so the mouse stick does nothing. Turn it on at the top of the {page} page.</mouse_anchoring_off>
+  <mouse_tip>Tip: in VR, dock the ancora window to one of your controllers in SteamVR (desktop view, add a view of the ancora window, attach it to a controller), so the pad stays in reach of the mouse while you play.</mouse_tip>
 </language>

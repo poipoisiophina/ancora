@@ -210,4 +210,17 @@
   <note_profile_deleted>プロファイル {name} を削除しました</note_profile_deleted>
   <note_not_saved>保存できませんでした: ancora.ini が使用中か読み取り専用です</note_not_saved>
   <tip_profile>プロファイルは、両方のスティックの設定に名前を付けて保存します。ゲームごとなどに切り替えられます。測定した中心と端はそのままです。</tip_profile>
+
+  <!-- extra pages, shown after 8 clicks on the rail's logo; {n} is a number of clicks -->
+  <note_extras_steps>追加ページを表示するまで、あと {n} 回</note_extras_steps>
+  <note_extras_hide_steps>追加ページを隠すまで、あと {n} 回</note_extras_hide_steps>
+  <note_extras_on>追加ページを表示しました</note_extras_on>
+  <note_extras_off>追加ページを隠しました</note_extras_off>
+
+  <!-- mouse stick page: a knob dragged with the mouse drives a controller's stick;
+       {what} is what_anchoring, {page} is nav_status -->
+  <nav_mouse>マウススティック</nav_mouse>
+  <mouse_hint>ノブを押したままドラッグすると、選んだコントローラーのスティックがそれに従います。ゲームのウィンドウが背面にあってもゲームに届きます。離すとスティックはコントローラーに戻ります。</mouse_hint>
+  <mouse_anchoring_off>{what}がオフなので、マウススティックは何もしません。{page}ページの上部でオンにしてください。</mouse_anchoring_off>
+  <mouse_tip>ヒント: VR では、SteamVR で ancora のウィンドウをコントローラーのどちらかに固定してください（デスクトップビュー、ancora ウィンドウのビューを追加、コントローラーに取り付け）。プレイ中もパッドがマウスで操作できる位置に保たれます。</mouse_tip>
 </language>

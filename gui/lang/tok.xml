@@ -212,4 +212,17 @@
   <note_profile_deleted>nasin nimi {name} li weka</note_profile_deleted>
   <note_not_saved>li awen ala: ilo ante li kepeken e ancora.ini anu ona li lukin taso</note_not_saved>
   <tip_profile>nasin nimi li awen e nasin pi palisa tu kepeken nimi, la sina ken ante e ona, sama musi ale. ma insa en selo pi lukin li awen sama.</tip_profile>
+
+  <!-- extra pages, shown after 8 clicks on the rail's logo; {n} is a number of clicks -->
+  <note_extras_steps>o luka e sitelen lawa lon tenpo {n} la lipu namako li kama lukin</note_extras_steps>
+  <note_extras_hide_steps>o luka e sitelen lawa lon tenpo {n} la lipu namako li kama len</note_extras_hide_steps>
+  <note_extras_on>lipu namako li lukin</note_extras_on>
+  <note_extras_off>lipu namako li len</note_extras_off>
+
+  <!-- mouse stick page: a knob dragged with the mouse drives a controller's stick;
+       {what} is what_anchoring, {page} is nav_status -->
+  <nav_mouse>palisa pi ilo luka</nav_mouse>
+  <mouse_hint>o awen e nena o tawa e ona: palisa pi ilo luka sina li tawa sama, la musi li kama jo e ona lon tenpo ni: lipu ona li lon monsi. o pini e luka, la palisa li pali sama tenpo pini.</mouse_hint>
+  <mouse_anchoring_off>{what} li lape, la palisa pi ilo luka li pali ala. o open e ona lon sewi pi lipu {page}.</mouse_anchoring_off>
+  <mouse_tip>sona: lon VR la o pana e lipu ancora tawa ilo luka sina lon SteamVR (lukin pi supa lawa, o pana e lukin pi lipu ancora, o pana e ona tawa ilo luka), la ilo luka pi tawa li ken lon tenpo musi.</mouse_tip>
 </language>

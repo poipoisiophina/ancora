@@ -4,13 +4,16 @@
 // called as driver_ancora.cpp calls them, also from several threads at once: the
 // thumb gate on live updates, config reloads by the worker thread, edge learning
 // saved over the edge it started from only, ancora.learn, a second device for one
-// hand, and no lost or reordered values under concurrent updates.
-// Works in a temp folder with a shared memory name and an ini lock name of its own,
+// hand, no lost or reordered values under concurrent updates, and the mouse stick's
+// thread with a fake panel writing its block.
+// Works in a temp folder with shared memory names and an ini lock name of its own,
 // so a running SteamVR with ancora installed is not touched. build_driver.bat builds
 // and runs it before it builds the logic dll; exit code 0 = all pass.
 
 #define ANCORA_STATE_NAME "Local\\ancora_state_logic_test"
 #define ANCORA_INI_MUTEX L"Local\\ancora_ini_logic_test"
+#define ANCORA_MOUSE_NAME "Local\\ancora_mouse_logic_test"
+#define ANCORA_MOUSE_EVENT "Local\\ancora_mouse_logic_test_changed"
 #include "../driver/src/ancora_logic.cpp"
 
 #include <cstdarg>
@@ -48,15 +51,15 @@ void f_log(const char* m) {
     g_logs.push_back(m);
 }
 
-// containers 1 and 3 are left controllers, 2 a right one
+// containers 1 and 3 are left controllers, 2 and 4 right ones
 int32_t f_int(uint64_t c, int32_t p) {
     if (p != Prop_ControllerRoleHint_Int32) return 0;
-    return c == 2 ? TrackedControllerRole_RightHand : c == 1 || c == 3 ? TrackedControllerRole_LeftHand : 0;
+    return c == 2 || c == 4 ? TrackedControllerRole_RightHand : c == 1 || c == 3 ? TrackedControllerRole_LeftHand : 0;
 }
 
 uint32_t f_str(uint64_t c, int32_t p, char* buf, uint32_t n) {
     std::string s;
-    if (p == Prop_ModelNumber_String) s = c == 2 ? "Test (Right Controller)" : "Test (Left Controller)";
+    if (p == Prop_ModelNumber_String) s = c == 2 || c == 4 ? "Test (Right Controller)" : "Test (Left Controller)";
     if (p == Prop_SerialNumber_String) s = "SER" + std::to_string(c);
     if (n) strncpy_s(buf, n, s.c_str(), _TRUNCATE);
     return (uint32_t)s.size() + 1;
@@ -286,6 +289,102 @@ void test_threads() {
     kLogic.shutdown();
 }
 
+// the panel's side of the mouse stick (ancora_mouse.h), under this test's names
+struct PanelMouse {
+    HANDLE map = nullptr, changed = nullptr;
+    AncoraMouse* m = nullptr;
+
+    PanelMouse() {
+        map = CreateFileMappingW(INVALID_HANDLE_VALUE, nullptr, PAGE_READWRITE, 0, ANCORA_MOUSE_BYTES, L"" ANCORA_MOUSE_NAME);
+        if (map) m = (AncoraMouse*)MapViewOfFile(map, FILE_MAP_WRITE, 0, 0, ANCORA_MOUSE_BYTES);
+        changed = CreateEventW(nullptr, FALSE, FALSE, L"" ANCORA_MOUSE_EVENT);
+    }
+    ~PanelMouse() {
+        if (m) UnmapViewOfFile(m);
+        if (map) CloseHandle(map);
+        if (changed) CloseHandle(changed);
+    }
+
+    // the knob for hand (-1: none); stuck: the write is left unfinished, as by a panel
+    // that stopped in the middle of one
+    void write(int hand, float x, float y, bool stuck = false) {
+        if (m->seq & 1) m->seq = m->seq + 1;
+        m->seq = m->seq + 1;
+        MemoryBarrier();
+        m->magic = ANCORA_MOUSE_MAGIC;
+        m->tick_ms = GetTickCount64();
+        m->hand = hand;
+        m->x = x;
+        m->y = y;
+        MemoryBarrier();
+        if (!stuck) m->seq = m->seq + 1;
+        SetEvent(changed);
+    }
+};
+
+void test_mouse() {
+    // right controller 2: x 21, y 22, touch 23; the left one still reads 0.42, 0.21 with the thumb on
+    instance(4);
+    kLogic.on_create(ANCORA_SCALAR, 2, "/input/joystick/x", 21, kIface);
+    kLogic.on_create(ANCORA_SCALAR, 2, "/input/joystick/y", 22, kIface);
+    kLogic.on_create(ANCORA_BOOL, 2, "/input/joystick/touch", 23, kIface);
+    touch(true);
+    axis(LX, 0.42f);
+    axis(LY, 0.21f);
+    kLogic.on_frame();   // the right thumb was never on: its gate closes and it sends 0,0
+    PanelMouse pm;
+    check(pm.m && pm.changed, "mouse: the fake panel opens the block");
+    if (!pm.m || !pm.changed) return;
+
+    pm.write(0, 0.25f, -0.5f);
+    check(wait_for([] { return last(LX) == 0.25f && last(LY) == -0.5f && last(31) == 0.25f && last(32) == -0.5f; }, 500),
+          "mouse: the knob drives the left stick on both left devices", "x %.3f y %.3f second %.3f", last(LX), last(LY), last(31));
+    check(last(21) == 0.0f && last(22) == 0.0f && !g_hand[1].mouse_on && logged("mouse stick takes over left stick"),
+          "mouse: the right stick is left alone, the takeover is logged", "right %.3f %.3f", last(21), last(22));
+    check(axis(LX, 0.9f) == 0 && last(LX) == 0.25f, "mouse: the controller's own readings do not get through while it is held");
+    pm.write(0, 3.0f, 4.0f);
+    check(wait_for([] { return std::fabs(last(LX) - 0.6f) < 1e-6f && std::fabs(last(LY) - 0.8f) < 1e-6f; }, 500),
+          "mouse: a knob past the rim is held at the rim, direction kept");
+    pm.write(-1, 0, 0);
+    check(wait_for([] { return last(LX) == 0.9f && last(LY) == 0.21f; }, 500) && logged("mouse stick released left stick"),
+          "mouse: let go, the stick reads what the controller reports again");
+
+    pm.write(0, 0.5f, 0.0f);
+    wait_for([] { return last(LX) == 0.5f; }, 500);
+    uint64_t t0 = GetTickCount64();
+    bool back = wait_for([] { return last(LX) == 0.9f; }, 1500);
+    uint64_t ms = GetTickCount64() - t0;
+    check(back && ms >= 200 && ms < 1000, "mouse: a panel that stops writing gives the stick back after 250 ms",
+          "%llu ms", (unsigned long long)ms);
+    pm.write(0, 0.5f, 0.0f);
+    wait_for([] { return last(LX) == 0.5f; }, 500);
+    pm.write(0, 0.7f, 0.0f, true);
+    check(wait_for([] { return last(LX) == 0.9f; }, 1500), "mouse: a block left in the middle of a write gives the stick back");
+
+    std::string t = read_ini();
+    write_ini(ancfg::set(t, "enable", "0"));
+    check(wait_for([] { return !g_set.enable; }), "mouse: ancora switched off");
+    pm.write(0, 0.5f, 0.0f);
+    Sleep(100);
+    check(last(LX) == 0.9f, "mouse: with ancora off the knob changes nothing");
+    pm.write(-1, 0, 0);
+    write_ini(t);
+    check(wait_for([] { return g_set.enable; }), "mouse: ancora switched on again");
+
+    // a right device that appears while the knob holds the right stick gets the knob at once
+    pm.write(1, -0.4f, 0.2f);
+    check(wait_for([] { return last(21) == -0.4f && last(22) == 0.2f; }, 500), "mouse: the knob drives the right stick");
+    pm.write(1, -0.4f, 0.2f);
+    kLogic.on_create(ANCORA_SCALAR, 4, "/input/joystick/x", 41, kIface);
+    kLogic.on_create(ANCORA_SCALAR, 4, "/input/joystick/y", 42, kIface);
+    check(last(41) == -0.4f && last(42) == 0.2f, "mouse: a device created while it is held gets the knob at once");
+    pm.write(1, -0.4f, 0.2f);
+    kLogic.quiesce();
+    kLogic.shutdown();
+    check(last(21) == 0.0f && last(41) == 0.0f && !g_hand[1].mouse_on,
+          "mouse: shutdown hands the sticks back as the controllers report them");
+}
+
 } // namespace
 
 int main() {
@@ -304,6 +403,7 @@ int main() {
     test_second_device();
     test_rest_without_updates();
     test_threads();
+    test_mouse();
     DeleteFileW(g_ini_path.c_str());
     DeleteFileW((g_dir + L"\\ancora.learn").c_str());
     RemoveDirectoryW(g_dir.c_str());

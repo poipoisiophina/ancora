@@ -64,6 +64,7 @@ void show_panel() {
 
 void hide_panel() {
     sheet_close();   // closing the window cancels an open sheet
+    mouse_end();     // and lets go of the mouse stick's knob
     ShowWindow(g.hwnd, SW_HIDE);
     KillTimer(g.hwnd, kTimerFrame);   // no drawing while hidden
     discard_target();                 // drop the back buffer and trim while in the tray
@@ -125,6 +126,7 @@ LRESULT CALLBACK wndproc(HWND h, UINT m, WPARAM wp, LPARAM lp) {
     case WM_TIMER:
         if (wp == kTimerTip) { KillTimer(h, kTimerTip); if (active_tip()) redraw(); }
         if (wp == kTimerUpdate) { SetTimer(h, kTimerUpdate, 3600 * 1000, nullptr); upd_tick(); }   // hourly from now on
+        if (wp == kTimerFrame) mouse_frame();   // a held knob: still held, and fresh for the logic dll
         if (wp == kTimerFrame && refresh_fast()) redraw();
         if (wp == kTimerSlow) {
             bool shown = IsWindowVisible(h) && !IsIconic(h);   // not in the tray, not minimised
@@ -143,6 +145,7 @@ LRESULT CALLBACK wndproc(HWND h, UINT m, WPARAM wp, LPARAM lp) {
         discard_target();   // recreated at the new scale on the next paint
         // minimised to the taskbar: idle like the tray (no frames, no full refresh)
         if (wp == SIZE_MINIMIZED) {
+            mouse_end();   // no frames to keep a held knob fresh
             KillTimer(h, kTimerFrame);
             if (tune_measuring()) tune_reset(g_tune.hand);
             SetProcessWorkingSetSize(GetCurrentProcess(), (SIZE_T)-1, (SIZE_T)-1);
@@ -161,8 +164,13 @@ LRESULT CALLBACK wndproc(HWND h, UINT m, WPARAM wp, LPARAM lp) {
     }
     case WM_MOUSEMOVE: {
         float x = GET_X_LPARAM(lp) / ui_scale(), y = GET_Y_LPARAM(lp) / ui_scale();
-        float sx = x;   // unmirrored, for the name field's text
+        float sx = x;   // unmirrored, for the name field's text and the mouse stick's pad
         if (g.rtl) x = kW - x;
+        if (g_knob.held) {
+            mouse_drag(sx, y);
+            redraw();
+            return 0;
+        }
         if (g.drag_hand >= 0) {
             set_dragged((x - g.drag_track.left) / (g.drag_track.right - g.drag_track.left));
             redraw();
@@ -220,7 +228,7 @@ LRESULT CALLBACK wndproc(HWND h, UINT m, WPARAM wp, LPARAM lp) {
     }
     case WM_LBUTTONDOWN: {
         float x = GET_X_LPARAM(lp) / ui_scale(), y = GET_Y_LPARAM(lp) / ui_scale();
-        float sx = x;   // unmirrored, for the name field's text
+        float sx = x;   // unmirrored, for the name field's text and the mouse stick's pad
         if (g.rtl) x = kW - x;
         const Region* r = hit_at(x, y);
         trace("down %.0f,%.0f id=%d hand=%d", x, y, r ? (int)r->id : 0, r ? r->hand : -1);
@@ -238,17 +246,23 @@ LRESULT CALLBACK wndproc(HWND h, UINT m, WPARAM wp, LPARAM lp) {
                 set_dragged((x - g.drag_track.left) / (g.drag_track.right - g.drag_track.left));
             } else if (r->id == ID_SHEET_FIELD) {
                 if (field_press(sx, (wp & MK_SHIFT) != 0)) SetCapture(h);
+            } else if (r->id == ID_MOUSE_PAD) {
+                mouse_press(sx, y);
             } else {
                 activate(r->id, r->hand);
             }
+        } else if (!g_sheet.kind && !g_upd.open && inside(g.logo_box, x, y)) {
+            extras_click(GetTickCount64());
         }
         redraw();
         return 0;
     }
     case WM_CAPTURECHANGED:
         g_sheet.drag = false;
+        mouse_end();   // another window took the mouse: let go of the stick
         return 0;
     case WM_LBUTTONUP:
+        mouse_end();
         if (g_sheet.drag) {
             g_sheet.drag = false;
             ReleaseCapture();
@@ -292,8 +306,9 @@ LRESULT CALLBACK wndproc(HWND h, UINT m, WPARAM wp, LPARAM lp) {
             g_upd.scroll = wp == VK_HOME ? 0 : wp == VK_END ? g_upd.notes_max : g_upd.scroll + (wp == VK_NEXT ? page : -page);
             g_upd.scroll = std::fmax(0.0f, std::fmin(g_upd.notes_max, g_upd.scroll));
         } else if (wp == VK_ESCAPE) {
-            if (g_upd.open) upd_close();
-            else if (g.page != PAGE_STATUS) { g.page = PAGE_STATUS; g_focus = ID_NAV_STATUS; g_focus_hand = 0; }
+            if (g_knob.held) mouse_end();
+            else if (g_upd.open) upd_close();
+            else if (g.page != PAGE_STATUS) { set_page(PAGE_STATUS); g_focus = ID_NAV_STATUS; g_focus_hand = 0; }
             else hide_panel();
         }
         redraw();
@@ -341,6 +356,7 @@ LRESULT CALLBACK wndproc(HWND h, UINT m, WPARAM wp, LPARAM lp) {
         if (wp) { g.exiting = true; DestroyWindow(h); }
         return 0;
     case WM_DESTROY:
+        mouse_end();
         edge_sampler_stop();
         g_upd.cancel = true;   // a download in progress stops; its .part goes on the next start
         Shell_NotifyIconW(NIM_DELETE, &g.nid);

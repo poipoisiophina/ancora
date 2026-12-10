@@ -210,4 +210,17 @@
   <note_profile_deleted>Profilo {name} eliminato</note_profile_deleted>
   <note_not_saved>Non salvato: ancora.ini è in uso o in sola lettura</note_not_saved>
   <tip_profile>I profili conservano con un nome le impostazioni di entrambi gli stick, così puoi cambiare profilo, per esempio per ogni gioco. I centri e i bordi misurati restano come sono.</tip_profile>
+
+  <!-- extra pages, shown after 8 clicks on the rail's logo; {n} is a number of clicks -->
+  <note_extras_steps>Clic rimanenti per mostrare le pagine extra: {n}</note_extras_steps>
+  <note_extras_hide_steps>Clic rimanenti per nascondere le pagine extra: {n}</note_extras_hide_steps>
+  <note_extras_on>Pagine extra visibili</note_extras_on>
+  <note_extras_off>Pagine extra nascoste</note_extras_off>
+
+  <!-- mouse stick page: a knob dragged with the mouse drives a controller's stick;
+       {what} is what_anchoring, {page} is nav_status -->
+  <nav_mouse>Levetta mouse</nav_mouse>
+  <mouse_hint>Tieni premuto il pomello e trascinalo: la levetta del controller scelto lo segue, e il gioco la riceve mentre la sua finestra è in secondo piano. Rilascia e la levetta torna al controller.</mouse_hint>
+  <mouse_anchoring_off>{what} è disattivato, quindi la levetta mouse non fa nulla. Attivalo in alto nella pagina {page}.</mouse_anchoring_off>
+  <mouse_tip>Suggerimento: in VR, aggancia la finestra di ancora a uno dei controller in SteamVR (vista desktop, aggiungi una vista della finestra di ancora, fissala a un controller), così il pad resta a portata del mouse mentre giochi.</mouse_tip>
 </language>

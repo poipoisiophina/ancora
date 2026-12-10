@@ -210,4 +210,17 @@
   <note_profile_deleted>Perfil {name} eliminado</note_profile_deleted>
   <note_not_saved>No guardado: ancora.ini está en uso o es de solo lectura</note_not_saved>
   <tip_profile>Los perfiles guardan con un nombre los ajustes de ambos sticks, para que puedas cambiar entre ellos, por ejemplo según el juego. Los centros y bordes medidos se quedan como están.</tip_profile>
+
+  <!-- extra pages, shown after 8 clicks on the rail's logo; {n} is a number of clicks -->
+  <note_extras_steps>Clics restantes para mostrar las páginas extra: {n}</note_extras_steps>
+  <note_extras_hide_steps>Clics restantes para ocultar las páginas extra: {n}</note_extras_hide_steps>
+  <note_extras_on>Páginas extra visibles</note_extras_on>
+  <note_extras_off>Páginas extra ocultas</note_extras_off>
+
+  <!-- mouse stick page: a knob dragged with the mouse drives a controller's stick;
+       {what} is what_anchoring, {page} is nav_status -->
+  <nav_mouse>Stick de ratón</nav_mouse>
+  <mouse_hint>Mantén el botón y arrástralo: el stick del controlador elegido lo sigue, y el juego lo recibe mientras su ventana está en segundo plano. Suelta y el stick vuelve a ser del controlador.</mouse_hint>
+  <mouse_anchoring_off>{what} está desactivado, así que el stick de ratón no hace nada. Actívalo arriba en la página {page}.</mouse_anchoring_off>
+  <mouse_tip>Consejo: en VR, acopla la ventana de ancora a uno de tus controladores en SteamVR (vista de escritorio, añade una vista de la ventana de ancora, fíjala a un controlador), para que el pad quede al alcance del ratón mientras juegas.</mouse_tip>
 </language>

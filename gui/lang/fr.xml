@@ -210,4 +210,17 @@
   <note_profile_deleted>Profil {name} supprimé</note_profile_deleted>
   <note_not_saved>Non enregistré : ancora.ini est utilisé ou en lecture seule</note_not_saved>
   <tip_profile>Les profils gardent sous un nom les réglages des deux sticks, pour passer de l’un à l’autre, par exemple selon le jeu. Les centres et bords mesurés restent tels quels.</tip_profile>
+
+  <!-- extra pages, shown after 8 clicks on the rail's logo; {n} is a number of clicks -->
+  <note_extras_steps>Clics restants pour afficher les pages supplémentaires : {n}</note_extras_steps>
+  <note_extras_hide_steps>Clics restants pour masquer les pages supplémentaires : {n}</note_extras_hide_steps>
+  <note_extras_on>Pages supplémentaires affichées</note_extras_on>
+  <note_extras_off>Pages supplémentaires masquées</note_extras_off>
+
+  <!-- mouse stick page: a knob dragged with the mouse drives a controller's stick;
+       {what} is what_anchoring, {page} is nav_status -->
+  <nav_mouse>Stick souris</nav_mouse>
+  <mouse_hint>Maintenez le bouton et faites-le glisser : le stick du contrôleur choisi le suit, et le jeu le reçoit pendant que sa fenêtre est en arrière-plan. Relâchez et le stick revient au contrôleur.</mouse_hint>
+  <mouse_anchoring_off>{what} est désactivé, le stick souris ne fait donc rien. Activez-le en haut de la page {page}.</mouse_anchoring_off>
+  <mouse_tip>Astuce : en VR, ancrez la fenêtre ancora à l'un de vos contrôleurs dans SteamVR (vue du bureau, ajouter une vue de la fenêtre ancora, l'attacher à un contrôleur), pour que le pad reste à portée de la souris pendant que vous jouez.</mouse_tip>
 </language>

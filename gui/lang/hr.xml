@@ -210,4 +210,17 @@
   <note_profile_deleted>Profil {name} izbrisan</note_profile_deleted>
   <note_not_saved>Nije spremljeno: ancora.ini je u upotrebi ili samo za čitanje</note_not_saved>
   <tip_profile>Profili pod nazivom čuvaju postavke obje palice pa možete prebacivati među njima, na primjer po igri. Izmjerena središta i rubovi ostaju kakvi jesu.</tip_profile>
+
+  <!-- extra pages, shown after 8 clicks on the rail's logo; {n} is a number of clicks -->
+  <note_extras_steps>Preostali klikovi do prikaza dodatnih stranica: {n}</note_extras_steps>
+  <note_extras_hide_steps>Preostali klikovi do skrivanja dodatnih stranica: {n}</note_extras_hide_steps>
+  <note_extras_on>Dodatne stranice su prikazane</note_extras_on>
+  <note_extras_off>Dodatne stranice su skrivene</note_extras_off>
+
+  <!-- mouse stick page: a knob dragged with the mouse drives a controller's stick;
+       {what} is what_anchoring, {page} is nav_status -->
+  <nav_mouse>Palica mišem</nav_mouse>
+  <mouse_hint>Držite gumb i povucite ga: palica odabranog kontrolera ga prati, a igra je dobiva dok je njezin prozor u pozadini. Pustite i palica je opet kontrolerova.</mouse_hint>
+  <mouse_anchoring_off>{what} je isključeno, pa palica mišem ne radi ništa. Uključite ga na vrhu stranice {page}.</mouse_anchoring_off>
+  <mouse_tip>Savjet: u VR-u pričvrstite prozor ancora na jedan od kontrolera u SteamVR-u (prikaz radne površine, dodajte prikaz prozora ancora, pričvrstite ga na kontroler), kako bi podloga tijekom igre bila na dohvat miša.</mouse_tip>
 </language>

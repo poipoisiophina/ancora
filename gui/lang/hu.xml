@@ -210,4 +210,17 @@
   <note_profile_deleted>{name} profil törölve</note_profile_deleted>
   <note_not_saved>Nem mentve: az ancora.ini használatban van vagy csak olvasható</note_not_saved>
   <tip_profile>A profilok név alatt őrzik mindkét kar beállításait, így válthatsz közöttük, például játékonként. A mért középpontok és peremek változatlanok maradnak.</tip_profile>
+
+  <!-- extra pages, shown after 8 clicks on the rail's logo; {n} is a number of clicks -->
+  <note_extras_steps>Hátralévő kattintások a további oldalak megjelenítéséig: {n}</note_extras_steps>
+  <note_extras_hide_steps>Hátralévő kattintások a további oldalak elrejtéséig: {n}</note_extras_hide_steps>
+  <note_extras_on>A további oldalak megjelenítve</note_extras_on>
+  <note_extras_off>A további oldalak elrejtve</note_extras_off>
+
+  <!-- mouse stick page: a knob dragged with the mouse drives a controller's stick;
+       {what} is what_anchoring, {page} is nav_status -->
+  <nav_mouse>Egérkar</nav_mouse>
+  <mouse_hint>Tartsd lenyomva a gombot és húzd: a kiválasztott kontroller karja követi, és a játék megkapja, amíg az ablaka a háttérben van. Engedd el, és a kar újra a kontrolleré.</mouse_hint>
+  <mouse_anchoring_off>{what} ki van kapcsolva, így az egérkar nem csinál semmit. Kapcsold be a(z) {page} oldal tetején.</mouse_anchoring_off>
+  <mouse_tip>Tipp: VR-ben rögzítsd az ancora ablakát az egyik kontrolleredhez a SteamVR-ben (asztali nézet, add hozzá az ancora ablak nézetét, csatold egy kontrollerhez), így játék közben az egér eléri a felületet.</mouse_tip>
 </language>
