@@ -34,3 +34,6 @@
 .vs/
 *.user
 site/shots/
+
+# local notes for the maintainers
+commit.md
