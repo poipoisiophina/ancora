@@ -192,6 +192,11 @@
   <set_center_check>Centra punkta pārbaude</set_center_check>
   <tip_center_check>Papildu. Vēro, kur katra svira apstājas, kad to atlaižat. Ja šī vieta attālinās no saglabātā centra, kartīte to parāda un regulēšanas lapa to piedāvā kā jauno centru. Izslēgts: nekas netiek vērots vai ieteikts.</tip_center_check>
 
+  <!-- Diagnostics page: the hidden one-handed play switch -->
+  <set_mirror>Spēle ar vienu roku</set_mirror>
+  <tip_mirror>Papildu. Kamēr tur nospiestu kreisās sviras klikšķi, labā svira sūta to pašu, ko kreisā; labā kontroliera paša svira tiek ignorēta, līdz atlaiž. Pa to laiku spēle nesaņem ne klikšķi, ne kreisās sviras kustību.</tip_mirror>
+
+
   <!-- profiles: the button in the left rail and its menu, the name window and the
        footer notes; {name} is a profile name the user typed -->
   <profile_none>Nav profila</profile_none>

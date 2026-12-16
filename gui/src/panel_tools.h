@@ -611,6 +611,15 @@ int selftest() {
             check(g.cfg.extras && read_config(g_ini).extras && has(ID_NAV_MOUSE) && g.status_note == tr(S_note_extras_on),
                   "extras: the 8th click saves extras=1 and the rail shows the Mouse stick entry");
 
+            auto mirror_ini = [&]() { return read_config(g_ini).mirror_right_on_left_click; };
+            tap(rect_of(ID_NAV_DIAG, 0));
+            bool off_first = g.page == PAGE_DIAG && has(ID_MIRROR) && !mirror_ini();
+            tap(rect_of(ID_MIRROR, 0));
+            check(off_first && mirror_ini() && g.cfg.mirror_right_on_left_click,
+                  "mirror: Diagnostics shows the one-handed play switch with the extra pages, a click saves it on");
+            tap(rect_of(ID_MIRROR, 0));
+            check(!mirror_ini(), "mirror: a second click saves it off");
+
             tap(rect_of(ID_NAV_MOUSE, 0));
             tap(rect_of(ID_MOUSE_HAND, 1));
             check(g.page == PAGE_MOUSE && g_knob.hand == 1 && has(ID_MOUSE_PAD), "mouse: the page opens, the right controller chosen");
@@ -707,6 +716,10 @@ int selftest() {
             check(!g.cfg.extras && !read_config(g_ini).extras && g.page == PAGE_STATUS && !has(ID_NAV_MOUSE) &&
                       g.status_note == tr(S_note_extras_off),
                   "extras: 8 more clicks hide the pages, from the Mouse stick page back to Status");
+            set_page(PAGE_DIAG);
+            frame();
+            check(g.page == PAGE_DIAG && !has(ID_MIRROR), "mirror: no switch on Diagnostics while the extra pages are hidden");
+            set_page(PAGE_STATUS);
             bool in_profile = false;
             for (auto& kv : ancfg::profile_values(g.cfg)) in_profile |= kv.first == "extras";
             check(ancfg::get(read_file(g_ini), "extras") == "0" && !in_profile, "extras: kept in [ancora], not part of profiles");

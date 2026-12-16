@@ -52,8 +52,11 @@ struct Config {
                                 // settles and offer that as its new center; advanced, off
     bool extras = false;        // the panel's extra pages (mouse stick, gamepad) are shown; 8
                                 // clicks on the rail's logo switch it, not part of profiles.
-                                // Off, the driver reads no gamepad
+                                // Off, the driver reads no gamepad and mirrors no stick
     float pad_deadzone = kPadDeadzoneDefault;   // gamepad sticks, radial, 0..kPadDeadzoneMax
+    bool mirror_right_on_left_click = false;    // one-handed play: holding the left stick's
+                                                 // click makes the right stick copy the left
+                                                 // one (what games get from it), fully, while held
     std::string language = "auto";   // panel only, the driver ignores it
     bool update_check = true;        // panel only: look for a new release once a day
     std::string update_skip;         // panel only: a version the user chose to skip
@@ -188,6 +191,7 @@ inline Config parse(const std::string& text) {
     float pd = (float)std::strtod(pdz.c_str(), &pdz_end);
     if (pdz.empty() || pdz_end == pdz.c_str()) pd = kPadDeadzoneDefault;   // missing or not a number
     c.pad_deadzone = !(pd >= 0.0f) ? 0.0f : pd > kPadDeadzoneMax ? kPadDeadzoneMax : pd;
+    c.mirror_right_on_left_click = get_int(text, "mirror_right_on_left_click", 0) != 0;
     c.update_check = get_int(text, "update_check", 1) != 0;
     c.update_skip = get(text, "update_skip");
     c.profile = get(text, "profile");
@@ -255,6 +259,11 @@ inline std::string format(const Config& c) {
     s += "; stops every gamepad stick), and the gamepad sticks' deadzone (0..0.50)\r\n";
     s += "extras=" + std::to_string(c.extras ? 1 : 0) + "\r\n";
     s += "pad_deadzone=" + num2(c.pad_deadzone) + "\r\n";
+    s += "; one-handed play (1 = on): holding the left stick's click makes the right stick\r\n";
+    s += "; copy the left one (what games get from it) fully, while held; the right stick's\r\n";
+    s += "; own reading is ignored meanwhile. Games get neither the left click nor, while it\r\n";
+    s += "; is held, the left stick (it reads 0,0). Works only while the extra pages are shown (extras=1)\r\n";
+    s += "mirror_right_on_left_click=" + std::to_string(c.mirror_right_on_left_click ? 1 : 0) + "\r\n";
     s += "; panel language: auto follows Windows, or a code such as de, ar, ja, zh-Hant\r\n";
     s += "language=" + c.language + "\r\n";
     s += "; panel update check: once a day it asks GitHub for a newer release (1 = on),\r\n";

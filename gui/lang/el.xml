@@ -192,6 +192,11 @@
   <set_center_check>Έλεγχος κέντρου</set_center_check>
   <tip_center_check>Για προχωρημένους. Παρακολουθεί πού ηρεμεί κάθε μοχλός όταν τον αφήνετε. Αν το σημείο απομακρυνθεί από το αποθηκευμένο κέντρο, η κάρτα το δείχνει και η σελίδα ρύθμισης το προτείνει ως νέο κέντρο. Ανενεργό: τίποτα δεν παρακολουθείται ούτε προτείνεται.</tip_center_check>
 
+  <!-- Diagnostics page: the hidden one-handed play switch -->
+  <set_mirror>Παιχνίδι με το ένα χέρι</set_mirror>
+  <tip_mirror>Προχωρημένο. Όσο κρατάτε πατημένο το κλικ του αριστερού μοχλού, ο δεξιός μοχλός στέλνει ό,τι στέλνει ο αριστερός· ο δικός του μοχλός του δεξιού χειριστηρίου αγνοείται μέχρι να τον αφήσετε. Στο μεταξύ το παιχνίδι δεν λαμβάνει ούτε το κλικ ούτε την κίνηση του αριστερού μοχλού.</tip_mirror>
+
+
   <!-- profiles: the button in the left rail and its menu, the name window and the
        footer notes; {name} is a profile name the user typed -->
   <profile_none>Χωρίς προφίλ</profile_none>

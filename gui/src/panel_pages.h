@@ -574,6 +574,21 @@ void draw_diag(ID2D1RenderTarget* t, uint64_t now) {
     }
     y += 152;
 
+    // one-handed play: hidden until the extra pages are unlocked (8 clicks on the
+    // rail's logo, panel_extras.h), same switch-plus-tip as the Status page's center
+    // point check, just placed here so the rail and its fixed-pixel layout stay as they are
+    if (g.cfg.extras) {
+        D2D1_RECT_F mr = {x0, y, x1, y + 44};
+        fill_round(t, mr, 12, kWell);
+        text(t, tr(S_set_mirror), g.f_body, mr.left + 18, mr.top + 11,
+             g.cfg.mirror_right_on_left_click ? kText : kMuted, (x1 - x0) - 36 - 46 - 8);
+        draw_switch(t, mr.right - 12 - 46, mr.top + 9, g.cfg.mirror_right_on_left_click, kBrass);
+        if (focused(ID_MIRROR)) ring(t, mr, 12);
+        region(mr, ID_MIRROR);
+        tip(mr, S_tip_mirror, ID_MIRROR, 0);
+        y += 56;
+    }
+
     // log tail: SteamVR's own lines, left to right in every language
     D2D1_RECT_F lb = {x0, y, x1, kH - kFootH - 24 - 64};
     fill_round(t, lb, 14, kNav);

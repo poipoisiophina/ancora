@@ -192,6 +192,11 @@
   <set_center_check>中心点检查</set_center_check>
   <tip_center_check>高级功能。观察每个摇杆松手后停在哪里。若该位置偏离已保存的中心，卡片会提示，调校页面会把它作为新中心提供。关闭时：不观察也不提示。</tip_center_check>
 
+  <!-- Diagnostics page: the hidden one-handed play switch -->
+  <set_mirror>单手玩法</set_mirror>
+  <tip_mirror>高级功能。按住左摇杆的点击键时，右摇杆会发送与左摇杆相同的内容；右手柄自身的摇杆在松开前会被忽略。在此期间，游戏既收不到点击，也收不到左摇杆的移动。</tip_mirror>
+
+
   <!-- profiles: the button in the left rail and its menu, the name window and the
        footer notes; {name} is a profile name the user typed -->
   <profile_none>无配置文件</profile_none>

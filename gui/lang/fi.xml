@@ -192,6 +192,11 @@
   <set_center_check>Keskipisteen tarkistus</set_center_check>
   <tip_center_check>Lisäasetus. Seuraa, mihin kukin sauva asettuu, kun päästät irti. Jos kohta siirtyy pois tallennetusta keskipisteestä, kortti kertoo sen ja Säätö-sivu tarjoaa sitä uudeksi keskipisteeksi. Pois: mitään ei seurata eikä ehdoteta.</tip_center_check>
 
+  <!-- Diagnostics page: the hidden one-handed play switch -->
+  <set_mirror>Yhden käden pelaaminen</set_mirror>
+  <tip_mirror>Edistynyt. Kun pidät vasemman tikun klikkausta pohjassa, oikea tikku lähettää saman kuin vasen; oikean ohjaimen oma tikku jätetään huomiotta, kunnes päästät irti. Sillä välin peli ei saa klikkausta eikä vasemman tikun liikettä.</tip_mirror>
+
+
   <!-- profiles: the button in the left rail and its menu, the name window and the
        footer notes; {name} is a profile name the user typed -->
   <profile_none>Ei profiilia</profile_none>

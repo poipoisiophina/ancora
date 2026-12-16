@@ -192,6 +192,11 @@
   <set_center_check>Provjera središta</set_center_check>
   <tip_center_check>Napredno. Prati gdje se svaka palica zaustavi kad je pustite. Ako se to mjesto udalji od spremljenog središta, kartica to kaže, a stranica Podešavanje ga nudi kao novo središte. Isključeno: ništa se ne prati ni predlaže.</tip_center_check>
 
+  <!-- Diagnostics page: the hidden one-handed play switch -->
+  <set_mirror>Igranje jednom rukom</set_mirror>
+  <tip_mirror>Napredno. Dok držite klik lijevog štapića, desni štapić šalje isto što i lijevi; vlastiti štapić desnog kontrolera se zanemaruje dok ne pustite. Igra za to vrijeme ne dobiva ni klik ni pokret lijevog štapića.</tip_mirror>
+
+
   <!-- profiles: the button in the left rail and its menu, the name window and the
        footer notes; {name} is a profile name the user typed -->
   <profile_none>Bez profila</profile_none>

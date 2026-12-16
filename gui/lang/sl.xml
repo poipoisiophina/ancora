@@ -192,6 +192,11 @@
   <set_center_check>Preverjanje središča</set_center_check>
   <tip_center_check>Napredno. Spremlja, kje se vsaka ročica ustavi, ko jo spustite. Če se to mesto oddalji od shranjenega središča, kartica to pove, stran Nastavitev pa ga ponudi kot novo središče. Izklopljeno: nič se ne spremlja ali predlaga.</tip_center_check>
 
+  <!-- Diagnostics page: the hidden one-handed play switch -->
+  <set_mirror>Igranje z eno roko</set_mirror>
+  <tip_mirror>Napredno. Dokler držite klik leve palice, desna palica pošilja enako kot leva; lastna palica desnega krmilnika je prezrta, dokler ne spustite. Igra medtem ne dobi ne klika ne premika leve palice.</tip_mirror>
+
+
   <!-- profiles: the button in the left rail and its menu, the name window and the
        footer notes; {name} is a profile name the user typed -->
   <profile_none>Brez profila</profile_none>

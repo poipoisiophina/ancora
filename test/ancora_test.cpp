@@ -1026,12 +1026,16 @@ void test_gate() {
     check(!g.closed(400), "gate: a flicker of the sensor does not close it");
     g.on_touch(false, 500);
     bool flagged = false;
-    for (double t = 500; t < 500 + kGateSuspectMs - 10; t += 1) flagged |= g.on_stick(0.95f, t);
+    for (double t = 500; t < 500 + kGateSuspectMs - 10; t += 1) flagged |= g.on_stick(0.95f, t) != GATE_NONE;
     check(!flagged && g.closed(500 + kGateSuspectMs - 10), "gate: a short push at the rim with touch off stays gated");
     g.on_stick(0.1f, 800);
-    for (double t = 900; t <= 900 + kGateSuspectMs; t += 1) flagged |= g.on_stick(0.95f, t);
+    for (double t = 900; t <= 900 + kGateSuspectMs; t += 1) flagged |= g.on_stick(0.95f, t) != GATE_NONE;
     check(flagged && !g.closed(900 + kGateSuspectMs), "gate: held at the rim with touch off, the sensor is not trusted");
-    check(!g.closed(5000) && !g.on_stick(0.0f, 5000), "gate: stays open while the sensor is not trusted");
+    check(!g.closed(5000) && g.on_stick(0.0f, 5000) == GATE_NONE && !g.closed(5000),
+          "gate: the stick leaving the rim does not close it at once");
+    TouchGate left = g;
+    check(left.on_stick(0.0f, 5299) == GATE_NONE && left.on_stick(0.0f, 5300) == GATE_LEFT && left.closed(5300),
+          "gate: 300 ms off the rim the fallback ends and it closes");
     g.on_touch(true, 6000);
     g.on_touch(false, 6100);
     check(g.closed(6100 + kGateReleaseMs), "gate: a working sensor again brings the gate back");
@@ -1047,31 +1051,31 @@ void test_gate() {
     check(!r.closed(124) && r.closed(125), "gate: closes 25 ms after touch goes off");
     TouchGate q;
     bool early = false;
-    for (double t = 0; t < 250; t += 1) early |= q.on_stick(0.9f, t);
+    for (double t = 0; t < 250; t += 1) early |= q.on_stick(0.9f, t) != GATE_NONE;
     check(!early && q.on_stick(0.9f, 250), "gate: held at 0.9 with touch off, the fallback comes at 250 ms, not before");
     TouchGate n;
     bool never = false;
-    for (double t = 0; t < 2000; t += 1) never |= n.on_stick(0.89f, t);
+    for (double t = 0; t < 2000; t += 1) never |= n.on_stick(0.89f, t) != GATE_NONE;
     check(!never && n.closed(2000), "gate: held at 0.89 the fallback never comes");
 
     // a dip below the rim starts the quarter second over: 200 ms + dip + 200 ms is no fallback
     TouchGate p;
     bool dipped = false;
-    for (double t = 0; t < 200; t += 1) dipped |= p.on_stick(0.95f, t);
-    dipped |= p.on_stick(0.5f, 200);
-    for (double t = 201; t < 401; t += 1) dipped |= p.on_stick(0.95f, t);
+    for (double t = 0; t < 200; t += 1) dipped |= p.on_stick(0.95f, t) != GATE_NONE;
+    dipped |= p.on_stick(0.5f, 200) != GATE_NONE;
+    for (double t = 201; t < 401; t += 1) dipped |= p.on_stick(0.95f, t) != GATE_NONE;
     check(!dipped && p.closed(401), "gate: a dip below the rim restarts the fallback's quarter second");
     bool later = false;
-    for (double t = 401; t <= 451; t += 1) later |= p.on_stick(0.95f, t);
+    for (double t = 401; t <= 451; t += 1) later |= p.on_stick(0.95f, t) != GATE_NONE;
     check(later, "gate: 250 ms after the dip the fallback comes");
 
     // a touch while waiting also starts it over
     TouchGate u;
     bool touched = false;
-    for (double t = 0; t < 200; t += 1) touched |= u.on_stick(0.95f, t);
+    for (double t = 0; t < 200; t += 1) touched |= u.on_stick(0.95f, t) != GATE_NONE;
     u.on_touch(true, 200);
     u.on_touch(false, 201);
-    for (double t = 202; t < 400; t += 1) touched |= u.on_stick(0.95f, t);
+    for (double t = 202; t < 400; t += 1) touched |= u.on_stick(0.95f, t) != GATE_NONE;
     check(!touched, "gate: a touch while held at the rim restarts the fallback's quarter second");
 }
 
@@ -1341,6 +1345,22 @@ void test_extras() {
     check(!listed && parse(loaded).extras, "extras: not part of profiles, loading one keeps the pages as they are");
 }
 
+void test_mirror_config() {
+    using namespace ancfg;
+    check(!parse("[ancora]\r\nenable=1\r\n").mirror_right_on_left_click &&
+              parse("[ancora]\r\nmirror_right_on_left_click=1\r\n").mirror_right_on_left_click,
+          "mirror config: off unless mirror_right_on_left_click=1");
+    Config c;
+    c.mirror_right_on_left_click = true;
+    check(parse(format(c)).mirror_right_on_left_click, "mirror config: written and read back");
+    bool found;
+    std::string got = add_missing("[ancora]\r\nenable=1\r\n");
+    check(get(got, "mirror_right_on_left_click", &found) == "0" && found, "mirror config: an older ini gets it off");
+    bool listed = false;
+    for (auto& kv : profile_values(c)) listed |= kv.first == "mirror_right_on_left_click";
+    check(!listed, "mirror config: not part of profiles, same as extras and center_check");
+}
+
 // a list of one pad, the id and the left and right stick given
 PadList one_pad(const char* id, float lx, float ly, float rx, float ry, unsigned buttons = 0) {
     PadList l;
@@ -1489,6 +1509,7 @@ int main(int argc, char** argv) {
     test_learned_file();
     test_mouse();
     test_extras();
+    test_mirror_config();
     test_pad();
     test_pad_config();
     std::printf("%d test(s), %d failure(s)\n", g_count, g_fails);

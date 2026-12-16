@@ -192,6 +192,11 @@
   <set_center_check>فحص نقطة المركز</set_center_check>
   <tip_center_check>متقدم. يراقب أين تستقر كل عصا عند تركها. إذا ابتعد هذا الموضع عن المركز المحفوظ، تُنبّهك البطاقة وتعرضه صفحة الضبط كمركز جديد. عند الإيقاف: لا مراقبة ولا اقتراحات.</tip_center_check>
 
+  <!-- Diagnostics page: the hidden one-handed play switch -->
+  <set_mirror>اللعب بيد واحدة</set_mirror>
+  <tip_mirror>متقدم. طالما تضغط باستمرار على نقرة العصا اليسرى، ترسل العصا اليمنى نفس ما ترسله اليسرى؛ يتم تجاهل عصا وحدة التحكم اليمنى نفسها حتى تُفلت. في هذه الأثناء لا تصل إلى اللعبة النقرة ولا حركة العصا اليسرى.</tip_mirror>
+
+
   <!-- profiles: the button in the left rail and its menu, the name window and the
        footer notes; {name} is a profile name the user typed -->
   <profile_none>بلا ملف تعريف</profile_none>

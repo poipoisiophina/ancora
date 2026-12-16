@@ -192,6 +192,11 @@
   <set_center_check>Проверка центра</set_center_check>
   <tip_center_check>Для опытных. Следит, где останавливается каждый стик, когда вы его отпускаете. Если это место уходит от сохранённого центра, карточка сообщит об этом, а страница настройки предложит его как новый центр. Выключено: ничего не отслеживается и не предлагается.</tip_center_check>
 
+  <!-- Diagnostics page: the hidden one-handed play switch -->
+  <set_mirror>Игра одной рукой</set_mirror>
+  <tip_mirror>Дополнительно. Пока удерживается нажатие левого стика, правый стик отправляет то же, что и левый; собственный стик правого контроллера игнорируется, пока вы не отпустите. В это время игра не получает ни нажатие, ни движение левого стика.</tip_mirror>
+
+
   <!-- profiles: the button in the left rail and its menu, the name window and the
        footer notes; {name} is a profile name the user typed -->
   <profile_none>Без профиля</profile_none>

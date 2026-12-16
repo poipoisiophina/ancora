@@ -192,6 +192,11 @@
   <set_center_check>بررسی نقطهٔ مرکز</set_center_check>
   <tip_center_check>پیشرفته. بررسی می‌کند هر استیک پس از رها کردن کجا می‌ایستد. اگر این نقطه از مرکز ذخیره‌شده دور شود، کارت آن را نشان می‌دهد و صفحهٔ تنظیم آن را به‌عنوان مرکز جدید پیشنهاد می‌کند. خاموش: هیچ پایش یا پیشنهادی نیست.</tip_center_check>
 
+  <!-- Diagnostics page: the hidden one-handed play switch -->
+  <set_mirror>بازی با یک دست</set_mirror>
+  <tip_mirror>پیشرفته. تا زمانی که کلیک دسته چپ را نگه داشته‌اید، دسته راست همان کاری را می‌فرستد که دسته چپ انجام می‌دهد؛ دسته خود کنترلر راست تا زمانی که رها کنید نادیده گرفته می‌شود. در این مدت نه کلیک و نه حرکت دسته چپ به بازی نمی‌رسد.</tip_mirror>
+
+
   <!-- profiles: the button in the left rail and its menu, the name window and the
        footer notes; {name} is a profile name the user typed -->
   <profile_none>بدون نمایه</profile_none>

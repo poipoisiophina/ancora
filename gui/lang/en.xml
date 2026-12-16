@@ -219,6 +219,10 @@
   <set_center_check>Center point check</set_center_check>
   <tip_center_check>Advanced. Watches where each stick comes to rest when you let go. When that spot moves away from the saved center, the card says so and the Tune page offers it as the new center. Off: nothing is watched or suggested.</tip_center_check>
 
+  <!-- Diagnostics page: the hidden one-handed play switch -->
+  <set_mirror>One-handed play</set_mirror>
+  <tip_mirror>Advanced. While you hold the left stick's click, the right stick sends what the left one does; the right controller's own stick is ignored until you let go. Meanwhile the game gets neither the click nor the left stick's movement.</tip_mirror>
+
   <!-- profiles: the button in the left rail and its menu, the name window and the
        footer notes; {name} is a profile name the user typed -->
   <profile_none>No profile</profile_none>

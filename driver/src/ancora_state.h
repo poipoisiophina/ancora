@@ -9,7 +9,7 @@
 #define ANCORA_STATE_NAME    "Local\\ancora_state_v1"
 #endif
 #define ANCORA_STATE_MAGIC   0x41434F52u   // "ACOR"
-#define ANCORA_STATE_VERSION 10
+#define ANCORA_STATE_VERSION 12
 #define ANCORA_STATE_BYTES   4096          // section size; the struct must fit
 
 struct AncoraHandState {
@@ -22,7 +22,7 @@ struct AncoraHandState {
     float    raw_x, raw_y;      // what the controller reports
     float    out_x, out_y;      // what games receive
     uint32_t touch;             // thumb on the stick cap
-    uint32_t tracked;           // bit0 x, bit1 y, bit2 touch component found
+    uint32_t tracked;           // bit0 x, bit1 y, bit2 touch, bit3 click component found
     uint32_t gated;             // 1 while output is forced to 0 by the gate or deadzone
     uint32_t updates;           // count of stick updates, for a rate display
     char     model[64];         // controller model number
@@ -34,6 +34,11 @@ struct AncoraHandState {
     // the stick was held at its rim with touch reading off, so the gate stopped
     // trusting the thumb sensor until it reads touch again (ancora_output.h)
     uint32_t gate_suspect;
+    // the stick's click as the controller reports it, useful to see while debugging a
+    // click that a game does not receive (one-handed play keeps the left one from games)
+    uint32_t click;             // pressed now; 0 once a held one's controller went silent
+    uint32_t click_count;       // presses seen since ancora tracks this device
+    uint64_t last_click_ms;     // GetTickCount64 of the last press, 0 = never
     // rest point watch (ancora_rest.h): where the stick settles with the thumb off,
     // from rest_count let-gos; rest_moved when that is usable (settled, or close
     // enough, ancora_rest.h) and further than
@@ -49,6 +54,9 @@ struct AncoraHandState {
     uint32_t pad;
     uint32_t pad_found;
     uint32_t pad_active;
+    // one-handed play (ancora_config.h mirror_right_on_left_click): set only on the
+    // right hand, true while it is sending the left stick's own output instead of its own
+    uint32_t mirror_active;
 };
 
 struct AncoraState {

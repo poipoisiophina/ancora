@@ -192,6 +192,11 @@
   <set_center_check>中心点チェック</set_center_check>
   <tip_center_check>上級者向け。指を離したときに各スティックが止まる位置を見守ります。その位置が保存した中心から離れると、カードに表示され、調整ページが新しい中心として提案します。オフ: 何も監視・提案しません。</tip_center_check>
 
+  <!-- Diagnostics page: the hidden one-handed play switch -->
+  <set_mirror>片手プレイ</set_mirror>
+  <tip_mirror>上級者向け。左スティックのクリックを押している間、右スティックは左スティックと同じ値を送ります。右コントローラー自身のスティックは離すまで無視されます。その間、クリックも左スティックの動きもゲームには届きません。</tip_mirror>
+
+
   <!-- profiles: the button in the left rail and its menu, the name window and the
        footer notes; {name} is a profile name the user typed -->
   <profile_none>プロファイルなし</profile_none>

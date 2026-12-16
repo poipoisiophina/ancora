@@ -192,6 +192,11 @@
   <set_center_check>중심점 확인</set_center_check>
   <tip_center_check>고급 기능. 손을 뗄 때 각 스틱이 멈추는 위치를 지켜봅니다. 그 위치가 저장된 중심에서 벗어나면 카드에 표시되고 조정 페이지에서 새 중심으로 제안합니다. 끄면: 아무것도 감시하거나 제안하지 않습니다.</tip_center_check>
 
+  <!-- Diagnostics page: the hidden one-handed play switch -->
+  <set_mirror>한손 플레이</set_mirror>
+  <tip_mirror>고급 설정입니다. 왼쪽 스틱의 클릭을 누르고 있는 동안 오른쪽 스틱은 왼쪽 스틱과 같은 값을 보냅니다. 오른쪽 컨트롤러 자체의 스틱은 놓을 때까지 무시됩니다. 그동안 클릭과 왼쪽 스틱의 움직임은 게임에 전달되지 않습니다.</tip_mirror>
+
+
   <!-- profiles: the button in the left rail and its menu, the name window and the
        footer notes; {name} is a profile name the user typed -->
   <profile_none>프로필 없음</profile_none>

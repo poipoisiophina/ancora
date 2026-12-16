@@ -5,8 +5,10 @@
 // thumb gate on live updates, config reloads by the worker thread, edge learning
 // saved over the edge it started from only, ancora.learn, a second device for one
 // hand, no lost or reordered values under concurrent updates, the mouse stick's
-// thread with a fake panel writing its block, and the gamepads' thread on a pad list
-// the test sets (no real pad is read).
+// thread with a fake panel writing its block, one-handed play (the left click hands
+// the left stick to the right one), the gamepads' thread on a pad list the test sets
+// (no real pad is read), and which devices are tracked for which hand. The tests share
+// the logic's globals and run in the order of main(): each leaves the left click up.
 // Works in a temp folder with shared memory names and an ini lock name of its own,
 // so a running SteamVR with ancora installed is not touched. build_driver.bat builds
 // and runs it before it builds the logic dll; exit code 0 = all pass.
@@ -52,15 +54,18 @@ void f_log(const char* m) {
     g_logs.push_back(m);
 }
 
-// containers 1 and 3 are left controllers, 2 and 4 right ones
+// containers 2 and 4 are right controllers, 1, 3, 5, 6 and 7 left ones; 9 (left) and 10
+// (right) give no role, only their model name tells the hand; 11 is no hand controller
+bool is_right(uint64_t c) { return c == 2 || c == 4 || c == 10; }
+
 int32_t f_int(uint64_t c, int32_t p) {
-    if (p != Prop_ControllerRoleHint_Int32) return 0;
-    return c == 2 || c == 4 ? TrackedControllerRole_RightHand : c == 1 || c == 3 ? TrackedControllerRole_LeftHand : 0;
+    if (p != Prop_ControllerRoleHint_Int32 || c >= 9) return 0;
+    return is_right(c) ? TrackedControllerRole_RightHand : TrackedControllerRole_LeftHand;
 }
 
 uint32_t f_str(uint64_t c, int32_t p, char* buf, uint32_t n) {
     std::string s;
-    if (p == Prop_ModelNumber_String) s = c == 2 || c == 4 ? "Test (Right Controller)" : "Test (Left Controller)";
+    if (p == Prop_ModelNumber_String) s = c == 11 ? "Test Tracker" : is_right(c) ? "Test (Right Controller)" : "Test (Left Controller)";
     if (p == Prop_SerialNumber_String) s = "SER" + std::to_string(c);
     if (n) strncpy_s(buf, n, s.c_str(), _TRUNCATE);
     return (uint32_t)s.size() + 1;
@@ -73,7 +78,12 @@ int32_t f_send(void*, uint64_t h, float v, double) {
     return 0;
 }
 
-void f_bool(void*, uint64_t, bool, double) {}
+std::map<uint64_t, bool> g_last_bool;         // last bool the logic sent itself, per handle
+
+void f_bool(void*, uint64_t h, bool v, double) {
+    std::lock_guard<std::mutex> lk(g_fake_mu);
+    g_last_bool[h] = v;
+}
 
 float last(uint64_t h) {
     std::lock_guard<std::mutex> lk(g_fake_mu);
@@ -87,12 +97,39 @@ bool logged(const char* part) {
     return false;
 }
 
-// left controller 1: x 11, y 12, touch 13; left controller 3: 31, 32, 33
+// left controller 1: x 11, y 12, touch 13, click 14; left controller 3: 31, 32, 33
 void* const kIface = (void*)0x1000;
-const uint64_t LX = 11, LY = 12, LT = 13;
+const uint64_t LX = 11, LY = 12, LT = 13, LC = 14;
 
 int32_t axis(uint64_t h, float v) { return kLogic.on_scalar(kIface, h, &v, 0); }
 void touch(bool on) { bool v = on; kLogic.on_bool(kIface, LT, &v, 0); }
+bool click(bool on) { bool v = on; kLogic.on_bool(kIface, LC, &v, 0); return v; }   // what games get
+
+// the last bool the logic itself sent for h: 1 or 0, -1 = none
+int last_bool(uint64_t h) {
+    std::lock_guard<std::mutex> lk(g_fake_mu);
+    auto it = g_last_bool.find(h);
+    return it == g_last_bool.end() ? -1 : it->second ? 1 : 0;
+}
+
+// what the panel sees of hand i
+AncoraHandState panel(int i) {
+    std::lock_guard<std::mutex> lk(g_mu);
+    return g_state.get() ? g_state.get()->hand[i] : AncoraHandState{};
+}
+
+// device c was last heard from ms longer ago
+void age(uint64_t c, uint64_t ms) {
+    std::lock_guard<std::mutex> lk(g_mu);
+    for (Hand& hd : g_hand)
+        for (Stick& s : hd.stick) if (s.container == c) s.last_ms -= ms;
+}
+
+bool tracked(int i, uint64_t c) {
+    std::lock_guard<std::mutex> lk(g_mu);
+    for (Stick& s : g_hand[i].stick) if (s.container == c) return true;
+    return false;
+}
 
 std::wstring g_dir, g_ini_path;
 
@@ -149,15 +186,21 @@ void test_gate_and_config() {
     kLogic.on_create(ANCORA_SCALAR, 1, "/input/joystick/x", LX, kIface);
     kLogic.on_create(ANCORA_SCALAR, 1, "/input/joystick/y", LY, kIface);
     kLogic.on_create(ANCORA_BOOL, 1, "/input/joystick/touch", LT, kIface);
+    kLogic.on_create(ANCORA_BOOL, 1, "/input/joystick/click", LC, kIface);
     float v = 0.5f;
     check(kLogic.on_scalar(kIface, 999, &v, 0) == -1 && v == 0.5f, "logic: a component it does not track passes through");
     check(axis(LX, 0.5f) == 0 && last(LX) == 0.0f && last(LY) == 0.0f,
           "logic: thumb never on, a drifting stick reads 0,0", "x %.3f y %.3f", last(LX), last(LY));
     touch(true);
     check(last(LX) == 0.5f, "logic: thumb on, the stick passes at once (no new reading needed)", "x %.3f", last(LX));
+    AncoraHandState p = panel(0);
+    check(p.touch == 1 && p.gated == 0 && p.raw_x == 0.5f && p.out_x == 0.5f && p.tracked == 15,
+          "logic: the panel sees the thumb on, the stick passing and all four inputs");
     touch(false);
     check(last(LX) == 0.5f, "logic: thumb off, the gate waits out the sensor flicker first");
     check(wait_for([] { return last(LX) == 0.0f; }, 500), "logic: the gate closes after the debounce, from on_frame alone");
+    p = panel(0);
+    check(p.touch == 0 && p.gated == 1 && p.raw_x == 0.5f && p.out_x == 0.0f, "logic: the panel sees the thumb off and the stick held at 0");
     // the worker picks up a new ini: the left hand switched off passes the raw value
     std::string t = read_ini();
     write_ini(ancfg::set(t, "left", "0"));
@@ -165,6 +208,43 @@ void test_gate_and_config() {
           "x %.3f", last(LX));
     write_ini(t);
     check(wait_for([] { return last(LX) == 0.0f; }), "logic: and switched on again");
+}
+
+void test_click() {
+    // the stick's click (kComponents in ancora_logic.cpp): counted for the panel's
+    // diagnostics, and passed on as it is while one-handed play is off
+    int d = g_hand[0].primary;
+    uint32_t before = g_hand[0].stick[d].click_count;
+    bool v = true;
+    kLogic.on_bool(kIface, LC, &v, 0);
+    check(v == true && g_hand[0].stick[d].click_count == before + 1,
+          "click: a press is counted and the value passes through unchanged");
+    v = true;
+    kLogic.on_bool(kIface, LC, &v, 0);
+    check(g_hand[0].stick[d].click_count == before + 1, "click: held down counts once, not on every repeat");
+    click(false);
+    click(true);
+    check(g_hand[0].stick[d].click_count == before + 2, "click: a release then a new press counts again");
+    AncoraHandState p = panel(0);
+    check(p.click == 1 && p.click_count == before + 2 && p.last_click_ms, "click: the panel sees it held, the count and the time");
+    click(false);
+    check(panel(0).click == 0, "click: and let go");
+}
+
+void test_average_settles() {
+    // a driver that only sends changes: one reading, then silence. The average has to
+    // reach the stick's real position from on_frame alone
+    write_ini(ancfg::set(read_ini(), "left_average_ms", "100"));
+    check(wait_for([] { std::lock_guard<std::mutex> lk(g_mu); return g_hand[0].cfg.average_ms == 100; }), "average: switched on");
+    touch(true);
+    for (int k = 0; k < 30; ++k) { axis(LX, 0.0f); axis(LY, 0.0f); Sleep(5); }
+    axis(LX, 0.8f);
+    check(last(LX) < 0.4f, "average: a jump is smoothed", "x %.3f", last(LX));
+    check(wait_for([] { return std::fabs(last(LX) - 0.8f) < 1e-4f; }, 1000), "average: a stopped stick settles on its real position",
+          "x %.3f", last(LX));
+    write_ini(ancfg::set(read_ini(), "left_average_ms", "0"));
+    check(wait_for([] { std::lock_guard<std::mutex> lk(g_mu); return g_hand[0].cfg.average_ms == 0; }), "average: switched off");
+    touch(false);
 }
 
 void test_learned_edge_kept_from_panel() {
@@ -248,11 +328,30 @@ void test_rest_without_updates() {
           "rest: a let-go gives its sample without new readings", "count %d", g_hand[0].rest.count);
 }
 
+// the values sent for one axis while its thread counted k % period / 100 for 3000
+// readings: repeats aside (touch and on_frame send the current value again), exactly
+// those in that order, after at most the value from before the run
+bool in_order(const std::vector<float>& sent, int period, float first_before) {
+    std::vector<float> v;
+    for (float s : sent) if (v.empty() || s != v.back()) v.push_back(s);
+    if (!v.empty() && v[0] == first_before) v.erase(v.begin());
+    if (v.size() != 3000) return false;
+    for (int k = 0; k < 3000; ++k) if (v[k] != (k % period) / 100.0f) return false;
+    return true;
+}
+
 void test_threads() {
     // x, y and touch from three threads and on_frame from a fourth, as several drivers
-    // and SteamVR's frame do: no deadlock, and the last values sent are the last ones computed
-    write_ini(ancfg::set(ancfg::set(read_ini(), "left_edge", ""), "left_edge_base", ""));
-    check(wait_for([] { return !g_hand[0].cfg.edge.on; }), "threads: edge stretch off, so values pass unchanged");
+    // and SteamVR's frame do: no deadlock, no reading lost and none sent out of order.
+    // The gate is off: a thread held up for its 25 ms would send 0 in between
+    std::string ini = ancfg::set(ancfg::set(read_ini(), "left_edge", ""), "left_edge_base", "");
+    write_ini(ancfg::set(ini, "left_touch_gate", "0"));
+    check(wait_for([] {
+              std::lock_guard<std::mutex> lk(g_mu);
+              return !g_hand[0].cfg.edge.on && !g_hand[0].cfg.touch_gate;
+          }), "threads: edge stretch and gate off, so values pass unchanged");
+    axis(LX, 0.995f);   // values the threads never send
+    axis(LY, 0.995f);
     touch(true);
     {
         std::lock_guard<std::mutex> lk(g_fake_mu);
@@ -276,16 +375,18 @@ void test_threads() {
     check(finished, "threads: concurrent updates finish, no deadlock");
     if (!finished) { std::printf("%d test(s), %d failure(s)\n", g_count, g_fails + 1); std::fflush(stdout); TerminateProcess(GetCurrentProcess(), 1); }
     t0.join(); t1.join(); t2.join(); t3.join();
+    {
+        std::lock_guard<std::mutex> lk(g_fake_mu);
+        g_record = false;
+        check(in_order(g_seq[LX], 100, 0.995f) && in_order(g_seq[LY], 50, 0.995f),
+              "threads: every reading reached the game, in order", "%zu and %zu sends", g_seq[LX].size(), g_seq[LY].size());
+    }
+    write_ini(ini);
+    check(wait_for([] { std::lock_guard<std::mutex> lk(g_mu); return g_hand[0].cfg.touch_gate; }), "threads: gate on again");
     touch(true);
     axis(LX, 0.42f);
     axis(LY, 0.21f);
     check(last(LX) == 0.42f && last(LY) == 0.21f, "threads: afterwards the stick reads exactly what it reports");
-    {
-        std::lock_guard<std::mutex> lk(g_fake_mu);
-        g_record = false;
-        size_t n = g_seq[LX].size() + g_seq[LY].size();
-        check(n >= 6000, "threads: every update reached the game", "%zu sends", n);
-    }
     kLogic.quiesce();
     kLogic.shutdown();
 }
@@ -386,6 +487,69 @@ void test_mouse() {
           "mouse: shutdown hands the sticks back as the controllers report them");
 }
 
+void test_mirror() {
+    // one-handed play (mirror_right_on_left_click): left stick 1 (LX/LY/LT/LC) and
+    // right stick 2 (21/22/23) both already exist, from earlier tests
+    instance(6);
+    click(false);
+    check(click(true), "mirror: while it is off a click reaches the game");
+    write_ini(ancfg::set(ancfg::set(read_ini(), "extras", "1"), "mirror_right_on_left_click", "1"));
+    check(wait_for([] { return g_set.extras && g_set.mirror_right_on_left_click; }), "mirror: feature switched on");
+    check(wait_for([] { return last_bool(LC) == 0; }, 500), "mirror: switched on with the click held, games let go of the click");
+    check(!click(false), "mirror: the release passes");
+    touch(true);   // idempotent if an earlier test left it on already
+    axis(LX, 0.3f);
+    axis(LY, -0.2f);
+    check(last(LX) == 0.3f && last(LY) == -0.2f, "mirror: without the click the left stick works as usual");
+    check(!click(true) && g_hand[0].primary_click(), "mirror: the left click does not reach the game");
+    check(last(LX) == 0.0f && last(LY) == 0.0f && last(31) == 0.0f, "mirror: held, the left stick reads 0,0 for games",
+          "left %.3f %.3f", last(LX), last(LY));
+    // no wait_for here: it runs on_frame, which would hide a missing update
+    check(last(21) == 0.3f && last(22) == -0.2f,
+          "mirror: holding the left click makes the right stick send what the left one sends",
+          "right %.3f %.3f", last(21), last(22));
+    axis(LX, 0.6f);
+    check(last(21) == 0.6f, "mirror: it follows further left stick movement at once while held");
+    check(last(LX) == 0.0f && last(LY) == 0.0f, "mirror: that movement does not reach the left stick");
+    check(axis(21, 0.9f) == 0 && last(21) == 0.6f,
+          "mirror: the right controller's own reading does not get through while held");
+    click(false);
+    check(wait_for([] { return last(21) == 0.0f && last(22) == 0.0f; }, 500),
+          "mirror: letting go gives the right stick back (its own thumb is off, so 0,0)");
+    check(last(LX) == 0.6f && last(LY) == -0.2f, "mirror: and the left stick sends its own reading again");
+
+    // the left controller drops out with its click held: no release ever comes
+    click(true);
+    check(last(21) == 0.6f, "mirror: held again");
+    age(1, 4000);
+    kLogic.on_frame();
+    check(last(21) == 0.6f, "mirror: a stick held still for 4 s keeps the right stick");
+    age(1, 1000);
+    kLogic.on_frame();
+    check(last(21) == 0.0f && !g_hand[1].mirror.on, "mirror: a left controller silent for 5 s lets go of the right stick",
+          "right %.3f", last(21));
+    axis(LX, 0.6f);
+    check(last(21) == 0.0f, "mirror: and it stays let go when the left stick sends again without a click");
+    click(true);
+    check(last(21) == 0.6f, "mirror: a click after that takes over again");
+    kLogic.on_create(ANCORA_BOOL, 1, "/input/joystick/click", LC, kIface);
+    check(last(21) == 0.0f && !g_hand[0].primary_click(),
+          "mirror: a left controller that comes back starts with its click up", "right %.3f", last(21));
+
+    // the extra pages hidden: the panel shows no switch, so nothing is mirrored
+    click(true);
+    check(last(21) == 0.6f, "mirror: held with the extra pages shown");
+    write_ini(ancfg::set(read_ini(), "extras", "0"));
+    check(wait_for([] { return !g_set.extras && last(21) == 0.0f; }) && g_set.mirror_right_on_left_click,
+          "mirror: hiding the extra pages gives the right stick back, the setting itself is kept");
+    check(last(LX) == 0.6f, "mirror: and the left one too");
+    click(false);
+    write_ini(ancfg::set(read_ini(), "mirror_right_on_left_click", "0"));
+    check(wait_for([] { return !g_set.mirror_right_on_left_click; }), "mirror: switched off again");
+    kLogic.quiesce();
+    kLogic.shutdown();
+}
+
 PadListSource g_fake_pads;   // every logic instance of this test reads its pads here
 
 PadList pad_list(float lx, float ly, float rx, float ry) {
@@ -396,6 +560,123 @@ PadList pad_list(float lx, float ly, float rx, float ry) {
     l.read[0].connected = true;
     l.read[0].lx = lx; l.read[0].ly = ly; l.read[0].rx = rx; l.read[0].ry = ry;
     return l;
+}
+
+void test_mirror_rules() {
+    // one-handed play next to everything else: the left stick's own correction, the
+    // right click, the mouse stick and the gamepad, the master switch, a second left
+    // device, and the logic going away while the click is held
+    const uint64_t RX = 21, RC = 24, LC3 = 34;
+    auto near_ = [](float a, float b) { return std::fabs(a - b) < 1e-5f; };
+    std::string t = ancfg::set(ancfg::set(ancfg::set(read_ini(), "extras", "1"), "mirror_right_on_left_click", "1"),
+                               "left_deadzone", "0.20");
+    write_ini(t);
+    g_fake_pads.set(PadList{});
+    instance(7);
+    kLogic.on_create(ANCORA_BOOL, 2, "/input/joystick/click", RC, kIface);
+    touch(true);
+    axis(RX, 0.25f);
+    axis(LX, 0.6f);
+    axis(LY, 0.0f);
+    click(true);
+    check(near_(last(RX), 0.5f), "mirror: the right stick gets the left one corrected, not raw (0.6 past a deadzone of 0.20 is 0.5)",
+          "right %.3f", last(RX));
+    AncoraHandState l = panel(0), r = panel(1);
+    check(r.mirror_active == 1 && l.mirror_active == 0 && l.click == 1, "mirror: the panel sees the right stick taken over and the click");
+    check(l.out_x == 0.0f && l.raw_x == 0.6f && l.gated == 0, "mirror: the panel sees the left stick at 0, not as gated");
+    touch(false);
+    check(wait_for([&] { return last(RX) == 0.0f; }, 500), "mirror: the left thumb off closes the gate for the right stick too");
+    touch(true);
+    check(near_(last(RX), 0.5f), "mirror: and back on opens it at once");
+
+    bool v = true;
+    kLogic.on_bool(kIface, RC, &v, 0);
+    check(v, "mirror: the right controller's own click still reaches the game");
+    v = false;
+    kLogic.on_bool(kIface, RC, &v, 0);
+
+    {
+        PanelMouse pm;
+        pm.write(1, -0.5f, 0.0f);
+        check(wait_for([&] { return last(RX) == -0.5f; }, 200) && panel(1).mirror_active == 0, "mirror: the held mouse stick goes first");
+        pm.write(-1, 0, 0);
+        check(wait_for([&] { return near_(last(RX), 0.5f); }, 500), "mirror: let go of the knob, the left stick counts again");
+    }
+    g_fake_pads.set(pad_list(0, 0, -1.0f, 0));
+    write_ini(ancfg::set(ancfg::set(t, "right_pad", "right"), "right_pad_device", "xinput:0"));
+    check(wait_for([&] { return last(RX) == -1.0f; }) && panel(1).mirror_active == 0, "mirror: a pushed gamepad goes first");
+    g_fake_pads.set(pad_list(0, 0, 0, 0));
+    check(wait_for([&] { return near_(last(RX), 0.5f); }, 500), "mirror: the gamepad let go, the left stick counts again");
+
+    // ancora off: both sticks and the click as the controllers report them
+    write_ini(ancfg::set(t, "enable", "0"));
+    check(wait_for([&] { return last(LX) == 0.6f && last(RX) == 0.25f; }), "mirror: ancora switched off, both sticks read their own",
+          "left %.3f right %.3f", last(LX), last(RX));
+    click(false);
+    check(click(true), "mirror: and the left click reaches the game");
+    write_ini(t);
+    check(wait_for([&] { return last(LX) == 0.0f && near_(last(RX), 0.5f) && last_bool(LC) == 0; }),
+          "mirror: switched on again with the click held, games let go of it");
+    click(false);
+
+    // a second left device: its click is its own until it becomes the one followed
+    {
+        std::lock_guard<std::mutex> lk(g_fake_mu);
+        g_last_bool.clear();
+    }
+    kLogic.on_create(ANCORA_BOOL, 3, "/input/joystick/click", LC3, kIface);
+    age(3, 1000);
+    axis(LX, 0.6f);
+    v = true;
+    kLogic.on_bool(kIface, LC3, &v, 0);
+    check(v && near_(last(LX), 0.5f) && !g_hand[0].parked, "mirror: a second left device's click reaches the game and takes nothing over");
+    age(1, 1000);
+    axis(31, 0.4f);
+    check(last_bool(LC3) == 0 && last(31) == 0.0f && g_hand[0].parked, "mirror: that device followed now, its held click counts and games let go of it");
+    v = false;
+    kLogic.on_bool(kIface, LC3, &v, 0);
+    age(3, 1000);
+    axis(LX, 0.6f);
+
+    // a hot reload or SteamVR closing in the middle of a hold
+    click(true);
+    check(last(LX) == 0.0f && near_(last(RX), 0.5f), "mirror: the first device followed again, its click takes over");
+    kLogic.quiesce();
+    kLogic.shutdown();
+    check(last(LX) == 0.6f && last(RX) == 0.25f, "mirror: shutdown in the middle of a hold gives both sticks back",
+          "left %.3f right %.3f", last(LX), last(RX));
+    click(false);
+    write_ini(ancfg::set(ancfg::set(t, "mirror_right_on_left_click", "0"), "left_deadzone", "0"));
+}
+
+void test_devices() {
+    // last, since it replaces the devices the other tests use
+    instance(8);
+    for (uint64_t c : {5, 6}) {
+        kLogic.on_create(ANCORA_SCALAR, c, "/input/joystick/x", c * 10 + 1, kIface);
+        kLogic.on_create(ANCORA_SCALAR, c, "/input/joystick/y", c * 10 + 2, kIface);
+    }
+    check(tracked(0, 1) && tracked(0, 3) && tracked(0, 5) && tracked(0, 6), "devices: four left devices are tracked");
+    // 6 is the one followed and yet the one heard from longest ago, then 1
+    axis(61, 0.1f);
+    Sleep(40);
+    axis(LX, 0.1f);
+    Sleep(40);
+    axis(31, 0.1f);
+    axis(51, 0.1f);
+    check(g_hand[0].stick[g_hand[0].primary].container == 6, "devices: the followed one stays while it is not silent for long");
+    kLogic.on_create(ANCORA_SCALAR, 7, "/input/joystick/x", 71, kIface);
+    check(tracked(0, 7) && tracked(0, 6) && !tracked(0, 1) && tracked(0, 3) && tracked(0, 5),
+          "devices: a fifth replaces the one silent longest, never the one followed");
+    check(axis(LX, 0.1f) == -1, "devices: the replaced one passes through");
+
+    kLogic.on_create(ANCORA_SCALAR, 9, "/input/joystick/x", 91, kIface);
+    kLogic.on_create(ANCORA_SCALAR, 10, "/input/joystick/x", 101, kIface);
+    check(tracked(0, 9) && !tracked(1, 9) && tracked(1, 10) && !tracked(0, 10), "devices: without a role the model name tells the hand");
+    kLogic.on_create(ANCORA_SCALAR, 11, "/input/joystick/x", 111, kIface);
+    check(!tracked(0, 11) && !tracked(1, 11) && axis(111, 0.3f) == -1, "devices: one that is no hand controller is left alone");
+    kLogic.quiesce();
+    kLogic.shutdown();
 }
 
 void test_pad() {
@@ -467,13 +748,18 @@ int main() {
     DeleteFileW(g_ini_path.c_str());
     DeleteFileW((g_dir + L"\\ancora.learn").c_str());
     test_gate_and_config();
+    test_click();
+    test_average_settles();
     test_learned_edge_kept_from_panel();
     test_learned_edge_saved();
     test_second_device();
     test_rest_without_updates();
     test_threads();
     test_mouse();
+    test_mirror();
+    test_mirror_rules();
     test_pad();
+    test_devices();
     DeleteFileW(g_ini_path.c_str());
     DeleteFileW((g_dir + L"\\ancora.learn").c_str());
     RemoveDirectoryW(g_dir.c_str());

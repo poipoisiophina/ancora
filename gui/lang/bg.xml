@@ -192,6 +192,11 @@
   <set_center_check>Проверка на центъра</set_center_check>
   <tip_center_check>Разширено. Следи къде спира всеки стик, когато го пуснете. Ако това място се отдалечи от записания център, картата го показва, а страницата за настройка го предлага като нов център. Изключено: нищо не се следи и не се предлага.</tip_center_check>
 
+  <!-- Diagnostics page: the hidden one-handed play switch -->
+  <set_mirror>Игра с една ръка</set_mirror>
+  <tip_mirror>Разширено. Докато задържате клика на левия стик, десният стик изпраща същото като левия; собственият стик на десния контролер се игнорира, докато не пуснете. През това време играта не получава нито клика, нито движението на левия стик.</tip_mirror>
+
+
   <!-- profiles: the button in the left rail and its menu, the name window and the
        footer notes; {name} is a profile name the user typed -->
   <profile_none>Няма профил</profile_none>

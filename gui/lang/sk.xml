@@ -192,6 +192,11 @@
   <set_center_check>Kontrola stredu</set_center_check>
   <tip_center_check>Pokročilé. Sleduje, kde sa každá páčka zastaví, keď ju pustíte. Keď sa to miesto vzdiali od uloženého stredu, karta to oznámi a stránka Ladenie ho ponúkne ako nový stred. Vypnuté: nič sa nesleduje ani nenavrhuje.</tip_center_check>
 
+  <!-- Diagnostics page: the hidden one-handed play switch -->
+  <set_mirror>Hranie jednou rukou</set_mirror>
+  <tip_mirror>Pokročilé. Kým držíte kliknutie ľavej páčky, pravá páčka odosiela to isté čo ľavá; vlastná páčka pravého ovládača je ignorovaná, kým nepustíte. Hra medzitým nedostáva kliknutie ani pohyb ľavej páčky.</tip_mirror>
+
+
   <!-- profiles: the button in the left rail and its menu, the name window and the
        footer notes; {name} is a profile name the user typed -->
   <profile_none>Žiadny profil</profile_none>

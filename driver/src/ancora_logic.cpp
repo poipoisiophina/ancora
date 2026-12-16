@@ -1,17 +1,23 @@
 // ancora_logic.cpp
 // Hot swappable ancora behaviour, loaded by driver_ancora.dll. Tracks each
-// hand's /input/joystick/{x,y,touch} components and rewrites stick values per
-// ancora.ini, in this order (ancora_output.h): touch gate (thumb off the cap ->
-// 0,0), optional moving average, optional center offset, optional deadzone (in
-// its shape) and edge stretch, optional curve.
+// hand's /input/joystick/{x,y,touch,click} components, listed in kComponents
+// below, and rewrites stick values per ancora.ini, in this order (ancora_output.h):
+// touch gate (thumb off the cap -> 0,0), optional moving average, optional center
+// offset, optional deadzone (in its shape) and edge stretch, optional curve.
+// click is counted (AncoraHandState::click_count), which helps debug a click the game
+// never sees, and passes through, except the left one while one-handed play is on:
+// held, it hands the left stick over to the right one, and games do not get it. With
+// several left devices that is the primary one's click; the others' pass through.
 // Every device that creates joystick inputs for a hand (up to kDevices) is
 // corrected with that hand's settings. One of them is the hand's primary device:
 // the panel shows it, and only its readings teach edge learning and the rest point
 // watch. The newest device starts as primary; another device that sends while the
 // primary has been silent for kPrimarySilentMs takes over.
-// Two takeovers replace all of that for one hand, on every device of it: the panel's
+// Three takeovers replace all of that for one hand, on every device of it: the panel's
 // mouse stick (ancora_mouse.h) while its knob is held, else a gamepad's stick
-// (ancora_pad.h) while it is pushed. A thread of their own reads each.
+// (ancora_pad.h) while it is pushed, each read by a thread of its own, else, for the
+// right hand, what the left stick would send while its click is held (one-handed
+// play); the left stick itself then sends 0,0.
 // Publishes live state to shared memory for the ancora panel and keeps the slowly
 // learned stick histories in ancora.learn (ancora_learn.h).
 // Rebuild this dll while SteamVR runs; the loader swaps it in. File work runs in
@@ -47,6 +53,7 @@ const AncoraHost* H = nullptr;
 
 const int kDevices = 4;                   // devices tracked per hand
 const uint64_t kPrimarySilentMs = 500;    // a primary silent this long gives way to a device that sends
+const uint64_t kClickSilentMs = 5000;     // a held click of a device silent this long counts as let go
 const uint64_t kConfigPollMs = 250;
 const uint64_t kMissingWarnMs = 20000;    // no stick seen this long after start: say so once
 const uint64_t kLearnedSaveMs = 60000;    // ancora.learn is written at most this often while running
@@ -83,8 +90,9 @@ double now_precise_ms() {
 struct Settings {
     bool enable = false;          // master switch; false passes everything through
     bool center_check = false;    // rest point watch on (ancora_rest.h)
-    bool extras = false;          // the panel's extra pages shown; off, no gamepad is read
+    bool extras = false;          // the panel's extra pages shown; off, no gamepad is read and no stick mirrored
     float pad_deadzone = kPadDeadzoneDefault;
+    bool mirror_right_on_left_click = false;   // one-handed play (ancora_config.h)
 };
 
 // a source that takes over a hand's stick while it is on: games get (x, y)
@@ -102,14 +110,19 @@ struct PadWant {
 
 // the joystick of one device
 struct Stick {
-    enum Axis { X = 0, Y = 1, TOUCH = 2 };
+    enum Axis { X = 0, Y = 1, TOUCH = 2, CLICK = 3 };
     // 0 = not found; written under g_mu, read by on_scalar/on_bool before they take it
-    std::atomic<uint64_t> hx{0}, hy{0}, ht{0};
-    uint64_t container = 0;             // the device the three handles belong to, 0 = slot free
+    std::atomic<uint64_t> hx{0}, hy{0}, ht{0}, hc{0};
+    uint64_t container = 0;             // the device the four handles belong to, 0 = slot free
     void* iface = nullptr;
+    void* click_iface = nullptr;
     std::string model, serial;
     float raw_x = 0, raw_y = 0;
     bool  touch = false;
+    bool  click = false;
+    bool  click_sent = false;           // the click as games last got it
+    uint32_t click_count = 0;           // presses seen since this device took the slot
+    uint64_t last_click_ms = 0;         // GetTickCount64 of the last press, 0 = never
     uint64_t last_ms = 0;               // last update from the controller driver
     uint32_t updates = 0;
     StickPair pair;                     // whole x/y pairs (ancora_learn.h)
@@ -126,12 +139,15 @@ struct Stick {
     float magnitude() const { return std::sqrt(raw_x * raw_x + raw_y * raw_y); }
 
     void clear() {
-        hx = 0; hy = 0; ht = 0;
+        hx = 0; hy = 0; ht = 0; hc = 0;
         container = 0;
-        iface = nullptr;
+        iface = click_iface = nullptr;
         model.clear(); serial.clear();
         raw_x = raw_y = 0;
         touch = false;
+        click = click_sent = false;
+        click_count = 0;
+        last_click_ms = 0;
         last_ms = 0;
         updates = 0;
         pair = StickPair{};
@@ -159,6 +175,8 @@ public:
     bool stored_pending = false;        // stored waits for its controller to become primary
     Takeover mouse;                     // the panel's mouse stick, held
     Takeover pad;                       // the gamepad's stick, pushed
+    Takeover mirror;                    // one-handed play: this hand copies the other's, held
+    bool parked = false;                // one-handed play: the other hand has this stick, games get 0,0
     bool pad_found = false;             // the picked pad is connected
 
     Hand() { learned_clear(stored); }
@@ -166,6 +184,42 @@ public:
     bool correcting() const { return set->enable && cfg.enable; }
     uint64_t key() const { return learn_key(center_format(cfg.center), cfg.edge_typical); }
     bool gate_closed(const Stick& s, double now) const { return cfg.touch_gate && s.ht && s.gate.closed(now); }
+
+    // this hand's primary stick's click, for the other hand's mirror takeover; frame()
+    // lets go of it when the controller goes silent, add() when it comes back
+    bool primary_click() const { return primary >= 0 && stick[primary].click; }
+
+    // what the primary stick sends games, or would while it is parked (0,0 with none);
+    // for the other hand's mirror takeover, so one-handed play follows this hand's own
+    // correction, including a takeover already on it
+    void primary_output(double now, float& x, float& y) const {
+        if (primary < 0) { x = y = 0; return; }
+        own_output(stick[primary], now, x, y);
+    }
+
+    // the other hand copies this stick now (on), so games get 0,0 here, or no longer
+    // does. True when that changed
+    bool set_parked(bool on, double now) {
+        if (on == parked) return false;
+        parked = on;
+        repush_all(now);
+        return true;
+    }
+
+    // one-handed play started with the primary stick's click already sent (switched on
+    // while it was held, or that device just became primary): games let go of it. The
+    // other way round nothing is sent, so no game sees a press that is none
+    void withhold_click() {
+        if (primary < 0) return;
+        Stick& s = stick[primary];
+        if (!s.click_sent || !s.click_iface || !s.hc) return;
+        s.click_sent = false;
+        H->send_bool(s.click_iface, s.hc, false, 0);
+    }
+
+    // the other hand's click asks to take over, or lets go; every device of this hand
+    // sends the result. True when that changed anything (panel_live.h sees it)
+    bool set_mirror(bool on, float x, float y, double now) { return take(mirror, on, x, y, now); }
 
     StickSettings settings() const {
         StickSettings st;
@@ -187,12 +241,13 @@ public:
             if (s.hx == h) { axis = Stick::X; return d; }
             if (s.hy == h) { axis = Stick::Y; return d; }
             if (s.ht == h) { axis = Stick::TOUCH; return d; }
+            if (s.hc == h) { axis = Stick::CLICK; return d; }
         }
         return -1;
     }
 
-    // a component of device c was created (also replayed after a reload); x, y and
-    // touch of one device share a slot, so handles of two devices never mix
+    // a component of device c was created (also replayed after a reload); x, y,
+    // touch and click of one device share a slot, so handles of two devices never mix
     int add(int axis, uint64_t c, uint64_t h, void* iface) {
         int d = slot_for(c);
         Stick& s = stick[d];
@@ -203,12 +258,14 @@ public:
             s.serial = str_prop(c, Prop_SerialNumber_String);
             if (s.serial.empty()) s.serial = s.model;
         }
-        (axis == Stick::X ? s.hx : axis == Stick::Y ? s.hy : s.ht) = h;
-        if (axis != Stick::TOUCH) s.iface = iface;
+        (axis == Stick::X ? s.hx : axis == Stick::Y ? s.hy : axis == Stick::TOUCH ? s.ht : s.hc) = h;
+        if (axis == Stick::X || axis == Stick::Y) s.iface = iface;   // only x/y are ever sent through iface
+        // a controller that comes back: a click held when it dropped out may never be released
+        if (axis == Stick::CLICK) { s.click = s.click_sent = false; s.click_iface = iface; }
         if (d != primary) make_primary(d);   // the newest device starts as primary
         // a takeover holds this hand already (a reload, the controller turned on): it
         // goes out now, not at the controller's next update
-        if (taken() && s.has_xy()) repush(s, 0, now_precise_ms());
+        if ((taken() || parked) && s.has_xy()) repush(s, 0, now_precise_ms());
         return d;
     }
 
@@ -256,13 +313,34 @@ public:
         return true;
     }
 
+    // the stick's click of device d: counted, and kept from games when withhold is set;
+    // true when it changed, so the panel sees the press without waiting for a poll
+    bool on_click(int d, bool* v, bool withhold) {
+        Stick& s = stick[d];
+        s.last_ms = GetTickCount64();
+        bool pressed = *v;
+        if (withhold) *v = false;
+        s.click_sent = *v;
+        if (pressed == s.click) return false;
+        s.click = pressed;
+        if (pressed) { ++s.click_count; s.last_click_ms = s.last_ms; }
+        return true;
+    }
+
     // what changes without a new reading, once per server frame; true when the panel
     // should see it now
     bool frame(double now) {
         bool changed = false;
+        uint64_t tick = GetTickCount64();
         for (int d = 0; d < kDevices; ++d) {
             Stick& s = stick[d];
             if (!s.used()) continue;
+            // a controller that drops out with its click held (battery, sleep) never sends
+            // the release, and one-handed play would hold the other stick for good
+            if (s.click && tick - s.last_ms >= kClickSilentMs) {
+                s.click = false;
+                changed = true;
+            }
             // a stick frozen at its rim sends no new values from a driver that only
             // sends changes: the stuck check (ancora_output.h) has to run here too
             if (s.ht && s.gate.suspect()) gate_event(s.gate.on_stick(s.magnitude(), now, s.raw_x, s.raw_y));
@@ -332,7 +410,8 @@ public:
 
     // shutdown: the sticks go back unfiltered (the caller turns correcting off first)
     void release(double now) {
-        mouse = pad = Takeover{};
+        mouse = pad = mirror = Takeover{};
+        parked = false;
         pad_found = false;
         for (Stick& s : stick)
             if (s.used()) { s.avg.reset(); repush(s, 0, now); }
@@ -384,9 +463,12 @@ public:
             h.raw_x = s->raw_x; h.raw_y = s->raw_y;
             output(*s, now, h.out_x, h.out_y);
             h.touch = s->touch;
-            h.tracked = (s->hx ? 1u : 0u) | (s->hy ? 2u : 0u) | (s->ht ? 4u : 0u);
+            h.click = s->click;
+            h.click_count = s->click_count;
+            h.last_click_ms = s->last_click_ms;
+            h.tracked = (s->hx ? 1u : 0u) | (s->hy ? 2u : 0u) | (s->ht ? 4u : 0u) | (s->hc ? 8u : 0u);
             bool moving = s->raw_x != 0.0f || s->raw_y != 0.0f;
-            h.gated = moving && h.out_x == 0.0f && h.out_y == 0.0f;
+            h.gated = moving && !parked && h.out_x == 0.0f && h.out_y == 0.0f;
             h.updates = s->updates;
             h.last_update_ms = s->last_ms;
             h.pair_seq = s->pair.seq; h.pair_x = s->pair.x; h.pair_y = s->pair.y;
@@ -395,6 +477,8 @@ public:
         } else {
             h.raw_x = h.raw_y = h.out_x = h.out_y = 0;
             h.touch = h.tracked = h.gated = h.updates = h.gate_suspect = 0;
+            h.click = h.click_count = 0;
+            h.last_click_ms = 0;
             h.last_update_ms = 0;
             h.model[0] = 0;
         }
@@ -402,6 +486,7 @@ public:
         h.pad = w.active() ? (uint32_t)w.stick : PAD_OFF;
         h.pad_found = w.active() && pad_found;
         h.pad_active = set->enable && pad.on && !mouse.on;
+        h.mirror_active = set->enable && mirror.on && !mouse.on && !pad.on;
         // center point check off: nothing watched, nothing to offer
         h.rest_count = 0; h.rest_moved = 0; h.rest_settled = 0;
         h.rest_x = h.rest_y = h.rest_spread = 0;
@@ -460,10 +545,12 @@ private:
         s.avg.add(s.raw_x, s.raw_y, now, cfg.average_ms);
     }
 
-    // the takeover games get now, nullptr when the controller's stick counts
+    // the takeover games get now, nullptr when the controller's stick counts. mirror
+    // ranks last: mouse and pad are the panel's own deliberate testing tools, mirror is
+    // the automatic one-handed takeover from the other hand's click
     const Takeover* taken() const {
         if (!set->enable) return nullptr;
-        return mouse.on ? &mouse : pad.on ? &pad : nullptr;
+        return mouse.on ? &mouse : pad.on ? &pad : mirror.on ? &mirror : nullptr;
     }
 
     // a takeover on at x, y, or off; every device of the hand sends the result. True
@@ -478,7 +565,13 @@ private:
         return true;
     }
 
+    // what games get: 0,0 while the other hand has this stick, else its own output
     void output(const Stick& s, double now, float& x, float& y) const {
+        if (set->enable && parked) { x = y = 0.0f; return; }
+        own_output(s, now, x, y);
+    }
+
+    void own_output(const Stick& s, double now, float& x, float& y) const {
         // a takeover replaces the controller's stick and all its correction, the held
         // mouse stick before a pushed pad; with ancora off (the master switch) nothing is
         // changed, the takeovers included
@@ -628,6 +721,26 @@ uint64_t g_learned_saved_at = 0;
 uint64_t g_start_ms = 0, g_last_beat = 0;
 bool g_quiesced = false;
 
+// one-handed play in use (ancora_config.h's mirror_right_on_left_click): off while the
+// extra pages are hidden, since the panel then shows no switch for it; g_mu held
+bool mirror_in_use() { return g_set.enable && g_set.extras && g_set.mirror_right_on_left_click; }
+
+// one-handed play: while in use and the left stick is clicked, the right stick sends
+// what the left one would, and the left one sends 0,0. g_mu held. Called
+// after anything that could change the left hand's click or output, and once a frame
+// for what changes without a new reading there (ancora_output.h). True when either
+// stick changed, so the caller publishes
+bool refresh_mirror(double now) {
+    bool on = mirror_in_use() && g_hand[0].primary_click();
+    float x = 0, y = 0;
+    if (on) {
+        g_hand[0].withhold_click();
+        g_hand[0].primary_output(now, x, y);
+    }
+    bool changed = g_hand[0].set_parked(on, now);
+    return g_hand[1].set_mirror(on, x, y, now) || changed;
+}
+
 // copy the current state to shared memory for the panel; g_mu held
 void publish() {
     AncoraState* st = g_state.get();
@@ -661,12 +774,14 @@ void apply_config(const std::string& text) {
     g_set.center_check = f.center_check;
     g_set.extras = f.extras;
     g_set.pad_deadzone = f.pad_deadzone;
+    g_set.mirror_right_on_left_click = f.mirror_right_on_left_click;
     for (int i = 0; i < 2; ++i) {
         if (f.hand[i].edge_bad) log(std::string(ancfg::kHandKey[i]) + "_edge unreadable, edge stretch off");
         g_hand[i].apply(f.hand[i], ancfg::get(text, (std::string(ancfg::kHandKey[i]) + "_edge").c_str()));
     }
     double now = now_precise_ms();
     for (Hand& hd : g_hand) hd.repush_all(now);
+    refresh_mirror(now);   // picks up a feature toggle at once, including turning it off mid-hold
     publish();
     char line[400];
     const ancfg::HandConfig& l = g_hand[0].cfg;
@@ -932,16 +1047,26 @@ void pad_main(HANDLE stop) {
 }
 
 // ---- callbacks ---------------------------------------------------------------
+// the components ancora tracks: one row to add another (a future controller's extra
+// button, say), instead of a new branch in on_create and a new case in on_bool/on_scalar
+struct ComponentSpec { int kind; const char* name; int axis; };
+const ComponentSpec kComponents[] = {
+    {ANCORA_SCALAR, "/input/joystick/x", Stick::X},
+    {ANCORA_SCALAR, "/input/joystick/y", Stick::Y},
+    {ANCORA_BOOL, "/input/joystick/touch", Stick::TOUCH},
+    {ANCORA_BOOL, "/input/joystick/click", Stick::CLICK},
+};
+
 void on_create(int kind, uint64_t c, const char* name, uint64_t h, void* iface) {
     int axis = -1;
-    if (kind == ANCORA_SCALAR && std::strcmp(name, "/input/joystick/x") == 0) axis = Stick::X;
-    else if (kind == ANCORA_SCALAR && std::strcmp(name, "/input/joystick/y") == 0) axis = Stick::Y;
-    else if (kind == ANCORA_BOOL && std::strcmp(name, "/input/joystick/touch") == 0) axis = Stick::TOUCH;
+    for (const ComponentSpec& s : kComponents)
+        if (s.kind == kind && std::strcmp(name, s.name) == 0) { axis = s.axis; break; }
     if (axis < 0) return;
     int i = hand_of(c);
     if (i < 0) return;
     std::lock_guard<std::mutex> lk(g_mu);
     int d = g_hand[i].add(axis, c, h, iface);
+    if (i == 0) refresh_mirror(now_precise_ms());   // add() may have let go of the click
     publish();
     log(std::string("tracking ") + ancfg::kHandKey[i] + " " + name + " of " + g_hand[i].stick[d].model);
 }
@@ -949,10 +1074,21 @@ void on_create(int kind, uint64_t c, const char* name, uint64_t h, void* iface) 
 void on_bool(void*, uint64_t h, bool* v, double dt) {
     for (Hand& hd : g_hand) {
         int axis = -1, d = hd.find(h, axis);
-        if (d < 0 || axis != Stick::TOUCH) continue;
+        if (d < 0 || (axis != Stick::TOUCH && axis != Stick::CLICK)) continue;
         std::lock_guard<std::mutex> lk(g_mu);
-        if (hd.stick[d].ht != h) return;   // the slot went to another device meanwhile
-        if (hd.on_touch(d, *v, dt)) publish();
+        Stick& s = hd.stick[d];
+        bool changed;
+        if (axis == Stick::TOUCH) {
+            if (s.ht != h) return;   // the slot went to another device meanwhile
+            changed = hd.on_touch(d, *v, dt);
+        } else {
+            if (s.hc != h) return;
+            changed = hd.on_click(d, v, hd.index == 0 && d == hd.primary && mirror_in_use());
+        }
+        // the left hand's touch and click both affect what the right hand's mirror
+        // takeover should send (output() runs on whichever stick is primary)
+        if (hd.index == 0 && refresh_mirror(now_precise_ms())) changed = true;
+        if (changed) publish();
         return;
     }
 }
@@ -960,11 +1096,12 @@ void on_bool(void*, uint64_t h, bool* v, double dt) {
 int32_t on_scalar(void* iface, uint64_t h, float* v, double dt) {
     for (Hand& hd : g_hand) {
         int axis = -1, d = hd.find(h, axis);
-        if (d < 0 || axis == Stick::TOUCH) continue;
+        if (d < 0 || axis == Stick::TOUCH || axis == Stick::CLICK) continue;
         std::lock_guard<std::mutex> lk(g_mu);
         const Stick& s = hd.stick[d];
         if ((axis == Stick::X ? s.hx : s.hy) != h) return -1;   // the slot went to another device meanwhile
         int32_t r = hd.on_axis(d, axis == Stick::X, v, dt, iface, h);
+        if (hd.index == 0) refresh_mirror(now_precise_ms());   // the left stick moved
         publish();
         return r;
     }
@@ -977,6 +1114,9 @@ void on_frame() {
     std::lock_guard<std::mutex> lk(g_mu);
     bool changed = false;
     for (Hand& hd : g_hand) changed |= hd.frame(now);
+    // what frame() alone changed on the left hand (average settling, the gate's
+    // debounce) still has to reach a held mirror takeover
+    changed |= refresh_mirror(now);
     if (tick - g_last_beat >= kConfigPollMs) {
         g_last_beat = tick;
         for (Hand& hd : g_hand) hd.warn_missing(tick - g_start_ms);

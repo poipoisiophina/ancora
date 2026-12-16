@@ -192,6 +192,11 @@
   <set_center_check>Seiceáil an lárphointe</set_center_check>
   <tip_center_check>Ardleibhéal. Féachann sé cá stopann gach maide nuair a scaoileann tú é. Má bhogann an spota sin ón lár sábháilte, deir an cárta é agus tairgeann an leathanach Tiúnadh é mar lár nua. As: ní fhéachtar ar aon rud ná ní mholtar aon rud.</tip_center_check>
 
+  <!-- Diagnostics page: the hidden one-handed play switch -->
+  <set_mirror>Imirt le lámh amháin</set_mirror>
+  <tip_mirror>Casta. Fad is atá tú ag brú cliceáil an luamháin chlé, seolann an luamhán ceart an rud céanna a dhéanann an ceann clé; déantar neamhaird den luamhán féin ar an rialtóir ceart go dtí go scaoilfidh tú. Idir an dá linn, ní fhaigheann an cluiche an cliceáil ná gluaiseacht an luamháin chlé.</tip_mirror>
+
+
   <!-- profiles: the button in the left rail and its menu, the name window and the
        footer notes; {name} is a profile name the user typed -->
   <profile_none>Gan próifíl</profile_none>

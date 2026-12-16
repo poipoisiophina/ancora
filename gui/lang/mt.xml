@@ -192,6 +192,11 @@
   <set_center_check>Kontroll taċ-ċentru</set_center_check>
   <tip_center_check>Avvanzat. Josserva fejn kull stick jieqaf meta titilqu. Jekk dak il-post jitbiegħed miċ-ċentru salvat, il-karta tgħidlek u l-paġna tal-Irfinar toffrih bħala ċ-ċentru l-ġdid. Mitfi: xejn ma jiġi osservat jew issuġġerit.</tip_center_check>
 
+  <!-- Diagnostics page: the hidden one-handed play switch -->
+  <set_mirror>Logħob b'id waħda</set_mirror>
+  <tip_mirror>Avvanzat. Sakemm iżżomm il-klikk tal-leva tax-xellug, il-leva tal-lemin tibgħat l-istess bħal-leva tax-xellug; il-leva tal-kontrollur tal-lemin innifsu tiġi injorata sakemm tħalli. Sadanittant il-logħba ma tirċievi la l-klikk u lanqas il-moviment tal-leva tax-xellug.</tip_mirror>
+
+
   <!-- profiles: the button in the left rail and its menu, the name window and the
        footer notes; {name} is a profile name the user typed -->
   <profile_none>Ebda profil</profile_none>

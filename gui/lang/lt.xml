@@ -192,6 +192,11 @@
   <set_center_check>Centro taško patikra</set_center_check>
   <tip_center_check>Išplėstinė. Stebi, kur kiekviena lazdelė sustoja ją paleidus. Jei ta vieta nutolsta nuo išsaugoto centro, kortelė tai parodo, o derinimo puslapis pasiūlo ją kaip naują centrą. Išjungta: niekas nestebima ir nesiūloma.</tip_center_check>
 
+  <!-- Diagnostics page: the hidden one-handed play switch -->
+  <set_mirror>Žaidimas viena ranka</set_mirror>
+  <tip_mirror>Išplėstinė. Kol laikote nuspaudę kairiosios svirties paspaudimą, dešinioji svirtis siunčia tą patį, ką ir kairioji; paties dešiniojo valdiklio svirtis ignoruojama, kol atleisite. Tuo metu žaidimas negauna nei paspaudimo, nei kairiosios svirties judesio.</tip_mirror>
+
+
   <!-- profiles: the button in the left rail and its menu, the name window and the
        footer notes; {name} is a profile name the user typed -->
   <profile_none>Nėra profilio</profile_none>

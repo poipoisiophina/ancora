@@ -192,6 +192,11 @@
   <set_center_check>Middelpuntcontrole</set_center_check>
   <tip_center_check>Geavanceerd. Houdt bij waar elke stick tot rust komt als je loslaat. Ligt die plek niet meer bij het opgeslagen midden, dan meldt de kaart dat en biedt de pagina Afstellen haar aan als nieuw midden. Uit: er wordt niets gevolgd of voorgesteld.</tip_center_check>
 
+  <!-- Diagnostics page: the hidden one-handed play switch -->
+  <set_mirror>Eenhandig spelen</set_mirror>
+  <tip_mirror>Geavanceerd. Zolang je de klik van de linkerstick ingedrukt houdt, stuurt de rechterstick wat de linker doet; de eigen stick van de rechter controller wordt genegeerd tot je loslaat. Intussen krijgt het spel de klik en de beweging van de linkerstick niet.</tip_mirror>
+
+
   <!-- profiles: the button in the left rail and its menu, the name window and the
        footer notes; {name} is a profile name the user typed -->
   <profile_none>Geen profiel</profile_none>

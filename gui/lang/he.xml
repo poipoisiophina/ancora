@@ -192,6 +192,11 @@
   <set_center_check>בדיקת נקודת המרכז</set_center_check>
   <tip_center_check>מתקדם. עוקב היכן כל סטיק נעצר כשמשחררים אותו. אם המקום הזה מתרחק מהמרכז השמור, הכרטיס מציין זאת ודף הכיוונון מציע אותו כמרכז חדש. כבוי: אין מעקב ואין הצעות.</tip_center_check>
 
+  <!-- Diagnostics page: the hidden one-handed play switch -->
+  <set_mirror>משחק ביד אחת</set_mirror>
+  <tip_mirror>מתקדם. כל עוד הסטיק השמאלי לחוץ, הסטיק הימני שולח את מה שהשמאלי שולח; הסטיק של הבקר הימני עצמו לא נקלט עד שמשחררים. בינתיים המשחק לא מקבל את הלחיצה וגם לא את תנועת הסטיק השמאלי.</tip_mirror>
+
+
   <!-- profiles: the button in the left rail and its menu, the name window and the
        footer notes; {name} is a profile name the user typed -->
   <profile_none>ללא פרופיל</profile_none>

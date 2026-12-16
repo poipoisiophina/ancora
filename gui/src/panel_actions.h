@@ -147,6 +147,10 @@ void copy_diagnostics() {
         const AncoraHandState& h = g_live.snap.hand[i];
         d += widen(ancfg::kHandKey[i]) + L": " + widen(h.model) +
              fmt2(L" tracked=%.0f touch=%.0f", h.tracked, h.touch) + fmt1(L" sensor_ignored=%.0f", h.gate_suspect) +
+             fmt2(L" click=%.0f click_count=%.0f", h.click, h.click_count) +
+             (h.last_click_ms ? fmt1(L" last_click_ms_ago=%.0f", (float)(g_live.snap.tick_ms - h.last_click_ms))
+                               : std::wstring(L" last_click=never")) +
+             fmt1(L" mirror_active=%.0f", h.mirror_active) +
              L"\r\n";
     }
     for (auto& l : g.log.lines) d += l + L"\r\n";
@@ -207,6 +211,9 @@ void activate(Id id, int hand) {
         break;
     case ID_CENTER_CHECK:
         toggle("center_check", [](const Config& c) { return c.center_check; }, tr(S_set_center_check));
+        break;
+    case ID_MIRROR:
+        toggle("mirror_right_on_left_click", [](const Config& c) { return c.mirror_right_on_left_click; }, tr(S_set_mirror));
         break;
     case ID_CORRECT:
         if (hand) toggle("right", [](const Config& c) { return c.hand[1].enable; }, tr(S_hand_right));

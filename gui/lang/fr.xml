@@ -192,6 +192,11 @@
   <set_center_check>Vérification du centre</set_center_check>
   <tip_center_check>Avancé. Observe où chaque stick s’arrête quand vous le lâchez. Si ce point s’éloigne du centre enregistré, la carte l’indique et la page Réglage le propose comme nouveau centre. Désactivé : rien n’est observé ni proposé.</tip_center_check>
 
+  <!-- Diagnostics page: the hidden one-handed play switch -->
+  <set_mirror>Jeu à une main</set_mirror>
+  <tip_mirror>Avancé. Tant que vous maintenez le clic du stick gauche, le stick droit envoie ce que fait le gauche ; le stick propre de la manette droite est ignoré jusqu'au relâchement. Pendant ce temps, le jeu ne reçoit ni le clic ni le mouvement du stick gauche.</tip_mirror>
+
+
   <!-- profiles: the button in the left rail and its menu, the name window and the
        footer notes; {name} is a profile name the user typed -->
   <profile_none>Aucun profil</profile_none>

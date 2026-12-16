@@ -64,6 +64,7 @@
     X(upd_starting) X(upd_failed) X(upd_download_only) X(upd_open_page) X(upd_check) X(upd_checking) \
     X(upd_latest) X(upd_offline) X(upd_rail) X(upd_toast) X(upd_whats_new) \
     X(set_center_check) X(tip_center_check) \
+    X(set_mirror) X(tip_mirror) \
     X(profile_none) X(profile_changed) X(profile_save_new) X(profile_save) X(profile_delete) \
     X(profile_delete_ask) X(profile_name_title) X(profile_name_prompt) X(profile_name_bad) \
     X(btn_save) X(btn_cancel) X(note_profile_loaded) X(note_profile_saved) X(note_profile_deleted) \
