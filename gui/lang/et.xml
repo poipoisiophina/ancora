@@ -104,8 +104,10 @@
   <step_edge_done>Kõik {total} suunda jõudsid servani.</step_edge_done>
   <legend_edge_done>Serv käes</legend_edge_done>
   <legend_edge_more>Siia veel kord</legend_edge_more>
+  <legend_edge_none>Pole ulatutud</legend_edge_none>
   <btn_edge_finish>Lõpeta nendega</btn_edge_finish>
   <edge_gap_hint>Mõnda suunda ei ulatu? Kui lüngad on väikesed, täidab Lõpeta nendega need kõrvalsuundadest.</edge_gap_hint>
+  <edge_part_hint>Kas kang ei ulatu hallidesse suundadesse? Lõpeta nendega jätab alles selle, kuhu see ulatub, ja ülejäänu venitamata.</edge_part_hint>
   <tile_driver>Draiver</tile_driver>
   <drv_loaded>Laaditud</drv_loaded>
   <drv_registered>Registreeritud</drv_registered>

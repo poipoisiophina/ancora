@@ -26,6 +26,11 @@ const float kEdgeSettle = 0.015f;       // a pass that pushes a direction furthe
 struct EdgeReach {
     bool  on = false;
     float r[kEdgeSectors] = {};
+    // directions the stick never got to while it was measured: their reach is taken as
+    // 1, so nothing is stretched there, and the ini holds 0 for them
+    bool  missing[kEdgeSectors] = {};
+    // learning in play that finds a reach there makes it a measured one
+    bool measured(int k) const { return !(missing[k] && r[k] >= 1.0f); }
 };
 
 // sector position of (x, y): k and k + 1 around it, f = 0 at k .. 1 at k + 1
@@ -294,14 +299,15 @@ private:
 // version (spread out in straight lines); anything else -> off
 inline EdgeReach edge_parse(const char* s) {
     float v[kEdgeSectors];
-    int count = 0;
+    int count = 0, zeros = 0;
     const char* p = s;
     while (*p == ' ') ++p;
     if (!*p) return EdgeReach{};
     for (;;) {
         char* end = nullptr;
         double d = std::strtod(p, &end);
-        if (end == p || !(d >= kEdgeMinReach) || d > 1.5 || count == kEdgeSectors) return EdgeReach{};
+        if (end == p || !(d >= kEdgeMinReach || d == 0.0) || d > 1.5 || count == kEdgeSectors) return EdgeReach{};
+        zeros += d == 0.0;
         v[count++] = d > 1.0 ? 1.0f : (float)d;
         p = end;
         while (*p == ' ') ++p;
@@ -312,8 +318,12 @@ inline EdgeReach edge_parse(const char* s) {
     }
     EdgeReach e;
     if (count == kEdgeSectors) {
-        for (int k = 0; k < kEdgeSectors; ++k) e.r[k] = v[k];
-    } else if (count == kEdgeOldSectors) {
+        if (zeros == kEdgeSectors) return EdgeReach{};   // nothing measured at all
+        for (int k = 0; k < kEdgeSectors; ++k) {
+            e.missing[k] = v[k] == 0.0f;
+            e.r[k] = e.missing[k] ? 1.0f : v[k];
+        }
+    } else if (count == kEdgeOldSectors && !zeros) {
         const int step = kEdgeSectors / kEdgeOldSectors;
         for (int k = 0; k < kEdgeSectors; ++k) {
             int a = k / step, b = (a + 1) % kEdgeOldSectors;
@@ -332,10 +342,16 @@ inline std::string edge_format(const EdgeReach& e) {
     std::string out;
     char buf[16];
     for (int k = 0; k < kEdgeSectors; ++k) {
-        std::snprintf(buf, sizeof(buf), k ? ",%.3f" : "%.3f", e.r[k]);
+        std::snprintf(buf, sizeof(buf), k ? ",%.3f" : "%.3f", e.measured(k) ? e.r[k] : 0.0f);
         out += buf;
     }
     return out;
+}
+
+// every direction was measured
+inline bool edge_complete(const EdgeReach& e) {
+    for (int k = 0; k < kEdgeSectors; ++k) if (!e.measured(k)) return false;
+    return true;
 }
 
 // sector with the shortest reach
@@ -356,6 +372,7 @@ inline int edge_shortest(const EdgeReach& e) {
 const int kEdgeBins = kEdgeSectors;     // measuring bins, one per sector
 const int kEdgeAway = 4;                // bins away a direction must be left before it counts as passed again
 const int kEdgeMaxGap = 8;              // widest run of unsettled bins (45 deg) that may be filled in to finish early
+const int kEdgePartMin = 8;             // settled bins (45 deg in all) needed to finish with only a part of the rim
 
 struct EdgeMeasure {
     float bin[kEdgeBins] = {};          // furthest reading, bin b centred on b * 360 / kEdgeBins
@@ -417,17 +434,22 @@ struct EdgeMeasure {
     }
     // can finish early: some directions a worn stick skips at full push are left out
     bool can_finish() const { return widest_gap() <= kEdgeMaxGap; }
+    // a stick too worn to get to a whole side can finish with the part it does reach
+    bool can_finish_part() const { return settled_count() >= kEdgePartMin; }
     // reach from the settled bins; an unsettled bin is filled in a straight line between
-    // the nearest settled bins on both sides, or keeps its own reading where that is further
-    EdgeReach result() const {
+    // the nearest settled bins on both sides, or keeps its own reading where that is further.
+    // part: gaps wider than kEdgeMaxGap are allowed and marked missing, so nothing is
+    // stretched where the stick was never measured
+    EdgeReach result(bool part = false) const {
         EdgeReach e;
-        if (!can_finish()) return e;
+        if (!can_finish() && !(part && can_finish_part())) return e;
         float fill[kEdgeBins];
         for (int b = 0; b < kEdgeBins; ++b) {
             if (settled(b)) { fill[b] = bin[b]; continue; }
             int lo = 1, hi = 1;
             while (!settled((b - lo + kEdgeBins) % kEdgeBins)) ++lo;
             while (!settled((b + hi) % kEdgeBins)) ++hi;
+            if (lo + hi - 1 > kEdgeMaxGap) { fill[b] = 1.0f; e.missing[b] = true; continue; }
             float a = bin[(b - lo + kEdgeBins) % kEdgeBins], c = bin[(b + hi) % kEdgeBins];
             float v = (a * hi + c * lo) / (lo + hi);
             fill[b] = bin[b] > v ? bin[b] : v;

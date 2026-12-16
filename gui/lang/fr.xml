@@ -104,8 +104,10 @@
   <step_edge_done>Les {total} directions ont atteint le bord.</step_edge_done>
   <legend_edge_done>Bord atteint</legend_edge_done>
   <legend_edge_more>Poussez encore ici</legend_edge_more>
+  <legend_edge_none>Non atteint</legend_edge_none>
   <btn_edge_finish>Terminer ainsi</btn_edge_finish>
   <edge_gap_hint>Certaines directions inatteignables ? Quand les trous sont petits, Terminer ainsi les comble à partir des directions voisines.</edge_gap_hint>
+  <edge_part_hint>Le stick n'atteint pas les directions grises ? Terminer ainsi garde ce qu'il atteint et laisse le reste sans étirement.</edge_part_hint>
   <tile_driver>Pilote</tile_driver>
   <drv_loaded>Chargé</drv_loaded>
   <drv_registered>Enregistré</drv_registered>

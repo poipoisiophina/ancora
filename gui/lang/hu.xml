@@ -104,8 +104,10 @@
   <step_edge_done>Mind a(z) {total} irány elérte a peremet.</step_edge_done>
   <legend_edge_done>Perem elérve</legend_edge_done>
   <legend_edge_more>Ide még egyszer</legend_edge_more>
+  <legend_edge_none>Nem elért</legend_edge_none>
   <btn_edge_finish>Befejezés ezekkel</btn_edge_finish>
   <edge_gap_hint>Egyes irányokat nem éri el? Ha a rések kicsik, a Befejezés ezekkel kitölti őket a szomszédos irányokból.</edge_gap_hint>
+  <edge_part_hint>A kar nem éri el a szürke irányokat? A Befejezés ezekkel megtartja, amit elér, a többit nyújtás nélkül hagyja.</edge_part_hint>
   <tile_driver>Illesztő</tile_driver>
   <drv_loaded>Betöltve</drv_loaded>
   <drv_registered>Regisztrálva</drv_registered>

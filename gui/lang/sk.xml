@@ -104,8 +104,10 @@
   <step_edge_done>Všetkých {total} smerov dosiahlo okraj.</step_edge_done>
   <legend_edge_done>Okraj dosiahnutý</legend_edge_done>
   <legend_edge_more>Sem znova</legend_edge_more>
+  <legend_edge_none>Nedosiahnuté</legend_edge_none>
   <btn_edge_finish>Dokončiť s týmto</btn_edge_finish>
   <edge_gap_hint>Niektoré smery sa nedajú dosiahnuť? Keď budú medzery malé, Dokončiť s týmto ich doplní zo susedných smerov.</edge_gap_hint>
+  <edge_part_hint>Páčka nedosiahne sivé smery? Dokončiť s týmto zachová, kam dosiahne, a ostatné nechá bez roztiahnutia.</edge_part_hint>
   <tile_driver>Ovládač</tile_driver>
   <drv_loaded>Načítaný</drv_loaded>
   <drv_registered>Registrovaný</drv_registered>

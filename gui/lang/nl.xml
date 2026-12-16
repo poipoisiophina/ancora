@@ -104,8 +104,10 @@
   <step_edge_done>Alle {total} richtingen hebben de rand bereikt.</step_edge_done>
   <legend_edge_done>Rand bereikt</legend_edge_done>
   <legend_edge_more>Hier nog eens</legend_edge_more>
+  <legend_edge_none>Niet bereikt</legend_edge_none>
   <btn_edge_finish>Hiermee afronden</btn_edge_finish>
   <edge_gap_hint>Kom je in sommige richtingen niet? Zodra de gaten klein zijn, vult Hiermee afronden ze aan vanuit de richtingen ernaast.</edge_gap_hint>
+  <edge_part_hint>Komt de stick niet in de grijze richtingen? Hiermee afronden bewaart wat hij haalt en laat de rest zonder oprekking.</edge_part_hint>
   <tile_driver>Driver</tile_driver>
   <drv_loaded>Geladen</drv_loaded>
   <drv_registered>Geregistreerd</drv_registered>

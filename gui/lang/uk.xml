@@ -104,8 +104,10 @@
   <step_edge_done>Усі напрямки ({total}) дійшли до краю.</step_edge_done>
   <legend_edge_done>Край досягнуто</legend_edge_done>
   <legend_edge_more>Ще раз сюди</legend_edge_more>
+  <legend_edge_none>Не досягнуто</legend_edge_none>
   <btn_edge_finish>Завершити так</btn_edge_finish>
   <edge_gap_hint>Не вдається в деяких напрямках? Коли прогалини невеликі, «Завершити так» заповнить їх за сусідніми напрямками.</edge_gap_hint>
+  <edge_part_hint>Стік не доходить до сірих напрямків? «Завершити так» збереже те, куди він дістає, а решту залишить без розтягування.</edge_part_hint>
   <tile_driver>Драйвер</tile_driver>
   <drv_loaded>Завантажено</drv_loaded>
   <drv_registered>Зареєстровано</drv_registered>

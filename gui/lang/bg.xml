@@ -104,8 +104,10 @@
   <step_edge_done>Всички {total} посоки достигнаха ръба.</step_edge_done>
   <legend_edge_done>Ръбът е достигнат</legend_edge_done>
   <legend_edge_more>Още веднъж тук</legend_edge_more>
+  <legend_edge_none>Не е достигнато</legend_edge_none>
   <btn_edge_finish>Завърши с тези</btn_edge_finish>
   <edge_gap_hint>Не стигате някои посоки? Когато празнините са малки, „Завърши с тези“ ги попълва от съседните посоки.</edge_gap_hint>
+  <edge_part_hint>Стикът не стига до сивите посоки? „Завърши с тези“ запазва достигнатото и оставя останалите без разтягане.</edge_part_hint>
   <tile_driver>Драйвер</tile_driver>
   <drv_loaded>Зареден</drv_loaded>
   <drv_registered>Регистриран</drv_registered>

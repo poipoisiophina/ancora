@@ -104,8 +104,10 @@
   <step_edge_done>As {total} direções chegaram à borda.</step_edge_done>
   <legend_edge_done>Borda alcançada</legend_edge_done>
   <legend_edge_more>Empurre aqui outra vez</legend_edge_more>
+  <legend_edge_none>Não alcançado</legend_edge_none>
   <btn_edge_finish>Concluir com estas</btn_edge_finish>
   <edge_gap_hint>Não alcança algumas direções? Quando as falhas forem pequenas, Concluir com estas preenche-as com as direções ao lado.</edge_gap_hint>
+  <edge_part_hint>O manípulo não chega às direções cinzentas? Concluir com estas mantém o que alcança e deixa o resto sem esticar.</edge_part_hint>
   <tile_driver>Controlador</tile_driver>
   <drv_loaded>Carregado</drv_loaded>
   <drv_registered>Registado</drv_registered>

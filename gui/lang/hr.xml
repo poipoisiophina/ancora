@@ -104,8 +104,10 @@
   <step_edge_done>Svih {total} smjerova doseglo je rub.</step_edge_done>
   <legend_edge_done>Rub dosegnut</legend_edge_done>
   <legend_edge_more>Ovdje ponovno</legend_edge_more>
+  <legend_edge_none>Nije dosegnuto</legend_edge_none>
   <btn_edge_finish>Završi s ovim</btn_edge_finish>
   <edge_gap_hint>Neke smjerove ne možete doseći? Kad praznine budu male, Završi s ovim popunit će ih iz susjednih smjerova.</edge_gap_hint>
+  <edge_part_hint>Palica ne doseže sive smjerove? Završi s ovim zadržava ono što doseže, a ostalo ostavlja bez rastezanja.</edge_part_hint>
   <tile_driver>Upravljački program</tile_driver>
   <drv_loaded>Učitan</drv_loaded>
   <drv_registered>Registriran</drv_registered>

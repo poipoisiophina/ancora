@@ -104,8 +104,10 @@
   <step_edge_done>全部 {total} 个方向都已到达边缘。</step_edge_done>
   <legend_edge_done>已到边缘</legend_edge_done>
   <legend_edge_more>这里再推一次</legend_edge_more>
+  <legend_edge_none>未到达</legend_edge_none>
   <btn_edge_finish>就这样完成</btn_edge_finish>
   <edge_gap_hint>有些方向推不到？空缺较小时，“就这样完成”会用相邻方向补齐。</edge_gap_hint>
+  <edge_part_hint>摇杆推不到灰色的方向？“就这样完成”会保留能推到的部分，其余方向不做拉伸。</edge_part_hint>
   <tile_driver>驱动</tile_driver>
   <drv_loaded>已加载</drv_loaded>
   <drv_registered>已注册</drv_registered>

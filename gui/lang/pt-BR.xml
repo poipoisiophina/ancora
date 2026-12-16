@@ -104,8 +104,10 @@
   <step_edge_done>As {total} direções chegaram à borda.</step_edge_done>
   <legend_edge_done>Borda alcançada</legend_edge_done>
   <legend_edge_more>Empurre aqui de novo</legend_edge_more>
+  <legend_edge_none>Não alcançado</legend_edge_none>
   <btn_edge_finish>Concluir assim</btn_edge_finish>
   <edge_gap_hint>Não alcança algumas direções? Quando as lacunas forem pequenas, Concluir assim as preenche com as direções ao lado.</edge_gap_hint>
+  <edge_part_hint>O analógico não chega às direções cinzas? Concluir assim mantém o que ele alcança e deixa o resto sem esticar.</edge_part_hint>
   <tile_driver>Driver</tile_driver>
   <drv_loaded>Carregado</drv_loaded>
   <drv_registered>Registrado</drv_registered>

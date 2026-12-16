@@ -104,8 +104,10 @@
   <step_edge_done>Visi {total} virzieni sasniedza malu.</step_edge_done>
   <legend_edge_done>Mala sasniegta</legend_edge_done>
   <legend_edge_more>Šeit vēlreiz</legend_edge_more>
+  <legend_edge_none>Nav sasniegts</legend_edge_none>
   <btn_edge_finish>Pabeigt ar šiem</btn_edge_finish>
   <edge_gap_hint>Dažus virzienus nevarat sasniegt? Kad robi ir mazi, Pabeigt ar šiem tos aizpilda no blakus virzieniem.</edge_gap_hint>
+  <edge_part_hint>Svira nesasniedz pelēkos virzienus? Pabeigt ar šiem saglabā to, ko tā sasniedz, un pārējos atstāj bez stiepšanas.</edge_part_hint>
   <tile_driver>Draiveris</tile_driver>
   <drv_loaded>Ielādēts</drv_loaded>
   <drv_registered>Reģistrēts</drv_registered>

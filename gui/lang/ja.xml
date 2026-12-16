@@ -104,8 +104,10 @@
   <step_edge_done>{total} 方向すべてが端に届きました。</step_edge_done>
   <legend_edge_done>端に到達</legend_edge_done>
   <legend_edge_more>ここをもう一度</legend_edge_more>
+  <legend_edge_none>未到達</legend_edge_none>
   <btn_edge_finish>これで完了</btn_edge_finish>
   <edge_gap_hint>届かない方向がありますか? 隙間が小さくなれば、「これで完了」で隣の方向から補います。</edge_gap_hint>
+  <edge_part_hint>スティックが灰色の方向に届きませんか? 「これで完了」で届く範囲だけを使い、残りは補正せずそのままにします。</edge_part_hint>
   <tile_driver>ドライバー</tile_driver>
   <drv_loaded>読み込み済み</drv_loaded>
   <drv_registered>登録済み</drv_registered>

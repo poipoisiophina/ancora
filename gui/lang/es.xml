@@ -104,8 +104,10 @@
   <step_edge_done>Las {total} direcciones llegaron al borde.</step_edge_done>
   <legend_edge_done>Borde alcanzado</legend_edge_done>
   <legend_edge_more>Empuja aquí otra vez</legend_edge_more>
+  <legend_edge_none>No alcanzado</legend_edge_none>
   <btn_edge_finish>Terminar con esto</btn_edge_finish>
   <edge_gap_hint>¿No llegas a algunas direcciones? Cuando los huecos sean pequeños, Terminar con esto los rellena con las direcciones de al lado.</edge_gap_hint>
+  <edge_part_hint>¿El joystick no llega a las direcciones grises? Terminar con esto conserva lo que alcanza y deja el resto sin estirar.</edge_part_hint>
   <tile_driver>Controlador</tile_driver>
   <drv_loaded>Cargado</drv_loaded>
   <drv_registered>Registrado</drv_registered>

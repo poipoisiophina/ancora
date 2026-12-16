@@ -324,10 +324,20 @@ void draw_tune(ID2D1RenderTarget* t, uint64_t now) {
     // legend, centred under the plot
     float ly = left.bottom - 34;
     if (edge_review) {
-        float w = std::fmin(measure(tr(S_legend_reach), g.f_small), left.right - left.left - 80);
-        float lx = lcx - (22 + w) / 2;
+        // the gray marks only when some directions were not measured
+        bool part = !edge_complete(g_tune.edge_result);
+        float w1 = measure(tr(S_legend_reach), g.f_small), w2 = part ? measure(tr(S_legend_edge_none), g.f_small) : 0;
+        float extra = part ? 58.0f : 22.0f, avail = left.right - left.left - 40 - extra;
+        float k = w1 + w2 > avail ? avail / (w1 + w2) : 1.0f;
+        w1 *= k; w2 *= k;
+        float lx = lcx - (extra + w1 + w2) / 2;
         line(t, lx, ly + 9, lx + 14, ly + 9, kBrass, 2);
-        text(t, tr(S_legend_reach), g.f_small, lx + 22, ly, kMuted, w + 1);
+        text(t, tr(S_legend_reach), g.f_small, lx + 22, ly, kMuted, w1 + 1);
+        if (part) {
+            lx += 22 + w1 + 24;
+            circle(t, lx + 4.5f, ly + 9, 2.5f, kDim, 0.8f);
+            text(t, tr(S_legend_edge_none), g.f_small, lx + 12, ly, kMuted, w2 + 1);
+        }
     } else if (edge_mode) {
         float w1 = measure(tr(S_legend_edge_done), g.f_small), w2 = measure(tr(S_legend_edge_more), g.f_small);
         float avail = left.right - left.left - 40 - 12 - 12 - 24;
@@ -361,7 +371,8 @@ void draw_tune(ID2D1RenderTarget* t, uint64_t now) {
         std::wstring total = std::to_wstring(kEdgeBins);
         int done = em.settled_count();
         draw_step(t, {x0, y, x1, y + 56}, 1, edge_review ? 2 : 1, tr(S_step_edge),
-                  edge_review ? sub(tr(S_step_edge_done), {{L"total", total}})
+                  edge_review && done < kEdgeBins ? iso(std::to_wstring(done) + L" / " + total)   // finished early
+                  : edge_review ? sub(tr(S_step_edge_done), {{L"total", total}})
                               : sub(tr(S_step_edge_active), {{L"n", std::to_wstring(done)}, {L"total", total}}),
                   edge_review ? -1 : done / (float)kEdgeBins);
         y += 64;
@@ -425,12 +436,13 @@ void draw_tune(ID2D1RenderTarget* t, uint64_t now) {
         text(t, tr(S_res_direction), g.f_small, x0 + 16 + cw, y + 46, kMuted, 2 * cw);
         float fy = y + 76;
         bool fine = short_r >= kEdgeFine;
-        text(t, fine ? L"✓" : L"!", g.f_h2, x0 + 16, fy, fine ? kOut : kBrass, 20);
-        para(t, fine ? tr(S_find_edge_ok)
+        bool whole = edge_complete(g_tune.edge_result);   // else "every direction" would not be true
+        text(t, fine && whole ? L"✓" : L"!", g.f_h2, x0 + 16, fy, fine && whole ? kOut : kBrass, 20);
+        para(t, fine ? tr(whole ? S_find_edge_ok : S_legend_edge_none)
                      : sub(tr(S_find_edge_short), {{L"value", num(short_r, 2)}, {L"direction", tr(short_dir)}}),
              g.f_body, x0 + 40, fy + 2, x1 - x0 - 56, kText, 84);
     } else if (st == TUNE_EDGE) {
-        para(t, tr(S_edge_gap_hint), g.f_body, x0 + 4, y, x1 - x0 - 8, kMuted, 100);
+        para(t, tr(tune_edge_part() ? S_edge_part_hint : S_edge_gap_hint), g.f_body, x0 + 4, y, x1 - x0 - 8, kMuted, 100);
     } else if (st == TUNE_IDLE && rest_offer) {
         float off = rest_offset(th, hc);
         para(t, sub(tr(S_rest_tune), {{L"value", num(off, 2)}}), g.f_body, x0 + 4, y, x1 - x0 - 8, kBrass, 84);
@@ -456,7 +468,7 @@ void draw_tune(ID2D1RenderTarget* t, uint64_t now) {
                                            : (right ? S_btn_apply_right : S_btn_apply_left);
         btns.push_back({sub(tr(label), {{L"value", num(g_tune.result.suggested, 2)}}),
                         true, ID_TUNE_APPLY});
-    } else if (st == TUNE_EDGE && g_tune.edge.can_finish()) {
+    } else if (st == TUNE_EDGE && (g_tune.edge.can_finish() || tune_edge_part())) {
         btns.push_back({tr(S_btn_edge_finish), false, ID_TUNE_EDGE_FINISH, kBrass});
     } else if (edge_review && short_r < kEdgeFine) {
         btns.push_back({tr(right ? S_btn_edge_apply_right : S_btn_edge_apply_left), false, ID_TUNE_EDGE_APPLY, kBrass});

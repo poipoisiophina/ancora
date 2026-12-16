@@ -104,8 +104,10 @@
   <step_edge_done>Alle {total} retninger har nået kanten.</step_edge_done>
   <legend_edge_done>Kanten nået</legend_edge_done>
   <legend_edge_more>Skub her igen</legend_edge_more>
+  <legend_edge_none>Ikke nået</legend_edge_none>
   <btn_edge_finish>Afslut med disse</btn_edge_finish>
   <edge_gap_hint>Kan du ikke nå nogle retninger? Når hullerne er små, udfylder Afslut med disse dem fra retningerne ved siden af.</edge_gap_hint>
+  <edge_part_hint>Når pinden ikke de grå retninger? Afslut med disse beholder det, den når, og lader resten være uden strækning.</edge_part_hint>
   <tile_driver>Driver</tile_driver>
   <drv_loaded>Indlæst</drv_loaded>
   <drv_registered>Registreret</drv_registered>

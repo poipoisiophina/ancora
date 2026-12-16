@@ -104,8 +104,10 @@
   <step_edge_done>Alla {total} riktningar har nått kanten.</step_edge_done>
   <legend_edge_done>Kanten nådd</legend_edge_done>
   <legend_edge_more>Tryck här igen</legend_edge_more>
+  <legend_edge_none>Ej nådd</legend_edge_none>
   <btn_edge_finish>Avsluta med dessa</btn_edge_finish>
   <edge_gap_hint>Når du inte vissa riktningar? När luckorna är små fyller Avsluta med dessa i dem från riktningarna bredvid.</edge_gap_hint>
+  <edge_part_hint>Når spaken inte de grå riktningarna? Avsluta med dessa behåller det den når och lämnar resten utan sträckning.</edge_part_hint>
   <tile_driver>Drivrutin</tile_driver>
   <drv_loaded>Inläst</drv_loaded>
   <drv_registered>Registrerad</drv_registered>

@@ -104,8 +104,10 @@
   <step_edge_done>Και οι {total} κατευθύνσεις έφτασαν το άκρο.</step_edge_done>
   <legend_edge_done>Το άκρο επιτεύχθηκε</legend_edge_done>
   <legend_edge_more>Ξανά εδώ</legend_edge_more>
+  <legend_edge_none>Δεν προσεγγίστηκε</legend_edge_none>
   <btn_edge_finish>Ολοκλήρωση με αυτά</btn_edge_finish>
   <edge_gap_hint>Δεν φτάνετε κάποιες κατευθύνσεις; Όταν τα κενά είναι μικρά, η Ολοκλήρωση με αυτά τα συμπληρώνει από τις διπλανές κατευθύνσεις.</edge_gap_hint>
+  <edge_part_hint>Το στικ δεν φτάνει στις γκρι κατευθύνσεις; Η Ολοκλήρωση με αυτά κρατά όσα φτάνει και αφήνει τις υπόλοιπες χωρίς τέντωμα.</edge_part_hint>
   <tile_driver>Πρόγραμμα οδήγησης</tile_driver>
   <drv_loaded>Φορτώθηκε</drv_loaded>
   <drv_registered>Καταχωρίστηκε</drv_registered>

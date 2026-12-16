@@ -207,13 +207,18 @@ void draw_target(ID2D1RenderTarget* t, float cx, float cy, float R, float dz, bo
 }
 
 // edge stretch outline: how far the stick reaches in each direction
+// directions that were not measured are a gap in the outline, with the dim marks on
+// the rim that the measurement shows where the stick has not been
 void draw_edge(ID2D1RenderTarget* t, float cx, float cy, float R, const EdgeReach& e, float w, float a) {
-    const int n = 192;
+    const int per = 3, n = kEdgeSectors * per;   // line segments per direction
     float px = 0, py = 0;
     for (int k = 0; k <= n; ++k) {
         float ang = k * 2 * 3.14159265f / n, x = std::cos(ang), y = std::sin(ang), r = edge_reach(e, x, y);
         float qx = cx + x * r * R, qy = cy - y * r * R;
-        if (k) line(t, px, py, qx, qy, kBrass, w, a);
+        int d = k / per % kEdgeSectors;
+        if (k % per == 0 && k < n && !e.measured(d)) circle(t, cx + x * R, cy - y * R, 2.5f, kDim, 0.8f);
+        int from = k ? (k - 1) / per : 0;           // this segment lies between from and from + 1
+        if (k && e.measured(from) && e.measured((from + 1) % kEdgeSectors)) line(t, px, py, qx, qy, kBrass, w, a);
         px = qx; py = qy;
     }
 }

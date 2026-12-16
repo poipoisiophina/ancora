@@ -104,8 +104,10 @@
   <step_edge_done>Toate cele {total} direcții au atins marginea.</step_edge_done>
   <legend_edge_done>Margine atinsă</legend_edge_done>
   <legend_edge_more>Încă o dată aici</legend_edge_more>
+  <legend_edge_none>Neatins</legend_edge_none>
   <btn_edge_finish>Termină cu acestea</btn_edge_finish>
   <edge_gap_hint>Nu ajungeți în unele direcții? Când golurile sunt mici, Termină cu acestea le completează din direcțiile vecine.</edge_gap_hint>
+  <edge_part_hint>Stickul nu ajunge în direcțiile gri? Termină cu acestea păstrează ce atinge și lasă restul fără întindere.</edge_part_hint>
   <tile_driver>Driver</tile_driver>
   <drv_loaded>Încărcat</drv_loaded>
   <drv_registered>Înregistrat</drv_registered>

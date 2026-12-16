@@ -429,6 +429,26 @@ int selftest() {
         tune_start_edge(false);
         for (int k = 0; k < 300; ++k) tune_feed_edge(0.9f * std::cos(k * 0.05f), 0.0f);   // left and right only
         check(g_tune.stage == TUNE_EDGE, "tune edge: never finishes without reaching every direction");
+        // a stick too worn to get to the left half: finishing with the right half is
+        // offered once nothing new has settled for 8 s
+        tune_start_edge(false);
+        for (int turn = 0; turn < 3; ++turn)
+            for (int deg = -90; deg <= 90; deg += 2) {
+                float a = deg * 3.14159265f / 180;
+                tune_feed_edge(0.6f * std::cos(a), 0.6f * std::sin(a));
+            }
+        tune_edge_progress(1000);
+        tune_edge_progress(8999);
+        bool early = tune_edge_part();
+        tune_finish_edge_early();
+        check(!early && g_tune.stage == TUNE_EDGE, "tune edge: half the rim is not offered to finish while it may still grow");
+        tune_edge_progress(9000);
+        check(tune_edge_part(), "tune edge: after 8 s without a new direction it is");
+        tune_finish_edge_early();
+        check(g_tune.stage == TUNE_EDGE_REVIEW && g_tune.edge_result.on && std::fabs(g_tune.edge_result.r[0] - 0.6f) < 0.01f &&
+                  g_tune.edge_result.measured(0) && !g_tune.edge_result.measured(kEdgeSectors / 2),
+              "tune edge: the half it reaches is measured, the other shows as not measured");
+        tune_reset(0);
         tune_reset(0);
         check(read_config(p).hand[1].edge_on, "edge: switch reads on when the key is missing");
         write_edge(p, 1, e);

@@ -70,6 +70,9 @@ const int kFlicks = 6;
 // so its rest point is the average over a fixed window after release
 const float kArm = 0.7f;                   // a push past this arms a flick
 const uint64_t kSettleMs = 600, kAverageMs = 500;
+// measuring the edge: no further direction settled for this long, so the stick may not
+// get to the rest, and finishing with the part it reaches is offered
+const uint64_t kEdgeStuckMs = 8000;
 
 struct Tune {
     int hand = 0;
@@ -83,6 +86,9 @@ struct Tune {
     TuneResult result;
     EdgeMeasure edge;           // edge stretch measurement
     EdgeReach edge_result;
+    int edge_most = 0;          // most directions settled so far, and since when
+    uint64_t edge_most_t = 0;
+    bool edge_stuck = false;    // not more for kEdgeStuckMs
 };
 
 Tune g_tune;
@@ -162,7 +168,7 @@ void tune_start_edge(bool sampler = true, CenterOffset center = {}) {
 }
 
 void tune_finish_edge() {
-    g_tune.edge_result = g_tune.edge.result();
+    g_tune.edge_result = g_tune.edge.result(true);
     g_tune.stage = TUNE_EDGE_REVIEW;
 }
 
@@ -188,14 +194,28 @@ void tune_pull_edge() {
     }
 }
 
-// "Finish with these": the stick skips some directions; fill the small gaps in
+// once a frame while measuring: has the number of settled directions stopped growing
+void tune_edge_progress(uint64_t now) {
+    int n = g_tune.edge.settled_count();
+    if (n > g_tune.edge_most || !g_tune.edge_most_t) {
+        g_tune.edge_most = n;
+        g_tune.edge_most_t = now;
+    }
+    g_tune.edge_stuck = now - g_tune.edge_most_t >= kEdgeStuckMs;
+}
+
+// only a part of the rim is in reach: offered once the measurement is stuck
+bool tune_edge_part() { return g_tune.edge_stuck && !g_tune.edge.can_finish() && g_tune.edge.can_finish_part(); }
+
+// "Finish with these": the stick skips some directions; fill the small gaps in, and
+// leave a side it never gets to without stretch
 void tune_finish_edge_early() {
     if (g_tune.stage != TUNE_EDGE) return;
     if (g_edge_run) {
         std::lock_guard<std::mutex> lk(g_edge_mu);
         g_tune.edge = g_edge_live;
     }
-    if (!g_tune.edge.can_finish()) return;
+    if (!g_tune.edge.can_finish() && !tune_edge_part()) return;
     edge_sampler_stop();
     tune_finish_edge();
 }
@@ -260,6 +280,6 @@ bool tune_sample(uint64_t now) {
     if (!tune_measuring()) return false;
     if (!live_now(now)) return false;
     const AncoraHandState& h = g_live.snap.hand[g_tune.hand];
-    if (g_tune.stage == TUNE_EDGE) { tune_pull_edge(); return true; }   // the outline grows every frame
+    if (g_tune.stage == TUNE_EDGE) { tune_pull_edge(); tune_edge_progress(now); return true; }   // the outline grows every frame
     return tune_feed(h.raw_x, h.raw_y, h.touch != 0, (h.tracked & 4) != 0, now);
 }

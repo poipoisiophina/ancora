@@ -104,8 +104,10 @@
   <step_edge_done>{total}개 방향 모두 가장자리에 닿았습니다.</step_edge_done>
   <legend_edge_done>가장자리 도달</legend_edge_done>
   <legend_edge_more>여기 한 번 더</legend_edge_more>
+  <legend_edge_none>닿지 않음</legend_edge_none>
   <btn_edge_finish>이대로 완료</btn_edge_finish>
   <edge_gap_hint>닿지 않는 방향이 있나요? 빈 곳이 작아지면 '이대로 완료'가 옆 방향으로 채웁니다.</edge_gap_hint>
+  <edge_part_hint>스틱이 회색 방향에 닿지 않나요? '이대로 완료'를 누르면 닿는 범위만 사용하고 나머지는 늘리지 않습니다.</edge_part_hint>
   <tile_driver>드라이버</tile_driver>
   <drv_loaded>로드됨</drv_loaded>
   <drv_registered>등록됨</drv_registered>

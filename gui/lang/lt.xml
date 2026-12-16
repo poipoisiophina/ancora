@@ -104,8 +104,10 @@
   <step_edge_done>Visos {total} kryptys pasiekė kraštą.</step_edge_done>
   <legend_edge_done>Kraštas pasiektas</legend_edge_done>
   <legend_edge_more>Čia dar kartą</legend_edge_more>
+  <legend_edge_none>Nepasiekta</legend_edge_none>
   <btn_edge_finish>Baigti su šiais</btn_edge_finish>
   <edge_gap_hint>Kai kurių krypčių nepasiekiate? Kai tarpai maži, „Baigti su šiais“ juos užpildo iš gretimų krypčių.</edge_gap_hint>
+  <edge_part_hint>Svirtis nepasiekia pilkų krypčių? „Baigti su šiais“ išsaugo tai, ką ji pasiekia, o kitas palieka neištemptas.</edge_part_hint>
   <tile_driver>Tvarkyklė</tile_driver>
   <drv_loaded>Įkelta</drv_loaded>
   <drv_registered>Užregistruota</drv_registered>

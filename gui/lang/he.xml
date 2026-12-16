@@ -104,8 +104,10 @@
   <step_edge_done>כל {total} הכיוונים הגיעו לקצה.</step_edge_done>
   <legend_edge_done>הגיע לקצה</legend_edge_done>
   <legend_edge_more>הטו לכאן שוב</legend_edge_more>
+  <legend_edge_none>לא הושג</legend_edge_none>
   <btn_edge_finish>סיום עם אלה</btn_edge_finish>
   <edge_gap_hint>יש כיוונים שאי אפשר להגיע אליהם? כשהפערים קטנים, "סיום עם אלה" ימלא אותם מהכיוונים השכנים.</edge_gap_hint>
+  <edge_part_hint>הסטיק לא מגיע לכיוונים האפורים? "סיום עם אלה" ישמור את מה שהוא מגיע אליו וישאיר את השאר ללא מתיחה.</edge_part_hint>
   <tile_driver>מנהל התקן</tile_driver>
   <drv_loaded>נטען</drv_loaded>
   <drv_registered>רשום</drv_registered>

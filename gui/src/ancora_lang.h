@@ -43,7 +43,7 @@
     X(edge_intro) X(btn_edge) X(btn_edge_apply_left) X(btn_edge_apply_right) \
     X(btn_edge_clear_left) X(btn_edge_clear_right) X(step_edge) X(step_edge_active) X(step_edge_done) \
     X(res_reach) X(find_edge_ok) X(find_edge_short) X(legend_reach) X(legend_edge_done) X(legend_edge_more) \
-    X(set_edge) X(edge_not_measured) X(btn_edge_finish) X(edge_gap_hint) \
+    X(set_edge) X(edge_not_measured) X(btn_edge_finish) X(edge_gap_hint) X(edge_part_hint) X(legend_edge_none) \
     X(tile_driver) X(drv_loaded) X(drv_registered) X(drv_missing) X(drv_patched) X(drv_not_seen) \
     X(tile_logic) X(logic_gen) X(logic_none) X(logic_loaded) \
     X(tile_config) X(cfg_pending) X(cfg_applied) \

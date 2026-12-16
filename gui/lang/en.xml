@@ -123,8 +123,10 @@
   <step_edge_done>All {total} directions reached the edge.</step_edge_done>
   <legend_edge_done>Edge reached</legend_edge_done>
   <legend_edge_more>Push here again</legend_edge_more>
+  <legend_edge_none>Not reached</legend_edge_none>
   <btn_edge_finish>Finish with these</btn_edge_finish>
   <edge_gap_hint>Some directions you cannot reach? Once the gaps are small, Finish with these fills them in from the directions next to them.</edge_gap_hint>
+  <edge_part_hint>The stick does not get to the gray directions? Finish with these keeps what it reaches and leaves the rest without stretch.</edge_part_hint>
 
   <!-- diagnostics page -->
   <tile_driver>Driver</tile_driver>

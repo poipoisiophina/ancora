@@ -106,8 +106,10 @@
   <step_edge_done>nasin ale {total} li kama lon selo.</step_edge_done>
   <legend_edge_done>ona li kama lon selo</legend_edge_done>
   <legend_edge_more>o tawa e ona lon ni sin</legend_edge_more>
+  <legend_edge_none>ken ala</legend_edge_none>
   <btn_edge_finish>o pini kepeken ni</btn_edge_finish>
   <edge_gap_hint>sina ken ala tawa nasin mute anu seme? lupa li lili la, "o pini kepeken ni" li pana e ijo tan nasin poka.</edge_gap_hint>
+  <edge_part_hint>palisa li ken ala tawa nasin pi kule pimeja lili? "o pini kepeken ni" li awen e nasin pi ken tawa, li ante ala e nasin ante.</edge_part_hint>
   <tile_driver>ilo anpa</tile_driver>
   <drv_loaded>ona li lon</drv_loaded>
   <drv_registered>nimi ona li lon</drv_registered>

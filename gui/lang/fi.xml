@@ -104,8 +104,10 @@
   <step_edge_done>Kaikki {total} suuntaa ylsivät reunaan.</step_edge_done>
   <legend_edge_done>Reuna saavutettu</legend_edge_done>
   <legend_edge_more>Työnnä tähän uudelleen</legend_edge_more>
+  <legend_edge_none>Ei saavutettu</legend_edge_none>
   <btn_edge_finish>Lopeta näillä</btn_edge_finish>
   <edge_gap_hint>Etkö ylety joihinkin suuntiin? Kun aukot ovat pieniä, Lopeta näillä täyttää ne viereisistä suunnista.</edge_gap_hint>
+  <edge_part_hint>Eikö tikku yllä harmaisiin suuntiin? Lopeta näillä säilyttää sen, mihin se yltää, ja jättää muut venyttämättä.</edge_part_hint>
   <tile_driver>Ajuri</tile_driver>
   <drv_loaded>Ladattu</drv_loaded>
   <drv_registered>Rekisteröity</drv_registered>

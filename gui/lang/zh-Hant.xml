@@ -104,8 +104,10 @@
   <step_edge_done>全部 {total} 個方向都已到達邊緣。</step_edge_done>
   <legend_edge_done>已到邊緣</legend_edge_done>
   <legend_edge_more>這裡再推一次</legend_edge_more>
+  <legend_edge_none>未到達</legend_edge_none>
   <btn_edge_finish>就這樣完成</btn_edge_finish>
   <edge_gap_hint>有些方向推不到？空缺較小時，「就這樣完成」會用相鄰方向補齊。</edge_gap_hint>
+  <edge_part_hint>搖桿推不到灰色的方向？「就這樣完成」會保留能推到的部分，其餘方向不做拉伸。</edge_part_hint>
   <tile_driver>驅動程式</tile_driver>
   <drv_loaded>已載入</drv_loaded>
   <drv_registered>已註冊</drv_registered>

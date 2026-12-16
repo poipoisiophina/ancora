@@ -173,6 +173,37 @@ void test_measure() {
     for (int t = 0; t < 3; ++t)
         for (int k = 0; k < 45; ++k) em.feed(std::cos(rad(k * 4.0f)), std::sin(rad(k * 4.0f)));
     check(!em.can_finish() && !em.result().on, "measure: half a circle can not be finished");
+    // ... unless only that part is asked for: the stick never gets to the rest
+    EdgeReach half = em.result(true);
+    check(em.can_finish_part() && half.on && near(half.r[8], 1.0, 0.01) && half.r[48] == 1.0f,
+          "measure: half a circle can be finished as a part");
+    em = EdgeMeasure{};
+    for (int t = 0; t < 3; ++t)        // reaches 0.5 from 0 to 176 deg, but skips 60..80
+        for (int k = 0; k < 45; ++k)
+            if (k < 15 || k > 20) em.feed(0.5f * std::cos(rad(k * 4.0f)), 0.5f * std::sin(rad(k * 4.0f)));
+    half = em.result(true);
+    check(near(half.r[8], 0.5, 0.01) && near(half.r[12], 0.5, 0.01) && half.r[40] == 1.0f && half.r[56] == 1.0f,
+          "measure: a part has its small gaps filled in and is not stretched where the stick never was",
+          "45 deg %.3f, 67.5 deg %.3f, 225 deg %.3f, 315 deg %.3f", half.r[8], half.r[12], half.r[40], half.r[56]);
+    check(half.measured(8) && half.measured(12) && !half.measured(40) && !half.measured(56),
+          "measure: the side the stick never got to is marked as not measured, a filled gap is not");
+    EdgeReach again = edge_parse(edge_format(half).c_str());
+    bool same_marks = again.on && edge_format(again) == edge_format(half);
+    for (int k = 0; k < kEdgeSectors; ++k)
+        same_marks = same_marks && again.measured(k) == half.measured(k) && near(again.r[k], half.r[k], 1e-3);
+    check(same_marks, "text: directions not measured survive a write and read back");
+    again.r[40] = 0.8f;   // learned in play
+    check(again.measured(40) && edge_parse(edge_format(again).c_str()).measured(40), "text: one that learning found a reach for is measured");
+    std::string zeros = "0";
+    for (int k = 1; k < 64; ++k) zeros += ",0";
+    check(!edge_parse(zeros.c_str()).on && !edge_parse("0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1").on,
+          "text: nothing measured at all, or a 0 in an older 16 value line, is off");
+    float ox = -0.5f;
+    check(near(edge_map(half, ox, -0.5f, 0.5f, 0, 1.0f), 0.5, 1e-4), "measure: a push to the side left out comes through as it is");
+    em = EdgeMeasure{};
+    for (int t = 0; t < 3; ++t)
+        for (int k = 0; k < 7; ++k) em.feed(std::cos(rad(k * 5.625f)), std::sin(rad(k * 5.625f)));
+    check(!em.can_finish_part() && !em.result(true).on, "measure: 7 directions are too few for a part");
     em = EdgeMeasure{};
     for (int k = 0; k < 300; ++k) em.feed(0.9f * std::cos(k * 0.05f), 0.0f);   // left and right only
     check(!em.done() && !em.can_finish(), "measure: never finishes without reaching every direction");

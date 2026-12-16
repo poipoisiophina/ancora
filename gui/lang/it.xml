@@ -104,8 +104,10 @@
   <step_edge_done>Tutte le {total} direzioni hanno raggiunto il bordo.</step_edge_done>
   <legend_edge_done>Bordo raggiunto</legend_edge_done>
   <legend_edge_more>Spingi qui di nuovo</legend_edge_more>
+  <legend_edge_none>Non raggiunto</legend_edge_none>
   <btn_edge_finish>Termina così</btn_edge_finish>
   <edge_gap_hint>Alcune direzioni non raggiungibili? Quando i vuoti sono piccoli, Termina così li riempie dalle direzioni vicine.</edge_gap_hint>
+  <edge_part_hint>La levetta non arriva alle direzioni grigie? Termina così mantiene ciò che raggiunge e lascia il resto senza estensione.</edge_part_hint>
   <tile_driver>Driver</tile_driver>
   <drv_loaded>Caricato</drv_loaded>
   <drv_registered>Registrato</drv_registered>

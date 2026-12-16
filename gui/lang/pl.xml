@@ -104,8 +104,10 @@
   <step_edge_done>Wszystkie kierunki ({total}) doszły do krawędzi.</step_edge_done>
   <legend_edge_done>Krawędź osiągnięta</legend_edge_done>
   <legend_edge_more>Wychyl tu jeszcze raz</legend_edge_more>
+  <legend_edge_none>Nieosiągnięte</legend_edge_none>
   <btn_edge_finish>Zakończ tak</btn_edge_finish>
   <edge_gap_hint>Nie da się dojść w niektórych kierunkach? Gdy luki są małe, Zakończ tak uzupełni je z sąsiednich kierunków.</edge_gap_hint>
+  <edge_part_hint>Gałka nie dochodzi do szarych kierunków? Zakończ tak zachowa to, dokąd sięga, a resztę zostawi bez rozciągania.</edge_part_hint>
   <tile_driver>Sterownik</tile_driver>
   <drv_loaded>Załadowany</drv_loaded>
   <drv_registered>Zarejestrowany</drv_registered>
