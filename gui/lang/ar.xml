@@ -189,6 +189,8 @@
   <upd_rail>التحديث إلى {version}</upd_rail>
   <upd_toast>اطّلع على الجديد واختر وقت التحديث</upd_toast>
   <upd_whats_new>ما الجديد</upd_whats_new>
+  <upd_ready>التحديث جاهز</upd_ready>
+  <upd_ready_body>سيُطبَّق في المرة التالية التي يبدأ فيها SteamVR</upd_ready_body>
 
   <!-- Status page: the advanced switch for the rest point hints -->
   <set_center_check>فحص نقطة المركز</set_center_check>

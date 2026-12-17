@@ -189,6 +189,8 @@
   <upd_rail>Bijwerken naar {version}</upd_rail>
   <upd_toast>Bekijk wat er nieuw is en kies wanneer je bijwerkt</upd_toast>
   <upd_whats_new>Wat is er nieuw</upd_whats_new>
+  <upd_ready>Update staat klaar</upd_ready>
+  <upd_ready_body>Wordt toegepast wanneer SteamVR de volgende keer start</upd_ready_body>
 
   <!-- Status page: the advanced switch for the rest point hints -->
   <set_center_check>Middelpuntcontrole</set_center_check>

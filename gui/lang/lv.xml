@@ -189,6 +189,8 @@
   <upd_rail>Atjaunināt uz {version}</upd_rail>
   <upd_toast>Apskatiet jaunumus un izvēlieties, kad atjaunināt</upd_toast>
   <upd_whats_new>Jaunumi</upd_whats_new>
+  <upd_ready>Atjauninājums gatavs</upd_ready>
+  <upd_ready_body>Tas tiks lietots nākamajā SteamVR palaišanas reizē</upd_ready_body>
 
   <!-- Status page: the advanced switch for the rest point hints -->
   <set_center_check>Centra punkta pārbaude</set_center_check>

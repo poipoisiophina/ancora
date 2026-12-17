@@ -189,6 +189,8 @@
   <upd_rail>Nuashonraigh go {version}</upd_rail>
   <upd_toast>Féach cad atá nua agus roghnaigh cathain a nuashonrófar</upd_toast>
   <upd_whats_new>Cad atá nua</upd_whats_new>
+  <upd_ready>Nuashonrú réidh</upd_ready>
+  <upd_ready_body>Cuirfear i bhfeidhm é an chéad uair eile a thosóidh SteamVR</upd_ready_body>
 
   <!-- Status page: the advanced switch for the rest point hints -->
   <set_center_check>Seiceáil an lárphointe</set_center_check>

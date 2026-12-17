@@ -189,6 +189,8 @@
   <upd_rail>Update auf {version}</upd_rail>
   <upd_toast>Sieh dir die Neuerungen an und wähle, wann du aktualisierst</upd_toast>
   <upd_whats_new>Neuigkeiten</upd_whats_new>
+  <upd_ready>Update bereit</upd_ready>
+  <upd_ready_body>Es wird beim nächsten Start von SteamVR angewendet</upd_ready_body>
 
   <!-- Status page: the advanced switch for the rest point hints -->
   <set_center_check>Mittelpunktprüfung</set_center_check>

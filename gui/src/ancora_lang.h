@@ -62,7 +62,7 @@
     X(upd_title) X(upd_have) X(upd_notes) X(upd_all) X(upd_help) X(upd_site) X(upd_trouble) \
     X(upd_no_notes) X(upd_changes) X(upd_installed) X(upd_skip) X(upd_now) X(upd_downloading) \
     X(upd_starting) X(upd_failed) X(upd_download_only) X(upd_open_page) X(upd_check) X(upd_checking) \
-    X(upd_latest) X(upd_offline) X(upd_rail) X(upd_toast) X(upd_whats_new) \
+    X(upd_latest) X(upd_offline) X(upd_rail) X(upd_toast) X(upd_whats_new) X(upd_ready) X(upd_ready_body) \
     X(set_center_check) X(tip_center_check) \
     X(set_mirror) X(tip_mirror) X(set_tilt) X(tip_tilt) X(set_tilt_full) \
     X(set_tilt_auto) X(tip_tilt_auto) X(stick_stuck) X(stick_free) \

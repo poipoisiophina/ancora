@@ -189,6 +189,8 @@
   <upd_rail>更新到 {version}</upd_rail>
   <upd_toast>查看新功能并选择何时更新</upd_toast>
   <upd_whats_new>新功能</upd_whats_new>
+  <upd_ready>更新已就绪</upd_ready>
+  <upd_ready_body>将在 SteamVR 下次启动时应用</upd_ready_body>
 
   <!-- Status page: the advanced switch for the rest point hints -->
   <set_center_check>中心点检查</set_center_check>

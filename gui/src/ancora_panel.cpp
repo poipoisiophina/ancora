@@ -25,7 +25,7 @@
 //   ancora.exe                    open the panel
 //   ancora.exe --tray             start hidden in the tray
 //   ancora.exe --steamvr          started by SteamVR: tray, exit when SteamVR exits
-//   ancora.exe --screenshot f.png [--fake] [--page status|tune|tune-idle|edge|diag|mouse|pad|gyro|gyro-left|update|update-rail|update-toast
+//   ancora.exe --screenshot f.png [--fake] [--page status|tune|tune-idle|edge|diag|mouse|pad|gyro|gyro-left|update|update-rail|update-toast|update-ready|update-ready-window
 //                                 |profile-name|profile-name-bad|profile-name-exists|profile-delete]
 //                                 [--lang code] [--kbd KLID]
 //                                 [--tip n] (n: settings row of the right card whose tooltip shows)
@@ -33,7 +33,8 @@
 //                                 keyboard layout, such as 00000407 German)
 //                                 and list any text that does not fit its space
 //   ancora.exe --demo-update      the panel with a made up newer release, to try the update
-//                                 notice and window; the download is simulated
+//                                 notice and window; the download is simulated and ends as
+//                                 if Later was picked in setup
 //   ancora.exe --icon-png f.png   write the 16/32/48/256 px icons side by side, exit
 //   ancora.exe --icon-ico f.ico   write the app icon file that the build embeds, exit
 //   ancora.exe --selftest         check ini read/write and the tune math, exit code 0 = pass

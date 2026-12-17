@@ -189,6 +189,8 @@
   <upd_rail>Aġġorna għal {version}</upd_rail>
   <upd_toast>Ara x’hemm ġdid u agħżel meta taġġorna</upd_toast>
   <upd_whats_new>X’hemm ġdid</upd_whats_new>
+  <upd_ready>Aġġornament lest</upd_ready>
+  <upd_ready_body>Jiġi applikat meta SteamVR jerġa’ jibda</upd_ready_body>
 
   <!-- Status page: the advanced switch for the rest point hints -->
   <set_center_check>Kontroll taċ-ċentru</set_center_check>

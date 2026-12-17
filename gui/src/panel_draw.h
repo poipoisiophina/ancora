@@ -342,7 +342,9 @@ void draw_nav(ID2D1RenderTarget* t, uint64_t now) {
     tip(pb, S_tip_profile, ID_PROFILE, 0, 420);   // wider than the rail, over the page
 
     // a newer release: a brass pill above the language button, opens the update window
-    if (upd_available()) {
+    // or an update that waits for the next start of SteamVR, which opens it too once the
+    // release list is known
+    if (upd_available() || upd_ready()) {
         D2D1_RECT_F ub = {16, kH - 198, kNavW - 16, kH - 160};
         fill_round(t, ub, 10, kBrass, 0.12f);
         stroke_round(t, ub, 10, kBrass, 1, 0.55f);
@@ -351,10 +353,12 @@ void draw_nav(ID2D1RenderTarget* t, uint64_t now) {
         D2D1_POINT_2F p[3] = {{ax - 4.5f, ay - 1}, {ax, ay + 3.5f}, {ax + 4.5f, ay - 1}};
         path_lines(t, p, 3, false, kBrass, 1.6f);
         line(t, ax - 6, ay + 7, ax + 6, ay + 7, kBrass, 1.6f);
-        text(t, sub(tr(S_upd_rail), {{L"version", ver_text(g_upd.rel[0].version)}}), g.f_small, ub.left + 46, ub.top + 10,
+        text(t, upd_ready() ? tr(S_upd_ready) : sub(tr(S_upd_rail), {{L"version", ver_text(g_upd.rel[0].version)}}), g.f_small, ub.left + 46, ub.top + 10,
              kBrass, ub.right - ub.left - 58);
-        if (focused(ID_RAIL_UPDATE)) ring(t, ub, 10);
-        region(ub, ID_RAIL_UPDATE);
+        if (upd_newest()) {
+            if (focused(ID_RAIL_UPDATE)) ring(t, ub, 10);
+            region(ub, ID_RAIL_UPDATE);
+        }
     }
 
     // language button: globe and the language's own name, opens the language menu

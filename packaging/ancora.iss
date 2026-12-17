@@ -316,6 +316,8 @@ end;
 { decides hot update, staged update or full install from what runs now. A full install
   needs SteamVR closed: asks until it is closed, or the user picks Later; False = cancelled }
 function SettleSteamVR(): Boolean;
+var
+  Version: String;
 begin
   Result := True;
   HotUpdate := SteamVRRunning() and LoaderUnchanged();
@@ -326,7 +328,10 @@ begin
       IDNO:
         begin
           Later := True;
-          Package := 'p' + GetDateTimeString('yyyymmddhhnnss', #0, #0);
+          { the panel reads the version from this name (staged_version in panel_update.h) }
+          Version := '{#AppVersion}';
+          StringChangeEx(Version, '.', '-', True);
+          Package := 'v' + Version + '-' + GetDateTimeString('yyyymmddhhnnss', #0, #0);
         end;
       IDCANCEL:
         begin

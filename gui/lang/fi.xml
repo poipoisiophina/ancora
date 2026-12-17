@@ -189,6 +189,8 @@
   <upd_rail>Päivitä versioon {version}</upd_rail>
   <upd_toast>Katso, mitä uutta on, ja valitse, milloin päivität</upd_toast>
   <upd_whats_new>Mitä uutta</upd_whats_new>
+  <upd_ready>Päivitys valmis</upd_ready>
+  <upd_ready_body>Se otetaan käyttöön, kun SteamVR seuraavan kerran käynnistyy</upd_ready_body>
 
   <!-- Status page: the advanced switch for the rest point hints -->
   <set_center_check>Keskipisteen tarkistus</set_center_check>

@@ -189,6 +189,8 @@
   <upd_rail>Posodobi na {version}</upd_rail>
   <upd_toast>Oglejte si novosti in izberite, kdaj posodobiti</upd_toast>
   <upd_whats_new>Novosti</upd_whats_new>
+  <upd_ready>Posodobitev pripravljena</upd_ready>
+  <upd_ready_body>Uporabljena bo ob naslednjem zagonu SteamVR</upd_ready_body>
 
   <!-- Status page: the advanced switch for the rest point hints -->
   <set_center_check>Preverjanje središča</set_center_check>

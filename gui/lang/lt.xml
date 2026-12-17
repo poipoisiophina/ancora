@@ -189,6 +189,8 @@
   <upd_rail>Atnaujinti į {version}</upd_rail>
   <upd_toast>Peržiūrėkite naujoves ir pasirinkite, kada atnaujinti</upd_toast>
   <upd_whats_new>Kas naujo</upd_whats_new>
+  <upd_ready>Naujinimas paruoštas</upd_ready>
+  <upd_ready_body>Jis bus pritaikytas kitą kartą paleidus SteamVR</upd_ready_body>
 
   <!-- Status page: the advanced switch for the rest point hints -->
   <set_center_check>Centro taško patikra</set_center_check>

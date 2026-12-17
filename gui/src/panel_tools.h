@@ -73,10 +73,13 @@ int screenshot(const std::wstring& out, const std::wstring& page, const std::wst
     // update: the window over the status page, update-rail / update-toast: only the
 // rail's offer and the notice; all
     // from the fixed release list
-    if (page == L"update" || page == L"update-rail" || page == L"update-toast") {
+    // update-ready, update-ready-window: the same with that release staged for the next start
+    bool ready = page == L"update-ready" || page == L"update-ready-window";
+    if (ready) { g_upd.staged = L"v0-2-7-20261218040941"; g_upd.staged_version = staged_version(g_upd.staged); }
+    if (ready || page == L"update" || page == L"update-rail" || page == L"update-toast") {
         upd::parse_releases(kFakeReleases, g_upd.rel);
         g_upd.installed = upd::parse_version("0.2.6");
-        if (page == L"update") upd_open();
+        if (page == L"update" || page == L"update-ready-window") upd_open();
     }
     if (g_fake) {
         g.cfg.enable = true; g.cfg.hand[0] = {true, true, 0.0f, 0}; g.cfg.hand[1] = {true, false, 0.20f, 100};
@@ -914,6 +917,15 @@ int selftest() {
         bool skipped = !upd_available() && upd_newer();
         g.cfg.update_skip.clear();
         check(skipped && upd_available(), "update: a skipped version is not offered, the next one is");
+        auto stage_as = [](const wchar_t* package) { g_upd.staged = package; g_upd.staged_version = staged_version(package); };
+        stage_as(L"v0-2-7-20261218040941");
+        check(upd_ready() && !upd_available(), "update: the version that waits for the next start is not offered again");
+        stage_as(L"v0-2-6-20261218040941");
+        check(!upd_ready() && upd_available(), "update: a release newer than the waiting one is offered");
+        stage_as(L"p20261218040941");
+        check(upd_ready() && !g_upd.staged_version.ok, "update: a waiting package without a version in its name still shows as ready");
+        stage_as(L"");
+        check(!upd_ready() && upd_available(), "update: nothing waits, the release is offered");
         g_upd.installed = upd::parse_version("0.2.7");
         check(!upd_available(), "update: nothing offered when the newest is installed");
         g_upd.rel.clear();

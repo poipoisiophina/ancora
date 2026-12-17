@@ -341,23 +341,28 @@ void draw_update(ID2D1RenderTarget* t) {
     else g_upd.tree_view = {};
     draw_update_notes(t, {g_upd.wide ? b.left + 24 : lx1 + 28, b.top + 18, b.right - 12, b.bottom});
 
-    // footer: skip, and the split button (Update now | more)
+    // footer: skip, and the split button (Update now | more). For an update that waits for
+    // the next start: when it is applied, and the button says it is ready
     float fy = d.bottom - 58;
     D2D1_RECT_F box = {d.left + 30, fy + 10, d.left + 52, fy + 32};
-    bool skip = upd_skipped();
-    if (skip) {
-        fill_round(t, box, 5, kOut);
-        D2D1_POINT_2F p[3] = {{box.left + 5, box.top + 11}, {box.left + 9.5f, box.top + 15.5f}, {box.left + 17, box.top + 7}};
-        path_lines(t, p, 3, false, kBg, 2);
+    bool skip = upd_skipped(), ready = upd_ready();
+    if (ready) {
+        text(t, tr(S_upd_ready_body), g.f_body, box.left, fy + 9, kText, 500);
     } else {
-        stroke_round(t, box, 5, kMuted, 1.4f);
+        if (skip) {
+            fill_round(t, box, 5, kOut);
+            D2D1_POINT_2F p[3] = {{box.left + 5, box.top + 11}, {box.left + 9.5f, box.top + 15.5f}, {box.left + 17, box.top + 7}};
+            path_lines(t, p, 3, false, kBg, 2);
+        } else {
+            stroke_round(t, box, 5, kMuted, 1.4f);
+        }
+        std::wstring sk = tr(S_upd_skip);
+        float skw = std::fmin(measure(sk, g.f_body), 360.0f);
+        text(t, sk, g.f_body, box.right + 12, fy + 9, kText, skw + 2);
+        D2D1_RECT_F skr = {box.left - 6, fy + 2, box.right + 20 + skw, fy + 40};
+        if (focused(ID_UPD_SKIP)) ring(t, skr, 8);
+        region(skr, ID_UPD_SKIP);
     }
-    std::wstring sk = tr(S_upd_skip);
-    float skw = std::fmin(measure(sk, g.f_body), 360.0f);
-    text(t, sk, g.f_body, box.right + 12, fy + 9, kText, skw + 2);
-    D2D1_RECT_F skr = {box.left - 6, fy + 2, box.right + 20 + skw, fy + 40};
-    if (focused(ID_UPD_SKIP)) ring(t, skr, 8);
-    region(skr, ID_UPD_SKIP);
 
     std::wstring label;
     if (g_upd.downloading) {
@@ -365,13 +370,13 @@ void draw_update(ID2D1RenderTarget* t) {
         int pct = tot ? (int)(got * 100 / tot) : 0;
         label = sub(tr(S_upd_downloading), {{L"percent", sub(tr(S_value_percent), {{L"n", std::to_wstring(pct)}})}});
     } else {
-        label = tr(g_upd.starting ? S_upd_starting : g_upd.failed ? S_upd_failed : nr.setup_url.empty() ? S_upd_open_page
+        label = tr(ready ? S_upd_ready : g_upd.starting ? S_upd_starting : g_upd.failed ? S_upd_failed : nr.setup_url.empty() ? S_upd_open_page
                                                                                                         : S_upd_now);
     }
     float bw = std::fmax(200.0f, std::fmin(measure(label, g.f_h2) + 48, 420.0f));
     float bx1 = d.right - 28, by0 = fy + 2, by1 = fy + 44;
     D2D1_RECT_F all = {bx1 - 46 - bw, by0, bx1, by1}, main = {all.left, by0, bx1 - 46, by1}, arrow = {bx1 - 46, by0, bx1, by1};
-    bool busy = g_upd.downloading || g_upd.starting;
+    bool busy = g_upd.downloading || g_upd.starting || ready;
     fill_round(t, all, 10, busy ? kSel : g_upd.failed ? kWarn : kOut);
     if (g_upd.downloading && g_upd.total.load()) {
         float k = std::fmin(1.0f, (float)g_upd.got.load() / (float)g_upd.total.load());
@@ -455,10 +460,16 @@ void draw_tip(ID2D1RenderTarget* t) {
 // ---- update notice ------------------------------------------------------------------------
 // While the panel is open and a newer release is offered: a toast above the footer
 // with "What's new" (opens the update window) and a close button (until the next
-// run). It slides in once, and never shows under the update window.
+// run). It slides in once, and never shows under the update window. The same toast says
+// that an update waits for the next start of SteamVR.
+std::wstring toast_key() {
+    if (upd_ready()) return g_upd.staged;
+    return upd_newest() ? ver_text(g_upd.rel[0].version) : L"";
+}
+
 bool toast_shown() {
-    if (!upd_available() || g_upd.open) return false;
-    return g_upd.toast_closed != ver_text(g_upd.rel[0].version);
+    if ((!upd_available() && !upd_ready()) || g_upd.open) return false;
+    return g_upd.toast_closed != toast_key();
 }
 
 const uint64_t kToastSlideMs = 260;
@@ -469,10 +480,11 @@ void draw_toast(ID2D1RenderTarget* t) {
     if (!g_upd.toast_since) g_upd.toast_since = g_fake ? 1 : now;
     float k = g_fake ? 1.0f : std::fmin(1.0f, (now - g_upd.toast_since) / (float)kToastSlideMs);
     float ease = 1 - (1 - k) * (1 - k) * (1 - k);
-    std::wstring title = sub(tr(S_upd_title), {{L"version", ver_text(g_upd.rel[0].version)}});
-    std::wstring body = tr(S_upd_toast);
+    bool ready = upd_ready(), more = upd_newest() != nullptr;   // more: there are notes to open
+    std::wstring title = ready ? tr(S_upd_ready) : sub(tr(S_upd_title), {{L"version", ver_text(g_upd.rel[0].version)}});
+    std::wstring body = tr(ready ? S_upd_ready_body : S_upd_toast);
     std::wstring btn = tr(S_upd_whats_new);
-    float bw = std::fmin(measure(btn, g.f_body) + 40, 200.0f);
+    float bw = more ? std::fmin(measure(btn, g.f_body) + 40, 200.0f) : 0.0f;
     float w = 500, x1 = kW - 24, x0 = x1 - w;
     float tw = w - 56 - bw - 24 - 44;   // text column: after the icon, before the button and the close button
     float th = para_h(title, g.f_h2, tw), bh = para_h(body, g.f_small, tw);
@@ -494,12 +506,14 @@ void draw_toast(ID2D1RenderTarget* t) {
     path_lines(t, ck, 3, false, kOut, 1.8f);
     para(t, title, g.f_h2, r.left + 56, r.top + 16, tw, kText);
     para(t, body, g.f_small, r.left + 56, r.top + 18 + th + 4, tw, kMuted);
-    D2D1_RECT_F b = {r.right - 44 - bw, (r.top + r.bottom) / 2 - 19, r.right - 44, (r.top + r.bottom) / 2 + 19};
-    fill_round(t, b, 8, kWhite, 0.07f);
-    stroke_round(t, b, 8, kWhite, 1, 0.12f);
-    text(t, btn, g.f_body, b.left + 10, b.top + 8, kText, bw - 20, DWRITE_TEXT_ALIGNMENT_CENTER);
-    if (focused(ID_TOAST_OPEN)) ring(t, b, 8);
-    region(b, ID_TOAST_OPEN);
+    if (more) {
+        D2D1_RECT_F b = {r.right - 44 - bw, (r.top + r.bottom) / 2 - 19, r.right - 44, (r.top + r.bottom) / 2 + 19};
+        fill_round(t, b, 8, kWhite, 0.07f);
+        stroke_round(t, b, 8, kWhite, 1, 0.12f);
+        text(t, btn, g.f_body, b.left + 10, b.top + 8, kText, bw - 20, DWRITE_TEXT_ALIGNMENT_CENTER);
+        if (focused(ID_TOAST_OPEN)) ring(t, b, 8);
+        region(b, ID_TOAST_OPEN);
+    }
     D2D1_RECT_F xb = {r.right - 34, r.top + 8, r.right - 8, r.top + 34};
     float xc = (xb.left + xb.right) / 2, yc = (xb.top + xb.bottom) / 2;
     line(t, xc - 5, yc - 5, xc + 5, yc + 5, kMuted, 1.3f);

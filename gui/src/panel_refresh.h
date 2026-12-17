@@ -39,6 +39,7 @@ uint64_t view_key(uint64_t now) {
     bool live = live_now(now);
     k.add(g.page); k.add(live); k.add(g_live.snap.enable);
     k.add(g.steamvr); k.add(g.registered); k.add(g_cfg_gen); k.add(g.cfg.extras);
+    k.add(upd_ready()); k.add((int64_t)g_upd.rel.size());
     k.add(now < g.note_until);   // the footer note goes away on time
     k.add(g_sheet.kind);
     if (g_sheet.kind == SHEET_NAME && g_focus == ID_SHEET_FIELD) k.add(caret_on(now));   // the caret blinks
@@ -97,7 +98,13 @@ bool refresh_fast() {
         if (got >= g_upd.total.load()) {
             g_upd.downloading = false;
             if (g_upd.demo_only) note(L"demo: the setup would now show in Downloads");
-            else { g_upd.starting = true; note(L"demo: setup would start now and update ancora"); }
+            else {   // as after Later in setup, with the notification the tray would show
+                g_upd.staged = L"v" + ver_text(g_upd.rel[0].version) + L"-demo";
+                std::replace(g_upd.staged.begin(), g_upd.staged.end(), L'.', L'-');
+                g_upd.staged_version = g_upd.rel[0].version;
+                upd_ready_balloon();
+                note(L"demo: setup ran and Later was picked");
+            }
         }
         changed = true;
     }
@@ -134,10 +141,11 @@ void refresh_log() {
 
 // full: false while the panel is in the tray. Only a panel SteamVR started checks
 // there, to close when SteamVR quits, and that check waits on a held handle. The
-// panel opened by hand does nothing in the tray; show_panel refreshes fully first.
+// panel opened by hand only looks for a staged update; show_panel refreshes fully first.
 void refresh_slow(bool full = true) {
     if (full || g.from_steamvr) g.steamvr = vrserver_running();
     if (g.from_steamvr && !g.steamvr) PostMessageW(g.hwnd, WM_CLOSE, 1, 0);   // SteamVR quit
+    upd_poll_staged();
     if (!full) {
         g_live.rate_tick = 0;   // the update rate starts over when the panel shows
         return;

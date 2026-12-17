@@ -189,6 +189,8 @@
   <upd_rail>Frissítés erre: {version}</upd_rail>
   <upd_toast>Nézd meg az újdonságokat, és válaszd ki, mikor frissítesz</upd_toast>
   <upd_whats_new>Újdonságok</upd_whats_new>
+  <upd_ready>A frissítés kész</upd_ready>
+  <upd_ready_body>A SteamVR következő indításakor lép életbe</upd_ready_body>
 
   <!-- Status page: the advanced switch for the rest point hints -->
   <set_center_check>Középpont-ellenőrzés</set_center_check>

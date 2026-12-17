@@ -28,6 +28,10 @@ struct UpdateState {
     // the in-panel notice (a toast above the footer) and the --demo-update run
     std::wstring toast_closed;          // version whose notice was closed in this run
     uint64_t toast_since = 0;           // when the notice first showed, for its slide in
+    // an update setup has staged for the next start of SteamVR (ancora_staged.h)
+    std::wstring staged;                // its package name, empty = none waits
+    upd::Version staged_version;        // not ok when the name does not tell
+    FILETIME staged_time{};             // of the ready file last read
     bool demo = false;                  // fixed release list, simulated download, no ini writes
     bool demo_only = false;             // the simulated download is a Download only
     std::atomic<uint64_t> got{0}, total{0};
@@ -78,8 +82,25 @@ bool upd_skipped() {
     return r && widen(g.cfg.update_skip) == ver_text(r->version);
 }
 
-// what the rail and the tray offer: a release newer than this build, not skipped
-bool upd_available() { return g_upd.installed.ok && upd_newer() && !upd_skipped(); }
+// setup names a staged package v<version, with - for .>-<date and time>: v0-3-3-20261218040941
+upd::Version staged_version(const std::wstring& package) {
+    int v[3] = {};
+    if (swscanf_s(package.c_str(), L"v%d-%d-%d-", &v[0], &v[1], &v[2]) != 3) return {};
+    char text[48];
+    std::snprintf(text, sizeof(text), "%d.%d.%d", v[0], v[1], v[2]);
+    return upd::parse_version(text);
+}
+
+// an update waits for the next start of SteamVR and no release newer than it is known
+bool upd_ready() {
+    if (g_upd.staged.empty()) return false;
+    const upd::Release* r = upd_newest();
+    return !r || !g_upd.staged_version.ok || upd::compare(r->version, g_upd.staged_version) <= 0;
+}
+
+// what the rail and the tray offer: a release newer than this build, not skipped and
+// not already waiting for the next start
+bool upd_available() { return g_upd.installed.ok && upd_newer() && !upd_skipped() && !upd_ready(); }
 
 std::wstring group_key(const upd::Release& r) {
     return std::to_wstring(r.version.v[0]) + L"." + std::to_wstring(r.version.v[1]);
@@ -157,6 +178,35 @@ void upd_balloon() {
     Shell_NotifyIconW(NIM_MODIFY, &n);
 }
 
+// silent tray notification: an update waits for the next start of SteamVR
+void upd_ready_balloon() {
+    NOTIFYICONDATAW n = g.nid;
+    n.uFlags = NIF_INFO;
+    n.dwInfoFlags = NIIF_INFO | NIIF_NOSOUND | NIIF_RESPECT_QUIET_TIME;
+    wcsncpy_s(n.szInfoTitle, tr(S_upd_ready).c_str(), _TRUNCATE);
+    wcsncpy_s(n.szInfo, tr(S_upd_ready_body).c_str(), _TRUNCATE);
+    Shell_NotifyIconW(NIM_MODIFY, &n);
+}
+
+// looks for a staged update, every second, also in the tray: setup starts this panel again
+// before it has finished staging. In the tray a notification says that the update waits,
+// since a silent setup has no page of its own to say so
+void upd_poll_staged() {
+    if (g_fake || g_upd.demo) return;
+    std::wstring root = g_ini.substr(0, g_ini.find_last_of(L'\\'));
+    FILETIME ft = file_time(staged::ready_file(root));
+    if (CompareFileTime(&ft, &g_upd.staged_time) == 0) return;
+    g_upd.staged_time = ft;
+    std::vector<std::wstring> list = staged::read_ready(root);
+    std::wstring now = list.empty() ? L"" : list.back();
+    if (now == g_upd.staged) return;
+    g_upd.staged = now;
+    g_upd.staged_version = staged_version(now);
+    g_upd.starting = false;
+    if (now.empty() || (IsWindowVisible(g.hwnd) && !IsIconic(g.hwnd))) return;   // the notice shows it
+    upd_ready_balloon();
+}
+
 void upd_checked(CheckResult* r) {
     bool manual = g_upd.manual;
     g_upd.checking = g_upd.manual = false;
@@ -216,7 +266,7 @@ void upd_clean_temp() {
 // only: save to Downloads and show it there, else run it from %TEMP%\ancora-update
 void upd_download(bool only) {
     const upd::Release* r = upd_newest();
-    if (!r || g_upd.downloading || g_upd.starting) return;
+    if (!r || g_upd.downloading || g_upd.starting || (!only && upd_ready())) return;
     if (r->setup_url.empty()) {   // a release without the setup: its page instead
         ShellExecuteW(g.hwnd, L"open", r->page.empty() ? upd::kReleasesPage : r->page.c_str(), nullptr, nullptr, SW_SHOW);
         return;

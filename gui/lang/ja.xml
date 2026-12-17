@@ -189,6 +189,8 @@
   <upd_rail>{version} に更新</upd_rail>
   <upd_toast>新機能を確認して、更新するタイミングを選べます</upd_toast>
   <upd_whats_new>新機能</upd_whats_new>
+  <upd_ready>更新の準備完了</upd_ready>
+  <upd_ready_body>次回 SteamVR を起動したときに適用されます</upd_ready_body>
 
   <!-- Status page: the advanced switch for the rest point hints -->
   <set_center_check>中心点チェック</set_center_check>

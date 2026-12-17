@@ -189,6 +189,8 @@
   <upd_rail>Actualizați la {version}</upd_rail>
   <upd_toast>Vedeți noutățile și alegeți când actualizați</upd_toast>
   <upd_whats_new>Noutăți</upd_whats_new>
+  <upd_ready>Actualizare pregătită</upd_ready>
+  <upd_ready_body>Se va aplica la următoarea pornire a SteamVR</upd_ready_body>
 
   <!-- Status page: the advanced switch for the rest point hints -->
   <set_center_check>Verificarea centrului</set_center_check>

@@ -191,6 +191,8 @@
   <upd_rail>o kama {version}</upd_rail>
   <upd_toast>o lukin e ijo sin. o toki e tenpo pi sin ni</upd_toast>
   <upd_whats_new>ijo sin</upd_whats_new>
+  <upd_ready>ijo sin li ken kama</upd_ready>
+  <upd_ready_body>ona li kama lon open kama pi ilo SteamVR</upd_ready_body>
 
   <!-- Status page: the advanced switch for the rest point hints -->
   <set_center_check>lukin pi insa palisa</set_center_check>

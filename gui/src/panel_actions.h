@@ -345,7 +345,7 @@ void activate(Id id, int hand) {
     case ID_UPD_MORE: update_menu(); break;
     case ID_TOAST_OPEN: upd_open(); break;
     case ID_TOAST_CLOSE:
-        if (upd_newest()) g_upd.toast_closed = ver_text(g_upd.rel[0].version);
+        g_upd.toast_closed = toast_key();
         g_focus = ID_NAV_STATUS;
         g_focus_hand = 0;
         break;

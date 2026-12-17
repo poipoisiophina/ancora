@@ -189,6 +189,8 @@
   <upd_rail>به‌روزرسانی به {version}</upd_rail>
   <upd_toast>ببینید چه چیزی تازه است و زمان به‌روزرسانی را انتخاب کنید</upd_toast>
   <upd_whats_new>چه خبر است</upd_whats_new>
+  <upd_ready>به‌روزرسانی آماده است</upd_ready>
+  <upd_ready_body>دفعهٔ بعد که SteamVR اجرا شود اعمال می‌شود</upd_ready_body>
 
   <!-- Status page: the advanced switch for the rest point hints -->
   <set_center_check>بررسی نقطهٔ مرکز</set_center_check>
