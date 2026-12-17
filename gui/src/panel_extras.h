@@ -487,8 +487,10 @@ void draw_gyro(ID2D1RenderTarget* t, uint64_t now) {
     float R = 130, lcx = (left.left + left.right) / 2, cy = left.top + 62 + R;
     float cx = physical(t, lcx);
     draw_target(t, cx, cy, R, 0, false);
-    // a stick that rests beyond this with the thumb off counts as stuck, as learned
-    if (seen && g.cfg.enable && h.tilt_stick) circle(t, cx, cy, h.tilt_limit * R, kBrass, 0.8f, false, 1.4f, g.dash);
+    draw_stick_marks(t, i, cx, cy, R, now);
+    // a stick that rests beyond this with the thumb off counts as stuck, as learned; the
+    // color of "Stick: stuck", as the marks of the center point check are brass
+    if (seen && g.cfg.enable && h.tilt_stick) circle(t, cx, cy, h.tilt_limit * R, kWarn, 0.8f, false, 1.4f, g.dash);
     if (seen) {
         circle(t, cx + h.raw_x * R, cy - h.raw_y * R, 7, kRaw, 1, false, 2);
         circle(t, cx + h.out_x * R, cy - h.out_y * R, 15, kOut, 0.18f);

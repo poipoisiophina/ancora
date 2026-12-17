@@ -64,6 +64,27 @@ void draw_slider(ID2D1RenderTarget* t, D2D1_RECT_F r, const std::wstring& label,
     region({x0 - 12, r.top, x1 + 12, r.bottom}, id, hand);
 }
 
+// what is saved and learned about a stick, on its plot (Status and Controller gyro): the
+// deadzone, the edge outline, the center, the rest point of the watch, and the trail
+void draw_stick_marks(ID2D1RenderTarget* t, int i, float cx, float cy, float R, uint64_t now) {
+    const AncoraHandState& h = g_live.snap.hand[i];
+    const HandConfig& hc = g.cfg.hand[i];
+    bool live = live_now(now);
+    if (live && h.enable && g_live.snap.enable) draw_deadzone(t, cx, cy, R, h.deadzone, hc.deadzone_shape, hc.center, false);
+    if (hc.edge.on && hc.edge_on && hc.enable && g.cfg.enable) draw_edge(t, cx, cy, R, hc.edge, 1.2f, 0.7f);
+    if (hc.center.on && hc.enable && g.cfg.enable) draw_center(t, cx, cy, R, hc.center);
+    // center point check (ancora_rest.h), only while it is switched on
+    bool watch = live && connected(h, now) && hc.enable && g.cfg.enable && g.cfg.center_check;
+    if (watch && h.rest_moved) draw_rest(t, cx, cy, R, h.rest_x, h.rest_y);
+    // scattered: the approximate rest point, dim, with a ring as wide as its spread
+    else if (watch && !h.rest_settled && h.rest_count >= (uint32_t)kRestMinSamples &&
+             h.rest_spread > kRestApproxSpread) {
+        circle(t, cx + h.rest_x * R, cy - h.rest_y * R, h.rest_spread * R, kBrass, 0.5f, false, 1.2f, g.dash);
+        draw_rest(t, cx, cy, R, h.rest_x, h.rest_y);
+    }
+    draw_trail(t, i, cx, cy, R, now);
+}
+
 void draw_hand_card(ID2D1RenderTarget* t, int i, uint64_t now) {
     float x0 = 292 + i * 486.0f;
     D2D1_RECT_F c = {x0, 84, x0 + 470, kH - kFootH - 24};
@@ -81,19 +102,8 @@ void draw_hand_card(ID2D1RenderTarget* t, int i, uint64_t now) {
     // stick
     float R = 82, cx = physical(t, x0 + 22 + R), cy = c.top + 62 + R;
     draw_target(t, cx, cy, R, 0, false);
-    if (live && h.enable && g_live.snap.enable) draw_deadzone(t, cx, cy, R, h.deadzone, hc.deadzone_shape, hc.center, false);
-    if (hc.edge.on && hc.edge_on && hc.enable && g.cfg.enable) draw_edge(t, cx, cy, R, hc.edge, 1.2f, 0.7f);
-    if (hc.center.on && hc.enable && g.cfg.enable) draw_center(t, cx, cy, R, hc.center);
-    // center point check (ancora_rest.h), only while it is switched on
-    bool watch = tracked && hc.enable && g.cfg.enable && g.cfg.center_check;
-    if (watch && h.rest_moved) draw_rest(t, cx, cy, R, h.rest_x, h.rest_y);
-    // scattered: the approximate rest point, dim, with a ring as wide as its spread
-    else if (watch && !h.rest_settled && h.rest_count >= (uint32_t)kRestMinSamples &&
-             h.rest_spread > kRestApproxSpread) {
-        circle(t, cx + h.rest_x * R, cy - h.rest_y * R, h.rest_spread * R, kBrass, 0.5f, false, 1.2f, g.dash);
-        draw_rest(t, cx, cy, R, h.rest_x, h.rest_y);
-    }
-    draw_trail(t, i, cx, cy, R, now);
+    bool watch = tracked && hc.enable && g.cfg.enable && g.cfg.center_check;   // center point check (ancora_rest.h)
+    draw_stick_marks(t, i, cx, cy, R, now);
     if (tracked) {
         circle(t, cx + h.raw_x * R, cy - h.raw_y * R, 7, kRaw, 1, false, 2);
         circle(t, cx + h.out_x * R, cy - h.out_y * R, 15, kOut, 0.18f);
