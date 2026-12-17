@@ -1,5 +1,6 @@
 // panel_extras.h
-// Part of ancora_panel.cpp: the extra pages, the mouse stick and the gamepad.
+// Part of ancora_panel.cpp: the extra pages, the mouse stick, the gamepad and the
+// controller gyro.
 // The extra pages stay out of the rail until its logo is clicked 8 times in a row
 // (extras= in ancora.ini, LogoTaps below); 8 more clicks hide them again.
 // The mouse stick (ancora_mouse.h), for a controller whose stick no longer works:
@@ -13,6 +14,8 @@
 // it is pushed. Its page picks the pad (from the list, or by a button pressed on it),
 // which of its sticks, and the deadzone; the logic dll reads the pad. The page reads
 // the pads too, for the list and the live values, and only while it shows.
+// The controller gyro: each controller's tilt stick (ancora_tilt.h) with its two angles,
+// and for the right one one-handed play, all for a stick that no longer works.
 // Not a header of its own: ancora_panel.cpp includes the panel_*.h parts in order,
 // inside its unnamed namespace, as one translation unit.
 
@@ -38,7 +41,7 @@ struct LogoTaps {
 LogoTaps g_taps;
 
 // the pages only the unlock shows
-bool page_extra(Page p) { return p == PAGE_MOUSE || p == PAGE_PAD; }
+bool page_extra(Page p) { return p == PAGE_MOUSE || p == PAGE_PAD || p == PAGE_GYRO; }
 
 // ---- mouse stick: the block for the logic dll ------------------------------------------------
 // The panel is the block's only writer (ancora_mouse.h). The section and the event are
@@ -450,4 +453,88 @@ void draw_pad(ID2D1RenderTarget* t, uint64_t now) {
         color = kOut;
     }
     para(t, st, g.f_body, x0 + 4, y, x1 - x0 - 8, color, kH - kFootH - 24 - y);
+}
+
+// ---- controller gyro page ------------------------------------------------------------------------
+// the sliders' ranges in degrees; ancora.ini takes more (kTiltDeadMax, kTiltFullMax)
+const float kGyroDeadMax = 20, kGyroFullMin = 10, kGyroFullMax = 60;
+int g_gyro_hand = 1;                  // the controller the page shows: 0 left, 1 right
+
+// a switch with its name; the whole row takes the click
+void draw_gyro_switch(ID2D1RenderTarget* t, D2D1_RECT_F r, Str name, bool on, Id id, int hand) {
+    fill_round(t, r, 12, kWell);
+    text(t, tr(name), g.f_body, r.left + 14, r.top + 11, on ? kText : kMuted, r.right - r.left - 28 - 46 - 8);
+    draw_switch(t, r.right - 12 - 46, r.top + 9, on, kBrass);
+    if (focused(id, hand)) ring(t, r, 12);
+    region(r, id, hand);
+}
+
+// laid out like the mouse stick page: the hand selector at the top, the stick in the left
+// card; the tilt stick with its angles in the column on the right, under it one-handed
+// play, on the right controller only, whose stick it moves
+void draw_gyro(ID2D1RenderTarget* t, uint64_t now) {
+    text(t, tr(S_nav_gyro), g.f_title, 292, 24, kText, 400);
+    const int i = g_gyro_hand;
+    draw_hand_select(t, i, ID_GYRO_HAND);
+    const AncoraHandState& h = g_live.snap.hand[i];
+    const TiltSettings& ts = g.cfg.tilt[i];
+    bool live = live_now(now), seen = live && (h.tracked & 3) == 3;
+
+    // physical directions, never mirrored, like the stick plots
+    D2D1_RECT_F left = {292, 84, 672, kH - kFootH - 24};
+    fill_round(t, left, 18, kCard);
+    text(t, tr(i ? S_hand_right : S_hand_left), g.f_h2, left.left + 22, left.top + 18, kText, left.right - left.left - 44);
+    float R = 130, lcx = (left.left + left.right) / 2, cy = left.top + 62 + R;
+    float cx = physical(t, lcx);
+    draw_target(t, cx, cy, R, 0, false);
+    // a stick that rests beyond this with the thumb off counts as stuck, as learned
+    if (seen && g.cfg.enable && h.tilt_stick) circle(t, cx, cy, h.tilt_limit * R, kBrass, 0.8f, false, 1.4f, g.dash);
+    if (seen) {
+        circle(t, cx + h.raw_x * R, cy - h.raw_y * R, 7, kRaw, 1, false, 2);
+        circle(t, cx + h.out_x * R, cy - h.out_y * R, 15, kOut, 0.18f);
+        circle(t, cx + h.out_x * R, cy - h.out_y * R, 8, kOut);
+    }
+    unphysical(t);
+    float ry = cy + R + 20, bw = (left.right - left.left - 44 - 8) / 2;
+    for (int k = 0; k < 2; ++k) {
+        D2D1_RECT_F b = {left.left + 22 + k * (bw + 8), ry, left.left + 22 + k * (bw + 8) + bw, ry + 50};
+        fill_round(t, b, 10, kWell);
+        text(t, tr(k ? S_read_games : S_read_reports), g.f_small, b.left + 12, b.top + 5, kDim, bw - 24);
+        std::wstring v = !seen ? std::wstring(L"--") : k ? fmt2(L"%+.2f %+.2f", h.out_x, h.out_y) : fmt2(L"%+.2f %+.2f", h.raw_x, h.raw_y);
+        text(t, v, g.f_mono, b.left + 12, b.top + 24, !seen ? kDim : k ? kOut : kRawText, bw - 24);
+    }
+    std::wstring st = !live ? tr(S_sub_no_signal) : !seen ? tr(S_sub_wake) : !g.cfg.enable ? tr(S_master_off)
+                      : tr(S_read_thumb) + L": " + tr(thumb_label(h));
+    uint32_t color = !live ? kDim : !seen || !g.cfg.enable ? kWarn : thumb_color(h);
+    para(t, st, g.f_body, left.left + 24, ry + 64, left.right - left.left - 48, color, left.bottom - ry - 72);
+    // the stuck watch's answer, while the tilt stick is on
+    if (seen && g.cfg.enable && ts.on && h.tilt_stick)
+        para(t, tr(h.tilt_stick == 2 ? S_stick_stuck : S_stick_free), g.f_body, left.left + 24, ry + 90,
+             left.right - left.left - 48, h.tilt_stick == 2 ? kWarn : kOut, left.bottom - ry - 98);
+
+    float x0 = 692, x1 = kW - 32, y = 84, w = x1 - x0;
+    D2D1_RECT_F card = {x0, y, x1, y + 306};
+    fill_round(t, card, 14, kCard);
+    auto row = [&](float top) { return D2D1_RECT_F{x0 + 12, top, x1 - 12, top + 44}; };
+    auto degrees = [](int v) { return iso(std::to_wstring(v) + L"\x00b0"); };
+    auto share = [](float v) { return std::fmax(0.0f, std::fmin(1.0f, v)); };
+    draw_gyro_switch(t, row(y + 12), S_set_tilt, ts.on, ID_TILT, i);
+    draw_gyro_switch(t, row(y + 62), S_set_tilt_auto, ts.on && ts.only_stuck, ID_TILT_AUTO, i);
+    tip(row(y + 62), S_tip_tilt_auto, ID_TILT_AUTO, i);
+    float lw = std::fmax(measure(tr(S_set_deadzone), g.f_body), measure(tr(S_set_tilt_full), g.f_body));
+    for (int k = 0; k < 2; ++k) {
+        D2D1_RECT_F r = row(y + 112 + k * 50);
+        fill_round(t, r, 12, kWell);
+        if (k == 0) draw_slider(t, r, tr(S_set_deadzone), degrees(ts.dead), ts.on, share(ts.dead / kGyroDeadMax), ID_TILT_DEAD, i, lw);
+        else draw_slider(t, r, tr(S_set_tilt_full), degrees(ts.full), ts.on,
+                         share((ts.full - kGyroFullMin) / (kGyroFullMax - kGyroFullMin)), ID_TILT_FULL, i, lw);
+    }
+    para(t, tr(S_tip_tilt), g.f_small, x0 + 26, y + 216, w - 52, kDim, 84);
+
+    if (i == 0) return;
+    y = card.bottom + 12;
+    card = {x0, y, x1, kH - kFootH - 24};
+    fill_round(t, card, 14, kCard);
+    draw_gyro_switch(t, row(y + 12), S_set_mirror, g.cfg.mirror_right_on_left_click, ID_MIRROR, 0);
+    para(t, tr(S_tip_mirror), g.f_small, x0 + 26, y + 66, w - 52, kDim, card.bottom - y - 72);
 }

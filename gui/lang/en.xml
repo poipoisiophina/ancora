@@ -221,9 +221,17 @@
   <set_center_check>Center point check</set_center_check>
   <tip_center_check>Advanced. Watches where each stick comes to rest when you let go. When that spot moves away from the saved center, the card says so and the Tune page offers it as the new center. Off: nothing is watched or suggested.</tip_center_check>
 
-  <!-- Diagnostics page: the hidden one-handed play switch -->
-  <set_mirror>One-handed play</set_mirror>
-  <tip_mirror>Advanced. While you hold the left stick's click, the right stick sends what the left one does; the right controller's own stick is ignored until you let go. Meanwhile the game gets neither the click nor the left stick's movement.</tip_mirror>
+  <!-- Controller gyro page (extra page): one-handed play, and the tilt stick with the
+       angle that gives a full push -->
+  <set_mirror>Use left stick as right stick</set_mirror>
+  <tip_mirror>For a right stick that is broken. Press the left stick in and hold it, then move it: the game sees the right stick move. Let go of the press and it is the left stick again. While you hold it, the left stick does not move you, and the game does not see the press.</tip_mirror>
+  <set_tilt>Tilt controller to steer</set_tilt>
+  <tip_tilt>A test, for a stick that is stuck. Rest your thumb on the stick and tilt the controller: roll it right or left, tip it down for forward, up for back. Lift your thumb to stop.</tip_tilt>
+  <set_tilt_full>Full push</set_tilt_full>
+  <set_tilt_auto>Only when the stick is stuck</set_tilt_auto>
+  <tip_tilt_auto>On: tilt steers only after the stick fails to return to its center with your thumb off. Until then the stick works as usual. Off: tilt always steers and the stick is ignored.</tip_tilt_auto>
+  <stick_stuck>Stick: stuck</stick_stuck>
+  <stick_free>Stick: returns to center</stick_free>
 
   <!-- profiles: the button in the left rail and its menu, the name window and the
        footer notes; {name} is a profile name the user typed -->
@@ -261,6 +269,7 @@
        a number of seconds, {name} the name a pad reports, {what} is what_anchoring,
        {page} is nav_status -->
   <nav_pad>Gamepad</nav_pad>
+  <nav_gyro>Controller gyro</nav_gyro>
   <tip_pad>An Xbox, PS4 or PS5 pad, wired or Bluetooth, moves this stick while you push it; centered, the controller's stick works as before. SteamVR reads it, so it works while the game is in the background. Pick the pad first, then its stick.</tip_pad>
   <pad_none>None</pad_none>
   <pad_listen>Press a button on the pad</pad_listen>

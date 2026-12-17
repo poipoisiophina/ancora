@@ -79,14 +79,32 @@ void commit_pad_deadzone() {
     committed(write_key(g_ini, "pad_deadzone", ancfg::num2(g.cfg.pad_deadzone)), tr(S_what_pad_deadzone));
 }
 
+// the tilt stick's angles in degrees (ancora_tilt.h); the full one stays past the dead one
+void set_tilt_dead(int hand, float v) {
+    TiltSettings& ts = g.cfg.tilt[hand];
+    ts.dead = std::min((int)std::lround(std::fmax(0.0f, std::fmin(kGyroDeadMax, v))), ts.full - 1);
+}
+
+void set_tilt_full(int hand, float v) {
+    TiltSettings& ts = g.cfg.tilt[hand];
+    ts.full = std::max((int)std::lround(std::fmax(kGyroFullMin, std::fmin(kGyroFullMax, v))), ts.dead + 1);
+}
+
+void commit_tilt(int hand, const char* suffix, int v, Str what) {
+    ensure_file();
+    committed(write_key(g_ini, hand_key(hand, suffix), std::to_string(v)), tr(what));
+}
+
 // ---- sliders: by their region id; hand is 0 for the gamepad deadzone ----------------------------
-bool is_slider(Id id) { return id == ID_SLIDER || id == ID_AVERAGE || id == ID_CURVE || id == ID_PAD_DZ; }
+bool is_slider(Id id) { return id == ID_SLIDER || id == ID_AVERAGE || id == ID_CURVE || id == ID_PAD_DZ || id == ID_TILT_DEAD || id == ID_TILT_FULL; }
 
 // the slider's knob at fraction (0..1) of its track
 void slider_set(Id id, int hand, float fraction) {
     if (id == ID_AVERAGE) set_average(hand, fraction * kMaxAverageMs);
     else if (id == ID_CURVE) set_curve(hand, fraction * kMaxCurve);
     else if (id == ID_PAD_DZ) set_pad_deadzone(fraction * kPadDeadzoneMax);
+    else if (id == ID_TILT_DEAD) set_tilt_dead(hand, fraction * kGyroDeadMax);
+    else if (id == ID_TILT_FULL) set_tilt_full(hand, kGyroFullMin + fraction * (kGyroFullMax - kGyroFullMin));
     else set_deadzone(hand, fraction * 0.95f);
 }
 
@@ -96,6 +114,8 @@ void slider_step(Id id, int hand, bool more) {
     if (id == ID_AVERAGE) set_average(hand, g.cfg.hand[hand].average_ms + 25.0f * d);
     else if (id == ID_CURVE) set_curve(hand, g.cfg.hand[hand].curve + 0.05f * d);
     else if (id == ID_PAD_DZ) set_pad_deadzone(g.cfg.pad_deadzone + 0.05f * d);
+    else if (id == ID_TILT_DEAD) set_tilt_dead(hand, g.cfg.tilt[hand].dead + d);
+    else if (id == ID_TILT_FULL) set_tilt_full(hand, g.cfg.tilt[hand].full + d);
     else set_deadzone(hand, g.cfg.hand[hand].deadzone + 0.05f * d);
 }
 
@@ -103,6 +123,8 @@ void slider_commit(Id id, int hand) {
     if (id == ID_AVERAGE) commit_average(hand);
     else if (id == ID_CURVE) commit_curve(hand);
     else if (id == ID_PAD_DZ) commit_pad_deadzone();
+    else if (id == ID_TILT_DEAD) commit_tilt(hand, "_tilt_dead", g.cfg.tilt[hand].dead, S_set_deadzone);
+    else if (id == ID_TILT_FULL) commit_tilt(hand, "_tilt_full", g.cfg.tilt[hand].full, S_set_tilt_full);
     else commit_deadzone(hand);
 }
 
@@ -150,7 +172,7 @@ void copy_diagnostics() {
              fmt2(L" click=%.0f click_count=%.0f", h.click, h.click_count) +
              (h.last_click_ms ? fmt1(L" last_click_ms_ago=%.0f", (float)(g_live.snap.tick_ms - h.last_click_ms))
                                : std::wstring(L" last_click=never")) +
-             fmt1(L" mirror_active=%.0f", h.mirror_active) +
+             fmt1(L" mirror_active=%.0f", h.mirror_active) + fmt1(L" tilt_stick=%.0f", h.tilt_stick) +
              L"\r\n";
     }
     for (auto& l : g.log.lines) d += l + L"\r\n";
@@ -194,6 +216,8 @@ void activate(Id id, int hand) {
     case ID_NAV_MOUSE:  set_page(PAGE_MOUSE); break;
     case ID_MOUSE_HAND: if (!g_knob.held) g_knob.hand = hand; break;
     case ID_NAV_PAD:    set_page(PAGE_PAD); break;
+    case ID_NAV_GYRO:   set_page(PAGE_GYRO); break;
+    case ID_GYRO_HAND:  g_gyro_hand = hand; break;
     case ID_PAD_HAND:   // a pick by press belongs to the hand it started for
         g_padp.hand = hand;
         g_padp.pick.stop();
@@ -214,6 +238,14 @@ void activate(Id id, int hand) {
         break;
     case ID_MIRROR:
         toggle("mirror_right_on_left_click", [](const Config& c) { return c.mirror_right_on_left_click; }, tr(S_set_mirror));
+        break;
+    case ID_TILT:
+        if (hand) toggle("right_tilt", [](const Config& c) { return c.tilt[1].on; }, tr(S_set_tilt));
+        else toggle("left_tilt", [](const Config& c) { return c.tilt[0].on; }, tr(S_set_tilt));
+        break;
+    case ID_TILT_AUTO:
+        if (hand) toggle("right_tilt_auto", [](const Config& c) { return c.tilt[1].only_stuck; }, tr(S_set_tilt_auto));
+        else toggle("left_tilt_auto", [](const Config& c) { return c.tilt[0].only_stuck; }, tr(S_set_tilt_auto));
         break;
     case ID_CORRECT:
         if (hand) toggle("right", [](const Config& c) { return c.hand[1].enable; }, tr(S_hand_right));

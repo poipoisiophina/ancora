@@ -194,9 +194,16 @@
   <set_center_check>Verificação do centro</set_center_check>
   <tip_center_check>Avançado. Observa onde cada analógico para quando você solta. Se esse ponto se afastar do centro salvo, o cartão avisa e a página Ajuste o oferece como novo centro. Desligado: nada é observado nem sugerido.</tip_center_check>
 
-  <!-- Diagnostics page: the hidden one-handed play switch -->
-  <set_mirror>Jogo com uma mão</set_mirror>
-  <tip_mirror>Avançado. Enquanto você segura o clique do analógico esquerdo, o analógico direito envia o que o esquerdo está fazendo; o analógico do próprio controle direito é ignorado até você soltar. Enquanto isso, o jogo não recebe nem o clique nem o movimento do analógico esquerdo.</tip_mirror>
+  <!-- Controller gyro page (extra page): one-handed play and the tilt stick -->
+  <set_mirror>Analógico esquerdo como direito</set_mirror>
+  <tip_mirror>Para um analógico direito quebrado. Pressione o analógico esquerdo para dentro, segure e mova: o jogo vê o analógico direito se mover. Solte e ele volta a ser o esquerdo. Enquanto você segura, o analógico esquerdo não move você e o jogo não vê o clique.</tip_mirror>
+  <set_tilt>Controlar inclinando o controle</set_tilt>
+  <tip_tilt>Um teste para um analógico travado. Apoie o polegar no analógico e incline o controle: gire para a direita ou esquerda, incline para baixo para avançar e para cima para recuar. Levante o polegar para parar.</tip_tilt>
+  <set_tilt_full>Curso total</set_tilt_full>
+  <set_tilt_auto>Só quando o analógico travar</set_tilt_auto>
+  <tip_tilt_auto>Ligado: a inclinação só controla se o analógico não voltar ao centro sem o polegar. Até lá o analógico funciona normalmente. Desligado: a inclinação sempre controla e o analógico é ignorado.</tip_tilt_auto>
+  <stick_stuck>Analógico: travado</stick_stuck>
+  <stick_free>Analógico: volta ao centro</stick_free>
 
 
   <!-- profiles: the button in the left rail and its menu, the name window and the
@@ -235,6 +242,7 @@
        a number of seconds, {name} the name a pad reports, {what} is what_anchoring,
        {page} is nav_status -->
   <nav_pad>Gamepad</nav_pad>
+  <nav_gyro>Giroscópio</nav_gyro>
   <tip_pad>Um gamepad de Xbox ou PS4/PS5, com fio ou Bluetooth, move o analógico deste controle enquanto você empurra o analógico dele; no centro, o analógico do controle funciona como antes. O SteamVR o lê, então funciona mesmo com o jogo em segundo plano. Escolha primeiro o gamepad, depois o analógico dele.</tip_pad>
   <pad_none>Nenhum</pad_none>
   <pad_listen>Aperte um botão no gamepad</pad_listen>

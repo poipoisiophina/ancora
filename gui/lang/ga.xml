@@ -194,9 +194,16 @@
   <set_center_check>Seiceáil an lárphointe</set_center_check>
   <tip_center_check>Ardleibhéal. Féachann sé cá stopann gach maide nuair a scaoileann tú é. Má bhogann an spota sin ón lár sábháilte, deir an cárta é agus tairgeann an leathanach Tiúnadh é mar lár nua. As: ní fhéachtar ar aon rud ná ní mholtar aon rud.</tip_center_check>
 
-  <!-- Diagnostics page: the hidden one-handed play switch -->
-  <set_mirror>Imirt le lámh amháin</set_mirror>
-  <tip_mirror>Casta. Fad is atá tú ag brú cliceáil an luamháin chlé, seolann an luamhán ceart an rud céanna a dhéanann an ceann clé; déantar neamhaird den luamhán féin ar an rialtóir ceart go dtí go scaoilfidh tú. Idir an dá linn, ní fhaigheann an cluiche an cliceáil ná gluaiseacht an luamháin chlé.</tip_mirror>
+  <!-- Controller gyro page (extra page): one-handed play and the tilt stick -->
+  <set_mirror>Maide clé in áit an mhaide dheis</set_mirror>
+  <tip_mirror>Do mhaide deas atá briste. Brúigh an maide clé isteach, coinnigh é agus bog é: feiceann an cluiche an maide deas ag bogadh. Scaoil an brú agus is é an maide clé arís é. Fad is atá tú á choinneáil, ní bhogann an maide clé thú agus ní fheiceann an cluiche an brú.</tip_mirror>
+  <set_tilt>Stiúir tríd an rialaitheoir a chlaonadh</set_tilt>
+  <tip_tilt>Tástáil do mhaide atá i bhfostú. Leag d'ordóg ar an maide agus claon an rialaitheoir: cas ar dheis nó ar clé é, claon síos é le dul ar aghaidh, suas le dul siar. Tóg d'ordóg le stopadh.</tip_tilt>
+  <set_tilt_full>Brú iomlán</set_tilt_full>
+  <set_tilt_auto>Nuair atá an maide i bhfostú amháin</set_tilt_auto>
+  <tip_tilt_auto>Air: ní stiúrann claonadh ach nuair nach bhfilleann an maide ar a lár gan d'ordóg. Go dtí sin oibríonn an maide mar is gnách. As: stiúrann claonadh i gcónaí agus déantar neamhaird den mhaide.</tip_tilt_auto>
+  <stick_stuck>Maide: i bhfostú</stick_stuck>
+  <stick_free>Maide: filleann ar an lár</stick_free>
 
 
   <!-- profiles: the button in the left rail and its menu, the name window and the
@@ -235,6 +242,7 @@
        a number of seconds, {name} the name a pad reports, {what} is what_anchoring,
        {page} is nav_status -->
   <nav_pad>Ceap stiúrtha</nav_pad>
+  <nav_gyro>Gíreascóp</nav_gyro>
   <tip_pad>Bogann ceap Xbox nó PS4/PS5, le sreang nó Bluetooth, an bata seo fad is a bhrúnn tú é; sa lár, oibríonn bata an rialaitheora mar a bhí. Léann SteamVR é, mar sin oibríonn sé fiú nuair atá an cluiche sa chúlra. Roghnaigh an ceap ar dtús, ansin a bhata.</tip_pad>
   <pad_none>Dada</pad_none>
   <pad_listen>Brúigh cnaipe ar an gceap</pad_listen>

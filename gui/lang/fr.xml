@@ -194,9 +194,16 @@
   <set_center_check>Vérification du centre</set_center_check>
   <tip_center_check>Avancé. Observe où chaque stick s’arrête quand vous le lâchez. Si ce point s’éloigne du centre enregistré, la carte l’indique et la page Réglage le propose comme nouveau centre. Désactivé : rien n’est observé ni proposé.</tip_center_check>
 
-  <!-- Diagnostics page: the hidden one-handed play switch -->
-  <set_mirror>Jeu à une main</set_mirror>
-  <tip_mirror>Avancé. Tant que vous maintenez le clic du stick gauche, le stick droit envoie ce que fait le gauche ; le stick propre de la manette droite est ignoré jusqu'au relâchement. Pendant ce temps, le jeu ne reçoit ni le clic ni le mouvement du stick gauche.</tip_mirror>
+  <!-- Controller gyro page (extra page): one-handed play and the tilt stick -->
+  <set_mirror>Stick gauche à la place du droit</set_mirror>
+  <tip_mirror>Pour un stick droit cassé. Enfonce le stick gauche, garde-le enfoncé et bouge-le : le jeu voit bouger le stick droit. Relâche l'appui et il redevient le stick gauche. Pendant ce temps, le stick gauche ne te déplace pas et le jeu ne voit pas l'appui.</tip_mirror>
+  <set_tilt>Diriger en inclinant la manette</set_tilt>
+  <tip_tilt>Un test pour un stick bloqué. Pose le pouce sur le stick et incline la manette : tourne-la à droite ou à gauche, incline-la vers le bas pour avancer, vers le haut pour reculer. Lève le pouce pour arrêter.</tip_tilt>
+  <set_tilt_full>Poussée max.</set_tilt_full>
+  <set_tilt_auto>Seulement si le stick est bloqué</set_tilt_auto>
+  <tip_tilt_auto>Activé : l'inclinaison dirige seulement si le stick ne revient pas au centre sans le pouce. D'ici là, le stick fonctionne normalement. Désactivé : l'inclinaison dirige toujours et le stick est ignoré.</tip_tilt_auto>
+  <stick_stuck>Stick : bloqué</stick_stuck>
+  <stick_free>Stick : revient au centre</stick_free>
 
 
   <!-- profiles: the button in the left rail and its menu, the name window and the
@@ -235,6 +242,7 @@
        a number of seconds, {name} the name a pad reports, {what} is what_anchoring,
        {page} is nav_status -->
   <nav_pad>Gamepad</nav_pad>
+  <nav_gyro>Gyroscope</nav_gyro>
   <tip_pad>Un gamepad Xbox ou PS4/PS5, filaire ou Bluetooth, déplace le stick de cette manette tant que vous poussez son stick ; au centre, le stick de la manette fonctionne comme avant. SteamVR le lit, donc cela marche même quand le jeu est en arrière-plan. Choisissez d'abord le gamepad, puis son stick.</tip_pad>
   <pad_none>Aucune</pad_none>
   <pad_listen>Appuyez sur un bouton du gamepad</pad_listen>

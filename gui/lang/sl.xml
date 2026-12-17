@@ -194,9 +194,16 @@
   <set_center_check>Preverjanje središča</set_center_check>
   <tip_center_check>Napredno. Spremlja, kje se vsaka ročica ustavi, ko jo spustite. Če se to mesto oddalji od shranjenega središča, kartica to pove, stran Nastavitev pa ga ponudi kot novo središče. Izklopljeno: nič se ne spremlja ali predlaga.</tip_center_check>
 
-  <!-- Diagnostics page: the hidden one-handed play switch -->
-  <set_mirror>Igranje z eno roko</set_mirror>
-  <tip_mirror>Napredno. Dokler držite klik leve palice, desna palica pošilja enako kot leva; lastna palica desnega krmilnika je prezrta, dokler ne spustite. Igra medtem ne dobi ne klika ne premika leve palice.</tip_mirror>
+  <!-- Controller gyro page (extra page): one-handed play and the tilt stick -->
+  <set_mirror>Leva palica namesto desne</set_mirror>
+  <tip_mirror>Za pokvarjeno desno palico. Pritisni levo palico navznoter, drži jo in premikaj: igra vidi premikanje desne palice. Spusti pritisk in spet je leva palica. Dokler jo držiš, te leva palica ne premika, igra pa pritiska ne vidi.</tip_mirror>
+  <set_tilt>Upravljanje z nagibom krmilnika</set_tilt>
+  <tip_tilt>Preizkus za zataknjeno palico. Položi palec na palico in nagni krmilnik: zasukaj ga v desno ali levo, nagni ga navzdol za naprej, navzgor za nazaj. Dvigni palec, da se ustaviš.</tip_tilt>
+  <set_tilt_full>Polni odklon</set_tilt_full>
+  <set_tilt_auto>Samo ko je palica zataknjena</set_tilt_auto>
+  <tip_tilt_auto>Vklopljeno: nagib upravlja le, če se palica brez palca ne vrne v sredino. Do takrat palica deluje kot običajno. Izklopljeno: vedno upravlja nagib, palica se ne upošteva.</tip_tilt_auto>
+  <stick_stuck>Palica: zataknjena</stick_stuck>
+  <stick_free>Palica: vrača se v sredino</stick_free>
 
 
   <!-- profiles: the button in the left rail and its menu, the name window and the
@@ -235,6 +242,7 @@
        a number of seconds, {name} the name a pad reports, {what} is what_anchoring,
        {page} is nav_status -->
   <nav_pad>Igralni plošček</nav_pad>
+  <nav_gyro>Žiroskop</nav_gyro>
   <tip_pad>Plošček Xbox ali PS4/PS5, žični ali Bluetooth, premika to palico, dokler ga potiskate; na sredini palica krmilnika deluje kot prej. Bere ga SteamVR, zato deluje tudi, ko je igra v ozadju. Najprej izberite plošček, nato njegovo palico.</tip_pad>
   <pad_none>Brez</pad_none>
   <pad_listen>Pritisnite gumb na ploščku</pad_listen>

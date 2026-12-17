@@ -7,7 +7,7 @@
 // hand, no lost or reordered values under concurrent updates, the mouse stick's
 // thread with a fake panel writing its block, one-handed play (the left click hands
 // the left stick to the right one), the gamepads' thread on a pad list the test sets
-// (no real pad is read), and which devices are tracked for which hand. The tests share
+// (no real pad is read), the tilt stick with poses the test sets, and which devices are tracked for which hand. The tests share
 // the logic's globals and run in the order of main(): each leaves the left click up.
 // Works in a temp folder with shared memory names and an ini lock name of its own,
 // so a running SteamVR with ancora installed is not touched. build_driver.bat builds
@@ -83,6 +83,18 @@ std::map<uint64_t, bool> g_last_bool;         // last bool the logic sent itself
 void f_bool(void*, uint64_t h, bool v, double) {
     std::lock_guard<std::mutex> lk(g_fake_mu);
     g_last_bool[h] = v;
+}
+
+// every controller's pose: rolled right by g_roll degrees; not valid while g_pose_ok is off
+double g_roll = 0;
+bool g_pose_ok = true;
+
+bool f_pose(uint64_t c, float m[12]) {
+    if (!g_pose_ok || !c) return false;
+    float a = (float)(-g_roll / 57.29577951308232), co = std::cos(a), si = std::sin(a);
+    const float r[12] = {co, -si, 0, 0, si, co, 0, 0, 0, 0, 1, 0};
+    std::memcpy(m, r, sizeof r);
+    return true;
 }
 
 float last(uint64_t h) {
@@ -173,7 +185,7 @@ void instance(uint32_t gen) {
     static std::string keep;
     keep = dir;
     static AncoraHost host;
-    host = AncoraHost{ANCORA_API_VERSION, keep.c_str(), f_log, f_int, f_str, f_send, f_bool};
+    host = AncoraHost{ANCORA_API_VERSION, keep.c_str(), f_log, f_int, f_str, f_send, f_bool, f_pose};
     check(ancora_logic_init(&host) == &kLogic, "logic: init accepts the host and finds the config");
     kLogic.start(gen);
 }
@@ -439,7 +451,9 @@ void test_mouse() {
     if (!pm.m || !pm.changed) return;
 
     pm.write(0, 0.25f, -0.5f);
-    check(wait_for([] { return last(LX) == 0.25f && last(LY) == -0.5f && last(31) == 0.25f && last(32) == -0.5f; }, 500),
+    // the log line follows the values, on the mouse thread: waited for too, else the check can come first
+    check(wait_for([] { return last(LX) == 0.25f && last(LY) == -0.5f && last(31) == 0.25f && last(32) == -0.5f &&
+                               logged("mouse stick takes over left stick"); }, 500),
           "mouse: the knob drives the left stick on both left devices", "x %.3f y %.3f second %.3f", last(LX), last(LY), last(31));
     check(last(21) == 0.0f && last(22) == 0.0f && !g_hand[1].mouse.on && logged("mouse stick takes over left stick"),
           "mouse: the right stick is left alone, the takeover is logged", "right %.3f %.3f", last(21), last(22));
@@ -448,7 +462,7 @@ void test_mouse() {
     check(wait_for([] { return std::fabs(last(LX) - 0.6f) < 1e-6f && std::fabs(last(LY) - 0.8f) < 1e-6f; }, 500),
           "mouse: a knob past the rim is held at the rim, direction kept");
     pm.write(-1, 0, 0);
-    check(wait_for([] { return last(LX) == 0.9f && last(LY) == 0.21f; }, 500) && logged("mouse stick released left stick"),
+    check(wait_for([] { return last(LX) == 0.9f && last(LY) == 0.21f && logged("mouse stick released left stick"); }, 500),
           "mouse: let go, the stick reads what the controller reports again");
 
     pm.write(0, 0.5f, 0.0f);
@@ -649,6 +663,102 @@ void test_mirror_rules() {
     write_ini(ancfg::set(ancfg::set(t, "mirror_right_on_left_click", "0"), "left_deadzone", "0"));
 }
 
+void test_tilt_stick() {
+    // the right stick caught at its rim, as measured on a worn one (0.929, -0.362)
+    const uint64_t RX = 21, RY = 22, RT = 23;
+    auto near_ = [](float a, float b) { return std::fabs(a - b) < 1e-3f; };
+    auto thumb = [&](bool on) { bool v = on; kLogic.on_bool(kIface, RT, &v, 0); };
+    std::string before = read_ini();
+    write_ini(ancfg::set(ancfg::set(ancfg::set(ancfg::set(before, "right_tilt", "1"), "extras", "1"), "right_tilt_auto", "0"),
+                         "left_tilt_auto", "0"));
+    g_fake_pads.set(PadList{});
+    g_pose_ok = false;
+    g_roll = 0;
+    instance(9);
+    kLogic.on_create(ANCORA_SCALAR, 2, "/input/joystick/x", RX, kIface);
+    kLogic.on_create(ANCORA_SCALAR, 2, "/input/joystick/y", RY, kIface);
+    kLogic.on_create(ANCORA_BOOL, 2, "/input/joystick/touch", RT, kIface);
+    thumb(true);
+    axis(RX, 0.929f);
+    axis(RY, -0.362f);
+    kLogic.on_frame();
+    check(last(RX) == 0.929f, "tilt: no pose yet, the controller's stick counts");
+    g_pose_ok = true;
+    kLogic.on_frame();
+    check(last(RX) == 0 && last(RY) == 0 && logged("tilt takes over right stick"), "tilt: with a pose the caught stick is ignored");
+    g_roll = 15;
+    kLogic.on_frame();
+    check(near_(last(RX), 0.5f) && near_(last(RY), 0), "tilt: rolled right 15 degrees, games get half right",
+          "x %.3f y %.3f", last(RX), last(RY));
+    axis(RX, 0.93f);
+    axis(RY, -0.36f);
+    check(near_(last(RX), 0.5f) && near_(last(RY), 0), "tilt: a new stick reading does not leak through");
+    touch(true);
+    axis(LX, 0.5f);
+    check(last(LX) == 0.5f, "tilt: the left stick works as usual");
+    thumb(false);
+    check(wait_for([&] { return last(RX) == 0; }, 500), "tilt: thumb off, 0,0");
+    thumb(true);
+    kLogic.on_frame();
+    g_roll = 40;
+    kLogic.on_frame();
+    check(near_(last(RX), 1), "tilt: touched again, 25 degrees on from there is full right", "x %.3f", last(RX));
+    write_ini(ancfg::set(read_ini(), "right_tilt", "0"));
+    check(wait_for([&] { return last(RX) == 0.93f; }), "tilt: switched off while in use, the stick counts again");
+    write_ini(ancfg::set(read_ini(), "right_tilt", "1"));
+    check(wait_for([&] { return last(RX) == 0; }), "tilt: switched on again without a restart");
+    // the left one too, on its own angles and its own thumb
+    write_ini(ancfg::set(ancfg::set(read_ini(), "left_tilt", "1"), "left_tilt_full", "45"));
+    check(wait_for([&] { return last(LX) == 0; }), "tilt: the left stick can be tilted too, starting from the middle");
+    g_roll = 65;
+    kLogic.on_frame();
+    check(near_(last(LX), 0.5f) && near_(last(RX), 1), "tilt: both at once, each with its own full angle", "left %.3f right %.3f",
+          last(LX), last(RX));
+    write_ini(ancfg::set(read_ini(), "left_tilt", "0"));
+    check(wait_for([&] { return last(LX) == 0.5f && g_hand[0].tilt.on == false; }) && near_(last(RX), 1),
+          "tilt: the left one off again, the right one stays");
+    write_ini(ancfg::set(read_ini(), "extras", "0"));
+    check(wait_for([&] { return last(RX) == 0.93f; }), "tilt: extra pages hidden, the stick counts again");
+    write_ini(ancfg::set(read_ini(), "extras", "1"));
+    check(wait_for([&] { return last(RX) == 0; }), "tilt: shown again, tilt is back");
+    // only while stuck: the stick works until it does not come back with the thumb off
+    thumb(true);
+    axis(RX, 0.5f);
+    axis(RY, 0.0f);
+    write_ini(ancfg::set(read_ini(), "right_tilt_auto", "1"));
+    check(wait_for([&] { return last(RX) == 0.5f; }) && panel(1).tilt_stick == 1, "tilt: only while stuck, a working stick counts itself");
+    g_roll += 40;
+    kLogic.on_frame();
+    check(last(RX) == 0.5f, "tilt: and tilting does nothing");
+    axis(RX, 0.929f);
+    axis(RY, -0.362f);
+    Sleep(500);
+    kLogic.on_frame();
+    check(last(RX) == 0.929f, "tilt: a push held by the thumb stays the stick's");
+    thumb(false);
+    check(wait_for([&] { return panel(1).tilt_stick == 2; }, 1500) && logged("right stick stuck at 0.93,-0.36") && last(RX) == 0,
+          "tilt: let go and still at the rim, it is stuck");
+    thumb(true);
+    kLogic.on_frame();
+    check(last(RX) == 0, "tilt: the thumb back on starts from the middle, not from the caught stick");
+    g_roll += 15;
+    kLogic.on_frame();
+    check(near_(last(RX), 0.5f), "tilt: now the tilt steers", "x %.3f", last(RX));
+    axis(RX, 0.1f);
+    axis(RY, 0.0f);
+    Sleep(500);
+    kLogic.on_frame();
+    check(near_(last(RX), 0.5f), "tilt: the stick coming loose does not switch in the middle of a hold");
+    thumb(false);
+    check(wait_for([&] { return panel(1).tilt_stick == 1; }, 1500) && logged("right stick free again"), "tilt: let go near the center, it is free again");
+    thumb(true);
+    check(last(RX) == 0.1f, "tilt: and the stick counts itself");
+    kLogic.quiesce();
+    kLogic.shutdown();
+    check(last(RX) == 0.1f, "tilt: shutdown gives the stick back");
+    write_ini(before);
+}
+
 void test_devices() {
     // last, since it replaces the devices the other tests use
     instance(8);
@@ -758,6 +868,7 @@ int main() {
     test_mouse();
     test_mirror();
     test_mirror_rules();
+    test_tilt_stick();
     test_pad();
     test_devices();
     DeleteFileW(g_ini_path.c_str());

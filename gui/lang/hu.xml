@@ -194,9 +194,16 @@
   <set_center_check>Középpont-ellenőrzés</set_center_check>
   <tip_center_check>Haladó. Figyeli, hol áll meg az egyes karok elengedéskor. Ha ez a pont eltávolodik a mentett középponttól, a kártya jelzi, a Hangolás oldal pedig új középpontként felajánlja. Ki: nincs figyelés és javaslat.</tip_center_check>
 
-  <!-- Diagnostics page: the hidden one-handed play switch -->
-  <set_mirror>Félkezes játék</set_mirror>
-  <tip_mirror>Haladó. Amíg nyomva tartod a bal kar kattintását, a jobb kar ugyanazt küldi, amit a bal; a jobb kontroller saját karja figyelmen kívül marad, amíg el nem engeded. Eközben a játék sem a kattintást, sem a bal kar mozgását nem kapja meg.</tip_mirror>
+  <!-- Controller gyro page (extra page): one-handed play and the tilt stick -->
+  <set_mirror>Bal kar a jobb kar helyett</set_mirror>
+  <tip_mirror>Elromlott jobb karhoz. Nyomd be a bal kart, tartsd benyomva, és mozgasd: a játék a jobb kar mozgását látja. Engedd fel, és újra a bal kar lesz. Amíg nyomva tartod, a bal kar nem mozgat téged, és a játék nem látja a lenyomást.</tip_mirror>
+  <set_tilt>Irányítás a kontroller döntésével</set_tilt>
+  <tip_tilt>Teszt beragadt karhoz. Tedd a hüvelykujjad a karra, és döntsd meg a kontrollert: fordítsd jobbra vagy balra, döntsd le az előre-, fel a hátramenethez. Emeld fel az ujjad a megálláshoz.</tip_tilt>
+  <set_tilt_full>Teljes kitérés</set_tilt_full>
+  <set_tilt_auto>Csak ha a kar beragadt</set_tilt_auto>
+  <tip_tilt_auto>Be: a döntés csak akkor irányít, ha a kar ujj nélkül nem tér vissza középre. Addig a kar a szokásos módon működik. Ki: mindig a döntés irányít, a kar nem számít.</tip_tilt_auto>
+  <stick_stuck>Kar: beragadt</stick_stuck>
+  <stick_free>Kar: visszatér középre</stick_free>
 
 
   <!-- profiles: the button in the left rail and its menu, the name window and the
@@ -235,6 +242,7 @@
        a number of seconds, {name} the name a pad reports, {what} is what_anchoring,
        {page} is nav_status -->
   <nav_pad>Gamepad</nav_pad>
+  <nav_gyro>Giroszkóp</nav_gyro>
   <tip_pad>Egy Xbox vagy PS4/PS5 gamepad, kábellel vagy Bluetooth-on, mozgatja ennek a kontrollernek a karját, amíg a gamepad karját nyomod; középen a kontroller karja működik, mint eddig. A SteamVR olvassa, így akkor is működik, ha a játék a háttérben van. Előbb a gamepadet válaszd, aztán a karját.</tip_pad>
   <pad_none>Nincs</pad_none>
   <pad_listen>Nyomj meg egy gombot a gamepaden</pad_listen>

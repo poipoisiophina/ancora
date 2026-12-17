@@ -194,9 +194,16 @@
   <set_center_check>Centra punkta pārbaude</set_center_check>
   <tip_center_check>Papildu. Vēro, kur katra svira apstājas, kad to atlaižat. Ja šī vieta attālinās no saglabātā centra, kartīte to parāda un regulēšanas lapa to piedāvā kā jauno centru. Izslēgts: nekas netiek vērots vai ieteikts.</tip_center_check>
 
-  <!-- Diagnostics page: the hidden one-handed play switch -->
-  <set_mirror>Spēle ar vienu roku</set_mirror>
-  <tip_mirror>Papildu. Kamēr tur nospiestu kreisās sviras klikšķi, labā svira sūta to pašu, ko kreisā; labā kontroliera paša svira tiek ignorēta, līdz atlaiž. Pa to laiku spēle nesaņem ne klikšķi, ne kreisās sviras kustību.</tip_mirror>
+  <!-- Controller gyro page (extra page): one-handed play and the tilt stick -->
+  <set_mirror>Kreisā svira labās vietā</set_mirror>
+  <tip_mirror>Salauztai labajai svirai. Iespied kreiso sviru, turi un kustini to: spēle redz labās sviras kustību. Atlaid spiedienu, un tā atkal ir kreisā svira. Kamēr to turi, kreisā svira tevi nepārvieto un spēle spiedienu neredz.</tip_mirror>
+  <set_tilt>Vadība, sasverot kontrolieri</set_tilt>
+  <tip_tilt>Tests iestrēgušai svirai. Uzliec īkšķi uz sviras un sasver kontrolieri: pagriez to pa labi vai pa kreisi, noliec uz leju, lai ietu uz priekšu, uz augšu, lai atpakaļ. Pacel īkšķi, lai apstātos.</tip_tilt>
+  <set_tilt_full>Pilns spiediens</set_tilt_full>
+  <set_tilt_auto>Tikai tad, kad svira iestrēgusi</set_tilt_auto>
+  <tip_tilt_auto>Ieslēgts: sasvēršana vada tikai tad, ja svira bez īkšķa neatgriežas centrā. Līdz tam svira darbojas kā parasti. Izslēgts: vienmēr vada sasvēršana, un svira netiek ņemta vērā.</tip_tilt_auto>
+  <stick_stuck>Svira: iestrēgusi</stick_stuck>
+  <stick_free>Svira: atgriežas centrā</stick_free>
 
 
   <!-- profiles: the button in the left rail and its menu, the name window and the
@@ -235,6 +242,7 @@
        a number of seconds, {name} the name a pad reports, {what} is what_anchoring,
        {page} is nav_status -->
   <nav_pad>Spēļu pults</nav_pad>
+  <nav_gyro>Žiroskops</nav_gyro>
   <tip_pad>Xbox vai PS4/PS5 pults, ar vadu vai Bluetooth, kustina šo sviru, kamēr to spiežat; centrā kontroliera svira darbojas kā iepriekš. To nolasa SteamVR, tāpēc tas darbojas arī tad, kad spēle ir fonā. Vispirms izvēlieties pulti, tad tās sviru.</tip_pad>
   <pad_none>Nav</pad_none>
   <pad_listen>Nospiediet pults pogu</pad_listen>

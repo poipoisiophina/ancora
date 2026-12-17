@@ -194,9 +194,16 @@
   <set_center_check>Midtpunktskontrol</set_center_check>
   <tip_center_check>Avanceret. Holder øje med, hvor hver stick falder til ro, når du slipper. Flytter stedet sig fra det gemte midtpunkt, siger kortet det, og siden Justér foreslår det som nyt midtpunkt. Fra: intet overvåges eller foreslås.</tip_center_check>
 
-  <!-- Diagnostics page: the hidden one-handed play switch -->
-  <set_mirror>Enhåndsspil</set_mirror>
-  <tip_mirror>Avanceret. Mens du holder venstre styrepinds klik nede, sender højre styrepind det samme som venstre; højre controllers egen styrepind ignoreres, indtil du slipper. Imens får spillet hverken klikket eller venstre styrepinds bevægelse.</tip_mirror>
+  <!-- Controller gyro page (extra page): one-handed play and the tilt stick -->
+  <set_mirror>Brug venstre stick som højre</set_mirror>
+  <tip_mirror>Til et højre stick, der er i stykker. Tryk venstre stick ind, hold det, og bevæg det: spillet ser højre stick bevæge sig. Slip trykket, og det er venstre stick igen. Mens du holder det, flytter venstre stick dig ikke, og spillet ser ikke trykket.</tip_mirror>
+  <set_tilt>Styr ved at vippe controlleren</set_tilt>
+  <tip_tilt>En test til et stick, der sidder fast. Hvil tommelfingeren på sticket og vip controlleren: rul den til højre eller venstre, vip den ned for frem og op for tilbage. Løft tommelfingeren for at stoppe.</tip_tilt>
+  <set_tilt_full>Fuldt udslag</set_tilt_full>
+  <set_tilt_auto>Kun når sticket sidder fast</set_tilt_auto>
+  <tip_tilt_auto>Til: vippen styrer kun, når sticket ikke vender tilbage til midten uden tommelfinger. Indtil da virker sticket som normalt. Fra: vippen styrer altid, og sticket ignoreres.</tip_tilt_auto>
+  <stick_stuck>Stick: sidder fast</stick_stuck>
+  <stick_free>Stick: vender tilbage til midten</stick_free>
 
 
   <!-- profiles: the button in the left rail and its menu, the name window and the
@@ -235,6 +242,7 @@
        a number of seconds, {name} the name a pad reports, {what} is what_anchoring,
        {page} is nav_status -->
   <nav_pad>Gamepad</nav_pad>
+  <nav_gyro>Controllergyro</nav_gyro>
   <tip_pad>En Xbox- eller PS4/PS5-pad, med kabel eller Bluetooth, flytter dette stik, mens du skubber den; i midten virker controllerens stik som før. SteamVR læser den, så det virker, også når spillet er i baggrunden. Vælg først pad'en, derefter dens stik.</tip_pad>
   <pad_none>Ingen</pad_none>
   <pad_listen>Tryk på en knap på pad'en</pad_listen>

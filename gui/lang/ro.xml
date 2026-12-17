@@ -194,9 +194,16 @@
   <set_center_check>Verificarea centrului</set_center_check>
   <tip_center_check>Avansat. Urmărește unde se oprește fiecare stick când îl eliberați. Dacă acel loc se îndepărtează de centrul salvat, cardul vă spune, iar pagina Reglare îl propune ca centru nou. Dezactivat: nimic nu este urmărit sau sugerat.</tip_center_check>
 
-  <!-- Diagnostics page: the hidden one-handed play switch -->
-  <set_mirror>Joc cu o singură mână</set_mirror>
-  <tip_mirror>Avansat. Cât timp ții apăsat clicul stickului stâng, stickul drept trimite ce face stângul; propriul stick al controllerului drept este ignorat până când dai drumul. Între timp, jocul nu primește nici clicul, nici mișcarea stickului stâng.</tip_mirror>
+  <!-- Controller gyro page (extra page): one-handed play and the tilt stick -->
+  <set_mirror>Stickul stâng în locul celui drept</set_mirror>
+  <tip_mirror>Pentru un stick drept stricat. Apasă stickul stâng spre interior, ține-l apăsat și mișcă-l: jocul vede mișcându-se stickul drept. Eliberează apăsarea și e din nou stickul stâng. Cât îl ții, stickul stâng nu te mișcă, iar jocul nu vede apăsarea.</tip_mirror>
+  <set_tilt>Control prin înclinarea controlerului</set_tilt>
+  <tip_tilt>Un test pentru un stick blocat. Pune degetul mare pe stick și înclină controlerul: rotește-l spre dreapta sau stânga, înclină-l în jos pentru înainte și în sus pentru înapoi. Ridică degetul ca să te oprești.</tip_tilt>
+  <set_tilt_full>Împingere maximă</set_tilt_full>
+  <set_tilt_auto>Doar când stickul e blocat</set_tilt_auto>
+  <tip_tilt_auto>Pornit: înclinarea controlează doar dacă stickul nu revine la centru fără deget. Până atunci stickul funcționează ca de obicei. Oprit: înclinarea controlează mereu, iar stickul este ignorat.</tip_tilt_auto>
+  <stick_stuck>Stick: blocat</stick_stuck>
+  <stick_free>Stick: revine la centru</stick_free>
 
 
   <!-- profiles: the button in the left rail and its menu, the name window and the
@@ -235,6 +242,7 @@
        a number of seconds, {name} the name a pad reports, {what} is what_anchoring,
        {page} is nav_status -->
   <nav_pad>Gamepad</nav_pad>
+  <nav_gyro>Giroscop</nav_gyro>
   <tip_pad>Un controler Xbox sau PS4/PS5, cu fir sau Bluetooth, mișcă acest stick cât timp îl împingi; la centru, stick-ul controlerului merge ca înainte. Îl citește SteamVR, deci merge și când jocul e în fundal. Alege întâi controlerul, apoi stick-ul lui.</tip_pad>
   <pad_none>Niciunul</pad_none>
   <pad_listen>Apasă un buton pe controler</pad_listen>

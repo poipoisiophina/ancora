@@ -50,6 +50,7 @@ uint64_t view_key(uint64_t now) {
         k.add(h.touch); k.add(h.tracked); k.add(c); k.add(h.gate_suspect);
         if (!c && h.last_update_ms) k.add((int64_t)((now - h.last_update_ms) / 1000));   // "silent for n s"
         k.add(h.rest_count); k.add(h.rest_moved); k.add(h.rest_settled);
+        k.add(h.tilt_stick); k.add(q_view(h.tilt_limit));
         k.add(h.pad); k.add(h.pad_found); k.add(h.pad_active);
         k.add(q_view(h.rest_x)); k.add(q_view(h.rest_y)); k.add(q_view(h.rest_spread));
         for (const char* p = h.model; *p && p < h.model + sizeof(h.model); ++p) k.add(*p);
@@ -57,6 +58,7 @@ uint64_t view_key(uint64_t now) {
     if (g.page == PAGE_MOUSE) {   // the knob moves with the mouse, not with the live state
         k.add(g_knob.hand); k.add(g_knob.held); k.add(q_view(g_knob.x)); k.add(q_view(g_knob.y));
     }
+    if (g.page == PAGE_GYRO) k.add(g_gyro_hand);
     if (g.page == PAGE_PAD) {     // the page's own reading of the pads, and the pick by press
         const PadList& l = g_padp.seen;
         k.add(g_padp.hand); k.add(l.count); k.add(g_padp.pick.listening()); k.add(g_padp.pick.seconds_left(now));

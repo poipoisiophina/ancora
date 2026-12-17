@@ -68,7 +68,7 @@ int screenshot(const std::wstring& out, const std::wstring& page, const std::wst
     g.ini_time = file_time(g_ini);   // refresh_slow below must not re-read it and undo --lang
     apply_language(lang.empty() ? lang_setting(g.cfg) : lang);
     g.page = page == L"tune" || page == L"edge" || page == L"tune-idle" ? PAGE_TUNE : page == L"diag" ? PAGE_DIAG
-           : page == L"mouse" ? PAGE_MOUSE : page == L"pad" ? PAGE_PAD : PAGE_STATUS;
+           : page == L"mouse" ? PAGE_MOUSE : page == L"pad" ? PAGE_PAD : page == L"gyro" || page == L"gyro-left" ? PAGE_GYRO : PAGE_STATUS;
     g_upd.installed = upd::parse_version(ancfg::utf8(ANCORA_VERSION));
     // update: the window over the status page, update-rail / update-toast: only the
 // rail's offer and the notice; all
@@ -163,6 +163,19 @@ int screenshot(const std::wstring& out, const std::wstring& page, const std::wst
             g_live.snap.hand[1].pad = PAD_RIGHT;
             g_live.snap.hand[1].pad_found = 1;
             note(sub(tr(S_note_saved), {{L"what", tr(S_what_left_pad)}}));
+            g.note_until = ~0ull;
+        }
+        if (g.page == PAGE_GYRO) {   // a stick caught at its rim, the controller tilted to the right
+            g_gyro_hand = page == L"gyro-left" ? 0 : 1;
+            g.cfg.extras = true;
+            g.cfg.tilt[g_gyro_hand].on = true;
+            AncoraHandState& h = g_live.snap.hand[g_gyro_hand];
+            h.raw_x = 0.93f; h.raw_y = -0.36f;
+            h.out_x = 0.52f; h.out_y = 0.18f;
+            h.touch = 1;
+            h.tilt_stick = 2;
+            h.tilt_limit = 0.61f;
+            note(sub(tr(S_note_saved), {{L"what", tr(S_set_tilt)}}));
             g.note_until = ~0ull;
         }
         if (page == L"mouse") {   // the extra pages shown, the knob held up and to the right
@@ -633,12 +646,45 @@ int selftest() {
 
             auto mirror_ini = [&]() { return read_config(g_ini).mirror_right_on_left_click; };
             tap(rect_of(ID_NAV_DIAG, 0));
-            bool off_first = g.page == PAGE_DIAG && has(ID_MIRROR) && !mirror_ini();
+            bool off_first = g.page == PAGE_DIAG && !has(ID_MIRROR) && !has(ID_TILT);
+            tap(rect_of(ID_NAV_GYRO, 0));
+            off_first = off_first && g.page == PAGE_GYRO && has(ID_MIRROR) && !mirror_ini();
             tap(rect_of(ID_MIRROR, 0));
             check(off_first && mirror_ini() && g.cfg.mirror_right_on_left_click,
-                  "mirror: Diagnostics shows the one-handed play switch with the extra pages, a click saves it on");
+                  "mirror: the Controller gyro page has the one-handed play switch, Diagnostics no longer; a click saves it on");
             tap(rect_of(ID_MIRROR, 0));
             check(!mirror_ini(), "mirror: a second click saves it off");
+            auto tilt_ini = [&](int hand) { return read_config(g_ini).tilt[hand]; };
+            off_first = rect_of(ID_TILT, 1).left >= 0 && !tilt_ini(1).on;
+            tap(rect_of(ID_TILT, 1));
+            check(off_first && tilt_ini(1).on && g.cfg.tilt[1].on && !tilt_ini(0).on && !mirror_ini(),
+                  "tilt: its switch on the same page saves right_tilt on");
+            tap(rect_of(ID_TILT, 1));
+            check(!tilt_ini(1).on, "tilt: a second click saves it off");
+            tap(rect_of(ID_TILT_AUTO, 1));
+            check(!tilt_ini(1).only_stuck && tilt_ini(0).only_stuck, "tilt: only when stuck is on by default, a click saves it off for that controller");
+            tap(rect_of(ID_TILT_AUTO, 1));
+            check(tilt_ini(1).only_stuck, "tilt: and on again");
+            auto drag = [&](Id id, int hand, float f) {   // the knob's track is 12 inside its region at both ends
+                D2D1_RECT_F r = rect_of(id, hand);
+                float at = r.left + 12 + (r.right - r.left - 24) * f;
+                send(WM_LBUTTONDOWN, at, (r.top + r.bottom) / 2);
+                send(WM_LBUTTONUP, at, (r.top + r.bottom) / 2);
+            };
+            drag(ID_TILT_DEAD, 1, 0.5f);
+            drag(ID_TILT_FULL, 1, 0.5f);
+            check(tilt_ini(1).dead == 10 && tilt_ini(1).full == 35, "tilt: both angle sliders save, half way is 10 and 35 degrees");
+            drag(ID_TILT_DEAD, 1, 1.0f);
+            drag(ID_TILT_FULL, 1, 0.0f);
+            check(tilt_ini(1).dead == 20 && tilt_ini(1).full == 21, "tilt: the full angle stays past the dead one");
+            tap(rect_of(ID_GYRO_HAND, 0));
+            check(g_gyro_hand == 0 && rect_of(ID_TILT, 0).left >= 0 && !has(ID_MIRROR), "tilt: the left controller has tilt but no one-handed play");
+            tap(rect_of(ID_TILT, 0));
+            drag(ID_TILT_FULL, 0, 1.0f);
+            check(tilt_ini(0).on && tilt_ini(0).full == 60 && !tilt_ini(1).on && tilt_ini(1).full == 21,
+                  "tilt: the left controller saves settings of its own");
+            tap(rect_of(ID_TILT, 0));
+            tap(rect_of(ID_GYRO_HAND, 1));
 
             tap(rect_of(ID_NAV_MOUSE, 0));
             tap(rect_of(ID_MOUSE_HAND, 1));
@@ -736,9 +782,7 @@ int selftest() {
             check(!g.cfg.extras && !read_config(g_ini).extras && g.page == PAGE_STATUS && !has(ID_NAV_MOUSE) &&
                       g.status_note == tr(S_note_extras_off),
                   "extras: 8 more clicks hide the pages, from the Mouse stick page back to Status");
-            set_page(PAGE_DIAG);
-            frame();
-            check(g.page == PAGE_DIAG && !has(ID_MIRROR), "mirror: no switch on Diagnostics while the extra pages are hidden");
+            check(!has(ID_NAV_GYRO), "gyro: no entry in the rail while the extra pages are hidden");
             set_page(PAGE_STATUS);
             bool in_profile = false;
             for (auto& kv : ancfg::profile_values(g.cfg)) in_profile |= kv.first == "extras";

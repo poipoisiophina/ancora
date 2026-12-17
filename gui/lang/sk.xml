@@ -194,9 +194,16 @@
   <set_center_check>Kontrola stredu</set_center_check>
   <tip_center_check>Pokročilé. Sleduje, kde sa každá páčka zastaví, keď ju pustíte. Keď sa to miesto vzdiali od uloženého stredu, karta to oznámi a stránka Ladenie ho ponúkne ako nový stred. Vypnuté: nič sa nesleduje ani nenavrhuje.</tip_center_check>
 
-  <!-- Diagnostics page: the hidden one-handed play switch -->
-  <set_mirror>Hranie jednou rukou</set_mirror>
-  <tip_mirror>Pokročilé. Kým držíte kliknutie ľavej páčky, pravá páčka odosiela to isté čo ľavá; vlastná páčka pravého ovládača je ignorovaná, kým nepustíte. Hra medzitým nedostáva kliknutie ani pohyb ľavej páčky.</tip_mirror>
+  <!-- Controller gyro page (extra page): one-handed play and the tilt stick -->
+  <set_mirror>Ľavá páčka namiesto pravej</set_mirror>
+  <tip_mirror>Pre pokazenú pravú páčku. Stlač ľavú páčku, drž ju a hýb ňou: hra vidí pohyb pravej páčky. Po uvoľnení stlačenia je to opäť ľavá páčka. Kým ju držíš, ľavá páčka tebou nehýbe a hra stlačenie nevidí.</tip_mirror>
+  <set_tilt>Ovládanie náklonom ovládača</set_tilt>
+  <tip_tilt>Test pre zaseknutú páčku. Polož palec na páčku a nakláňaj ovládač: otoč ho doprava alebo doľava, skloň ho nadol pre pohyb vpred, nahor pre pohyb vzad. Zdvihnutím palca zastavíš.</tip_tilt>
+  <set_tilt_full>Plné vychýlenie</set_tilt_full>
+  <set_tilt_auto>Len keď je páčka zaseknutá</set_tilt_auto>
+  <tip_tilt_auto>Zapnuté: náklon ovláda len vtedy, keď sa páčka bez palca nevráti do stredu. Dovtedy páčka funguje ako zvyčajne. Vypnuté: náklon ovláda vždy a páčka sa ignoruje.</tip_tilt_auto>
+  <stick_stuck>Páčka: zaseknutá</stick_stuck>
+  <stick_free>Páčka: vracia sa do stredu</stick_free>
 
 
   <!-- profiles: the button in the left rail and its menu, the name window and the
@@ -235,6 +242,7 @@
        a number of seconds, {name} the name a pad reports, {what} is what_anchoring,
        {page} is nav_status -->
   <nav_pad>Gamepad</nav_pad>
+  <nav_gyro>Gyroskop</nav_gyro>
   <tip_pad>Ovládač Xbox alebo PS4/PS5, káblom alebo cez Bluetooth, hýbe touto páčkou, kým ho tlačíte; v strede funguje páčka ovládača ako predtým. Číta ho SteamVR, takže funguje aj s hrou na pozadí. Najprv vyberte ovládač, potom jeho páčku.</tip_pad>
   <pad_none>Žiadny</pad_none>
   <pad_listen>Stlačte tlačidlo na ovládači</pad_listen>

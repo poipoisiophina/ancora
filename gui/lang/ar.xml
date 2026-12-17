@@ -194,9 +194,16 @@
   <set_center_check>فحص نقطة المركز</set_center_check>
   <tip_center_check>متقدم. يراقب أين تستقر كل عصا عند تركها. إذا ابتعد هذا الموضع عن المركز المحفوظ، تُنبّهك البطاقة وتعرضه صفحة الضبط كمركز جديد. عند الإيقاف: لا مراقبة ولا اقتراحات.</tip_center_check>
 
-  <!-- Diagnostics page: the hidden one-handed play switch -->
-  <set_mirror>اللعب بيد واحدة</set_mirror>
-  <tip_mirror>متقدم. طالما تضغط باستمرار على نقرة العصا اليسرى، ترسل العصا اليمنى نفس ما ترسله اليسرى؛ يتم تجاهل عصا وحدة التحكم اليمنى نفسها حتى تُفلت. في هذه الأثناء لا تصل إلى اللعبة النقرة ولا حركة العصا اليسرى.</tip_mirror>
+  <!-- Controller gyro page (extra page): one-handed play and the tilt stick -->
+  <set_mirror>استخدام العصا اليسرى بدل اليمنى</set_mirror>
+  <tip_mirror>لعصا يمنى معطلة. اضغط العصا اليسرى إلى الداخل مع الاستمرار ثم حرّكها: ترى اللعبة العصا اليمنى تتحرك. ارفع الضغط فتعود عصا يسرى. أثناء الضغط لا تحرّكك العصا اليسرى، ولا ترى اللعبة الضغطة.</tip_mirror>
+  <set_tilt>التوجيه بإمالة وحدة التحكم</set_tilt>
+  <tip_tilt>اختبار لعصا عالقة. ضع إبهامك على العصا وأمِل وحدة التحكم: أدرها يمينًا أو يسارًا، وأمِلها لأسفل للأمام ولأعلى للخلف. ارفع إبهامك للتوقف.</tip_tilt>
+  <set_tilt_full>دفعة كاملة</set_tilt_full>
+  <set_tilt_auto>فقط عندما تعلق العصا</set_tilt_auto>
+  <tip_tilt_auto>مفعّل: لا يوجّه الميل إلا بعد أن تفشل العصا في العودة إلى مركزها وإبهامك مرفوع. وحتى ذلك الحين تعمل العصا كالمعتاد. متوقف: يوجّه الميل دائمًا وتُتجاهل العصا.</tip_tilt_auto>
+  <stick_stuck>العصا: عالقة</stick_stuck>
+  <stick_free>العصا: تعود إلى المركز</stick_free>
 
 
   <!-- profiles: the button in the left rail and its menu, the name window and the
@@ -235,6 +242,7 @@
        a number of seconds, {name} the name a pad reports, {what} is what_anchoring,
        {page} is nav_status -->
   <nav_pad>ذراع الألعاب</nav_pad>
+  <nav_gyro>جيروسكوب وحدة التحكم</nav_gyro>
   <tip_pad>ذراع Xbox أو PS4/PS5، سلكي أو بالبلوتوث، يحرّك هذه العصا ما دمت تدفعه؛ وعند المنتصف تعمل عصا وحدة التحكم كما كانت. يقرؤه SteamVR، لذا يعمل حتى واللعبة في الخلفية. اختر الذراع أولًا ثم عصاه.</tip_pad>
   <pad_none>لا شيء</pad_none>
   <pad_listen>اضغط زرًا في الذراع</pad_listen>

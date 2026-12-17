@@ -20,6 +20,7 @@
 #include "ancora_deadzone.h"
 #include "ancora_edge.h"
 #include "ancora_pad.h"
+#include "ancora_tilt.h"
 
 namespace ancfg {
 
@@ -52,11 +53,12 @@ struct Config {
                                 // settles and offer that as its new center; advanced, off
     bool extras = false;        // the panel's extra pages (mouse stick, gamepad) are shown; 8
                                 // clicks on the rail's logo switch it, not part of profiles.
-                                // Off, the driver reads no gamepad and mirrors no stick
+                                // Off, the driver reads no gamepad, mirrors no stick and tilts none
     float pad_deadzone = kPadDeadzoneDefault;   // gamepad sticks, radial, 0..kPadDeadzoneMax
     bool mirror_right_on_left_click = false;    // one-handed play: holding the left stick's
                                                  // click makes the right stick copy the left
                                                  // one (what games get from it), fully, while held
+    TiltSettings tilt[2];                       // the controller's tilt replaces its stick (ancora_tilt.h); 0 left, 1 right
     std::string language = "auto";   // panel only, the driver ignores it
     bool update_check = true;        // panel only: look for a new release once a day
     std::string update_skip;         // panel only: a version the user chose to skip
@@ -192,6 +194,14 @@ inline Config parse(const std::string& text) {
     if (pdz.empty() || pdz_end == pdz.c_str()) pd = kPadDeadzoneDefault;   // missing or not a number
     c.pad_deadzone = !(pd >= 0.0f) ? 0.0f : pd > kPadDeadzoneMax ? kPadDeadzoneMax : pd;
     c.mirror_right_on_left_click = get_int(text, "mirror_right_on_left_click", 0) != 0;
+    for (int i = 0; i < 2; ++i) {
+        std::string k = std::string(kHandKey[i]) + "_tilt";
+        c.tilt[i].on = get_int(text, k.c_str(), 0) != 0;
+        c.tilt[i].dead = get_int(text, (k + "_dead").c_str(), kTiltDeadDefault);
+        c.tilt[i].full = get_int(text, (k + "_full").c_str(), kTiltFullDefault);
+        c.tilt[i].only_stuck = get_int(text, (k + "_auto").c_str(), 1) != 0;
+        tilt_clamp(c.tilt[i]);
+    }
     c.update_check = get_int(text, "update_check", 1) != 0;
     c.update_skip = get(text, "update_skip");
     c.profile = get(text, "profile");
@@ -264,6 +274,18 @@ inline std::string format(const Config& c) {
     s += "; own reading is ignored meanwhile. Games get neither the left click nor, while it\r\n";
     s += "; is held, the left stick (it reads 0,0). Works only while the extra pages are shown (extras=1)\r\n";
     s += "mirror_right_on_left_click=" + std::to_string(c.mirror_right_on_left_click ? 1 : 0) + "\r\n";
+    s += "; tilt stick, per hand, a test for a stuck stick (1 = on): its own reading is ignored;\r\n";
+    s += "; rest the thumb on it and tilt the controller instead, thumb off = 0,0. auto: only\r\n";
+    s += "; while the stick does not come back to its center with the thumb off (1), or always (0). Degrees\r\n";
+    s += "; of tilt that still read 0 (0..45) and that read a full push (up to 90). Works only\r\n";
+    s += "; while the extra pages are shown (extras=1)\r\n";
+    for (int i = 0; i < 2; ++i) {
+        std::string k = std::string(kHandKey[i]) + "_tilt";
+        s += k + "=" + std::to_string(c.tilt[i].on ? 1 : 0) + "\r\n";
+        s += k + "_auto=" + std::to_string(c.tilt[i].only_stuck ? 1 : 0) + "\r\n";
+        s += k + "_dead=" + std::to_string(c.tilt[i].dead) + "\r\n";
+        s += k + "_full=" + std::to_string(c.tilt[i].full) + "\r\n";
+    }
     s += "; panel language: auto follows Windows, or a code such as de, ar, ja, zh-Hant\r\n";
     s += "language=" + c.language + "\r\n";
     s += "; panel update check: once a day it asks GitHub for a newer release (1 = on),\r\n";

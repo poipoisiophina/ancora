@@ -17,6 +17,7 @@
 #include <cmath>
 #include <cstdarg>
 #include <cstdio>
+#include <initializer_list>
 #include <limits>
 #include "../driver/src/ancora_average.h"
 #include "../driver/src/ancora_center.h"
@@ -27,6 +28,7 @@
 #include "../driver/src/ancora_config.h"
 #include "../driver/src/ancora_mouse.h"
 #include "../driver/src/ancora_pad.h"
+#include "../driver/src/ancora_tilt.h"
 #include <fstream>
 #include <sstream>
 
@@ -1392,6 +1394,134 @@ void test_mirror_config() {
     check(!listed, "mirror config: not part of profiles, same as extras and center_check");
 }
 
+// a pose: base turned by deg around its own axis (0 x, 1 y, 2 z), right handed
+struct Pose { float m[12]; };
+Pose turned(const Pose& base, int axis, double deg) {
+    double a = deg / 57.29577951308232, c = std::cos(a), s = std::sin(a);
+    double r[3][3] = {{1, 0, 0}, {0, 1, 0}, {0, 0, 1}};
+    int i = (axis + 1) % 3, j = (axis + 2) % 3;
+    r[i][i] = c; r[i][j] = -s; r[j][i] = s; r[j][j] = c;
+    Pose out{};
+    for (int row = 0; row < 3; ++row)
+        for (int col = 0; col < 3; ++col)
+            for (int k = 0; k < 3; ++k) out.m[row * 4 + col] += (float)(base.m[row * 4 + k] * r[k][col]);
+    return out;
+}
+
+// the tilt stick (ancora_tilt.h): directions, the dead and full angle, the middle set
+// by the thumb, sensor flicker, pose gaps and the config keys. x right, y up, z back:
+// rolling right is a negative turn around z, tipping the front down one around x
+void test_tilt() {
+    const Pose flat{{1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0}};
+    TiltSettings t;
+    t.on = true;
+    // how the controller is held when the thumb lands must not matter
+    const Pose holds[] = {flat, turned(flat, 0, -60), turned(flat, 1, 170), turned(turned(turned(flat, 1, 95), 0, 50), 2, 140)};
+    for (const Pose& mid : holds) {
+        TiltStick s;
+        s.step(t, true, mid.m, 0);
+        check(s.ready && s.x == 0 && s.y == 0, "tilt: the rotation when the thumb lands is the middle");
+        s.step(t, true, turned(mid, 2, -15).m, 10);
+        check_near(s.x, 0.5, 1e-3, "tilt: 15 degrees rolled right is half right");
+        check_near(s.y, 0, 1e-3, "tilt: and nothing forward");
+        s.step(t, true, turned(mid, 2, 40).m, 20);
+        check_near(s.x, -1, 1e-3, "tilt: 40 degrees rolled left is full left, not more");
+        s.step(t, true, turned(mid, 0, -15).m, 30);
+        check_near(s.y, 0.5, 1e-3, "tilt: the front tipped down 15 degrees is half forward");
+        s.step(t, true, turned(mid, 0, 25).m, 40);
+        check_near(s.y, -1, 1e-3, "tilt: tipped up 25 degrees is full back");
+        s.step(t, true, turned(mid, 2, -4).m, 50);
+        check(s.x == 0 && s.y == 0, "tilt: 4 degrees are inside the dead angle");
+        s.step(t, true, turned(mid, 1, 30).m, 60);
+        check_near(s.x, 0, 1e-3, "tilt: turning around the up axis moves nothing (x)");
+        check_near(s.y, 0, 1e-3, "tilt: turning around the up axis moves nothing (y)");
+    }
+    TiltStick s;
+    Pose right = turned(flat, 2, -25);
+    s.step(t, false, right.m, 0);
+    check(s.ready && s.x == 0, "tilt: thumb off, nothing however it is held");
+    s.step(t, true, flat.m, 10);
+    s.step(t, true, right.m, 20);
+    s.step(t, false, right.m, 60);
+    check_near(s.x, 1, 1e-3, "tilt: a short sensor flicker does not stop it");
+    s.step(t, true, right.m, 80);
+    check_near(s.x, 1, 1e-3, "tilt: and keeps the middle");
+    s.step(t, false, right.m, 200);
+    check(s.x == 0, "tilt: a let-go stops it");
+    s.step(t, true, right.m, 210);
+    check(s.x == 0, "tilt: the next touch sets a new middle");
+    s.step(t, true, flat.m, 220);
+    check_near(s.x, -1, 1e-3, "tilt: measured from there");
+    s.step(t, true, nullptr, 300);
+    check_near(s.x, -1, 1e-3, "tilt: a short pose gap keeps the value");
+    s.step(t, true, nullptr, 500);
+    check(s.x == 0 && s.ready, "tilt: a long one stops it");
+    TiltStick none;
+    none.step(t, true, nullptr, 0);
+    check(!none.ready, "tilt: without any pose yet it does not replace the stick");
+
+    // the stuck limits from a stick's own let-gos. right, left: the last 20 of a worn pair
+    // (Touch Plus); the right one is caught in half of them
+    {
+        auto rests = [](std::initializer_list<float> reach) {
+            RestWatch w;
+            for (float r : reach) { w.sx[w.count] = r * 0.8f; w.sy[w.count] = r * -0.6f; w.head = ++w.count % kRestSamples; }
+            return w;
+        };
+        RestWatch right = rests({.76f, .89f, .49f, 1, .25f, .36f, .46f, 1, .25f, .50f, .79f, .88f, .73f, .49f, 1, .35f, .48f, .50f, .81f, 1});
+        StuckLimits l = stuck_limits(right, 0.477f);
+        check_near(l.back, 0.50, 1e-3, "stuck: a worn stick's let-gos split at their own gap, the loose ones end at 0.50");
+        check_near(l.caught, 0.73, 1e-3, "stuck: and the caught ones start at 0.73");
+        l = stuck_limits(rests({.01f, .02f, 0, .03f, .01f, .02f}), 0);
+        check(l.back < 0.05f && l.limit() > 0.5f, "stuck: a stick that always came back has its limit half way to the rim");
+        l = stuck_limits(rests({.93f, .93f, .92f, .93f, .94f, .93f}), 0);
+        check(l.limit() < 0.5f, "stuck: one that is always caught is not taken for normal");
+        l = stuck_limits(rests({.30f, .35f, .40f, .38f, .33f, .36f}), 0);
+        check(l.back > 0.39f, "stuck: a worn one that always rests off its middle is");
+        check_near(stuck_limits(RestWatch{}, 0).limit(), 0.5, 1e-6, "stuck: before the first let-go the limit is half way");
+        check(stuck_limits(RestWatch{}, 0.6f).back == 0.6f, "stuck: the saved center always counts as back");
+
+        l = stuck_limits(right, 0.477f);
+        StuckWatch w;
+        double now = 0;
+        auto hold = [&](bool touch, float x, float y, double ms) {
+            for (double end = now + ms; now < end; now += 10) w.step(touch, x, y, l, now);
+        };
+        hold(false, 0.929f, -0.362f, 500);
+        check(!w.stuck, "stuck: no answer yet half a second after the let-go");
+        hold(false, 0.929f, -0.362f, 200);
+        check(w.stuck, "stuck: caught at the rim with the thumb off");
+        hold(true, 0.1f, 0, 2000);
+        check(w.stuck, "stuck: the answer stays while the thumb is on, whatever the stick reads");
+        hold(false, 0.60f, 0, 2000);
+        check(w.stuck, "stuck: just under the limit a stuck one stays stuck");
+        hold(false, 0.45f, -0.17f, 700);
+        check(!w.stuck, "stuck: back with its loose let-gos it is free again");
+        hold(false, -0.5f, 0.7f, 700);
+        check(w.stuck, "stuck: caught in another direction counts the same");
+        hold(false, 0, 0, 700);
+        hold(true, 1, 0, 3000);
+        hold(false, 1, 0, 150);
+        hold(false, 0.5f, 0, 2000);
+        check(!w.stuck, "stuck: a full push that springs back is not stuck");
+        for (int k = 0; k < 200; ++k) hold(false, k % 4 ? 0.45f : 0.95f, 0, 50);
+        check(!w.stuck, "stuck: a loose stick that jumps far out for moments is not stuck");
+    }
+
+    using namespace ancfg;
+    Config c = parse("[ancora]\r\nenable=1\r\n");
+    check(c.tilt[0].only_stuck && c.tilt[1].only_stuck, "tilt config: only while stuck by default");
+    c.tilt[0].only_stuck = false;
+    check(!parse(format(c)).tilt[0].only_stuck && parse(format(c)).tilt[1].only_stuck, "tilt config: always is kept per hand");
+    check(!c.tilt[1].on && c.tilt[1].dead == 5 && c.tilt[1].full == 25, "tilt config: off by default, 5 to 25 degrees");
+    c.tilt[1] = {true, 3, 40};
+    c = parse(format(c));
+    check(c.tilt[1].on && c.tilt[1].dead == 3 && c.tilt[1].full == 40 && !c.tilt[0].on && c.tilt[0].full == 25,
+          "tilt config: written and read back, each hand its own");
+    c = parse("[ancora]\r\nright_tilt=1\r\nright_tilt_dead=30\r\nright_tilt_full=10\r\n");
+    check(c.tilt[1].dead == 30 && c.tilt[1].full == 31, "tilt config: full is always past dead");
+}
+
 // a list of one pad, the id and the left and right stick given
 PadList one_pad(const char* id, float lx, float ly, float rx, float ry, unsigned buttons = 0) {
     PadList l;
@@ -1541,6 +1671,7 @@ int main(int argc, char** argv) {
     test_mouse();
     test_extras();
     test_mirror_config();
+    test_tilt();
     test_pad();
     test_pad_config();
     std::printf("%d test(s), %d failure(s)\n", g_count, g_fails);

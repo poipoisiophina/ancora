@@ -9,7 +9,7 @@
 #define ANCORA_STATE_NAME    "Local\\ancora_state_v1"
 #endif
 #define ANCORA_STATE_MAGIC   0x41434F52u   // "ACOR"
-#define ANCORA_STATE_VERSION 12
+#define ANCORA_STATE_VERSION 13
 #define ANCORA_STATE_BYTES   4096          // section size; the struct must fit
 
 struct AncoraHandState {
@@ -57,6 +57,11 @@ struct AncoraHandState {
     // one-handed play (ancora_config.h mirror_right_on_left_click): set only on the
     // right hand, true while it is sending the left stick's own output instead of its own
     uint32_t mirror_active;
+    // tilt stick (ancora_tilt.h): 0 while it is off, else 1 the stick comes back to its
+    // center with the thumb off, 2 it is stuck; and how far out counts as stuck, learned
+    // from this stick's let-gos
+    uint32_t tilt_stick;
+    float    tilt_limit;
 };
 
 struct AncoraState {

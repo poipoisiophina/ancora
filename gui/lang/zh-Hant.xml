@@ -194,9 +194,16 @@
   <set_center_check>中心點檢查</set_center_check>
   <tip_center_check>進階功能。觀察每支搖桿放開後停在哪裡。若該位置偏離已儲存的中心，卡片會提示，調校頁面會將它作為新中心提供。關閉時：不觀察也不提示。</tip_center_check>
 
-  <!-- Diagnostics page: the hidden one-handed play switch -->
-  <set_mirror>單手玩法</set_mirror>
-  <tip_mirror>進階功能。按住左搖桿的點擊鍵時，右搖桿會傳送與左搖桿相同的內容；右手把自身的搖桿在放開前會被忽略。在此期間，遊戲既收不到點擊，也收不到左搖桿的移動。</tip_mirror>
+  <!-- Controller gyro page (extra page): one-handed play and the tilt stick -->
+  <set_mirror>用左搖桿代替右搖桿</set_mirror>
+  <tip_mirror>適用於右搖桿損壞時。按下左搖桿並按住，然後移動它：遊戲看到的是右搖桿在動。鬆開按壓後，它又變回左搖桿。按住期間，左搖桿不會讓你移動，遊戲也看不到這次按壓。</tip_mirror>
+  <set_tilt>傾斜手把來操控</set_tilt>
+  <tip_tilt>適用於搖桿卡住時的測試功能。把拇指放在搖桿上並傾斜手把：向左或向右轉動手腕即向左或向右，前端向下為前進，向上為後退。抬起拇指即停止。</tip_tilt>
+  <set_tilt_full>滿推</set_tilt_full>
+  <set_tilt_auto>僅在搖桿卡住時</set_tilt_auto>
+  <tip_tilt_auto>開：只有鬆開拇指後搖桿沒有回到中心時，才用傾斜操控。在此之前搖桿照常運作。關：一律用傾斜操控，搖桿被忽略。</tip_tilt_auto>
+  <stick_stuck>搖桿：卡住</stick_stuck>
+  <stick_free>搖桿：能回到中心</stick_free>
 
 
   <!-- profiles: the button in the left rail and its menu, the name window and the
@@ -235,6 +242,7 @@
        a number of seconds, {name} the name a pad reports, {what} is what_anchoring,
        {page} is nav_status -->
   <nav_pad>遊戲手把</nav_pad>
+  <nav_gyro>手把陀螺儀</nav_gyro>
   <tip_pad>有線或藍牙的 Xbox 或 PS4/PS5 手把，推動時由它控制這根搖桿；回到中間時，控制器的搖桿照常運作。由 SteamVR 讀取，所以遊戲在背景時也能用。先選手把，再選它的搖桿。</tip_pad>
   <pad_none>無</pad_none>
   <pad_listen>按下手把上的按鍵</pad_listen>

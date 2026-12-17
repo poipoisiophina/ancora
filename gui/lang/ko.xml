@@ -194,9 +194,16 @@
   <set_center_check>중심점 확인</set_center_check>
   <tip_center_check>고급 기능. 손을 뗄 때 각 스틱이 멈추는 위치를 지켜봅니다. 그 위치가 저장된 중심에서 벗어나면 카드에 표시되고 조정 페이지에서 새 중심으로 제안합니다. 끄면: 아무것도 감시하거나 제안하지 않습니다.</tip_center_check>
 
-  <!-- Diagnostics page: the hidden one-handed play switch -->
-  <set_mirror>한손 플레이</set_mirror>
-  <tip_mirror>고급 설정입니다. 왼쪽 스틱의 클릭을 누르고 있는 동안 오른쪽 스틱은 왼쪽 스틱과 같은 값을 보냅니다. 오른쪽 컨트롤러 자체의 스틱은 놓을 때까지 무시됩니다. 그동안 클릭과 왼쪽 스틱의 움직임은 게임에 전달되지 않습니다.</tip_mirror>
+  <!-- Controller gyro page (extra page): one-handed play and the tilt stick -->
+  <set_mirror>왼쪽 스틱을 오른쪽 스틱으로 사용</set_mirror>
+  <tip_mirror>오른쪽 스틱이 고장 났을 때 씁니다. 왼쪽 스틱을 눌러 누른 채로 움직이면 게임에서는 오른쪽 스틱이 움직입니다. 누른 것을 놓으면 다시 왼쪽 스틱이 됩니다. 누르고 있는 동안 왼쪽 스틱으로 이동할 수 없고, 누른 것은 게임에 전달되지 않습니다.</tip_mirror>
+  <set_tilt>컨트롤러를 기울여 조작</set_tilt>
+  <tip_tilt>걸려서 움직이지 않는 스틱을 위한 테스트입니다. 스틱에 엄지를 올리고 컨트롤러를 기울이세요. 좌우로 돌리면 좌우, 앞을 내리면 앞으로, 올리면 뒤로 움직입니다. 엄지를 떼면 멈춥니다.</tip_tilt>
+  <set_tilt_full>최대 입력</set_tilt_full>
+  <set_tilt_auto>스틱이 걸렸을 때만</set_tilt_auto>
+  <tip_tilt_auto>켜짐: 엄지를 떼도 스틱이 중심으로 돌아오지 않을 때만 기울기로 조작합니다. 그전까지는 스틱이 평소처럼 작동합니다. 꺼짐: 항상 기울기로 조작하고 스틱은 무시됩니다.</tip_tilt_auto>
+  <stick_stuck>스틱: 걸림</stick_stuck>
+  <stick_free>스틱: 중심으로 돌아옴</stick_free>
 
 
   <!-- profiles: the button in the left rail and its menu, the name window and the
@@ -235,6 +242,7 @@
        a number of seconds, {name} the name a pad reports, {what} is what_anchoring,
        {page} is nav_status -->
   <nav_pad>게임패드</nav_pad>
+  <nav_gyro>컨트롤러 자이로</nav_gyro>
   <tip_pad>유선 또는 블루투스 Xbox나 PS4/PS5 패드를 미는 동안 이 스틱을 움직입니다. 가운데에 두면 컨트롤러 스틱이 그대로 작동합니다. SteamVR이 읽으므로 게임이 백그라운드에 있어도 작동합니다. 먼저 패드를, 그다음 스틱을 고르세요.</tip_pad>
   <pad_none>없음</pad_none>
   <pad_listen>패드의 버튼을 누르세요</pad_listen>

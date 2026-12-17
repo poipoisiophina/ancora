@@ -194,9 +194,16 @@
   <set_center_check>Kontroll taċ-ċentru</set_center_check>
   <tip_center_check>Avvanzat. Josserva fejn kull stick jieqaf meta titilqu. Jekk dak il-post jitbiegħed miċ-ċentru salvat, il-karta tgħidlek u l-paġna tal-Irfinar toffrih bħala ċ-ċentru l-ġdid. Mitfi: xejn ma jiġi osservat jew issuġġerit.</tip_center_check>
 
-  <!-- Diagnostics page: the hidden one-handed play switch -->
-  <set_mirror>Logħob b'id waħda</set_mirror>
-  <tip_mirror>Avvanzat. Sakemm iżżomm il-klikk tal-leva tax-xellug, il-leva tal-lemin tibgħat l-istess bħal-leva tax-xellug; il-leva tal-kontrollur tal-lemin innifsu tiġi injorata sakemm tħalli. Sadanittant il-logħba ma tirċievi la l-klikk u lanqas il-moviment tal-leva tax-xellug.</tip_mirror>
+  <!-- Controller gyro page (extra page): one-handed play and the tilt stick -->
+  <set_mirror>Stick tax-xellug minflok tal-lemin</set_mirror>
+  <tip_mirror>Għal stick tal-lemin imkisser. Agħfas l-istick tax-xellug 'il ġewwa, żommu u ċċaqalqu: il-logħba tara l-istick tal-lemin jiċċaqlaq. Erħi l-għafsa u jerġa' jkun l-istick tax-xellug. Sakemm iżżommu, l-istick tax-xellug ma jċaqalqekx u l-logħba ma tarax l-għafsa.</tip_mirror>
+  <set_tilt>Ikkontrolla billi xxaqleb il-kontroller</set_tilt>
+  <tip_tilt>Test għal stick li weħel. Poġġi s-saba' l-kbir fuq l-istick u xaqleb il-kontroller: dawru lejn il-lemin jew ix-xellug, xaqilbu 'l isfel biex timxi 'l quddiem, 'il fuq biex tmur lura. Erfa' s-saba' biex tieqaf.</tip_tilt>
+  <set_tilt_full>Imbuttatura sħiħa</set_tilt_full>
+  <set_tilt_auto>Biss meta l-istick ikun weħel</set_tilt_auto>
+  <tip_tilt_auto>Mixgħul: ix-xaqliba tikkontrolla biss meta l-istick ma jerġax lura fiċ-ċentru mingħajr is-saba'. Sa dak il-ħin l-istick jaħdem bħas-soltu. Mitfi: ix-xaqliba dejjem tikkontrolla u l-istick jiġi injorat.</tip_tilt_auto>
+  <stick_stuck>Stick: weħel</stick_stuck>
+  <stick_free>Stick: jerġa' lura fiċ-ċentru</stick_free>
 
 
   <!-- profiles: the button in the left rail and its menu, the name window and the
@@ -235,6 +242,7 @@
        a number of seconds, {name} the name a pad reports, {what} is what_anchoring,
        {page} is nav_status -->
   <nav_pad>Gamepad</nav_pad>
+  <nav_gyro>Ġiroskopju</nav_gyro>
   <tip_pad>Pad tal-Xbox jew PS4/PS5, bil-wajer jew Bluetooth, iċċaqlaq dan l-istick sakemm timbuttaha; fiċ-ċentru, l-istick tal-kontrollur jaħdem bħal qabel. SteamVR jaqraha, għalhekk taħdem anke meta l-logħba tkun fl-isfond. Agħżel il-pad l-ewwel, imbagħad l-istick tagħha.</tip_pad>
   <pad_none>Xejn</pad_none>
   <pad_listen>Agħfas buttuna fuq il-pad</pad_listen>

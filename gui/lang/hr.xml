@@ -194,9 +194,16 @@
   <set_center_check>Provjera središta</set_center_check>
   <tip_center_check>Napredno. Prati gdje se svaka palica zaustavi kad je pustite. Ako se to mjesto udalji od spremljenog središta, kartica to kaže, a stranica Podešavanje ga nudi kao novo središte. Isključeno: ništa se ne prati ni predlaže.</tip_center_check>
 
-  <!-- Diagnostics page: the hidden one-handed play switch -->
-  <set_mirror>Igranje jednom rukom</set_mirror>
-  <tip_mirror>Napredno. Dok držite klik lijevog štapića, desni štapić šalje isto što i lijevi; vlastiti štapić desnog kontrolera se zanemaruje dok ne pustite. Igra za to vrijeme ne dobiva ni klik ni pokret lijevog štapića.</tip_mirror>
+  <!-- Controller gyro page (extra page): one-handed play and the tilt stick -->
+  <set_mirror>Lijeva palica umjesto desne</set_mirror>
+  <tip_mirror>Za pokvarenu desnu palicu. Pritisni lijevu palicu prema unutra, drži je i pomiči: igra vidi pomicanje desne palice. Otpusti pritisak i opet je lijeva palica. Dok je držiš, lijeva te palica ne pomiče, a igra ne vidi pritisak.</tip_mirror>
+  <set_tilt>Upravljanje naginjanjem kontrolera</set_tilt>
+  <tip_tilt>Test za palicu koja je zapela. Položi palac na palicu i nagni kontroler: zakreni ga udesno ili ulijevo, nagni ga prema dolje za naprijed, prema gore za natrag. Podigni palac za zaustavljanje.</tip_tilt>
+  <set_tilt_full>Puni otklon</set_tilt_full>
+  <set_tilt_auto>Samo kad je palica zapela</set_tilt_auto>
+  <tip_tilt_auto>Uključeno: nagib upravlja samo ako se palica bez palca ne vrati u središte. Do tada palica radi kao i obično. Isključeno: nagib uvijek upravlja, a palica se zanemaruje.</tip_tilt_auto>
+  <stick_stuck>Palica: zapela</stick_stuck>
+  <stick_free>Palica: vraća se u središte</stick_free>
 
 
   <!-- profiles: the button in the left rail and its menu, the name window and the
@@ -235,6 +242,7 @@
        a number of seconds, {name} the name a pad reports, {what} is what_anchoring,
        {page} is nav_status -->
   <nav_pad>Gamepad</nav_pad>
+  <nav_gyro>Žiroskop</nav_gyro>
   <tip_pad>Xbox ili PS4/PS5 kontroler, žičani ili Bluetooth, pomiče ovu palicu dok ga gurate; u sredini palica kontrolera radi kao prije. Čita ga SteamVR, pa radi i kad je igra u pozadini. Prvo odaberite kontroler, zatim njegovu palicu.</tip_pad>
   <pad_none>Nijedan</pad_none>
   <pad_listen>Pritisnite tipku na kontroleru</pad_listen>

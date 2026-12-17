@@ -194,9 +194,16 @@
   <set_center_check>Keskpunkti kontroll</set_center_check>
   <tip_center_check>Edasijõudnutele. Jälgib, kuhu iga pulk lahti lastes jääb. Kui see koht nihkub salvestatud keskpunktist eemale, ütleb kaart seda ja häälestuse leht pakub seda uueks keskpunktiks. Väljas: midagi ei jälgita ega soovitata.</tip_center_check>
 
-  <!-- Diagnostics page: the hidden one-handed play switch -->
-  <set_mirror>Ühe käega mängimine</set_mirror>
-  <tip_mirror>Täpsem. Kuni hoiad vasaku pulga klõpsu all, saadab parem pulk sama, mida vasak; parema kontrolleri enda pulka eiratakse, kuni lahti lased. Samal ajal ei saa mäng ei klõpsu ega vasaku pulga liikumist.</tip_mirror>
+  <!-- Controller gyro page (extra page): one-handed play and the tilt stick -->
+  <set_mirror>Vasak kang parema asemel</set_mirror>
+  <tip_mirror>Katkise parema juhtkangi jaoks. Vajuta vasak kang sisse, hoia all ja liiguta: mäng näeb parema kangi liikumist. Lase vajutus lahti ja see on jälle vasak kang. Hoidmise ajal vasak kang sind ei liiguta ja mäng vajutust ei näe.</tip_mirror>
+  <set_tilt>Juhtimine puldi kallutamisega</set_tilt>
+  <tip_tilt>Katse kinni jäänud juhtkangi jaoks. Aseta pöial kangile ja kalluta pulti: pööra seda paremale või vasakule, kalluta alla, et liikuda edasi, ja üles, et liikuda tagasi. Peatumiseks tõsta pöial.</tip_tilt>
+  <set_tilt_full>Täistõuge</set_tilt_full>
+  <set_tilt_auto>Ainult siis, kui kang on kinni</set_tilt_auto>
+  <tip_tilt_auto>Sees: kallutamine juhib ainult siis, kui kang ei naase pöidlata keskele. Seni töötab kang nagu tavaliselt. Väljas: kallutamine juhib alati ja kangi eiratakse.</tip_tilt_auto>
+  <stick_stuck>Kang: kinni</stick_stuck>
+  <stick_free>Kang: naaseb keskele</stick_free>
 
 
   <!-- profiles: the button in the left rail and its menu, the name window and the
@@ -235,6 +242,7 @@
        a number of seconds, {name} the name a pad reports, {what} is what_anchoring,
        {page} is nav_status -->
   <nav_pad>Mängupult</nav_pad>
+  <nav_gyro>Puldi güroskoop</nav_gyro>
   <tip_pad>Xboxi või PS4/PS5 pult, juhtme või Bluetoothiga, liigutab seda juhtkangi, kui sa seda lükkad; keskel töötab kontrolleri juhtkang nagu varem. SteamVR loeb seda, nii et see töötab ka siis, kui mäng on taustal. Vali kõigepealt pult, siis selle juhtkang.</tip_pad>
   <pad_none>Puudub</pad_none>
   <pad_listen>Vajuta puldi nuppu</pad_listen>

@@ -119,8 +119,26 @@ void host_send_bool(void* iface, uint64_t h, bool v, double dt) {
     if (Patched* t = table_of(iface)) t->update_bool(iface, h, v, dt);
 }
 
+// only called from RunFrame's thread, so the remembered index needs no lock
+bool host_get_pose(uint64_t c, float m[12]) {
+    static uint32_t index = 0;          // the device found last, looked at first
+    if (!c) return false;
+    if (VRProperties()->TrackedDeviceToPropertyContainer(index) != c) {
+        uint32_t i = 0;
+        while (i < k_unMaxTrackedDeviceCount && VRProperties()->TrackedDeviceToPropertyContainer(i) != c) ++i;
+        if (i == k_unMaxTrackedDeviceCount) return false;
+        index = i;
+    }
+    static TrackedDevicePose_t poses[k_unMaxTrackedDeviceCount];
+    VRServerDriverHost()->GetRawTrackedDevicePoses(0, poses, k_unMaxTrackedDeviceCount);
+    const TrackedDevicePose_t& p = poses[index];
+    if (!p.bDeviceIsConnected || !p.bPoseIsValid) return false;
+    std::memcpy(m, p.mDeviceToAbsoluteTracking.m, sizeof(float) * 12);
+    return true;
+}
+
 AncoraHost g_host{ANCORA_API_VERSION, nullptr, host_log, host_get_int, host_get_string,
-                   host_send_scalar, host_send_bool};
+                   host_send_scalar, host_send_bool, host_get_pose};
 
 // ---- logic loading ---------------------------------------------------------
 // g_lock held exclusive

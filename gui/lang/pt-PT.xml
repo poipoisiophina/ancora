@@ -194,9 +194,16 @@
   <set_center_check>Verificação do centro</set_center_check>
   <tip_center_check>Avançado. Observa onde cada manípulo para quando o larga. Se esse ponto se afastar do centro guardado, o cartão avisa e a página Afinar propõe-no como novo centro. Desligado: nada é observado nem sugerido.</tip_center_check>
 
-  <!-- Diagnostics page: the hidden one-handed play switch -->
-  <set_mirror>Jogo com uma mão</set_mirror>
-  <tip_mirror>Avançado. Enquanto mantiveres o clique do manípulo esquerdo premido, o manípulo direito envia o que o esquerdo está a fazer; o manípulo do próprio comando direito é ignorado até soltares. Entretanto, o jogo não recebe nem o clique nem o movimento do manípulo esquerdo.</tip_mirror>
+  <!-- Controller gyro page (extra page): one-handed play and the tilt stick -->
+  <set_mirror>Analógico esquerdo como direito</set_mirror>
+  <tip_mirror>Para um analógico direito avariado. Carrega no analógico esquerdo para dentro, mantém-no premido e move-o: o jogo vê o analógico direito a mexer. Solta e volta a ser o esquerdo. Enquanto o manténs premido, o analógico esquerdo não te move e o jogo não vê o clique.</tip_mirror>
+  <set_tilt>Controlar inclinando o comando</set_tilt>
+  <tip_tilt>Um teste para um analógico preso. Apoia o polegar no analógico e inclina o comando: roda-o para a direita ou esquerda, inclina-o para baixo para avançar e para cima para recuar. Levanta o polegar para parar.</tip_tilt>
+  <set_tilt_full>Curso total</set_tilt_full>
+  <set_tilt_auto>Só quando o analógico prender</set_tilt_auto>
+  <tip_tilt_auto>Ligado: a inclinação só controla se o analógico não voltar ao centro sem o polegar. Até lá o analógico funciona como habitualmente. Desligado: a inclinação controla sempre e o analógico é ignorado.</tip_tilt_auto>
+  <stick_stuck>Analógico: preso</stick_stuck>
+  <stick_free>Analógico: volta ao centro</stick_free>
 
 
   <!-- profiles: the button in the left rail and its menu, the name window and the
@@ -235,6 +242,7 @@
        a number of seconds, {name} the name a pad reports, {what} is what_anchoring,
        {page} is nav_status -->
   <nav_pad>Gamepad</nav_pad>
+  <nav_gyro>Giroscópio</nav_gyro>
   <tip_pad>Um gamepad de Xbox ou PS4/PS5, com fio ou Bluetooth, move o manípulo deste comando enquanto empurra o manípulo dele; ao centro, o manípulo do comando funciona como antes. O SteamVR lê-o, por isso funciona mesmo com o jogo em segundo plano. Escolha primeiro o gamepad, depois o manípulo.</tip_pad>
   <pad_none>Nenhum</pad_none>
   <pad_listen>Prima um botão no gamepad</pad_listen>

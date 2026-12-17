@@ -13,11 +13,13 @@
 // the panel shows it, and only its readings teach edge learning and the rest point
 // watch. The newest device starts as primary; another device that sends while the
 // primary has been silent for kPrimarySilentMs takes over.
-// Three takeovers replace all of that for one hand, on every device of it: the panel's
+// Four takeovers replace all of that for one hand, on every device of it: the panel's
 // mouse stick (ancora_mouse.h) while its knob is held, else a gamepad's stick
 // (ancora_pad.h) while it is pushed, each read by a thread of its own, else, for the
 // right hand, what the left stick would send while its click is held (one-handed
-// play); the left stick itself then sends 0,0.
+// play); the left stick itself then sends 0,0; else, for either hand, the
+// controller's own tilt (ancora_tilt.h) while <hand>_tilt is on, by default only while
+// the stick is stuck.
 // Publishes live state to shared memory for the ancora panel and keeps the slowly
 // learned stick histories in ancora.learn (ancora_learn.h).
 // Rebuild this dll while SteamVR runs; the loader swaps it in. File work runs in
@@ -44,6 +46,7 @@
 #include "ancora_rest.h"
 #include "ancora_mouse.h"
 #include "ancora_pad_read.h"
+#include "ancora_tilt.h"
 
 using namespace vr;
 
@@ -90,9 +93,10 @@ double now_precise_ms() {
 struct Settings {
     bool enable = false;          // master switch; false passes everything through
     bool center_check = false;    // rest point watch on (ancora_rest.h)
-    bool extras = false;          // the panel's extra pages shown; off, no gamepad is read and no stick mirrored
+    bool extras = false;          // the panel's extra pages shown; off, no gamepad is read, no stick mirrored or tilted
     float pad_deadzone = kPadDeadzoneDefault;
     bool mirror_right_on_left_click = false;   // one-handed play (ancora_config.h)
+    TiltSettings tilt[2];                      // the hands' tilt sticks (ancora_tilt.h)
 };
 
 // a source that takes over a hand's stick while it is on: games get (x, y)
@@ -176,6 +180,7 @@ public:
     Takeover mouse;                     // the panel's mouse stick, held
     Takeover pad;                       // the gamepad's stick, pushed
     Takeover mirror;                    // one-handed play: this hand copies the other's, held
+    Takeover tilt;                      // the controller's tilt, on once its pose is known
     bool parked = false;                // one-handed play: the other hand has this stick, games get 0,0
     bool pad_found = false;             // the picked pad is connected
 
@@ -220,6 +225,38 @@ public:
     // the other hand's click asks to take over, or lets go; every device of this hand
     // sends the result. True when that changed anything (panel_live.h sees it)
     bool set_mirror(bool on, float x, float y, double now) { return take(mirror, on, x, y, now); }
+
+    // the device whose pose the tilt stick needs, 0 = not in use
+    uint64_t tilt_container() const {
+        return set->enable && set->extras && set->tilt[index].on && primary >= 0 && stick[primary].ht
+                   ? stick[primary].container : 0;   // no thumb sensor, nothing to start the tilt with
+    }
+
+    // the rest watch collects let-gos: for the center point check, and for the tilt
+    // stick, which learns from them when the stick is stuck
+    bool watching() const { return set->center_check || tilt_container(); }
+
+    // once a frame: pose is container c's, nullptr without a valid one. Until a first
+    // pose, and with only_stuck while the stick works, the controller's stick counts.
+    // True when that changed anything
+    bool step_tilt(uint64_t c, const float* pose, double now) {
+        uint64_t want = tilt_container();
+        if (want != tilt_of) { tilt_of = want; tilt_stick = TiltStick{}; stuck = StuckWatch{}; }
+        bool seen = false;
+        if (want) {
+            const Stick& s = stick[primary];
+            tilt_stick.step(set->tilt[index], s.touch, c == want ? pose : nullptr, now);
+            StuckLimits l = limits();
+            seen = stuck.step(s.touch, s.raw_x, s.raw_y, l, now);
+            if (seen) log(std::string(name) + " stick " + (stuck.stuck ? "stuck at " : "free again at ") +
+                          ancfg::num2(s.raw_x) + "," + ancfg::num2(s.raw_y) + ", its limit is " + ancfg::num2(l.limit()) +
+                          " from " + std::to_string(rest.count) + " let-go(s)");
+        }
+        bool was = tilt.on, on = tilt_stick.ready && (stuck.stuck || !set->tilt[index].only_stuck);
+        if (!take(tilt, on, tilt_stick.x, tilt_stick.y, now)) return seen;
+        if (tilt.on != was) log(std::string("tilt ") + (tilt.on ? "takes over " : "released ") + name + " stick");
+        return true;
+    }
 
     StickSettings settings() const {
         StickSettings st;
@@ -355,7 +392,7 @@ public:
                 changed = true;
             }
             // the same for the rest watch: a still stick gets its last pair again
-            if (d == primary && set->center_check && s.ht && s.pair.seq && now - s.last_pair_ms >= kRestRepeatMs) {
+            if (d == primary && watching() && s.ht && s.pair.seq && now - s.last_pair_ms >= kRestRepeatMs) {
                 s.last_pair_ms = now;
                 if (rest.feed(s.pair.x, s.pair.y, s.gate.closed(now), now)) note_rest();
             }
@@ -372,7 +409,7 @@ public:
         if (learn_key(center_format(c.center), c.edge_typical) != key()) learn.learner = EdgeLearner{};
         // center point check off: the watch pauses, keeping its let-gos, so switching
         // it on again carries on counting from there (ancora_rest.h)
-        if (!set->center_check) rest.pause();
+        if (!watching()) rest.pause();
         cfg = c;
     }
 
@@ -410,7 +447,9 @@ public:
 
     // shutdown: the sticks go back unfiltered (the caller turns correcting off first)
     void release(double now) {
-        mouse = pad = mirror = Takeover{};
+        mouse = pad = mirror = tilt = Takeover{};
+        tilt_stick = TiltStick{};
+        stuck = StuckWatch{};
         parked = false;
         pad_found = false;
         for (Stick& s : stick)
@@ -487,6 +526,8 @@ public:
         h.pad_found = w.active() && pad_found;
         h.pad_active = set->enable && pad.on && !mouse.on;
         h.mirror_active = set->enable && mirror.on && !mouse.on && !pad.on;
+        h.tilt_stick = !tilt_container() ? 0 : stuck.stuck ? 2 : 1;
+        h.tilt_limit = h.tilt_stick ? limits().limit() : 0.0f;
         // center point check off: nothing watched, nothing to offer
         h.rest_count = 0; h.rest_moved = 0; h.rest_settled = 0;
         h.rest_x = h.rest_y = h.rest_spread = 0;
@@ -501,6 +542,14 @@ public:
     }
 
 private:
+    TiltStick tilt_stick;
+    StuckWatch stuck;
+
+    StuckLimits limits() const {
+        return stuck_limits(rest, cfg.center.on ? std::sqrt(cfg.center.x * cfg.center.x + cfg.center.y * cfg.center.y) : 0.0f);
+    }
+
+    uint64_t tilt_of = 0;               // the container tilt_stick follows
     bool rest_logged = false;           // "rest point moved" said once
     bool missing_warned = false;
 
@@ -545,12 +594,13 @@ private:
         s.avg.add(s.raw_x, s.raw_y, now, cfg.average_ms);
     }
 
-    // the takeover games get now, nullptr when the controller's stick counts. mirror
-    // ranks last: mouse and pad are the panel's own deliberate testing tools, mirror is
-    // the automatic one-handed takeover from the other hand's click
+    // the takeover games get now, nullptr when the controller's stick counts. mouse and
+    // pad are the panel's own deliberate testing tools, mirror is the automatic
+    // one-handed takeover from the other hand's click; tilt ranks last, since it is on
+    // all the time while the setting is
     const Takeover* taken() const {
         if (!set->enable) return nullptr;
-        return mouse.on ? &mouse : pad.on ? &pad : mirror.on ? &mirror : nullptr;
+        return mouse.on ? &mouse : pad.on ? &pad : mirror.on ? &mirror : tilt.on ? &tilt : nullptr;
     }
 
     // a takeover on at x, y, or off; every device of the hand sends the result. True
@@ -604,7 +654,7 @@ private:
             learn.on_pair(cfg.edge, x, y, now, cfg.edge_typical);
         }
         // the touch sensor itself, not the gate setting: thumb off is thumb off
-        if (set->center_check && s.ht && rest.feed(s.pair.x, s.pair.y, s.gate.closed(now), now)) note_rest();
+        if (watching() && s.ht && rest.feed(s.pair.x, s.pair.y, s.gate.closed(now), now)) note_rest();
     }
 
     // the stick settles further than kRestMoved from its saved center (0,0 without
@@ -616,6 +666,7 @@ private:
     // a let-go gave a rest sample: say once when the stick has settled somewhere
     // else, and again after it is back near its center
     void note_rest() {
+        if (!set->center_check) return;
         float x, y;
         bool moved = rest_moved(x, y);
         if (moved == rest_logged) return;
@@ -776,6 +827,7 @@ void apply_config(const std::string& text) {
     g_set.pad_deadzone = f.pad_deadzone;
     g_set.mirror_right_on_left_click = f.mirror_right_on_left_click;
     for (int i = 0; i < 2; ++i) {
+        g_set.tilt[i] = f.tilt[i];
         if (f.hand[i].edge_bad) log(std::string(ancfg::kHandKey[i]) + "_edge unreadable, edge stretch off");
         g_hand[i].apply(f.hand[i], ancfg::get(text, (std::string(ancfg::kHandKey[i]) + "_edge").c_str()));
     }
@@ -797,6 +849,10 @@ void apply_config(const std::string& text) {
                   r.center.x, r.center.y, er.on ? er.r[edge_shortest(er)] : 0.0f, r.edge_full,
                   r.edge_typical ? " typical" : "", r.curve);
     log(line);
+    for (int i = 0; i < 2; ++i)
+        if (f.tilt[i].on && f.extras)
+            log(std::string(ancfg::kHandKey[i]) + " stick: tilt on, " + std::to_string(f.tilt[i].dead) + " to " +
+                std::to_string(f.tilt[i].full) + " degrees" + (f.tilt[i].only_stuck ? ", only while the stick is stuck" : ""));
     for (const Hand& hd : g_hand) {
         PadWant w = hd.pad_want();
         if (w.active())
@@ -1111,8 +1167,19 @@ int32_t on_scalar(void* iface, uint64_t h, float* v, double dt) {
 void on_frame() {
     double now = now_precise_ms();
     uint64_t tick = GetTickCount64();
+    // the pose is read without g_mu: no call into SteamVR's own locks while input
+    // updates of other threads wait for it
+    uint64_t posed[2];
+    {
+        std::lock_guard<std::mutex> lk(g_mu);
+        for (int i = 0; i < 2; ++i) posed[i] = g_hand[i].tilt_container();
+    }
+    float pose[2][12];
+    bool valid[2];
+    for (int i = 0; i < 2; ++i) valid[i] = posed[i] && H->get_pose(posed[i], pose[i]);
     std::lock_guard<std::mutex> lk(g_mu);
     bool changed = false;
+    for (int i = 0; i < 2; ++i) changed |= g_hand[i].step_tilt(posed[i], valid[i] ? pose[i] : nullptr, now);
     for (Hand& hd : g_hand) changed |= hd.frame(now);
     // what frame() alone changed on the left hand (average settling, the gate's
     // debounce) still has to reach a held mirror takeover

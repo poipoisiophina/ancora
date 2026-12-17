@@ -194,9 +194,16 @@
   <set_center_check>Mittpunktskontroll</set_center_check>
   <tip_center_check>Avancerat. Håller koll på var varje spak stannar när du släpper den. Flyttar sig platsen från den sparade mitten säger kortet det, och sidan Justera föreslår den som ny mitt. Av: inget bevakas eller föreslås.</tip_center_check>
 
-  <!-- Diagnostics page: the hidden one-handed play switch -->
-  <set_mirror>Enhandsspel</set_mirror>
-  <tip_mirror>Avancerat. Medan du håller ner vänster styrspaks klick skickar höger styrspak samma som vänster; höger kontrollers egen styrspak ignoreras tills du släpper. Under tiden får spelet varken klicket eller vänster styrspaks rörelse.</tip_mirror>
+  <!-- Controller gyro page (extra page): one-handed play and the tilt stick -->
+  <set_mirror>Använd vänster spak som höger</set_mirror>
+  <tip_mirror>För en höger spak som är trasig. Tryck in vänster spak, håll den intryckt och rör den: spelet ser höger spak röra sig. Släpp trycket så är det vänster spak igen. Medan du håller den flyttar vänster spak dig inte, och spelet ser inte trycket.</tip_mirror>
+  <set_tilt>Styr genom att luta handkontrollen</set_tilt>
+  <tip_tilt>Ett test för en spak som har fastnat. Vila tummen på spaken och luta handkontrollen: vrid den åt höger eller vänster, luta den nedåt för framåt och uppåt för bakåt. Lyft tummen för att stanna.</tip_tilt>
+  <set_tilt_full>Fullt utslag</set_tilt_full>
+  <set_tilt_auto>Bara när spaken har fastnat</set_tilt_auto>
+  <tip_tilt_auto>På: lutningen styr bara när spaken inte återgår till mitten utan tumme. Tills dess fungerar spaken som vanligt. Av: lutningen styr alltid och spaken ignoreras.</tip_tilt_auto>
+  <stick_stuck>Spak: har fastnat</stick_stuck>
+  <stick_free>Spak: återgår till mitten</stick_free>
 
 
   <!-- profiles: the button in the left rail and its menu, the name window and the
@@ -235,6 +242,7 @@
        a number of seconds, {name} the name a pad reports, {what} is what_anchoring,
        {page} is nav_status -->
   <nav_pad>Gamepad</nav_pad>
+  <nav_gyro>Kontrollgyro</nav_gyro>
   <tip_pad>En Xbox- eller PS4/PS5-gamepad, med sladd eller Bluetooth, styr den här handkontrollens spak medan du trycker gamepadens spak; i mitten fungerar handkontrollens spak som förut. SteamVR läser den, så det fungerar även när spelet är i bakgrunden. Välj först gamepaden, sedan dess spak.</tip_pad>
   <pad_none>Ingen</pad_none>
   <pad_listen>Tryck på en knapp på gamepaden</pad_listen>

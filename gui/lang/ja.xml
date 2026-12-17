@@ -194,9 +194,16 @@
   <set_center_check>中心点チェック</set_center_check>
   <tip_center_check>上級者向け。指を離したときに各スティックが止まる位置を見守ります。その位置が保存した中心から離れると、カードに表示され、調整ページが新しい中心として提案します。オフ: 何も監視・提案しません。</tip_center_check>
 
-  <!-- Diagnostics page: the hidden one-handed play switch -->
-  <set_mirror>片手プレイ</set_mirror>
-  <tip_mirror>上級者向け。左スティックのクリックを押している間、右スティックは左スティックと同じ値を送ります。右コントローラー自身のスティックは離すまで無視されます。その間、クリックも左スティックの動きもゲームには届きません。</tip_mirror>
+  <!-- Controller gyro page (extra page): one-handed play and the tilt stick -->
+  <set_mirror>左スティックを右スティックとして使う</set_mirror>
+  <tip_mirror>右スティックが壊れているとき用です。左スティックを押し込んだまま動かすと、ゲームには右スティックの動きとして伝わります。押し込みをやめると左スティックに戻ります。押し込んでいる間は左スティックで移動できず、押し込み自体もゲームには伝わりません。</tip_mirror>
+  <set_tilt>コントローラーを傾けて操作</set_tilt>
+  <tip_tilt>動かなくなったスティック向けのテスト機能です。スティックに親指を置いてコントローラーを傾けます。左右にひねると左右、先を下げると前、上げると後ろです。親指を離すと止まります。</tip_tilt>
+  <set_tilt_full>最大入力</set_tilt_full>
+  <set_tilt_auto>スティックが引っかかったときだけ</set_tilt_auto>
+  <tip_tilt_auto>オン：親指を離してもスティックが中心に戻らないときだけ、傾きで操作します。それまではスティックが通常どおり働きます。オフ：常に傾きで操作し、スティックは無視されます。</tip_tilt_auto>
+  <stick_stuck>スティック：引っかかっています</stick_stuck>
+  <stick_free>スティック：中心に戻ります</stick_free>
 
 
   <!-- profiles: the button in the left rail and its menu, the name window and the
@@ -235,6 +242,7 @@
        a number of seconds, {name} the name a pad reports, {what} is what_anchoring,
        {page} is nav_status -->
   <nav_pad>ゲームパッド</nav_pad>
+  <nav_gyro>コントローラージャイロ</nav_gyro>
   <tip_pad>有線または Bluetooth の Xbox や PS4/PS5 のパッドで、倒している間このスティックを動かします。中央に戻すとコントローラーのスティックが今まで通り使えます。SteamVR が読み取るので、ゲームがバックグラウンドでも動きます。先にパッドを、次にスティックを選びます。</tip_pad>
   <pad_none>なし</pad_none>
   <pad_listen>パッドのボタンを押してください</pad_listen>

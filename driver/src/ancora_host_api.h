@@ -10,11 +10,12 @@
 // the driver's result; send_scalar returns the driver's result; quiesce() runs
 // before the loader takes its exclusive lock, so file work never holds up the
 // input updates of every driver in vrserver.
+// Version 4: get_pose, for the tilt stick (ancora_tilt.h).
 
 #pragma once
 #include <cstdint>
 
-#define ANCORA_API_VERSION 3
+#define ANCORA_API_VERSION 4
 
 enum AncoraComponentKind { ANCORA_BOOL = 0, ANCORA_SCALAR = 1 };
 
@@ -29,6 +30,9 @@ struct AncoraHost {
     // returns the driver's EVRInputError
     int32_t (*send_scalar)(void* iface, uint64_t handle, float value, double time_offset);
     void (*send_bool)(void* iface, uint64_t handle, bool value, double time_offset);
+    // the raw pose of the device a container belongs to, as a row major 3x4 matrix;
+    // false when it has no valid one now. Only from on_frame
+    bool (*get_pose)(uint64_t container, float m[12]);
 };
 
 struct AncoraLogic {

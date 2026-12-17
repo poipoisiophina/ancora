@@ -281,6 +281,16 @@ void nav_icon(ID2D1RenderTarget* t, int which, float x, float y, uint32_t c) {
         stroke_round(t, {x + 5, y + 1, x + 17, y + 21}, 6, c, 1.8f);
         line(t, x + 11, y + 4, x + 11, y + 8, c, 1.8f);
         line(t, x + 5, y + 10, x + 17, y + 10, c, 1.2f);
+    } else if (which == 5) {     // controller gyro: an arc around a tilted controller, with its arrow head
+        line(t, x + 8, y + 17, x + 14, y + 7, c, 4.5f);
+        D2D1_POINT_2F arc[7];
+        for (int i = 0; i < 7; ++i) {
+            float a = 3.14159265f * (0.95f - i * 0.15f);
+            arc[i] = {x + 11 + 9.5f * std::cos(a), y + 12 - 9.5f * std::sin(a)};
+        }
+        path_lines(t, arc, 7, false, c, 1.6f);
+        line(t, arc[6].x, arc[6].y, arc[6].x - 5, arc[6].y - 0.5f, c, 1.6f);
+        line(t, arc[6].x, arc[6].y, arc[6].x + 0.5f, arc[6].y - 5, c, 1.6f);
     } else {                     // gamepad: its body and two sticks
         stroke_round(t, {x + 1, y + 5, x + 21, y + 18}, 6, c, 1.8f);
         circle(t, x + 7, y + 11.5f, 2.2f, c);
@@ -305,14 +315,16 @@ void draw_nav(ID2D1RenderTarget* t, uint64_t now) {
     g.logo_box = {16, 20, 78 + measure(L"ancora", g.f_logo) + 8, 74};
 
     // the extra pages follow the three pages, while they are shown
-    const Str names[5] = {S_nav_status, S_nav_tune, S_nav_diag, S_nav_mouse, S_nav_pad};
-    Id ids[5] = {ID_NAV_STATUS, ID_NAV_TUNE, ID_NAV_DIAG, ID_NAV_MOUSE, ID_NAV_PAD};
-    for (int i = 0; i < (g.cfg.extras ? 5 : 3); ++i) {
-        D2D1_RECT_F r = {16, 98 + i * 62.0f, kNavW - 16, 154 + i * 62.0f};
+    const Str names[6] = {S_nav_status, S_nav_tune, S_nav_diag, S_nav_mouse, S_nav_pad, S_nav_gyro};
+    Id ids[6] = {ID_NAV_STATUS, ID_NAV_TUNE, ID_NAV_DIAG, ID_NAV_MOUSE, ID_NAV_PAD, ID_NAV_GYRO};
+    // all six end above the profile button, so they stand closer together
+    float step = g.cfg.extras ? 52.0f : 62.0f, rh = g.cfg.extras ? 48.0f : 56.0f;
+    for (int i = 0; i < (g.cfg.extras ? 6 : 3); ++i) {
+        D2D1_RECT_F r = {16, 98 + i * step, kNavW - 16, 98 + i * step + rh};
         bool sel = g.page == (Page)i;
         if (sel) fill_round(t, r, 12, kSel);
-        nav_icon(t, i, r.left + 16, r.top + 17, sel ? kWhite : kMuted);
-        text(t, tr(names[i]), g.f_nav, r.left + 52, r.top + 15, sel ? kWhite : kMuted, r.right - r.left - 64);
+        nav_icon(t, i, r.left + 16, r.top + rh / 2 - 11, sel ? kWhite : kMuted);
+        text(t, tr(names[i]), g.f_nav, r.left + 52, r.top + rh / 2 - 13, sel ? kWhite : kMuted, r.right - r.left - 64);
         if (focused(ids[i])) ring(t, r, 12);
         region(r, ids[i]);
     }

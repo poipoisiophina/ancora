@@ -323,7 +323,7 @@ Layout:
 - `driver/src/driver_ancora.cpp` fixed loader: hooks SteamVR's driver input calls.
 - `driver/src/ancora_logic.cpp` the behaviour, hot reloadable.
 - `driver/src/ancora_center.h`, `ancora_deadzone.h`, `ancora_edge.h`, `ancora_learn.h`, `ancora_average.h`,
-  `ancora_output.h` the stick math and the thumb gate, shared by the logic dll,
+  `ancora_output.h`, `ancora_tilt.h` the stick math and the thumb gate, shared by the logic dll,
   the panel and the tests.
 - `driver/src/ancora_config.h`, `ancora_ini_io.h` ancora.ini: defaults,
   reading, profiles, and locked, atomic key writes, shared by the driver and the panel.
