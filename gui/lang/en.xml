@@ -234,6 +234,9 @@
   <tip_tilt_auto>On: tilt steers only after the stick fails to return to its center with your thumb off. Until then the stick works as usual. Off: tilt always steers and the stick is ignored.</tip_tilt_auto>
   <stick_stuck>Stick: stuck</stick_stuck>
   <stick_free>Stick: returns to center</stick_free>
+  <set_stuck_learn>Learn when it is stuck</set_stuck_learn>
+  <set_stuck_limit>Stuck beyond</set_stuck_limit>
+  <tip_stuck_learn>On: ancora learns from your let-gos how far out a caught stick rests (the dashed ring). Off: with your thumb off, the stick counts as stuck when it rests further out than the value below.</tip_stuck_learn>
 
   <!-- profiles: the button in the left rail and its menu, the name window and the
        footer notes; {name} is a profile name the user typed -->

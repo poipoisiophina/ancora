@@ -206,6 +206,9 @@
   <tip_tilt_auto>An: Neigen steuert nur, wenn der Stick ohne Daumen nicht zur Mitte zurückkehrt. Bis dahin funktioniert der Stick wie gewohnt. Aus: Neigen steuert immer, der Stick wird ignoriert.</tip_tilt_auto>
   <stick_stuck>Stick: klemmt</stick_stuck>
   <stick_free>Stick: kehrt zur Mitte zurück</stick_free>
+  <set_stuck_learn>Lernen, wann er klemmt</set_stuck_learn>
+  <set_stuck_limit>Klemmt ab</set_stuck_limit>
+  <tip_stuck_learn>An: ancora lernt aus deinem Loslassen, wie weit draußen ein klemmender Stick stehen bleibt (der gestrichelte Ring). Aus: ohne Daumen gilt der Stick als klemmend, wenn er weiter draußen bleibt als der Wert darunter.</tip_stuck_learn>
 
 
   <!-- profiles: the button in the left rail and its menu, the name window and the

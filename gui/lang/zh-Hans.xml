@@ -206,6 +206,9 @@
   <tip_tilt_auto>开：只有松开拇指后摇杆没有回到中心时，才用倾斜操控。在此之前摇杆照常工作。关：始终用倾斜操控，摇杆被忽略。</tip_tilt_auto>
   <stick_stuck>摇杆：卡住</stick_stuck>
   <stick_free>摇杆：能回到中心</stick_free>
+  <set_stuck_learn>自动学习卡住位置</set_stuck_learn>
+  <set_stuck_limit>超过此值算卡住</set_stuck_limit>
+  <tip_stuck_learn>开：ancora 从你每次松开拇指学习卡住的摇杆停在多远（虚线圆）。关：松开拇指后，摇杆停在比下面数值更远处即算卡住。</tip_stuck_learn>
 
 
   <!-- profiles: the button in the left rail and its menu, the name window and the

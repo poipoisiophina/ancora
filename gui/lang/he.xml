@@ -206,6 +206,9 @@
   <tip_tilt_auto>פועל: ההטיה מנווטת רק אם הסטיק לא חוזר למרכז כשהאגודל מורם. עד אז הסטיק עובד כרגיל. כבוי: ההטיה תמיד מנווטת והסטיק לא נחשב.</tip_tilt_auto>
   <stick_stuck>סטיק: תקוע</stick_stuck>
   <stick_free>סטיק: חוזר למרכז</stick_free>
+  <set_stuck_learn>ללמוד מתי הוא תקוע</set_stuck_learn>
+  <set_stuck_limit>תקוע מעל</set_stuck_limit>
+  <tip_stuck_learn>מופעל: ancora לומד מכל שחרור עד כמה רחוק נשאר סטיק תקוע (הטבעת המקווקווה). כבוי: בלי אגודל, הסטיק נחשב תקוע אם הוא נשאר רחוק יותר מהערך שלמטה.</tip_stuck_learn>
 
 
   <!-- profiles: the button in the left rail and its menu, the name window and the

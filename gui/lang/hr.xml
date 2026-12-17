@@ -206,6 +206,9 @@
   <tip_tilt_auto>Uključeno: nagib upravlja samo ako se palica bez palca ne vrati u središte. Do tada palica radi kao i obično. Isključeno: nagib uvijek upravlja, a palica se zanemaruje.</tip_tilt_auto>
   <stick_stuck>Palica: zapela</stick_stuck>
   <stick_free>Palica: vraća se u središte</stick_free>
+  <set_stuck_learn>Nauči kada zapinje</set_stuck_learn>
+  <set_stuck_limit>Zaglavljen iznad</set_stuck_limit>
+  <tip_stuck_learn>Uključeno: ancora iz tvojih puštanja uči koliko daleko ostaje zaglavljeni stick (isprekidani krug). Isključeno: bez palca stick se smatra zaglavljenim ako ostane dalje od vrijednosti ispod.</tip_stuck_learn>
 
 
   <!-- profiles: the button in the left rail and its menu, the name window and the

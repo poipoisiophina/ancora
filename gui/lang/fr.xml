@@ -206,6 +206,9 @@
   <tip_tilt_auto>Activé : l'inclinaison dirige seulement si le stick ne revient pas au centre sans le pouce. D'ici là, le stick fonctionne normalement. Désactivé : l'inclinaison dirige toujours et le stick est ignoré.</tip_tilt_auto>
   <stick_stuck>Stick : bloqué</stick_stuck>
   <stick_free>Stick : revient au centre</stick_free>
+  <set_stuck_learn>Apprendre quand il est bloqué</set_stuck_learn>
+  <set_stuck_limit>Bloqué au-delà de</set_stuck_limit>
+  <tip_stuck_learn>Activé : ancora apprend de vos relâchements jusqu'où un stick bloqué reste (l'anneau en pointillés). Désactivé : sans le pouce, le stick compte comme bloqué s'il reste plus loin que la valeur ci-dessous.</tip_stuck_learn>
 
 
   <!-- profiles: the button in the left rail and its menu, the name window and the

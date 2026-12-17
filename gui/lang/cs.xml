@@ -206,6 +206,9 @@
   <tip_tilt_auto>Zapnuto: náklon řídí jen tehdy, když se páčka bez palce nevrátí do středu. Do té doby páčka funguje jako obvykle. Vypnuto: náklon řídí vždy a páčka se ignoruje.</tip_tilt_auto>
   <stick_stuck>Páčka: zaseknutá</stick_stuck>
   <stick_free>Páčka: vrací se do středu</stick_free>
+  <set_stuck_learn>Naučit se, kdy se zasekne</set_stuck_learn>
+  <set_stuck_limit>Zaseknutá od</set_stuck_limit>
+  <tip_stuck_learn>Zapnuto: ancora se z puštění učí, jak daleko zůstává zaseknutá páčka (přerušovaný kruh). Vypnuto: bez palce se páčka počítá jako zaseknutá, když zůstane dál než hodnota níže.</tip_stuck_learn>
 
 
   <!-- profiles: the button in the left rail and its menu, the name window and the

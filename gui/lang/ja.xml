@@ -206,6 +206,9 @@
   <tip_tilt_auto>オン：親指を離してもスティックが中心に戻らないときだけ、傾きで操作します。それまではスティックが通常どおり働きます。オフ：常に傾きで操作し、スティックは無視されます。</tip_tilt_auto>
   <stick_stuck>スティック：引っかかっています</stick_stuck>
   <stick_free>スティック：中心に戻ります</stick_free>
+  <set_stuck_learn>引っかかりを学習</set_stuck_learn>
+  <set_stuck_limit>引っかかり判定の距離</set_stuck_limit>
+  <tip_stuck_learn>オン：親指を離したときの位置から、引っかかったスティックが止まる距離を学習します（破線の円）。オフ：親指を離したスティックが下の値より外で止まると、引っかかりと見なします。</tip_stuck_learn>
 
 
   <!-- profiles: the button in the left rail and its menu, the name window and the

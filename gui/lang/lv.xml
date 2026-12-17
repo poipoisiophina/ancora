@@ -206,6 +206,9 @@
   <tip_tilt_auto>Ieslēgts: sasvēršana vada tikai tad, ja svira bez īkšķa neatgriežas centrā. Līdz tam svira darbojas kā parasti. Izslēgts: vienmēr vada sasvēršana, un svira netiek ņemta vērā.</tip_tilt_auto>
   <stick_stuck>Svira: iestrēgusi</stick_stuck>
   <stick_free>Svira: atgriežas centrā</stick_free>
+  <set_stuck_learn>Mācīties, kad tā iestrēgst</set_stuck_learn>
+  <set_stuck_limit>Iestrēgusi no</set_stuck_limit>
+  <tip_stuck_learn>Ieslēgts: ancora no taviem atlaidieniem mācās, cik tālu paliek iestrēgusi svira (raustītais aplis). Izslēgts: bez īkšķa svira skaitās iestrēgusi, ja tā paliek tālāk par zemāk norādīto vērtību.</tip_stuck_learn>
 
 
   <!-- profiles: the button in the left rail and its menu, the name window and the

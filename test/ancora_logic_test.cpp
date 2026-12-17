@@ -759,6 +759,44 @@ void test_tilt_stick() {
     write_ini(before);
 }
 
+void test_stuck_edge() {
+    // the left stick, tilt and center point check off: the stuck watch runs for edge learning
+    std::string before = read_ini(), t = before;
+    for (const char* k : {"left_tilt", "right_tilt", "center_check", "left_average_ms"}) t = ancfg::set(t, k, "0");
+    t = ancfg::set(ancfg::set(t, "left_center", "off"), "left_edge_on", "1");
+    write_ini(ancfg::set(ancfg::set(t, "left_edge", edge_text(0.8f)), "left_edge_base", edge_text(0.8f)));
+    instance(10);
+    auto reach = [] { std::lock_guard<std::mutex> lk(g_mu); return g_hand[0].cfg.edge.r[0]; };
+    auto is_stuck = [] { std::lock_guard<std::mutex> lk(g_mu); return g_hand[0].learning_paused(); };
+    auto center = [] { axis(LX, 0.0f); axis(LY, 0.0f); };
+    touch(true);
+    center();
+    push_right(0.85f);
+    check(std::fabs(reach() - 0.85f) < 1e-4f && !is_stuck(), "stuck edge: a working stick teaches the edge", "r0 %.3f", reach());
+    touch(false);
+    check(wait_for([&] { return is_stuck(); }, 2000) && logged("edge learning paused"),
+          "stuck edge: let go and still at the rim, learning pauses without tilt");
+    check(panel(0).tilt_stick == 0, "stuck edge: the panel's tilt state stays off");
+    push_right(0.95f);
+    check(std::fabs(reach() - 0.85f) < 1e-4f, "stuck edge: nothing is learned with the thumb off", "r0 %.3f", reach());
+    touch(true);
+    push_right(0.95f);
+    center();
+    push_right(0.95f);
+    check(std::fabs(reach() - 0.85f) < 1e-4f, "stuck edge: nor with the thumb back on", "r0 %.3f", reach());
+    center();
+    touch(false);
+    check(wait_for([&] { return !is_stuck(); }, 2000) && logged("edge learning goes on"), "stuck edge: back at its center, learning goes on");
+    touch(true);
+    push_right(0.95f);
+    check(std::fabs(reach() - 0.95f) < 1e-4f, "stuck edge: a push counts again", "r0 %.3f", reach());
+    center();
+    touch(false);
+    kLogic.quiesce();
+    kLogic.shutdown();
+    write_ini(before);
+}
+
 void test_devices() {
     // last, since it replaces the devices the other tests use
     instance(8);
@@ -869,6 +907,7 @@ int main() {
     test_mirror();
     test_mirror_rules();
     test_tilt_stick();
+    test_stuck_edge();
     test_pad();
     test_devices();
     DeleteFileW(g_ini_path.c_str());

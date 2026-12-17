@@ -1480,6 +1480,29 @@ void test_tilt() {
         check(l.back > 0.39f, "stuck: a worn one that always rests off its middle is");
         check_near(stuck_limits(RestWatch{}, 0).limit(), 0.5, 1e-6, "stuck: before the first let-go the limit is half way");
         check(stuck_limits(RestWatch{}, 0.6f).back == 0.6f, "stuck: the saved center always counts as back");
+        // the same pair later, worn further: the right one never rests near 0 any more
+        StuckLimits r2 = stuck_limits(rests({.66f, .64f, .80f, .68f, .75f, .67f, .55f, .59f, .48f, .41f, .70f, .66f, .51f, .68f,
+                                             .57f, .76f, .64f, .86f, 1, 1}), 0.477f);
+        check(r2.limit() > 0.70f && r2.limit() < 0.75f, "stuck: a stick that rests far out keeps its limit above its normal let-gos");
+        StuckLimits l2 = stuck_limits(rests({.23f, .40f, .02f, .41f, .07f, .02f, 0, .02f, .42f, .57f, .65f, .65f, .53f, .64f, .55f,
+                                             .57f, .67f, .01f, .19f, .16f}), 0.324f);
+        check(l2.limit() > 0.324f + kStuckBeyond - 1e-3f, "stuck: the limit keeps its distance from the saved center");
+        bool apart = true;
+        for (const StuckLimits& k : {r2, l2, l}) apart = apart && k.limit() - k.release() > kStuckGap - 1e-3f && k.release() > k.center;
+        check(apart, "stuck: free again is well below stuck, and the saved center is always free");
+        StuckLimits set = r2;
+        set.fixed = 0.80f;
+        check(set.limit() == 0.80f && std::fabs(set.release() - 0.70f) < 1e-6f,
+              "stuck: a set limit replaces the learned one, free again kStuckGap below it");
+        set.fixed = 0.50f;
+        check(set.limit() == 0.50f && set.release() == 0.50f, "stuck: a set limit near the saved center frees at the limit");
+        int changes = 0;   // thumb off for a minute, wandering 0.1 around the normal rest every half second
+        const struct { const StuckLimits* l; float at; } cases[] = {{&r2, 0.50f}, {&l2, 0.34f}};
+        for (auto& c : cases) {
+            StuckWatch w2;
+            for (int k = 0; k < 6000; ++k) changes += w2.step(false, c.at + (k / 50 % 2 ? 0.1f : -0.1f), 0, *c.l, k * 10.0);
+        }
+        check(changes == 0, "stuck: a worn stick wandering around its normal rest is never stuck");
 
         l = stuck_limits(right, 0.477f);
         StuckWatch w;
@@ -1520,6 +1543,17 @@ void test_tilt() {
           "tilt config: written and read back, each hand its own");
     c = parse("[ancora]\r\nright_tilt=1\r\nright_tilt_dead=30\r\nright_tilt_full=10\r\n");
     check(c.tilt[1].dead == 30 && c.tilt[1].full == 31, "tilt config: full is always past dead");
+    c = parse("[ancora]\r\nenable=1\r\n");
+    check(c.tilt[0].limit_learn && c.tilt[1].limit_learn && c.tilt[1].limit == kStuckLimitDefault,
+          "tilt config: the stuck limit is learned by default, 0.70 when set");
+    c.tilt[1].limit_learn = false;
+    c.tilt[1].limit = 0.55f;
+    c = parse(format(c));
+    check(!c.tilt[1].limit_learn && std::fabs(c.tilt[1].limit - 0.55f) < 1e-6f && c.tilt[0].limit_learn,
+          "tilt config: a set stuck limit is written and read back per hand");
+    c = parse("[ancora]\r\nright_tilt_limit=2\r\nleft_tilt_limit=x\r\n");
+    check(c.tilt[1].limit == kStuckLimitMax && c.tilt[0].limit == kStuckLimitDefault,
+          "tilt config: the stuck limit is kept in its range, garbage is the default");
 }
 
 // a list of one pad, the id and the left and right stick given

@@ -206,6 +206,9 @@
   <tip_tilt_auto>Air: ní stiúrann claonadh ach nuair nach bhfilleann an maide ar a lár gan d'ordóg. Go dtí sin oibríonn an maide mar is gnách. As: stiúrann claonadh i gcónaí agus déantar neamhaird den mhaide.</tip_tilt_auto>
   <stick_stuck>Maide: i bhfostú</stick_stuck>
   <stick_free>Maide: filleann ar an lár</stick_free>
+  <set_stuck_learn>Foghlaim cathain atá sé i bhfostú</set_stuck_learn>
+  <set_stuck_limit>I bhfostú thar</set_stuck_limit>
+  <tip_stuck_learn>Air: foghlaimíonn ancora ó gach scaoileadh cé chomh fada amach a fhanann maide atá i bhfostú (an fáinne briste). As: gan d'ordóg, áirítear an maide i bhfostú má fhanann sé níos faide amach ná an luach thíos.</tip_stuck_learn>
 
 
   <!-- profiles: the button in the left rail and its menu, the name window and the

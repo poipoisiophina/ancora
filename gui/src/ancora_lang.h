@@ -65,7 +65,7 @@
     X(upd_latest) X(upd_offline) X(upd_rail) X(upd_toast) X(upd_whats_new) X(upd_ready) X(upd_ready_body) \
     X(set_center_check) X(tip_center_check) \
     X(set_mirror) X(tip_mirror) X(set_tilt) X(tip_tilt) X(set_tilt_full) \
-    X(set_tilt_auto) X(tip_tilt_auto) X(stick_stuck) X(stick_free) \
+    X(set_tilt_auto) X(tip_tilt_auto) X(stick_stuck) X(stick_free) X(set_stuck_learn) X(set_stuck_limit) X(tip_stuck_learn) \
     X(profile_none) X(profile_changed) X(profile_save_new) X(profile_save) X(profile_delete) \
     X(profile_delete_ask) X(profile_name_title) X(profile_name_prompt) X(profile_name_bad) \
     X(btn_save) X(btn_cancel) X(note_profile_loaded) X(note_profile_saved) X(note_profile_deleted) \

@@ -206,6 +206,9 @@
   <tip_tilt_auto>Pornit: înclinarea controlează doar dacă stickul nu revine la centru fără deget. Până atunci stickul funcționează ca de obicei. Oprit: înclinarea controlează mereu, iar stickul este ignorat.</tip_tilt_auto>
   <stick_stuck>Stick: blocat</stick_stuck>
   <stick_free>Stick: revine la centru</stick_free>
+  <set_stuck_learn>Învață când se blochează</set_stuck_learn>
+  <set_stuck_limit>Blocat peste</set_stuck_limit>
+  <tip_stuck_learn>Pornit: ancora învață din eliberările tale cât de departe rămâne un stick blocat (cercul punctat). Oprit: fără deget, stick-ul contează ca blocat dacă rămâne mai departe decât valoarea de mai jos.</tip_stuck_learn>
 
 
   <!-- profiles: the button in the left rail and its menu, the name window and the

@@ -206,6 +206,9 @@
   <tip_tilt_auto>Вкл.: наклон управляет, только если стик без пальца не возвращается в центр. До этого стик работает как обычно. Выкл.: наклон управляет всегда, а стик игнорируется.</tip_tilt_auto>
   <stick_stuck>Стик: заклинило</stick_stuck>
   <stick_free>Стик: возвращается в центр</stick_free>
+  <set_stuck_learn>Определять залипание</set_stuck_learn>
+  <set_stuck_limit>Залип дальше</set_stuck_limit>
+  <tip_stuck_learn>Вкл.: ancora учится по отпусканиям, как далеко остаётся залипший стик (пунктирный круг). Выкл.: без пальца стик считается залипшим, если остаётся дальше значения ниже.</tip_stuck_learn>
 
 
   <!-- profiles: the button in the left rail and its menu, the name window and the

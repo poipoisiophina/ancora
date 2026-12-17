@@ -206,6 +206,9 @@
   <tip_tilt_auto>Vklopljeno: nagib upravlja le, če se palica brez palca ne vrne v sredino. Do takrat palica deluje kot običajno. Izklopljeno: vedno upravlja nagib, palica se ne upošteva.</tip_tilt_auto>
   <stick_stuck>Palica: zataknjena</stick_stuck>
   <stick_free>Palica: vrača se v sredino</stick_free>
+  <set_stuck_learn>Nauči se, kdaj se zatakne</set_stuck_learn>
+  <set_stuck_limit>Zataknjen nad</set_stuck_limit>
+  <tip_stuck_learn>Vklopljeno: ancora se iz spustitev uči, kako daleč ostane zataknjena palica (črtkani krog). Izklopljeno: brez palca palica velja za zataknjeno, če ostane dlje od spodnje vrednosti.</tip_stuck_learn>
 
 
   <!-- profiles: the button in the left rail and its menu, the name window and the

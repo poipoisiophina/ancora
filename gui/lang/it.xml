@@ -206,6 +206,9 @@
   <tip_tilt_auto>Attivo: l'inclinazione guida solo se lo stick non torna al centro senza il pollice. Fino ad allora lo stick funziona come al solito. Disattivo: l'inclinazione guida sempre e lo stick viene ignorato.</tip_tilt_auto>
   <stick_stuck>Stick: bloccato</stick_stuck>
   <stick_free>Stick: torna al centro</stick_free>
+  <set_stuck_learn>Impara quando si blocca</set_stuck_learn>
+  <set_stuck_limit>Bloccato oltre</set_stuck_limit>
+  <tip_stuck_learn>Attivo: ancora impara dai tuoi rilasci fin dove resta uno stick bloccato (l'anello tratteggiato). Disattivo: senza pollice, lo stick conta come bloccato se resta più lontano del valore qui sotto.</tip_stuck_learn>
 
 
   <!-- profiles: the button in the left rail and its menu, the name window and the

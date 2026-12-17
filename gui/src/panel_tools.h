@@ -706,6 +706,18 @@ int selftest() {
             drag(ID_TILT_DEAD, 1, 1.0f);
             drag(ID_TILT_FULL, 1, 0.0f);
             check(tilt_ini(1).dead == 20 && tilt_ini(1).full == 21, "tilt: the full angle stays past the dead one");
+            check(tilt_ini(1).limit_learn && rect_of(ID_TILT_LIMIT, 1).left >= 0, "tilt: the stuck limit is learned by default, its slider shown");
+            tap(rect_of(ID_TILT_LEARN, 1));
+            drag(ID_TILT_LIMIT, 1, 0.0f);
+            check(!tilt_ini(1).limit_learn && tilt_ini(1).limit == kStuckLimitMin && tilt_ini(0).limit_learn,
+                  "tilt: learning off, the stuck limit slider saves for that controller");
+            drag(ID_TILT_LIMIT, 1, 1.0f);
+            check(tilt_ini(1).limit == kStuckLimitMax, "tilt: the stuck limit goes up to its most");
+            tap(rect_of(ID_TILT_LEARN, 1));
+            check(tilt_ini(1).limit_learn && tilt_ini(1).limit == kStuckLimitMax, "tilt: learning on again keeps the set limit for later");
+            drag(ID_TILT_LIMIT, 1, 0.5f);
+            check(!tilt_ini(1).limit_learn && tilt_ini(1).limit < kStuckLimitMax, "tilt: moving the stuck limit while learned sets it, learning off");
+            tap(rect_of(ID_TILT_LEARN, 1));
             tap(rect_of(ID_GYRO_HAND, 0));
             check(g_gyro_hand == 0 && rect_of(ID_TILT, 0).left >= 0 && !has(ID_MIRROR), "tilt: the left controller has tilt but no one-handed play");
             tap(rect_of(ID_TILT, 0));

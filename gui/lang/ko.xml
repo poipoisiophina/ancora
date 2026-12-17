@@ -206,6 +206,9 @@
   <tip_tilt_auto>켜짐: 엄지를 떼도 스틱이 중심으로 돌아오지 않을 때만 기울기로 조작합니다. 그전까지는 스틱이 평소처럼 작동합니다. 꺼짐: 항상 기울기로 조작하고 스틱은 무시됩니다.</tip_tilt_auto>
   <stick_stuck>스틱: 걸림</stick_stuck>
   <stick_free>스틱: 중심으로 돌아옴</stick_free>
+  <set_stuck_learn>걸림 자동 학습</set_stuck_learn>
+  <set_stuck_limit>걸림 판정 거리</set_stuck_limit>
+  <tip_stuck_learn>켜짐: 엄지를 뗄 때마다 걸린 스틱이 얼마나 바깥에 멈추는지 ancora가 학습합니다(점선 원). 꺼짐: 엄지를 뗀 스틱이 아래 값보다 바깥에 멈추면 걸린 것으로 봅니다.</tip_stuck_learn>
 
 
   <!-- profiles: the button in the left rail and its menu, the name window and the

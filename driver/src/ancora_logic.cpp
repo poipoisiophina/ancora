@@ -11,8 +11,9 @@
 // Every device that creates joystick inputs for a hand (up to kDevices) is
 // corrected with that hand's settings. One of them is the hand's primary device:
 // the panel shows it, and only its readings teach edge learning and the rest point
-// watch. The newest device starts as primary; another device that sends while the
-// primary has been silent for kPrimarySilentMs takes over.
+// watch; edge learning pauses while the stick is stuck. The newest device starts as
+// primary; another device that sends while the primary has been silent for
+// kPrimarySilentMs takes over.
 // Four takeovers replace all of that for one hand, on every device of it: the panel's
 // mouse stick (ancora_mouse.h) while its knob is held, else a gamepad's stick
 // (ancora_pad.h) while it is pushed, each read by a thread of its own, else, for the
@@ -232,25 +233,41 @@ public:
                    ? stick[primary].container : 0;   // no thumb sensor, nothing to start the tilt with
     }
 
-    // the rest watch collects let-gos: for the center point check, and for the tilt
-    // stick, which learns from them when the stick is stuck
-    bool watching() const { return set->center_check || tilt_container(); }
+    // learning the edge during play (ancora_edge.h)
+    bool edge_learning() const { return correcting() && cfg.edge_on && cfg.edge.on; }
+
+    bool learning_paused() const { return stuck.stuck; }
+
+    // the device StuckWatch judges, 0 = nothing asks for it: the tilt stick, and edge
+    // learning, which pauses while the stick is stuck
+    uint64_t stuck_container() const {
+        return (tilt_container() || edge_learning()) && primary >= 0 && stick[primary].ht ? stick[primary].container : 0;
+    }
+
+    // the rest watch collects let-gos: for the center point check, and for StuckWatch,
+    // which learns from them when the stick is stuck
+    bool watching() const { return set->center_check || stuck_container(); }
 
     // once a frame: pose is container c's, nullptr without a valid one. Until a first
     // pose, and with only_stuck while the stick works, the controller's stick counts.
     // True when that changed anything
     bool step_tilt(uint64_t c, const float* pose, double now) {
         uint64_t want = tilt_container();
-        if (want != tilt_of) { tilt_of = want; tilt_stick = TiltStick{}; stuck = StuckWatch{}; }
+        if (want != tilt_of) { tilt_of = want; tilt_stick = TiltStick{}; }
+        if (want) tilt_stick.step(set->tilt[index], stick[primary].touch, c == want ? pose : nullptr, now);
+        uint64_t judged = stuck_container();
+        if (judged != stuck_of) { stuck_of = judged; stuck = StuckWatch{}; }
         bool seen = false;
-        if (want) {
+        if (judged) {
             const Stick& s = stick[primary];
-            tilt_stick.step(set->tilt[index], s.touch, c == want ? pose : nullptr, now);
             StuckLimits l = limits();
             seen = stuck.step(s.touch, s.raw_x, s.raw_y, l, now);
             if (seen) log(std::string(name) + " stick " + (stuck.stuck ? "stuck at " : "free again at ") +
                           ancfg::num2(s.raw_x) + "," + ancfg::num2(s.raw_y) + ", its limit is " + ancfg::num2(l.limit()) +
-                          " from " + std::to_string(rest.count) + " let-go(s)");
+                          (set->tilt[index].limit_learn ? " from " + std::to_string(rest.count) + " let-go(s)" : std::string(" as set")) +
+                          (!edge_learning() ? "" : stuck.stuck ? ", edge learning paused" : ", edge learning goes on"));
+            // the push that ended caught would count its caught readings too
+            if (seen && stuck.stuck) learn.learner.drop_push();
         }
         bool was = tilt.on, on = tilt_stick.ready && (stuck.stuck || !set->tilt[index].only_stuck);
         if (!take(tilt, on, tilt_stick.x, tilt_stick.y, now)) return seen;
@@ -545,11 +562,15 @@ private:
     TiltStick tilt_stick;
     StuckWatch stuck;
 
+    // learned from the let-gos, or the limit the user set
     StuckLimits limits() const {
-        return stuck_limits(rest, cfg.center.on ? std::sqrt(cfg.center.x * cfg.center.x + cfg.center.y * cfg.center.y) : 0.0f);
+        StuckLimits l = stuck_limits(rest, cfg.center.on ? std::sqrt(cfg.center.x * cfg.center.x + cfg.center.y * cfg.center.y) : 0.0f);
+        if (!set->tilt[index].limit_learn) l.fixed = set->tilt[index].limit;
+        return l;
     }
 
     uint64_t tilt_of = 0;               // the container tilt_stick follows
+    uint64_t stuck_of = 0;              // the container stuck judges
     bool rest_logged = false;           // "rest point moved" said once
     bool missing_warned = false;
 
@@ -647,8 +668,9 @@ private:
     void on_pair(Stick& s, double now) {
         s.last_pair_ms = now;
         // edge learning during play (ancora_edge.h). The stretch acts on the centered
-        // stick, so it learns from centered pairs too
-        if (correcting() && cfg.edge_on && cfg.edge.on) {
+        // stick, so it learns from centered pairs too. What a stuck stick reports is
+        // where it is caught, not how far it reaches
+        if (edge_learning() && !stuck.stuck) {
             float x, y;
             center_map(cfg.center, s.pair.x, s.pair.y, x, y);
             learn.on_pair(cfg.edge, x, y, now, cfg.edge_typical);
@@ -852,7 +874,8 @@ void apply_config(const std::string& text) {
     for (int i = 0; i < 2; ++i)
         if (f.tilt[i].on && f.extras)
             log(std::string(ancfg::kHandKey[i]) + " stick: tilt on, " + std::to_string(f.tilt[i].dead) + " to " +
-                std::to_string(f.tilt[i].full) + " degrees" + (f.tilt[i].only_stuck ? ", only while the stick is stuck" : ""));
+                std::to_string(f.tilt[i].full) + " degrees" + (f.tilt[i].only_stuck ? ", only while the stick is stuck" : "") +
+                (f.tilt[i].limit_learn ? "" : ", stuck beyond " + ancfg::num2(f.tilt[i].limit)));
     for (const Hand& hd : g_hand) {
         PadWant w = hd.pad_want();
         if (w.active())

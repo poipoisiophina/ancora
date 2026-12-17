@@ -208,6 +208,9 @@
   <tip_tilt_auto>open: luka suli li weka la palisa li kama ala insa, la sike li lawa. ante la palisa li pali sama tenpo ale. pini: sike li lawa lon tenpo ale, palisa li suli ala.</tip_tilt_auto>
   <stick_stuck>palisa: ken ala tawa</stick_stuck>
   <stick_free>palisa: kama insa</stick_free>
+  <set_stuck_learn>o kama sona e ken ala tawa</set_stuck_learn>
+  <set_stuck_limit>ken ala tawa lon</set_stuck_limit>
+  <tip_stuck_learn>open: luka li weka la ancora li kama sona e ni: palisa pi ken ala tawa li awen lon seme (sike linja). pini: luka li weka la palisa li awen weka mute tan nanpa anpa la ona li ken ala tawa.</tip_stuck_learn>
 
 
   <!-- profiles: the button in the left rail and its menu, the name window and the

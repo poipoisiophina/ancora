@@ -515,28 +515,43 @@ void draw_gyro(ID2D1RenderTarget* t, uint64_t now) {
              left.right - left.left - 48, h.tilt_stick == 2 ? kWarn : kOut, left.bottom - ry - 98);
 
     float x0 = 692, x1 = kW - 32, y = 84, w = x1 - x0;
-    D2D1_RECT_F card = {x0, y, x1, y + 306};
+    // six rows, 48 apart, then the tip; the right controller needs room below for one-handed play
+    const float P = 48;
+    D2D1_RECT_F card = {x0, y, x1, i ? y + 12 + 6 * P + 64 : kH - kFootH - 24};
     fill_round(t, card, 14, kCard);
     auto row = [&](float top) { return D2D1_RECT_F{x0 + 12, top, x1 - 12, top + 44}; };
     auto degrees = [](int v) { return iso(std::to_wstring(v) + L"\x00b0"); };
     auto share = [](float v) { return std::fmax(0.0f, std::fmin(1.0f, v)); };
     draw_gyro_switch(t, row(y + 12), S_set_tilt, ts.on, ID_TILT, i);
-    draw_gyro_switch(t, row(y + 62), S_set_tilt_auto, ts.on && ts.only_stuck, ID_TILT_AUTO, i);
-    tip(row(y + 62), S_tip_tilt_auto, ID_TILT_AUTO, i);
-    float lw = std::fmax(measure(tr(S_set_deadzone), g.f_body), measure(tr(S_set_tilt_full), g.f_body));
+    draw_gyro_switch(t, row(y + 12 + P), S_set_tilt_auto, ts.on && ts.only_stuck, ID_TILT_AUTO, i);
+    tip(row(y + 12 + P), S_tip_tilt_auto, ID_TILT_AUTO, i);
+    // the stuck limit: learned (the dashed ring on the plot), or set here
+    draw_gyro_switch(t, row(y + 12 + 2 * P), S_set_stuck_learn, ts.limit_learn, ID_TILT_LEARN, i);
+    tip(row(y + 12 + 2 * P), S_tip_stuck_learn, ID_TILT_LEARN, i);
+    float lw = std::fmax(std::fmax(measure(tr(S_set_deadzone), g.f_body), measure(tr(S_set_tilt_full), g.f_body)),
+                         measure(tr(S_set_stuck_limit), g.f_body));
+    {
+        // while learned it shows the learned limit; moving it sets one (commit_tilt_limit)
+        bool dragged = g.drag_hand == i && g.drag_id == ID_TILT_LIMIT;
+        float v = ts.limit_learn && !dragged && seen && h.tilt_limit > 0 ? h.tilt_limit : ts.limit;
+        D2D1_RECT_F r = row(y + 12 + 3 * P);
+        fill_round(t, r, 12, kWell);
+        draw_slider(t, r, tr(S_set_stuck_limit), iso(fmt1(L"%.2f", v)), !ts.limit_learn || dragged,
+                    share((v - kStuckLimitMin) / (kStuckLimitMax - kStuckLimitMin)), ID_TILT_LIMIT, i, lw);
+    }
     for (int k = 0; k < 2; ++k) {
-        D2D1_RECT_F r = row(y + 112 + k * 50);
+        D2D1_RECT_F r = row(y + 12 + (4 + k) * P);
         fill_round(t, r, 12, kWell);
         if (k == 0) draw_slider(t, r, tr(S_set_deadzone), degrees(ts.dead), ts.on, share(ts.dead / kGyroDeadMax), ID_TILT_DEAD, i, lw);
         else draw_slider(t, r, tr(S_set_tilt_full), degrees(ts.full), ts.on,
                          share((ts.full - kGyroFullMin) / (kGyroFullMax - kGyroFullMin)), ID_TILT_FULL, i, lw);
     }
-    para(t, tr(S_tip_tilt), g.f_small, x0 + 26, y + 216, w - 52, kDim, 84);
+    para(t, tr(S_tip_tilt), g.f_small, x0 + 26, y + 12 + 6 * P, w - 52, kDim, card.bottom - y - 12 - 6 * P - 6);
 
     if (i == 0) return;
     y = card.bottom + 12;
     card = {x0, y, x1, kH - kFootH - 24};
     fill_round(t, card, 14, kCard);
     draw_gyro_switch(t, row(y + 12), S_set_mirror, g.cfg.mirror_right_on_left_click, ID_MIRROR, 0);
-    para(t, tr(S_tip_mirror), g.f_small, x0 + 26, y + 66, w - 52, kDim, card.bottom - y - 72);
+    para(t, tr(S_tip_mirror), g.f_small, x0 + 26, y + 62, w - 52, kDim, card.bottom - y - 66);
 }

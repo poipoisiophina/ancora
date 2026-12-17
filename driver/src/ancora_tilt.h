@@ -7,7 +7,7 @@
 // axis does nothing. Thumb off is 0,0, and the next touch sets a new middle.
 // StuckWatch tells when the stick needs that: with the thumb off a working stick comes
 // back to its center, a stuck one stays away. Judged with the thumb off only, so the
-// answer never changes in the middle of a push.
+// answer never changes in the middle of a push. Edge learning pauses on it too.
 
 #pragma once
 #include <algorithm>
@@ -19,38 +19,63 @@ const int kTiltFullDefault = 25;        // degrees from the middle that read a f
 const int kTiltDeadMax = 45, kTiltFullMax = 90;
 const double kTiltReleaseMs = 100.0;    // touch off for less than this is a sensor flicker, not a let-go
 const double kTiltPoseMs = 200.0;       // no valid pose for longer than this: 0,0 and a new middle
+// the stuck limit the user sets in place of the learned one, in stick reach from 0,0
+const float kStuckLimitDefault = 0.70f, kStuckLimitMin = 0.30f, kStuckLimitMax = 0.95f;
 
 struct TiltSettings {
     bool on = false;
     int  dead = kTiltDeadDefault;
     int  full = kTiltFullDefault;       // always more than dead (tilt_clamp)
     bool only_stuck = true;             // steer only while the stick is stuck (StuckWatch), else always
+    bool limit_learn = true;            // the stuck limit is learned from let-gos (stuck_limits), else limit
+    float limit = kStuckLimitDefault;   // kStuckLimitMin..kStuckLimitMax
 };
 
 inline void tilt_clamp(TiltSettings& t) {
     t.dead = t.dead < 0 ? 0 : t.dead > kTiltDeadMax ? kTiltDeadMax : t.dead;
     t.full = t.full <= t.dead ? t.dead + 1 : t.full > kTiltFullMax ? kTiltFullMax : t.full;
+    t.limit = !(t.limit >= kStuckLimitMin) ? kStuckLimitMin : t.limit > kStuckLimitMax ? kStuckLimitMax : t.limit;
 }
 
 // How far out from 0,0 a stick rests with the thumb off, in two groups: let-gos that
 // came back and let-gos that stayed caught. Nothing about the place is fixed: the split
 // is found in the stick's own last let-gos (RestWatch), where the two groups are tightest
-// (least squares). The two ends every stick has take part as one let-go each, 0 (back in
-// the middle) and 1 (at the rim), so a stick that was never caught, or always is, splits
-// too. The saved center is a rest point the user confirmed, so it always counts as back.
+// (least squares). The two ends every stick has take part as one let-go each, its center
+// (back) and 1 (at the rim), so a stick that was never caught, or always is, splits too.
+// The center is the saved one, a rest point the user confirmed, so it always counts as
+// back; without one it is 0. For a worn stick that rests far out, 0 in place of its saved
+// center would pull the split down among its normal let-gos.
+// A worn stick wobbles where it rests, so the limit keeps kStuckBeyond from the center,
+// and free again takes kStuckGap less than stuck: without them one that rests near the
+// limit changes its answer every few seconds.
+const float kStuckBeyond = 0.15f;
+const float kStuckGap = 0.10f;
+const float kStuckBack = 0.05f;         // this close to the saved center is always free
+
 struct StuckLimits {
     float back = 0, caught = 1;         // the furthest let-go that came back, the nearest caught one
-    float limit() const { return (back + caught) / 2; }      // further out: stuck
-    float release() const { return (back + limit()) / 2; }   // a stuck one has to come in to here
+    float center = 0;                   // how far out the saved center is
+    float fixed = 0;                    // a limit the user set, 0 = learned
+    // further out: stuck
+    float limit() const {
+        if (fixed > 0) return fixed;
+        return std::fmax((back + caught) / 2, std::fmin(center + kStuckBeyond, (center + 1) / 2));
+    }
+    // a stuck one has to come in to here; under a set limit by kStuckGap only
+    float release() const {
+        float l = limit(), in = fixed > 0 ? l - kStuckGap : std::fmin((back + l) / 2, l - kStuckGap);
+        return std::fmin(l, std::fmax(in, center + kStuckBack));
+    }
 };
 
 inline StuckLimits stuck_limits(const RestWatch& rest, float center_reach) {
-    float v[kRestSamples + 2] = {0.0f, 1.0f};
+    float v[kRestSamples + 2] = {std::fmin(1.0f, center_reach), 1.0f};
     int n = 2;
     for (int k = 0; k < rest.count; ++k)
         v[n++] = std::fmin(1.0f, std::sqrt(rest.sx[k] * rest.sx[k] + rest.sy[k] * rest.sy[k]));
     std::sort(v, v + n);
     StuckLimits best;
+    best.center = center_reach;
     double least = -1;
     for (int cut = 1; cut < n; ++cut) {
         if (v[cut] <= center_reach) continue;

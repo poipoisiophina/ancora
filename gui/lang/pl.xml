@@ -206,6 +206,9 @@
   <tip_tilt_auto>Wł.: przechył steruje tylko wtedy, gdy gałka bez kciuka nie wraca do środka. Do tego czasu gałka działa jak zwykle. Wył.: przechył steruje zawsze, a gałka jest ignorowana.</tip_tilt_auto>
   <stick_stuck>Gałka: zacięta</stick_stuck>
   <stick_free>Gałka: wraca do środka</stick_free>
+  <set_stuck_learn>Ucz się, kiedy się zacina</set_stuck_learn>
+  <set_stuck_limit>Zacięty powyżej</set_stuck_limit>
+  <tip_stuck_learn>Włączone: ancora uczy się z puszczeń, jak daleko zostaje zacięta gałka (przerywany okrąg). Wyłączone: bez kciuka gałka liczy się jako zacięta, gdy zostaje dalej niż wartość poniżej.</tip_stuck_learn>
 
 
   <!-- profiles: the button in the left rail and its menu, the name window and the

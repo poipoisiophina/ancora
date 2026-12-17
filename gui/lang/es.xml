@@ -206,6 +206,9 @@
   <tip_tilt_auto>Activado: la inclinación dirige solo si el stick no vuelve a su centro sin el pulgar. Hasta entonces el stick funciona como siempre. Desactivado: la inclinación dirige siempre y el stick se ignora.</tip_tilt_auto>
   <stick_stuck>Stick: atascado</stick_stuck>
   <stick_free>Stick: vuelve al centro</stick_free>
+  <set_stuck_learn>Aprender cuándo se atasca</set_stuck_learn>
+  <set_stuck_limit>Atascado más allá de</set_stuck_limit>
+  <tip_stuck_learn>Activado: ancora aprende de cada vez que sueltas hasta dónde se queda un stick atascado (el anillo discontinuo). Desactivado: sin el pulgar, el stick cuenta como atascado si se queda más lejos que el valor de abajo.</tip_stuck_learn>
 
 
   <!-- profiles: the button in the left rail and its menu, the name window and the

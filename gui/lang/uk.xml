@@ -206,6 +206,9 @@
   <tip_tilt_auto>Увімк.: нахил керує, лише якщо стік без пальця не повертається в центр. До того стік працює як зазвичай. Вимк.: нахил керує завжди, а стік ігнорується.</tip_tilt_auto>
   <stick_stuck>Стік: заклинило</stick_stuck>
   <stick_free>Стік: повертається в центр</stick_free>
+  <set_stuck_learn>Визначати застрягання</set_stuck_learn>
+  <set_stuck_limit>Застряг далі</set_stuck_limit>
+  <tip_stuck_learn>Увімк.: ancora вчиться з відпускань, як далеко лишається застряглий стік (пунктирне коло). Вимк.: без пальця стік вважається застряглим, якщо лишається далі за значення нижче.</tip_stuck_learn>
 
 
   <!-- profiles: the button in the left rail and its menu, the name window and the

@@ -206,6 +206,9 @@
   <tip_tilt_auto>Sees: kallutamine juhib ainult siis, kui kang ei naase pöidlata keskele. Seni töötab kang nagu tavaliselt. Väljas: kallutamine juhib alati ja kangi eiratakse.</tip_tilt_auto>
   <stick_stuck>Kang: kinni</stick_stuck>
   <stick_free>Kang: naaseb keskele</stick_free>
+  <set_stuck_learn>Õpi, millal see kinni jääb</set_stuck_learn>
+  <set_stuck_limit>Kinni alates</set_stuck_limit>
+  <tip_stuck_learn>Sees: ancora õpib su lahtilaskmistest, kui kaugel kinni jäänud kang seisab (katkendlik ring). Väljas: pöidlata loetakse kang kinni jäänuks, kui see seisab kaugemal kui allolev väärtus.</tip_stuck_learn>
 
 
   <!-- profiles: the button in the left rail and its menu, the name window and the

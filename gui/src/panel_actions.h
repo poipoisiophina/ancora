@@ -90,13 +90,29 @@ void set_tilt_full(int hand, float v) {
     ts.full = std::max((int)std::lround(std::fmax(kGyroFullMin, std::fmin(kGyroFullMax, v))), ts.dead + 1);
 }
 
+// the stuck limit the user sets, in stick reach (ancora_tilt.h), to 0.01
+void set_tilt_limit(int hand, float v) {
+    g.cfg.tilt[hand].limit = std::round(std::fmax(kStuckLimitMin, std::fmin(kStuckLimitMax, v)) * 100) / 100;
+}
+
+// setting a limit ends learning it
+void commit_tilt_limit(int hand) {
+    ensure_file();
+    TiltSettings& ts = g.cfg.tilt[hand];
+    bool ok = write_key(g_ini, hand_key(hand, "_tilt_limit"), ancfg::num2(ts.limit));
+    if (ok && ts.limit_learn) ok = write_key(g_ini, hand_key(hand, "_tilt_limit_learn"), "0");
+    if (ok) ts.limit_learn = false;
+    committed(ok, tr(S_set_stuck_limit));
+}
+
 void commit_tilt(int hand, const char* suffix, int v, Str what) {
     ensure_file();
     committed(write_key(g_ini, hand_key(hand, suffix), std::to_string(v)), tr(what));
 }
 
 // ---- sliders: by their region id; hand is 0 for the gamepad deadzone ----------------------------
-bool is_slider(Id id) { return id == ID_SLIDER || id == ID_AVERAGE || id == ID_CURVE || id == ID_PAD_DZ || id == ID_TILT_DEAD || id == ID_TILT_FULL; }
+bool is_slider(Id id) { return id == ID_SLIDER || id == ID_AVERAGE || id == ID_CURVE || id == ID_PAD_DZ || id == ID_TILT_DEAD || id == ID_TILT_FULL ||
+                         id == ID_TILT_LIMIT; }
 
 // the slider's knob at fraction (0..1) of its track
 void slider_set(Id id, int hand, float fraction) {
@@ -105,6 +121,7 @@ void slider_set(Id id, int hand, float fraction) {
     else if (id == ID_PAD_DZ) set_pad_deadzone(fraction * kPadDeadzoneMax);
     else if (id == ID_TILT_DEAD) set_tilt_dead(hand, fraction * kGyroDeadMax);
     else if (id == ID_TILT_FULL) set_tilt_full(hand, kGyroFullMin + fraction * (kGyroFullMax - kGyroFullMin));
+    else if (id == ID_TILT_LIMIT) set_tilt_limit(hand, kStuckLimitMin + fraction * (kStuckLimitMax - kStuckLimitMin));
     else set_deadzone(hand, fraction * 0.95f);
 }
 
@@ -116,6 +133,11 @@ void slider_step(Id id, int hand, bool more) {
     else if (id == ID_PAD_DZ) set_pad_deadzone(g.cfg.pad_deadzone + 0.05f * d);
     else if (id == ID_TILT_DEAD) set_tilt_dead(hand, g.cfg.tilt[hand].dead + d);
     else if (id == ID_TILT_FULL) set_tilt_full(hand, g.cfg.tilt[hand].full + d);
+    else if (id == ID_TILT_LIMIT) {   // from the value shown: the learned limit while learned
+        float at = g.cfg.tilt[hand].limit, learned = g_live.snap.hand[hand].tilt_limit;
+        if (g.cfg.tilt[hand].limit_learn && learned > 0) at = learned;
+        set_tilt_limit(hand, at + 0.05f * d);
+    }
     else set_deadzone(hand, g.cfg.hand[hand].deadzone + 0.05f * d);
 }
 
@@ -125,6 +147,7 @@ void slider_commit(Id id, int hand) {
     else if (id == ID_PAD_DZ) commit_pad_deadzone();
     else if (id == ID_TILT_DEAD) commit_tilt(hand, "_tilt_dead", g.cfg.tilt[hand].dead, S_set_deadzone);
     else if (id == ID_TILT_FULL) commit_tilt(hand, "_tilt_full", g.cfg.tilt[hand].full, S_set_tilt_full);
+    else if (id == ID_TILT_LIMIT) commit_tilt_limit(hand);
     else commit_deadzone(hand);
 }
 
@@ -246,6 +269,16 @@ void activate(Id id, int hand) {
     case ID_TILT_AUTO:
         if (hand) toggle("right_tilt_auto", [](const Config& c) { return c.tilt[1].only_stuck; }, tr(S_set_tilt_auto));
         else toggle("left_tilt_auto", [](const Config& c) { return c.tilt[0].only_stuck; }, tr(S_set_tilt_auto));
+        break;
+    case ID_TILT_LEARN:
+        // learned off: the set limit starts where the learned one is now, so the ring stays put
+        if (g.cfg.tilt[hand].limit_learn && g_live.snap.hand[hand].tilt_limit > 0) {
+            set_tilt_limit(hand, g_live.snap.hand[hand].tilt_limit);
+            ensure_file();
+            write_key(g_ini, hand_key(hand, "_tilt_limit"), ancfg::num2(g.cfg.tilt[hand].limit));
+        }
+        if (hand) toggle("right_tilt_limit_learn", [](const Config& c) { return c.tilt[1].limit_learn; }, tr(S_set_stuck_learn));
+        else toggle("left_tilt_limit_learn", [](const Config& c) { return c.tilt[0].limit_learn; }, tr(S_set_stuck_learn));
         break;
     case ID_CORRECT:
         if (hand) toggle("right", [](const Config& c) { return c.hand[1].enable; }, tr(S_hand_right));

@@ -206,6 +206,9 @@
   <tip_tilt_auto>Päällä: kallistus ohjaa vain, kun tatti ei palaa keskelle ilman peukaloa. Siihen asti tatti toimii normaalisti. Pois: kallistus ohjaa aina eikä tattia huomioida.</tip_tilt_auto>
   <stick_stuck>Tatti: jumissa</stick_stuck>
   <stick_free>Tatti: palaa keskelle</stick_free>
+  <set_stuck_learn>Opi, milloin se jumittaa</set_stuck_learn>
+  <set_stuck_limit>Jumissa yli</set_stuck_limit>
+  <tip_stuck_learn>Päällä: ancora oppii irrotuksistasi, kuinka kauas jumittunut sauva jää (katkoviivarengas). Pois: ilman peukaloa sauva lasketaan jumittuneeksi, jos se jää kauemmas kuin alla oleva arvo.</tip_stuck_learn>
 
 
   <!-- profiles: the button in the left rail and its menu, the name window and the

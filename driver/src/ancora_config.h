@@ -200,6 +200,11 @@ inline Config parse(const std::string& text) {
         c.tilt[i].dead = get_int(text, (k + "_dead").c_str(), kTiltDeadDefault);
         c.tilt[i].full = get_int(text, (k + "_full").c_str(), kTiltFullDefault);
         c.tilt[i].only_stuck = get_int(text, (k + "_auto").c_str(), 1) != 0;
+        c.tilt[i].limit_learn = get_int(text, (k + "_limit_learn").c_str(), 1) != 0;
+        std::string lim = get(text, (k + "_limit").c_str());
+        char* lim_end = nullptr;
+        c.tilt[i].limit = (float)std::strtod(lim.c_str(), &lim_end);
+        if (lim.empty() || lim_end == lim.c_str()) c.tilt[i].limit = kStuckLimitDefault;   // missing or not a number
         tilt_clamp(c.tilt[i]);
     }
     c.update_check = get_int(text, "update_check", 1) != 0;
@@ -277,14 +282,18 @@ inline std::string format(const Config& c) {
     s += "; tilt stick, per hand, a test for a stuck stick (1 = on): its own reading is ignored;\r\n";
     s += "; rest the thumb on it and tilt the controller instead, thumb off = 0,0. auto: only\r\n";
     s += "; while the stick does not come back to its center with the thumb off (1), or always (0). Degrees\r\n";
-    s += "; of tilt that still read 0 (0..45) and that read a full push (up to 90). Works only\r\n";
-    s += "; while the extra pages are shown (extras=1)\r\n";
+    s += "; of tilt that still read 0 (0..45) and that read a full push (up to 90). limit_learn:\r\n";
+    s += "; the stick counts as stuck when it rests further out than learned from its let-gos (1),\r\n";
+    s += "; or further out than limit, 0.30..0.95 from 0,0 (0). Works only while the extra\r\n";
+    s += "; pages are shown (extras=1)\r\n";
     for (int i = 0; i < 2; ++i) {
         std::string k = std::string(kHandKey[i]) + "_tilt";
         s += k + "=" + std::to_string(c.tilt[i].on ? 1 : 0) + "\r\n";
         s += k + "_auto=" + std::to_string(c.tilt[i].only_stuck ? 1 : 0) + "\r\n";
         s += k + "_dead=" + std::to_string(c.tilt[i].dead) + "\r\n";
         s += k + "_full=" + std::to_string(c.tilt[i].full) + "\r\n";
+        s += k + "_limit_learn=" + std::to_string(c.tilt[i].limit_learn ? 1 : 0) + "\r\n";
+        s += k + "_limit=" + num2(c.tilt[i].limit) + "\r\n";
     }
     s += "; panel language: auto follows Windows, or a code such as de, ar, ja, zh-Hant\r\n";
     s += "language=" + c.language + "\r\n";

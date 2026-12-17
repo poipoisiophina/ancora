@@ -206,6 +206,9 @@
   <tip_tilt_auto>مفعّل: لا يوجّه الميل إلا بعد أن تفشل العصا في العودة إلى مركزها وإبهامك مرفوع. وحتى ذلك الحين تعمل العصا كالمعتاد. متوقف: يوجّه الميل دائمًا وتُتجاهل العصا.</tip_tilt_auto>
   <stick_stuck>العصا: عالقة</stick_stuck>
   <stick_free>العصا: تعود إلى المركز</stick_free>
+  <set_stuck_learn>تعلّم متى تكون عالقة</set_stuck_learn>
+  <set_stuck_limit>عالقة بعد</set_stuck_limit>
+  <tip_stuck_learn>مفعّل: يتعلّم ancora من مرات رفع إبهامك إلى أي مدى تستقر العصا العالقة (الحلقة المتقطعة). متوقف: وإبهامك مرفوع، تُعد العصا عالقة إذا استقرت أبعد من القيمة أدناه.</tip_stuck_learn>
 
 
   <!-- profiles: the button in the left rail and its menu, the name window and the

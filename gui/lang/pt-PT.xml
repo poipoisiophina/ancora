@@ -206,6 +206,9 @@
   <tip_tilt_auto>Ligado: a inclinação só controla se o analógico não voltar ao centro sem o polegar. Até lá o analógico funciona como habitualmente. Desligado: a inclinação controla sempre e o analógico é ignorado.</tip_tilt_auto>
   <stick_stuck>Analógico: preso</stick_stuck>
   <stick_free>Analógico: volta ao centro</stick_free>
+  <set_stuck_learn>Aprender quando prende</set_stuck_learn>
+  <set_stuck_limit>Preso além de</set_stuck_limit>
+  <tip_stuck_learn>Ligado: o ancora aprende com cada vez que larga até onde fica um manípulo preso (o anel tracejado). Desligado: sem o polegar, o manípulo conta como preso se ficar mais longe do que o valor abaixo.</tip_stuck_learn>
 
 
   <!-- profiles: the button in the left rail and its menu, the name window and the
