@@ -331,6 +331,32 @@ int icon_sheet(const std::wstring& out) {
 }
 
 // ---- self test: ini round trip and tune math --------------------------------------------------
+// --finish-update: the driver has put a new version in place at its start. A panel of the
+// old version that is still open cannot read the new driver's state, so it is closed;
+// SteamVR starts the new one itself when auto launch is on, else it is started here, as a
+// panel that closes with SteamVR
+int finish_update(const std::wstring& root, DWORD old_panel) {
+    HWND w = FindWindowW(L"ancora_panel", nullptr);
+    DWORD pid = 0;
+    if (w) GetWindowThreadProcessId(w, &pid);
+    if (old_panel && pid == old_panel) {
+        HANDLE p = OpenProcess(SYNCHRONIZE | PROCESS_TERMINATE, FALSE, pid);
+        PostMessageW(w, WM_CLOSE, 1, 0);
+        if (p && WaitForSingleObject(p, 3000) != WAIT_OBJECT_0) {
+            TerminateProcess(p, 0);
+            WaitForSingleObject(p, 1000);
+        }
+        if (p) CloseHandle(p);
+    }
+    bool ok = ancfg::add_missing_keys(root + L"\\ancora.ini");
+    staged::remove_replaced(root + L"\\ancora.exe");
+    if (!old_panel) return ok ? 0 : 1;
+    for (int i = 0; i < 100 && !FindWindowW(L"ancora_panel", nullptr); ++i) Sleep(200);
+    if (!FindWindowW(L"ancora_panel", nullptr) && svr::process_running(L"vrserver.exe"))
+        ShellExecuteW(nullptr, L"open", (root + L"\\ancora.exe").c_str(), L"--steamvr", root.c_str(), SW_HIDE);
+    return ok ? 0 : 1;
+}
+
 int selftest() {
     setvbuf(stdout, nullptr, _IONBF, 0);   // every line reaches the log, also before a crash
     wchar_t tmp[MAX_PATH];
@@ -1008,6 +1034,99 @@ int selftest() {
               "missing Steam file is skipped");
         svr::remove_tree(dir);
         svr::quiet() = false;
+    }
+
+    // update staged while SteamVR runs (ancora_staged.h), on a made up install folder. Each
+    // "power cut" is the state the files are in when the PC stops at that step
+    {
+        std::wstring root = std::wstring(tmp) + L"ancora_selftest_staged";
+        const std::wstring loader = staged::loader_file(), logic = staged::logic_file(), panel = L"ancora.exe";
+        auto save = [&](const std::wstring& rel, const std::string& text) {
+            std::wstring f = root + L"\\" + rel;
+            staged::make_folder(f.substr(0, f.find_last_of(L'\\')));
+            svr::write_all(f, text);
+        };
+        auto all = [&](const std::string& loader_is, const std::string& rest_is) {
+            std::string a, b, e;
+            svr::read_all(root + L"\\" + loader, a);
+            svr::read_all(root + L"\\" + logic, b);
+            svr::read_all(root + L"\\" + panel, e);
+            return a == loader_is && b == rest_is && e == rest_is;
+        };
+        auto package = [&](const std::wstring& name, const std::string& version) {
+            for (const std::wstring& f : {loader, logic, panel}) save(L"update\\" + name + L"\\" + f, version);
+        };
+        auto fresh = [&] {
+            staged::remove_folder(root);
+            for (const std::wstring& f : {loader, logic, panel}) save(f, "v1");
+            save(L"ancora.ini", "mine");
+        };
+        auto gone = [&] { return !staged::is_folder(staged::update_dir(root)); };
+        using staged::Applied;
+
+        fresh();
+        check(staged::apply(root) == Applied::Nothing && all("v1", "v1"), "staged update: a start without one changes nothing");
+        package(L"p2", "v2");
+        check(staged::apply(root) == Applied::Nothing && all("v1", "v1"),
+              "staged update: power cut while setup writes it, the old version stays");
+        check(staged::stage(root, L"p2") && all("v2", "v1"), "staged update: only the loader file changes before the next start");
+        std::string ini;
+        check(staged::apply(root) == Applied::Done && all("v2", "v2") && gone() &&
+              svr::read_all(root + L"\\ancora.ini", ini) && ini == "mine", "staged update: the next start applies it, ancora.ini stays");
+        check(staged::apply(root) == Applied::Nothing && all("v2", "v2"), "staged update: applied once only");
+
+        fresh();
+        package(L"p2", "v2");
+        staged::stage(root, L"p2");
+        staged::put(root + L"\\update\\p2\\" + logic, root + L"\\" + logic);
+        check(staged::apply(root) == Applied::Done && all("v2", "v2") && gone(),
+              "staged update: power cut while it is applied, the next start does the rest");
+
+        fresh();
+        package(L"p2", "v2");
+        staged::write_ready(root, {L"p2"});
+        check(staged::apply(root) == Applied::Nothing && all("v2", "v1") && staged::apply(root) == Applied::Done && all("v2", "v2"),
+              "staged update: power cut before the loader is in place, never a new logic with the old loader");
+
+        fresh();
+        package(L"p2", "v2");
+        staged::stage(root, L"p2");
+        package(L"p3", "v3");
+        check(staged::stage(root, L"p3") && !staged::is_folder(staged::update_dir(root) + L"\\p2") &&
+              staged::apply(root) == Applied::Done && all("v3", "v3"), "staged update: a second one before the next start replaces the first");
+
+        fresh();
+        package(L"p2", "v2");
+        staged::stage(root, L"p2");
+        package(L"p3", "v3");
+        staged::write_ready(root, {L"p2", L"p3"});
+        check(staged::apply(root) == Applied::Done && all("v3", "v2") && staged::apply(root) == Applied::Done &&
+              all("v3", "v3") && gone(), "staged update: power cut while the second is staged, the first is applied, then the second");
+
+        fresh();
+        package(L"p2", "v2");
+        DeleteFileW((root + L"\\update\\p2\\" + logic).c_str());
+        check(!staged::stage(root, L"p2") && !staged::stage(root, L"..") && all("v1", "v1"),
+              "staged update: an incomplete package or a path as its name is refused");
+
+        // files that are in use: this exe stands in for the running panel and loader
+        fresh();
+        wchar_t me[MAX_PATH]{};
+        GetModuleFileNameW(nullptr, me, MAX_PATH);
+        CopyFileW(me, (root + L"\\" + loader).c_str(), FALSE);
+        CopyFileW(me, (root + L"\\" + panel).c_str(), FALSE);
+        HMODULE m1 = LoadLibraryExW((root + L"\\" + loader).c_str(), nullptr, DONT_RESOLVE_DLL_REFERENCES);
+        HMODULE m2 = LoadLibraryExW((root + L"\\" + panel).c_str(), nullptr, DONT_RESOLVE_DLL_REFERENCES);
+        package(L"p2", "v2");
+        check(m1 && m2 && staged::stage(root, L"p2") && staged::apply(root) == Applied::Done && all("v2", "v2"),
+              "staged update: a loader and a panel in use are replaced");
+        if (m1) FreeLibrary(m1);
+        if (m2) FreeLibrary(m2);
+        staged::remove_replaced(root + L"\\" + loader);
+        staged::remove_replaced(root + L"\\" + panel);
+        check(staged::entries(root + L"\\" + loader + L".old*").empty() && staged::entries(root + L"\\" + panel + L".old*").empty(),
+              "staged update: the replaced files go once nothing uses them");
+        staged::remove_folder(root);
     }
     std::printf("%d test(s), %d failure(s)\n", count, fails);
     return fails ? 1 : 0;

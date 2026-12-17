@@ -42,6 +42,14 @@
 //   ancora.exe --add-missing-keys [--root dir]
 //                                 add the settings a newer version brought to an existing
 //                                 dir\ancora.ini with their defaults, exit code 0 = done
+//   ancora.exe --stage-update package [--root dir]
+//                                 setup put a newer version in dir\update\package while
+//                                 SteamVR runs: make it the one the next start applies
+//                                 (ancora_staged.h), exit code 0 = done
+//   ancora.exe --finish-update [--root dir] [--panel-pid n]
+//                                 run by the driver once it has applied that update:
+//                                 replaces the panel n of the old version, if one is open,
+//                                 and adds the missing settings
 //   ancora.exe --profiles | --profile-load name | --profile-save name | --profile-delete name
 //              [--root dir]       list, put in use, save the settings in use as, or delete
 //                                 a settings profile in dir\ancora.ini, exit code 0 = done
@@ -79,6 +87,7 @@
 #include "../../driver/src/ancora_edge.h"
 #include "../../driver/src/ancora_config.h"
 #include "../../driver/src/ancora_ini_io.h"
+#include "../../driver/src/ancora_staged.h"
 #include "../../driver/src/ancora_rest.h"
 #include "../../driver/src/ancora_mouse.h"
 #include "../../driver/src/ancora_pad_read.h"
@@ -163,6 +172,12 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE, PWSTR, int) {
         std::wstring root = arg_after(L"--root", (local_appdata() + L"\\ancora").c_str());
         while (root.size() > 3 && (root.back() == L'\\' || root.back() == L'/')) root.pop_back();
         return ancfg::add_missing_keys(root + L"\\ancora.ini") ? 0 : 1;
+    }
+    if (has(L"--stage-update") || has(L"--finish-update")) {
+        std::wstring root = arg_after(L"--root", (local_appdata() + L"\\ancora").c_str());
+        while (root.size() > 3 && (root.back() == L'\\' || root.back() == L'/')) root.pop_back();
+        if (has(L"--stage-update")) return staged::stage(root, arg_after(L"--stage-update", L"")) ? 0 : 1;
+        return finish_update(root, wcstoul(arg_after(L"--panel-pid", L"0").c_str(), nullptr, 10));
     }
     for (const wchar_t* op : {L"--profiles", L"--profile-load", L"--profile-save", L"--profile-delete"}) {
         if (!has(op)) continue;

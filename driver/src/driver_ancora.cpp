@@ -6,6 +6,8 @@
 // copy, so the original can be rebuilt in place, and replays the recorded
 // components to each new logic instance, with the last touch and stick values
 // they reported. Runs inside vrserver only.
+// An update that setup staged while SteamVR ran is put in place here, at the start,
+// before the logic dll is loaded (ancora_staged.h).
 // Limits: only interface versions whose first four slots are known are patched,
 // and components a driver created before ancora loaded are never seen.
 
@@ -16,6 +18,9 @@
 #include <string>
 #include <vector>
 #include "ancora_host_api.h"
+#include "ancora_staged.h"
+
+#pragma comment(lib, "user32")
 
 using namespace vr;
 
@@ -346,6 +351,51 @@ void unpatch_all() {
     }
 }
 
+// ---- staged update ---------------------------------------------------------
+// the process of an open panel that runs from this install, 0 = none
+DWORD open_panel(const std::wstring& root) {
+    DWORD pid = 0;
+    HWND w = FindWindowW(L"ancora_panel", nullptr);
+    if (!w || !GetWindowThreadProcessId(w, &pid)) return 0;
+    HANDLE p = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, pid);
+    if (!p) return 0;
+    wchar_t path[MAX_PATH]{};
+    DWORD n = MAX_PATH;
+    BOOL ok = QueryFullProcessImageNameW(p, 0, path, &n);
+    CloseHandle(p);
+    return ok && _wcsicmp(path, (root + L"\\ancora.exe").c_str()) == 0 ? pid : 0;
+}
+
+// the new panel does what is left outside vrserver: it replaces a panel that still runs
+// the old version and adds the new settings to ancora.ini
+void start_finish(const std::wstring& root, DWORD panel) {
+    std::wstring exe = root + L"\\ancora.exe";
+    std::wstring cmd = L"\"" + exe + L"\" --finish-update --root \"" + root + L"\" --panel-pid " + std::to_wstring(panel);
+    STARTUPINFOW si{sizeof(si)};
+    PROCESS_INFORMATION pi{};
+    if (!CreateProcessW(exe.c_str(), cmd.data(), nullptr, nullptr, FALSE, 0, nullptr, root.c_str(), &si, &pi)) {
+        log("could not start the panel to finish the update " + std::to_string(GetLastError()));
+        return;
+    }
+    CloseHandle(pi.hThread);
+    CloseHandle(pi.hProcess);
+}
+
+// before the logic is loaded: from here on this start runs the new version
+void apply_update(const std::wstring& root) {
+    staged::remove_replaced(root + L"\\" + staged::loader_file());   // the last update's old loader
+    if (!staged::is_file(staged::ready_file(root))) return;
+    DWORD panel = open_panel(root);
+    switch (staged::apply(root)) {
+    case staged::Applied::Done:
+        log("staged update applied");
+        start_finish(root, panel);
+        break;
+    case staged::Applied::Failed: log("staged update not applied completely, tried again at the next start"); break;
+    case staged::Applied::Nothing: break;
+    }
+}
+
 } // namespace
 
 extern "C" __declspec(dllexport) void* HmdDriverFactory(const char* name, int* rc);
@@ -379,6 +429,9 @@ public:
         g_dir_utf8 = utf8(g_dir);
         g_host.driver_dir = g_dir_utf8.c_str();
         g_logic_path = g_dir + L"\\logic\\ancora_logic.dll";
+        std::wstring root = g_dir;   // the install folder is two levels above the driver root
+        for (int up = 0; up < 2; ++up) root = root.substr(0, root.find_last_of(L"\\/"));
+        apply_update(root);
         check_logic();
         return VRInitError_None;
     }

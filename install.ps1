@@ -84,6 +84,8 @@ Write-Host '== copy'
 [void](Close-Panel)
 New-Item -ItemType Directory -Force (Join-Path $dest 'bin\win64'), (Join-Path $dest 'logic') | Out-Null
 Copy-Item $files.drvman $dest -Force
+# an update staged by setup and not applied yet would replace this install at the next start
+Remove-Item (Join-Path $root 'update') -Recurse -Force -ErrorAction SilentlyContinue
 Copy-Item $files.loader (Join-Path $dest 'bin\win64') -Force
 Copy-Item $files.logic  (Join-Path $dest 'logic') -Force
 Remove-Item (Join-Path $dest 'logic\ancora_logic_live*.dll') -ErrorAction SilentlyContinue   # stale hot reload copies

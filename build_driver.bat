@@ -100,7 +100,7 @@ rem as loader.id; setup compares the installed one with the new one, so it holds
 rem jump between versions: any change in between gives another id, and setup then asks to
 rem close SteamVR and registers again. .gitattributes pins these files to LF, so every
 rem checkout hashes alike
-(for %%f in (driver\src\driver_ancora.cpp driver\src\ancora_host_api.h driver\ancora\driver.vrdrivermanifest gui\src\ancora_steamvr.h gui\ancora.vrmanifest) do @"%SystemRoot%\System32\certutil.exe" -hashfile %%f SHA256 | findstr /v ":") > driver\obj\loader.id
+(for %%f in (driver\src\driver_ancora.cpp driver\src\ancora_host_api.h driver\src\ancora_staged.h driver\ancora\driver.vrdrivermanifest gui\src\ancora_steamvr.h gui\ancora.vrmanifest) do @"%SystemRoot%\System32\certutil.exe" -hashfile %%f SHA256 | findstr /v ":") > driver\obj\loader.id
 >> driver\obj\loader.id echo openvr %OPENVR_COMMIT%
 for /f "delims=" %%i in (driver\obj\loader.id) do echo loader id %%i
 rem control panel (no OpenVR dependency)

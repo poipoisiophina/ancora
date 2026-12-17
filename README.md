@@ -234,7 +234,7 @@ Uninstalling does not delete that folder.
 | Problem | Try this |
 |---|---|
 | No anchor icon in the tray | Start SteamVR, ancora starts with it. Or run `%LOCALAPPDATA%\ancora\ancora.exe`. The icon can also be hidden behind the small up arrow in the tray. |
-| Installer says "SteamVR is running" | Close SteamVR fully (also from the tray), then press OK. |
+| Installer says "SteamVR is running" | Close SteamVR fully (also from the tray), then press OK. When updating you can press **Later** instead: the update is applied the next time SteamVR starts. |
 | Still drifting | Open the panel. Is the card **Drift anchored** when your thumb is off? If it says **Not corrected**, switch it on. If it drifts with your thumb **on** the stick, use **Tune** and apply a deadzone. |
 | A controller shows **Not connected** | Wake the controller or check its battery. If it stays that way while the controller works in games, restart SteamVR with the controller already on: ancora only sees sticks a controller driver sets up after ancora has started. |
 | I cannot walk slowly any more | Your deadzone is too high. Lower it, or turn it off. |
@@ -330,6 +330,8 @@ Layout:
 - `test/ancora_test.cpp`, `test/ancora_logic_test.cpp` driver side tests.
 - `gui/src/ancora_panel.cpp` the panel, with its parts by concern in `gui/src/panel_*.h`.
 - `gui/src/ancora_lang.h` panel text loading; `gui/lang/*.xml` one file per language.
+- `driver/src/ancora_staged.h` an update installed while SteamVR runs: staged by setup,
+  put in place by the loader at its next start.
 - `gui/src/ancora_steamvr.h` SteamVR registration (`ancora.exe --check`,
   `--register`, `--unregister`), used by the scripts and the installer, so the
   installer runs no PowerShell.
