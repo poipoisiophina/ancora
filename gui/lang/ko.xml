@@ -273,7 +273,13 @@
   <pad_ctl_grip>그립 (가운뎃손가락)</pad_ctl_grip>
   <pad_ctl_stick>스틱 누르기</pad_ctl_stick>
   <pad_ctl_menu>메뉴 ≡ (SteamVR)</pad_ctl_menu>
+  <pad_ctl_hold>위치 고정</pad_ctl_hold>
+  <tip_pad_hold>이 손이 다른 손을 거울처럼 따라 하는 동안: 누르면 그 자리에 멈추고, 다시 누르면 움직입니다.</tip_pad_hold>
   <pad_unset>설정 안 됨</pad_unset>
   <pad_map_press>버튼을 누르세요: {n}초</pad_map_press>
   <pad_map_tip>첫 번째 탭에서 패드를 고르세요. 그런 다음 이 컨트롤러의 버튼을 클릭하고 그 버튼을 누를 패드 버튼을 누르세요. 컨트롤러의 버튼도 계속 작동합니다. 컨트롤러가 켜져 있어야 합니다. 오른쪽 컨트롤러의 Meta 버튼은 헤드셋 전용이라 여기서 누를 수 없습니다.</pad_map_tip>
+  <!-- one controller plays both hands: the switch, its tip, the Status card while it does -->
+  <set_one_controller>컨트롤러 하나로 플레이</set_one_controller>
+  <tip_one_controller>한쪽 컨트롤러가 꺼져 있으면 그 손이 다른 손을 좌우로 반사해 움직여 패드로 조작할 수 있습니다. 패드를 고른 손에 적용됩니다. 적어도 한 컨트롤러는 켜져 있어야 합니다.</tip_one_controller>
+  <sub_one_controller>컨트롤러가 꺼져 있습니다. 그 손은 다른 손을 반사하고 패드로 조작합니다.</sub_one_controller>
 </language>

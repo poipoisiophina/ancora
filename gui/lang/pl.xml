@@ -273,7 +273,13 @@
   <pad_ctl_grip>Chwyt (środkowy palec)</pad_ctl_grip>
   <pad_ctl_stick>Wciśnięcie gałki</pad_ctl_stick>
   <pad_ctl_menu>Menu ≡ (SteamVR)</pad_ctl_menu>
+  <pad_ctl_hold>Zatrzymaj pozycję</pad_ctl_hold>
+  <tip_pad_hold>Gdy ta ręka odbija drugą: naciśnij, aby zatrzymać ją w miejscu, i ponownie, aby znów się ruszała.</tip_pad_hold>
   <pad_unset>Nie ustawiono</pad_unset>
   <pad_map_press>Naciśnij przycisk: {n} s</pad_map_press>
   <pad_map_tip>Wybierz pad na pierwszej karcie. Potem kliknij przycisk tego kontrolera i naciśnij przycisk pada, który ma go wciskać. Przyciski samego kontrolera nadal działają. Kontroler musi być włączony. Przycisk Meta na prawym kontrolerze należy do gogli i nie da się go stąd wcisnąć.</pad_map_tip>
+  <!-- one controller plays both hands: the switch, its tip, the Status card while it does -->
+  <set_one_controller>Graj jednym kontrolerem</set_one_controller>
+  <tip_one_controller>Gdy jeden kontroler jest wyłączony, jego ręka odbija lustrzanie drugą, aby pad mógł nią sterować. Dotyczy ręki z wybranym padem. Co najmniej jeden kontroler musi być włączony.</tip_one_controller>
+  <sub_one_controller>Kontroler jest wyłączony. Jego ręka odbija lustrzanie drugą, steruje nią pad.</sub_one_controller>
 </language>

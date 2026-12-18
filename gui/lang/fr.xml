@@ -273,7 +273,13 @@
   <pad_ctl_grip>Poignée (majeur)</pad_ctl_grip>
   <pad_ctl_stick>Clic du stick</pad_ctl_stick>
   <pad_ctl_menu>Menu ≡ (SteamVR)</pad_ctl_menu>
+  <pad_ctl_hold>Figer la position</pad_ctl_hold>
+  <tip_pad_hold>Quand cette main reflète l'autre : appuyez pour l'immobiliser où elle est, appuyez encore pour qu'elle bouge à nouveau.</tip_pad_hold>
   <pad_unset>Non défini</pad_unset>
   <pad_map_press>Appuyez sur un bouton : {n} s</pad_map_press>
   <pad_map_tip>Choisissez le gamepad dans le premier onglet. Cliquez ensuite sur un bouton de cette manette et appuyez sur le bouton du gamepad qui doit l'actionner. Les boutons de la manette marchent toujours. La manette doit être allumée. Le bouton Meta de la manette droite appartient au casque et ne peut pas être actionné d'ici.</pad_map_tip>
+  <!-- one controller plays both hands: the switch, its tip, the Status card while it does -->
+  <set_one_controller>Jouer avec une seule manette</set_one_controller>
+  <tip_one_controller>Quand une manette est éteinte, sa main reflète l'autre pour que le gamepad puisse la jouer. Vaut pour une main avec un gamepad choisi. Au moins une manette doit être allumée.</tip_one_controller>
+  <sub_one_controller>La manette est éteinte. Sa main reflète l'autre, le gamepad la joue.</sub_one_controller>
 </language>

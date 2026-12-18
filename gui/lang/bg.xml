@@ -273,7 +273,13 @@
   <pad_ctl_grip>Захват (среден пръст)</pad_ctl_grip>
   <pad_ctl_stick>Натискане на стика</pad_ctl_stick>
   <pad_ctl_menu>Меню ≡ (SteamVR)</pad_ctl_menu>
+  <pad_ctl_hold>Задържане на място</pad_ctl_hold>
+  <tip_pad_hold>Докато тази ръка повтаря другата: натиснете, за да спре на място, и отново, за да се движи пак.</tip_pad_hold>
   <pad_unset>Не е зададен</pad_unset>
   <pad_map_press>Натиснете бутон: {n} с</pad_map_press>
   <pad_map_tip>Изберете геймпада в първия раздел. После щракнете върху бутон на този контролер и натиснете бутона на геймпада, който да го натиска. Бутоните на контролера продължават да работят. Контролерът трябва да е включен. Бутонът Meta на десния контролер е на шлема и не може да се натиска оттук.</pad_map_tip>
+  <!-- one controller plays both hands: the switch, its tip, the Status card while it does -->
+  <set_one_controller>Игра с един контролер</set_one_controller>
+  <tip_one_controller>Докато единият контролер е изключен, ръката му повтаря огледално другата, за да може геймпадът да я управлява. Важи за ръка с избран геймпад. Поне един контролер трябва да е включен.</tip_one_controller>
+  <sub_one_controller>Контролерът е изключен. Ръката му повтаря огледално другата, управлява я геймпадът.</sub_one_controller>
 </language>

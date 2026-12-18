@@ -273,7 +273,13 @@
   <pad_ctl_grip>אחיזה (אצבע אמצעית)</pad_ctl_grip>
   <pad_ctl_stick>לחיצת סטיק</pad_ctl_stick>
   <pad_ctl_menu>תפריט ≡ (SteamVR)</pad_ctl_menu>
+  <pad_ctl_hold>החזקת מיקום</pad_ctl_hold>
+  <tip_pad_hold>כשהיד הזו משקפת את השנייה: לחצו כדי לעצור אותה במקומה, ולחצו שוב כדי שתזוז.</tip_pad_hold>
   <pad_unset>לא מוגדר</pad_unset>
   <pad_map_press>לחצו על כפתור: {n} שניות</pad_map_press>
   <pad_map_tip>בחרו את הגיימפד בלשונית הראשונה. אחר כך לחצו על כפתור של הבקר הזה ואז על כפתור הגיימפד שיפעיל אותו. הכפתורים של הבקר עצמו ממשיכים לעבוד. הבקר צריך להיות דלוק. כפתור Meta בבקר הימני שייך לקסדה ואי אפשר ללחוץ עליו מכאן.</pad_map_tip>
+  <!-- one controller plays both hands: the switch, its tip, the Status card while it does -->
+  <set_one_controller>משחק עם בקר אחד</set_one_controller>
+  <tip_one_controller>כשבקר אחד כבוי, היד שלו משקפת את היד השנייה כדי שהגיימפד יוכל להפעיל אותה. חל על יד שנבחר לה גיימפד. לפחות בקר אחד צריך להיות דלוק.</tip_one_controller>
+  <sub_one_controller>הבקר כבוי. היד שלו משקפת את השנייה והגיימפד מפעיל אותה.</sub_one_controller>
 </language>

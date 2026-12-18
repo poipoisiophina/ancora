@@ -273,7 +273,13 @@
   <pad_ctl_grip>Griff (Mittelfinger)</pad_ctl_grip>
   <pad_ctl_stick>Stick drücken</pad_ctl_stick>
   <pad_ctl_menu>Menü ≡ (SteamVR)</pad_ctl_menu>
+  <pad_ctl_hold>Position halten</pad_ctl_hold>
+  <tip_pad_hold>Während diese Hand die andere spiegelt: drücken, damit sie stehen bleibt, noch einmal drücken, damit sie sich wieder bewegt.</tip_pad_hold>
   <pad_unset>Nicht belegt</pad_unset>
   <pad_map_press>Taste drücken: {n} s</pad_map_press>
   <pad_map_tip>Wähle das Gamepad im ersten Tab. Klicke dann eine Taste dieses Controllers an und drücke die Gamepad-Taste, die sie auslösen soll. Die Tasten des Controllers funktionieren weiter. Der Controller muss an sein. Die Meta-Taste des rechten Controllers gehört zum Headset und lässt sich hier nicht auslösen.</pad_map_tip>
+  <!-- one controller plays both hands: the switch, its tip, the Status card while it does -->
+  <set_one_controller>Mit einem Controller spielen</set_one_controller>
+  <tip_one_controller>Ist ein Controller aus, spiegelt seine Hand die andere, damit das Gamepad sie spielen kann. Gilt für eine Hand mit gewähltem Gamepad. Mindestens ein Controller muss an sein.</tip_one_controller>
+  <sub_one_controller>Der Controller ist aus. Seine Hand spiegelt die andere, das Gamepad spielt sie.</sub_one_controller>
 </language>

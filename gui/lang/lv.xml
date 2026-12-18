@@ -273,7 +273,13 @@
   <pad_ctl_grip>Satvēriens (vidējais pirksts)</pad_ctl_grip>
   <pad_ctl_stick>Sviras nospiešana</pad_ctl_stick>
   <pad_ctl_menu>Izvēlne ≡ (SteamVR)</pad_ctl_menu>
+  <pad_ctl_hold>Turēt pozīciju</pad_ctl_hold>
+  <tip_pad_hold>Kamēr šī roka atspoguļo otru: nospiediet, lai tā paliktu uz vietas, un vēlreiz, lai tā atkal kustētos.</tip_pad_hold>
   <pad_unset>Nav iestatīts</pad_unset>
   <pad_map_press>Nospiediet pogu: {n} s</pad_map_press>
   <pad_map_tip>Pirmajā cilnē izvēlieties spēļu pulti. Tad noklikšķiniet uz šī kontroliera pogas un nospiediet pults pogu, kurai tā jānospiež. Paša kontroliera pogas turpina darboties. Kontrolierim jābūt ieslēgtam. Labā kontroliera Meta poga pieder brillēm, un no šejienes to nospiest nevar.</pad_map_tip>
+  <!-- one controller plays both hands: the switch, its tip, the Status card while it does -->
+  <set_one_controller>Spēlēt ar vienu kontrolieri</set_one_controller>
+  <tip_one_controller>Kamēr viens kontrolieris ir izslēgts, tā roka spoguļo otru, lai spēļu pults to varētu vadīt. Attiecas uz roku, kurai izvēlēta pults. Vismaz vienam kontrolierim jābūt ieslēgtam.</tip_one_controller>
+  <sub_one_controller>Kontrolieris ir izslēgts. Tā roka spoguļo otru, to vada spēļu pults.</sub_one_controller>
 </language>

@@ -21,6 +21,7 @@ HandView describe_hand(int i, uint64_t now) {
     float mc = std::sqrt(cx * cx + cy * cy);
     if (!live) return {tr(S_state_no_signal), tr(S_sub_no_signal), kDim};
     if ((h.tracked & 3) != 3 || !h.last_update_ms) return {tr(S_state_not_connected), tr(S_sub_wake), kWarn};
+    if (h.position >= 3) return {tr(S_state_pad), tr(S_sub_one_controller), kOut};   // TWIN_MIRRORED, TWIN_HELD
     if (!connected(h, now))
         return {tr(S_state_not_connected), sub(tr(S_sub_silent), {{L"n", num((now - h.last_update_ms) / 1000.0, 0)}}), kWarn};
     // a pushed gamepad stick (an extra page) replaces the stick

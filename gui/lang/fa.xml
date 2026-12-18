@@ -273,7 +273,13 @@
   <pad_ctl_grip>گریپ (انگشت میانی)</pad_ctl_grip>
   <pad_ctl_stick>فشردن استیک</pad_ctl_stick>
   <pad_ctl_menu>منو ≡ (SteamVR)</pad_ctl_menu>
+  <pad_ctl_hold>نگه داشتن موقعیت</pad_ctl_hold>
+  <tip_pad_hold>وقتی این دست قرینهٔ دست دیگر است: فشار دهید تا همان‌جا بماند و دوباره فشار دهید تا باز حرکت کند.</tip_pad_hold>
   <pad_unset>تنظیم نشده</pad_unset>
   <pad_map_press>دکمه‌ای بزنید: {n} ثانیه</pad_map_press>
   <pad_map_tip>گیم‌پد را در زبانهٔ اول انتخاب کنید. سپس روی یکی از دکمه‌های این دسته کلیک کنید و دکمه‌ای از گیم‌پد را بزنید که باید آن را فشار دهد. دکمه‌های خود دسته همچنان کار می‌کنند. دسته باید روشن باشد. دکمهٔ Meta در دستهٔ راست متعلق به هدست است و از اینجا فشرده نمی‌شود.</pad_map_tip>
+  <!-- one controller plays both hands: the switch, its tip, the Status card while it does -->
+  <set_one_controller>بازی با یک دسته</set_one_controller>
+  <tip_one_controller>وقتی یک دسته خاموش است، دست آن قرینهٔ دست دیگر حرکت می‌کند تا گیم‌پد بتواند آن را کنترل کند. برای دستی است که گیم‌پد برایش انتخاب شده. دست‌کم یک دسته باید روشن باشد.</tip_one_controller>
+  <sub_one_controller>دسته خاموش است. دست آن قرینهٔ دست دیگر است و گیم‌پد آن را کنترل می‌کند.</sub_one_controller>
 </language>

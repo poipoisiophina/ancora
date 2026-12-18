@@ -204,7 +204,7 @@ void copy_diagnostics() {
              (h.last_click_ms ? fmt1(L" last_click_ms_ago=%.0f", (float)(g_live.snap.tick_ms - h.last_click_ms))
                                : std::wstring(L" last_click=never")) +
              fmt1(L" mirror_active=%.0f", h.mirror_active) + fmt1(L" tilt_stick=%.0f", h.tilt_stick) +
-             fmt1(L" stuck_watch=%.0f", h.stuck_watch) + fmt1(L" stuck_limit=%.2f", h.tilt_limit) +
+             fmt1(L" position=%.0f", h.position) + fmt1(L" stuck_watch=%.0f", h.stuck_watch) + fmt1(L" stuck_limit=%.2f", h.tilt_limit) +
              L"\r\n";
     }
     for (auto& l : g.log.lines) d += l + L"\r\n";
@@ -256,6 +256,9 @@ void activate(Id id, int hand) {
         break;
     case ID_PAD_ROW:    // 0 None, k + 1 pad k of the list drawn; one that went away since picks nothing
         if (hand <= g_padp.seen.count) pad_choose(g_padp.hand, hand ? g_padp.seen.id[hand - 1] : "");
+        break;
+    case ID_ONE_CONTROLLER:
+        toggle("one_controller", [](const Config& c) { return c.one_controller; }, tr(S_set_one_controller));
         break;
     case ID_PAD_TAB:    pad_pick_stop(); g_padp.tab = hand; break;
     case ID_PAD_MAP:    pad_map_listen(g_padp.hand, hand, GetTickCount64()); break;

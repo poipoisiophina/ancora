@@ -273,7 +273,13 @@
   <pad_ctl_grip>Qabda (saba' tan-nofs)</pad_ctl_grip>
   <pad_ctl_stick>Għafsa tal-istick</pad_ctl_stick>
   <pad_ctl_menu>Menu ≡ (SteamVR)</pad_ctl_menu>
+  <pad_ctl_hold>Żomm il-pożizzjoni</pad_ctl_hold>
+  <tip_pad_hold>Waqt li din l-id tirrifletti l-oħra: agħfas biex tieqaf fejn tinsab, erġa' agħfas biex terġa' tiċċaqlaq.</tip_pad_hold>
   <pad_unset>Mhux issettjat</pad_unset>
   <pad_map_press>Agħfas buttuna: {n} s</pad_map_press>
   <pad_map_tip>Agħżel il-gamepad fl-ewwel tab. Imbagħad ikklikkja buttuna ta' dan il-kontrollur u agħfas il-buttuna tal-gamepad li għandha tagħfasha. Il-buttuni tal-kontrollur jibqgħu jaħdmu. Il-kontrollur irid ikun mixgħul. Il-buttuna Meta tal-kontrollur tal-lemin hija tal-headset u ma tistax tingħafas minn hawn.</pad_map_tip>
+  <!-- one controller plays both hands: the switch, its tip, the Status card while it does -->
+  <set_one_controller>Ilgħab b'kontrollur wieħed</set_one_controller>
+  <tip_one_controller>Meta kontrollur wieħed ikun mitfi, idu timmirrorja l-oħra biex il-gamepad ikun jista' jħaddimha. Jgħodd għal id li għandha gamepad magħżul. Mill-inqas kontrollur wieħed irid ikun mixgħul.</tip_one_controller>
+  <sub_one_controller>Il-kontrollur mitfi. Idu timmirrorja l-oħra, u l-gamepad iħaddimha.</sub_one_controller>
 </language>

@@ -104,20 +104,22 @@ struct PadReading {
 // ---- pad buttons that press the controller's -------------------------------------------------
 // The controller's buttons a pad can press: A or X, B or Y, trigger, grip, the stick's
 // click, and on the left one the menu button, SteamVR's system button. The right one's
-// Meta button belongs to the headset, SteamVR has no input for it.
-enum PadControl { PC_LOWER, PC_UPPER, PC_TRIGGER, PC_GRIP, PC_STICK, PC_MENU, PC_COUNT };
+// Meta button belongs to the headset, SteamVR has no input for it. PC_HOLD is none of the
+// controller's: each press stops the mirrored hand where it is or lets it move again
+// (class Twins, ancora_logic.cpp).
+enum PadControl { PC_LOWER, PC_UPPER, PC_TRIGGER, PC_GRIP, PC_STICK, PC_HOLD, PC_MENU, PC_COUNT };
 
 inline int pad_controls(int hand) { return hand ? PC_MENU : PC_COUNT; }   // how many this hand has
 
 inline const char* pad_control_key(int hand, int c) {
-    static const char* const k[2][PC_COUNT] = {{"x", "y", "trigger", "grip", "stick", "menu"},
-                                               {"a", "b", "trigger", "grip", "stick", ""}};
+    static const char* const k[2][PC_COUNT] = {{"x", "y", "trigger", "grip", "stick", "hold", "menu"},
+                                               {"a", "b", "trigger", "grip", "stick", "hold", ""}};
     return k[hand ? 1 : 0][c];
 }
 
 // the pad button of each control, PB_NONE = none
 struct PadButtons {
-    int b[PC_COUNT] = {PB_NONE, PB_NONE, PB_NONE, PB_NONE, PB_NONE, PB_NONE};
+    int b[PC_COUNT] = {PB_NONE, PB_NONE, PB_NONE, PB_NONE, PB_NONE, PB_NONE, PB_NONE};
     bool any() const {
         for (int v : b) if (v != PB_NONE) return true;
         return false;
@@ -153,7 +155,7 @@ inline std::string pad_buttons_format(int hand, const PadButtons& m) {
 // when the pad shows up, counts only after it was let go: the press that picks a button
 // in the panel, or that wakes the pad, never reaches a game.
 struct PadPresses {
-    int   b[PC_COUNT] = {PB_NONE, PB_NONE, PB_NONE, PB_NONE, PB_NONE, PB_NONE};
+    int   b[PC_COUNT] = {PB_NONE, PB_NONE, PB_NONE, PB_NONE, PB_NONE, PB_NONE, PB_NONE};
     bool  armed[PC_COUNT] = {};
     bool  down[PC_COUNT] = {};
     float value[PC_COUNT] = {};   // 0..1: how far a pad trigger is pulled, else 0 or 1

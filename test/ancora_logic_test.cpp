@@ -97,6 +97,17 @@ bool f_pose(uint64_t c, float m[12]) {
     return true;
 }
 
+// a container's number is also its device index; the poses the logic sent itself
+int32_t f_device(uint64_t c) { return (int32_t)c; }
+std::map<uint32_t, DriverPose_t> g_sent_pose;
+std::map<uint32_t, int> g_pose_sends;
+
+void f_send_pose(uint32_t device, uint32_t, const void* pose) {
+    std::lock_guard<std::mutex> lk(g_fake_mu);
+    g_sent_pose[device] = *(const DriverPose_t*)pose;
+    ++g_pose_sends[device];
+}
+
 float last(uint64_t h) {
     std::lock_guard<std::mutex> lk(g_fake_mu);
     auto it = g_last.find(h);
@@ -185,7 +196,7 @@ void instance(uint32_t gen) {
     static std::string keep;
     keep = dir;
     static AncoraHost host;
-    host = AncoraHost{ANCORA_API_VERSION, keep.c_str(), f_log, f_int, f_str, f_send, f_bool, f_pose};
+    host = AncoraHost{ANCORA_API_VERSION, keep.c_str(), f_log, f_int, f_str, f_send, f_bool, f_pose, f_device, f_send_pose};
     check(ancora_logic_init(&host) == &kLogic, "logic: init accepts the host and finds the config");
     kLogic.start(gen);
 }
@@ -1054,6 +1065,112 @@ void test_pad_buttons() {
     check(pressed && last_bool(XC) == 0, "pad buttons: shutdown lets go of them");
 }
 
+void test_one_controller() {
+    // left controller 1 and right controller 2; the gamepad plays the left one
+    const uint64_t XC = 61;
+    auto pose = [](uint32_t device, double x, bool connected) {
+        DriverPose_t p{};
+        p.qRotation.w = p.qWorldFromDriverRotation.w = p.qDriverFromHeadRotation.w = 1;
+        p.vecPosition[0] = x;
+        p.result = TrackingResult_Running_OK;
+        p.poseIsValid = p.deviceIsConnected = connected;
+        return kLogic.on_pose(device, &p);
+    };
+    auto sends = [](uint32_t d) { std::lock_guard<std::mutex> lk(g_fake_mu); return g_pose_sends[d]; };
+    auto sent = [](uint32_t d) { std::lock_guard<std::mutex> lk(g_fake_mu); return g_sent_pose[d]; };
+    std::string t = read_ini();
+    const char* const keys[][2] = {{"extras", "1"}, {"left_pad", "off"}, {"left_pad_device", "xinput:0"}, {"left_pad_buttons", "x:south,hold:r3"},
+                                   {"right_pad_device", ""}, {"one_controller", "1"}};
+    for (auto& kv : keys) t = ancfg::set(t, kv[0], kv[1]);
+    write_ini(t);
+    g_fake_pads.set(pad_list(0, 0, 0, 0));
+    instance(7);
+    for (uint64_t c : {1, 2}) {
+        kLogic.on_create(ANCORA_SCALAR, c, "/input/joystick/x", c * 10 + 1, kIface);
+        kLogic.on_create(ANCORA_SCALAR, c, "/input/joystick/y", c * 10 + 2, kIface);
+        kLogic.on_create(ANCORA_BOOL, c, "/input/joystick/touch", c * 10 + 3, kIface);
+    }
+    kLogic.on_create(ANCORA_BOOL, 1, "/input/x/click", XC, kIface);
+    kLogic.on_frame();
+    touch(true);
+    axis(LX, 0.9f);
+    bool x = true;
+    kLogic.on_bool(kIface, XC, &x, 0);
+    pose(0, 0, true);
+    check(!pose(1, -0.4, true) && !pose(2, 0.3, true) && sends(1) == 0, "one controller: with both there nothing is changed");
+    // the left one drops out with its stick pushed and X held
+    check(!pose(1, -0.4, false), "one controller: the drop out itself is passed on");
+    pose(2, 0.3, true);
+    check(sends(1) == 0, "one controller: a short drop out is not filled in");
+    check(wait_for([&] { pose(2, 0.3, true); return sends(1) > 0; }) && std::fabs(sent(1).vecPosition[0] + 0.3) < 1e-9 && sent(1).deviceIsConnected &&
+              sent(1).poseIsValid, "one controller: after a while the left one is the right one's mirror image");
+    check(sends(2) == 0 && !pose(2, 0.3, true), "one controller: the right one is left alone");
+    // SteamVR takes the speeds by the pose's parts, so the mirrored one keeps them
+    DriverPose_t grip{};
+    grip.qRotation.w = grip.qWorldFromDriverRotation.w = grip.qDriverFromHeadRotation.w = 1;
+    grip.vecPosition[0] = 0.3;
+    grip.vecDriverFromHeadTranslation[0] = 0.02; grip.vecDriverFromHeadTranslation[2] = -0.1;
+    for (int k = 0; k < 3; ++k) grip.vecVelocity[k] = grip.vecAngularVelocity[k] = k + 1;
+    grip.result = TrackingResult_Running_OK;
+    grip.poseIsValid = grip.deviceIsConnected = true;
+    kLogic.on_pose(2, &grip);
+    DriverPose_t g = sent(1);
+    check(g.vecDriverFromHeadTranslation[0] == -0.02 && g.vecDriverFromHeadTranslation[2] == -0.1 && std::fabs(g.vecVelocity[0] + 1) < 1e-9 &&
+              std::fabs(g.vecVelocity[2] - 3) < 1e-9 && g.vecAngularVelocity[0] == 1 && g.vecAngularVelocity[1] == -2 && g.vecAngularVelocity[2] == -3,
+          "one controller: the grip offset and the speeds are mirrored too");
+    check(pose(1, -0.4, false), "one controller: the left one's own empty poses are dropped meanwhile");
+    check(wait_for([&] { return last(LX) == 0.0f && last_bool(XC) == 0; }), "one controller: what it held when it went away is let go");
+    check(wait_for([&] { pose(2, 0.3, true); std::lock_guard<std::mutex> lk(g_mu); return g_hand[0].press.armed[PC_LOWER] && g_state.get()->hand[0].position == TWIN_MIRRORED; }),
+          "one controller: the panel sees it");
+    PadList l = pad_list(0, 0, 0, 0);
+    l.read[0].buttons = pad_bit(PB_SOUTH);
+    g_fake_pads.set(l);
+    check(wait_for([&] { pose(2, 0.3, true); return last_bool(XC) == 1; }), "one controller: the gamepad presses its buttons");
+    // hold: the hand stays where it is, without speed, until the next press
+    auto tap_hold = [&] {
+        l.read[0].buttons = pad_bit(PB_R3);
+        g_fake_pads.set(l);
+        bool down = wait_for([&] { pose(2, 0.3, true); std::lock_guard<std::mutex> lk(g_mu); return g_hand[0].press.down[PC_HOLD]; });
+        l.read[0].buttons = 0;
+        g_fake_pads.set(l);
+        return down && wait_for([&] { pose(2, 0.3, true); std::lock_guard<std::mutex> lk(g_mu); return !g_hand[0].press.down[PC_HOLD]; });
+    };
+    auto position = [] { std::lock_guard<std::mutex> lk(g_mu); return g_state.get()->hand[0].position; };
+    kLogic.on_pose(2, &grip);
+    bool held = tap_hold();
+    double hx = sent(1).vecPosition[0];
+    kLogic.on_pose(2, &grip);
+    pose(2, 0.6, true);
+    check(held && sent(1).vecPosition[0] == hx && sent(1).vecVelocity[0] == 0 && sent(1).vecAngularVelocity[1] == 0 && sent(1).poseIsValid,
+          "one controller: the hold button stops the mirrored hand");
+    check(wait_for([&] { pose(2, 0.6, true); return position() == TWIN_HELD; }), "one controller: the panel sees that too");
+    bool freed = tap_hold();
+    pose(2, 0.6, true);
+    check(freed && std::fabs(sent(1).vecPosition[0] + 0.6) < 1e-9, "one controller: pressed again, it moves again");
+    tap_hold();               // held when the real one comes back
+    // it comes back
+    int n = sends(1);
+    check(!pose(1, -0.5, true) && !pose(2, 0.3, true) && sends(1) == n, "one controller: the real one takes over with its first good pose");
+    // away again, then the right one drops out too
+    pose(1, -0.5, false);
+    wait_for([&] { pose(2, 0.3, true); return sends(1) > n; });
+    pose(2, 0.5, true);
+    check(std::fabs(sent(1).vecPosition[0] + 0.5) < 1e-9, "one controller: away again, the hold is over");
+    n = sends(1);
+    check(!pose(2, 0.3, false) && sends(1) == n + 1 && !sent(1).deviceIsConnected, "one controller: both gone, both show as not connected");
+    wait_for([&] { pose(2, 0.3, true); return sends(1) > n + 1; });
+    write_ini(ancfg::set(read_ini(), "one_controller", "0"));
+    check(wait_for([&] { pose(2, 0.3, true); return !sent(1).deviceIsConnected; }), "one controller: switched off, it shows as not connected");
+    write_ini(ancfg::set(read_ini(), "one_controller", "1"));
+    wait_for([&] { pose(2, 0.3, true); return sent(1).deviceIsConnected; });
+    // the right one stops reporting without a word
+    check(wait_for([&] { return !sent(1).deviceIsConnected; }), "one controller: a silent right one ends it too");
+    bool again = wait_for([&] { pose(2, 0.3, true); return sent(1).deviceIsConnected; });
+    kLogic.quiesce();
+    kLogic.shutdown();
+    check(again && !sent(1).deviceIsConnected, "one controller: shutdown ends it");
+}
+
 } // namespace
 
 int main() {
@@ -1085,6 +1202,7 @@ int main() {
     test_pad();
     test_devices();
     test_pad_buttons();
+    test_one_controller();
     DeleteFileW(g_ini_path.c_str());
     DeleteFileW((g_dir + L"\\ancora.learn").c_str());
     RemoveDirectoryW(g_dir.c_str());

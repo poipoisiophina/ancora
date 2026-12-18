@@ -273,7 +273,13 @@
   <pad_ctl_grip>Suėmimas (vidurinis pirštas)</pad_ctl_grip>
   <pad_ctl_stick>Svirties paspaudimas</pad_ctl_stick>
   <pad_ctl_menu>Meniu ≡ (SteamVR)</pad_ctl_menu>
+  <pad_ctl_hold>Laikyti padėtį</pad_ctl_hold>
+  <tip_pad_hold>Kai ši ranka atkartoja kitą: paspauskite, kad ji sustotų vietoje, ir dar kartą, kad vėl judėtų.</tip_pad_hold>
   <pad_unset>Nenustatyta</pad_unset>
   <pad_map_press>Paspauskite mygtuką: {n} s</pad_map_press>
   <pad_map_tip>Pirmame skirtuke pasirinkite pultelį. Tada spustelėkite šio valdiklio mygtuką ir paspauskite pultelio mygtuką, kuris turi jį spausti. Paties valdiklio mygtukai veikia toliau. Valdiklis turi būti įjungtas. Dešiniojo valdiklio Meta mygtukas priklauso akiniams, iš čia jo paspausti negalima.</pad_map_tip>
+  <!-- one controller plays both hands: the switch, its tip, the Status card while it does -->
+  <set_one_controller>Žaisti su vienu valdikliu</set_one_controller>
+  <tip_one_controller>Kol vienas valdiklis išjungtas, jo ranka veidrodiškai atkartoja kitą, kad ją galėtų valdyti pultelis. Galioja rankai, kuriai pasirinktas pultelis. Bent vienas valdiklis turi būti įjungtas.</tip_one_controller>
+  <sub_one_controller>Valdiklis išjungtas. Jo ranka veidrodiškai atkartoja kitą, ją valdo pultelis.</sub_one_controller>
 </language>

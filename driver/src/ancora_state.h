@@ -9,7 +9,7 @@
 #define ANCORA_STATE_NAME    "Local\\ancora_state_v1"
 #endif
 #define ANCORA_STATE_MAGIC   0x41434F52u   // "ACOR"
-#define ANCORA_STATE_VERSION 14
+#define ANCORA_STATE_VERSION 15
 #define ANCORA_STATE_BYTES   4096          // section size; the struct must fit
 
 struct AncoraHandState {
@@ -66,6 +66,9 @@ struct AncoraHandState {
     // StuckWatch, for the tilt stick or edge learning: 0 while neither asks for it, else
     // 1 free, 2 stuck (edge learning paused)
     uint32_t stuck_watch;
+    // where the controller's position comes from (TwinState, ancora_logic.cpp): 0 not known,
+    // 1 the controller, 2 it is away, 3 it is away and mirrors the other one, 4 that one held still
+    uint32_t position;
 };
 
 struct AncoraState {

@@ -838,7 +838,7 @@ int selftest() {
                 check(!g_padp.pick.listening() && g.page == PAGE_PAD, "pad: Esc ends the pick by press and stays on the page");
                 // the buttons tab: a control takes the next button pressed on the picked pad
                 tap(rect_of(ID_PAD_TAB, 1));
-                check(rect_of(ID_PAD_MAP, PC_STICK).left >= 0 && rect_of(ID_PAD_MAP, PC_MENU).left < 0 && rect_of(ID_PAD_ROW, 0).left < 0,
+                check(rect_of(ID_PAD_MAP, PC_HOLD).left >= 0 && rect_of(ID_PAD_MAP, PC_MENU).left < 0 && rect_of(ID_PAD_ROW, 0).left < 0,
                       "pad: the buttons tab lists the right controller's buttons, without a menu button");
                 tap(rect_of(ID_PAD_MAP, PC_GRIP));
                 tick();   // the button from the pick above is still held: it does not count
@@ -855,6 +855,10 @@ int selftest() {
                 check(asked && !g_padp.map_pick.on && g.page == PAGE_PAD, "pad: Esc ends the wait for a button and stays on the page");
                 tap(rect_of(ID_PAD_UNMAP, PC_GRIP));
                 check(!ini().hand[1].pad_buttons.any() && rect_of(ID_PAD_UNMAP, PC_GRIP).left < 0, "pad: the cross takes the button away");
+                tap(rect_of(ID_ONE_CONTROLLER, 0));
+                bool one = ini().one_controller;
+                tap(rect_of(ID_ONE_CONTROLLER, 0));
+                check(one && !ini().one_controller, "pad: the switch for playing with one controller is saved");
                 tap(rect_of(ID_PAD_TAB, 0));
                 D2D1_RECT_F dz = rect_of(ID_PAD_DZ, 0);
                 send(WM_LBUTTONDOWN, (dz.left + dz.right) / 2, (dz.top + dz.bottom) / 2);

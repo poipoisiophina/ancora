@@ -273,7 +273,13 @@
   <pad_ctl_grip>Markolat (középső ujj)</pad_ctl_grip>
   <pad_ctl_stick>Kar lenyomása</pad_ctl_stick>
   <pad_ctl_menu>Menü ≡ (SteamVR)</pad_ctl_menu>
+  <pad_ctl_hold>Helyzet tartása</pad_ctl_hold>
+  <tip_pad_hold>Amíg ez a kéz a másikat tükrözi: nyomd meg, hogy megálljon a helyén, és nyomd meg újra, hogy ismét mozogjon.</tip_pad_hold>
   <pad_unset>Nincs beállítva</pad_unset>
   <pad_map_press>Nyomj meg egy gombot: {n} mp</pad_map_press>
   <pad_map_tip>Válaszd ki a gamepadet az első lapon. Aztán kattints ennek a kontrollernek egy gombjára, és nyomd meg a gamepad gombját, amelyik megnyomja majd. A kontroller saját gombjai továbbra is működnek. A kontrollernek bekapcsolva kell lennie. A jobb kontroller Meta gombja a headseté, innen nem nyomható meg.</pad_map_tip>
+  <!-- one controller plays both hands: the switch, its tip, the Status card while it does -->
+  <set_one_controller>Játék egy kontrollerrel</set_one_controller>
+  <tip_one_controller>Amíg az egyik kontroller ki van kapcsolva, a keze a másikat tükrözi, hogy a gamepad irányíthassa. Olyan kézre vonatkozik, amelyhez gamepad van kiválasztva. Legalább egy kontrollernek bekapcsolva kell lennie.</tip_one_controller>
+  <sub_one_controller>A kontroller ki van kapcsolva. A keze a másikat tükrözi, a gamepad irányítja.</sub_one_controller>
 </language>

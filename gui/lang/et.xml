@@ -273,7 +273,13 @@
   <pad_ctl_grip>Haare (keskmine sõrm)</pad_ctl_grip>
   <pad_ctl_stick>Juhtkangi vajutus</pad_ctl_stick>
   <pad_ctl_menu>Menüü ≡ (SteamVR)</pad_ctl_menu>
+  <pad_ctl_hold>Hoia asendit</pad_ctl_hold>
+  <tip_pad_hold>Kui see käsi peegeldab teist: vajuta, et see paigale jääks, ja vajuta uuesti, et see jälle liiguks.</tip_pad_hold>
   <pad_unset>Määramata</pad_unset>
   <pad_map_press>Vajuta nuppu: {n} s</pad_map_press>
   <pad_map_tip>Vali esimesel vahekaardil mängupult. Siis klõpsa selle kontrolleri nuppu ja vajuta puldi nuppu, mis peab seda vajutama. Kontrolleri enda nupud töötavad edasi. Kontroller peab olema sees. Parema kontrolleri Meta-nupp kuulub peakomplektile ja seda ei saa siit vajutada.</pad_map_tip>
+  <!-- one controller plays both hands: the switch, its tip, the Status card while it does -->
+  <set_one_controller>Mängi ühe kontrolleriga</set_one_controller>
+  <tip_one_controller>Kui üks kontroller on väljas, peegeldab selle käsi teist, et mängupult saaks seda juhtida. Kehtib käele, millel on mängupult valitud. Vähemalt üks kontroller peab olema sees.</tip_one_controller>
+  <sub_one_controller>Kontroller on väljas. Selle käsi peegeldab teist, seda juhib mängupult.</sub_one_controller>
 </language>

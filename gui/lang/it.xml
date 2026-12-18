@@ -273,7 +273,13 @@
   <pad_ctl_grip>Presa (dito medio)</pad_ctl_grip>
   <pad_ctl_stick>Clic della levetta</pad_ctl_stick>
   <pad_ctl_menu>Menu ≡ (SteamVR)</pad_ctl_menu>
+  <pad_ctl_hold>Blocca posizione</pad_ctl_hold>
+  <tip_pad_hold>Mentre questa mano rispecchia l'altra: premi per fermarla dov'è, premi di nuovo per farla muovere.</tip_pad_hold>
   <pad_unset>Non impostato</pad_unset>
   <pad_map_press>Premi un tasto: {n} s</pad_map_press>
   <pad_map_tip>Scegli il gamepad nella prima scheda. Poi fai clic su un tasto di questo controller e premi il tasto del gamepad che deve azionarlo. I tasti del controller continuano a funzionare. Il controller deve essere acceso. Il tasto Meta del controller destro è del visore e non si può premere da qui.</pad_map_tip>
+  <!-- one controller plays both hands: the switch, its tip, the Status card while it does -->
+  <set_one_controller>Gioca con un solo controller</set_one_controller>
+  <tip_one_controller>Quando un controller è spento, la sua mano rispecchia l'altra, così il gamepad può usarla. Vale per una mano con un gamepad scelto. Almeno un controller deve essere acceso.</tip_one_controller>
+  <sub_one_controller>Il controller è spento. La sua mano rispecchia l'altra, la usa il gamepad.</sub_one_controller>
 </language>

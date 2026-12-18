@@ -8,6 +8,8 @@
 // they reported. Runs inside vrserver only.
 // An update that setup staged while SteamVR ran is put in place here, at the start,
 // before the logic dll is loaded (ancora_staged.h).
+// The poses drivers report (IVRServerDriverHost::TrackedDevicePoseUpdated) go through the
+// logic too, so one controller can stand in for the other (ancora_twin.h).
 // Limits: only interface versions whose first four slots are known are patched,
 // and components a driver created before ancora loaded are never seen.
 
@@ -67,6 +69,13 @@ struct Component {
     volatile LONG last_scalar = 0;      // the float's bits
     volatile LONG has_scalar = 0;
 };
+
+// IVRServerDriverHost_006, the one in this SDK: its TrackedDevicePoseUpdated
+enum { kPoseUpdated = 1 };
+using PoseUpdatedFn = void (*)(void*, uint32_t, const DriverPose_t&, uint32_t);
+void** g_host_vtable = nullptr;         // nullptr = not patched
+PoseUpdatedFn g_pose_updated = nullptr;
+void* volatile g_pose_self[k_unMaxTrackedDeviceCount] = {};   // the interface each device's poses came through
 
 SRWLOCK g_lock = SRWLOCK_INIT;      // shared in hooks, exclusive for reload
 std::vector<Component> g_components;
@@ -142,8 +151,20 @@ bool host_get_pose(uint64_t c, float m[12]) {
     return true;
 }
 
+int32_t host_device_of(uint64_t c) {
+    for (uint32_t i = 0; c && i < k_unMaxTrackedDeviceCount; ++i)
+        if (VRProperties()->TrackedDeviceToPropertyContainer(i) == c) return (int32_t)i;
+    return -1;
+}
+
+void host_send_pose(uint32_t device, uint32_t via, const void* pose) {
+    if (device >= k_unMaxTrackedDeviceCount || via >= k_unMaxTrackedDeviceCount || !g_pose_updated) return;
+    void* self = g_pose_self[device] ? g_pose_self[device] : g_pose_self[via];
+    if (self) g_pose_updated(self, device, *(const DriverPose_t*)pose, sizeof(DriverPose_t));
+}
+
 AncoraHost g_host{ANCORA_API_VERSION, nullptr, host_log, host_get_int, host_get_string,
-                   host_send_scalar, host_send_bool, host_get_pose};
+                   host_send_scalar, host_send_bool, host_get_pose, host_device_of, host_send_pose};
 
 // ---- logic loading ---------------------------------------------------------
 // g_lock held exclusive
@@ -290,6 +311,19 @@ EVRInputError hk_update_scalar(void* self, VRInputComponentHandle_t h, float v, 
     return t->update_scalar(self, h, v, dt);
 }
 
+void hk_pose_updated(void* self, uint32_t device, const DriverPose_t& pose, uint32_t size) {
+    InFlight busy;
+    bool drop = false;
+    // a driver built with another layout of the pose is passed on as it is
+    if (device < k_unMaxTrackedDeviceCount && size == sizeof(DriverPose_t)) {
+        g_pose_self[device] = self;
+        AcquireSRWLockShared(&g_lock);
+        if (g_logic && g_logic->on_pose) drop = g_logic->on_pose(device, &pose);
+        ReleaseSRWLockShared(&g_lock);
+    }
+    if (!drop) g_pose_updated(self, device, pose, size);
+}
+
 HMODULE module_of(const void* p) {
     HMODULE m = nullptr;
     GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
@@ -331,10 +365,34 @@ void patch(void* iface, const char* version) {
     }
 }
 
+bool write_slot(void** slot, void* value) {
+    DWORD old;
+    if (!VirtualProtect(slot, sizeof(void*), PAGE_READWRITE, &old)) return false;
+    *slot = value;
+    VirtualProtect(slot, sizeof(void*), old, &old);
+    FlushInstructionCache(GetCurrentProcess(), slot, sizeof(void*));
+    return true;
+}
+
+// the poses; with the same check of the layout as the input tables
+void patch_host(void* iface) {
+    if (!iface || g_host_vtable) return;
+    void** vt = *(void***)iface;
+    HMODULE home = module_of(vt);
+    for (int s = 0; s <= kPoseUpdated; ++s)
+        if (!home || module_of(vt[s]) != home) { log("the device table looks different, not patched"); return; }
+    g_pose_updated = (PoseUpdatedFn)vt[kPoseUpdated];
+    if (write_slot(&vt[kPoseUpdated], (void*)&hk_pose_updated)) g_host_vtable = vt;
+    else log("VirtualProtect failed " + std::to_string(GetLastError()));
+}
+
 // puts the original calls back, so nothing calls into ancora once it is unloaded;
 // only slots that still hold ancora's hooks: another driver that hooked the same
 // table after ancora has its own entries there, and those are left as they are
 void unpatch_all() {
+    if (g_host_vtable && g_host_vtable[kPoseUpdated] == (void*)&hk_pose_updated)
+        write_slot(&g_host_vtable[kPoseUpdated], (void*)g_pose_updated);
+    g_host_vtable = nullptr;   // g_pose_updated stays: calls inside the hook still use it
     void* hooks[kSlots] = {(void*)&hk_create_bool, (void*)&hk_update_bool, (void*)&hk_create_scalar,
                            (void*)&hk_update_scalar};
     for (int i = 0; i < g_ntables; ++i) {
@@ -419,6 +477,7 @@ public:
             patch(iface, v);
         }
         log("patched " + std::to_string(g_ntables) + " input interface table(s)");
+        patch_host(VRServerDriverHost());
 
         // driver root is two levels above bin\win64
         wchar_t path[MAX_PATH]{};

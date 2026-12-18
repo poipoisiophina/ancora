@@ -300,7 +300,13 @@
   <pad_ctl_grip>Grip (middle finger)</pad_ctl_grip>
   <pad_ctl_stick>Stick click</pad_ctl_stick>
   <pad_ctl_menu>Menu &#x2261; (SteamVR)</pad_ctl_menu>
+  <pad_ctl_hold>Hold position</pad_ctl_hold>
+  <tip_pad_hold>While this hand mirrors the other one: press to stop it where it is, press again to let it move.</tip_pad_hold>
   <pad_unset>Not set</pad_unset>
   <pad_map_press>Press a button: {n} s</pad_map_press>
   <pad_map_tip>Pick the pad on the first tab. Then click a button of this controller and press the pad button that should press it. The controller's own buttons keep working. The controller has to be on. The right controller's Meta button belongs to the headset and cannot be pressed from here.</pad_map_tip>
+  <!-- one controller plays both hands: the switch, its tip, the Status card while it does -->
+  <set_one_controller>Play with one controller</set_one_controller>
+  <tip_one_controller>While one controller is off, its hand mirrors the other one, so the gamepad can play it. Works for a hand with a gamepad picked. At least one controller has to be on.</tip_one_controller>
+  <sub_one_controller>The controller is off. Its hand mirrors the other one, the gamepad plays it.</sub_one_controller>
 </language>

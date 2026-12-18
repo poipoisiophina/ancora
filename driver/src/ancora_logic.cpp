@@ -23,6 +23,8 @@
 // the stick is stuck.
 // The buttons of that gamepad press the hand's buttons, trigger and grip as
 // <hand>_pad_buttons maps them (kInputs below), beside the controller's own.
+// With one_controller on, a hand like that whose controller is away gets the other
+// controller's mirrored position (class Twins below, ancora_twin.h).
 // Publishes live state to shared memory for the ancora panel and keeps the slowly
 // learned stick histories in ancora.learn (ancora_learn.h).
 // Rebuild this dll while SteamVR runs; the loader swaps it in. File work runs in
@@ -50,6 +52,7 @@
 #include "ancora_mouse.h"
 #include "ancora_pad_read.h"
 #include "ancora_tilt.h"
+#include "ancora_twin.h"
 
 using namespace vr;
 
@@ -99,6 +102,7 @@ struct Settings {
     bool center_check = false;    // rest point watch on (ancora_rest.h)
     bool extras = false;          // the panel's extra pages shown; off, no gamepad is read, no stick mirrored or tilted
     float pad_deadzone = kPadDeadzoneDefault;
+    bool one_controller = false;  // ancora_twin.h
     bool mirror_right_on_left_click = false;   // one-handed play (ancora_config.h)
     TiltSettings tilt[2];                      // the hands' tilt sticks (ancora_tilt.h)
 };
@@ -181,6 +185,165 @@ struct Stick {
         sent = was_closed = false;
     }
 };
+
+// ---- one controller for both hands (ancora_twin.h) ------------------------------------------
+enum TwinState { TWIN_UNKNOWN = 0, TWIN_REAL = 1, TWIN_AWAY = 2, TWIN_MIRRORED = 3, TWIN_HELD = 4 };
+
+// Watches the poses drivers report. A controller without a good one for kTwinAwayMs is
+// away; while its hand asks for it and the other controller is there, every pose of that
+// one is sent mirrored as the pose of this one too, and what its driver still reports is
+// dropped. The first good pose of its own ends that. on_pose runs on the driver's
+// thread; the lock also covers the sends, so none follows the pose that ended it.
+// Never takes g_mu.
+class Twins {
+public:
+    // once a frame: the device of hand i (-1 = none) and whether it may be mirrored
+    void follow(int i, int32_t device, bool want, uint64_t tick) {
+        std::lock_guard<std::mutex> lk(mu_);
+        Dev& d = dev_[i];
+        if (d.index != device) {
+            end(i);
+            d = Dev{};
+            d.index = device;
+            d.good_ms = tick;
+        }
+        d.want = want;
+        // the other one went silent, or this hand no longer asks
+        if (d.mirrored && (!want || away(1 - i, tick))) end(i);
+    }
+
+    bool on_pose(uint32_t device, const DriverPose_t& p, uint64_t tick) {
+        std::lock_guard<std::mutex> lk(mu_);
+        const bool good = p.deviceIsConnected && p.poseIsValid;
+        if (device == k_unTrackedDeviceIndex_Hmd) {
+            if (good) twin_head(head_, world(p));
+            return false;
+        }
+        const int i = dev_[0].index == (int32_t)device ? 0 : dev_[1].index == (int32_t)device ? 1 : -1;
+        if (i < 0) return false;
+        Dev& d = dev_[i];
+        Dev& o = dev_[1 - i];
+        d.last = p;
+        d.seen = true;
+        if (!good) {
+            if (d.mirrored) return true;
+            if (!p.deviceIsConnected && o.mirrored) end(1 - i);   // both gone
+            return false;
+        }
+        d.good_ms = tick;
+        d.mirrored = false;
+        if (o.want && o.index >= 0 && head_.ok && away(1 - i, tick)) {
+            if (!o.mirrored) { o.mirrored = o.began = true; o.held = false; twin_body_start(head_); body_ms_ = tick; }
+            twin_body(head_, world(p).p, (tick - body_ms_) / 1000.0);
+            body_ms_ = tick;
+            if (!o.held) o.sent = mirrored(p);
+            o.sent.poseTimeOffset = p.poseTimeOffset;
+            H->send_pose(o.index, device, &o.sent);
+        }
+        return false;
+    }
+
+    uint32_t state(int i, uint64_t tick) {
+        std::lock_guard<std::mutex> lk(mu_);
+        const Dev& d = dev_[i];
+        return d.index < 0 ? TWIN_UNKNOWN : d.mirrored ? d.held ? TWIN_HELD : TWIN_MIRRORED : away(i, tick) ? TWIN_AWAY : TWIN_REAL;
+    }
+
+    // stops mirrored hand i where it is in the room, or lets it move again
+    void toggle_hold(int i) {
+        std::lock_guard<std::mutex> lk(mu_);
+        Dev& d = dev_[i];
+        if (!d.mirrored) return;
+        d.held = !d.held;
+        for (int k = 0; k < 3; ++k)
+            d.sent.vecVelocity[k] = d.sent.vecAcceleration[k] = d.sent.vecAngularVelocity[k] = d.sent.vecAngularAcceleration[k] = 0;
+    }
+
+    // hand i started to mirror the other one since the last call
+    bool began(int i) {
+        std::lock_guard<std::mutex> lk(mu_);
+        bool b = dev_[i].began;
+        dev_[i].began = false;
+        return b;
+    }
+
+    void stop() {
+        std::lock_guard<std::mutex> lk(mu_);
+        for (int i = 0; i < 2; ++i) { end(i); dev_[i] = Dev{}; }
+        head_ = TwinHead{};
+    }
+
+private:
+    struct Dev {
+        int32_t index = -1;
+        bool want = false, mirrored = false, began = false;
+        bool seen = false;              // last holds a pose its driver reported
+        uint64_t good_ms = 0;           // when it last had a good one, or was first followed
+        DriverPose_t last{};
+        bool held = false;              // mirrored, and stopped at sent
+        DriverPose_t sent{};            // the last mirrored pose
+    };
+    std::mutex mu_;
+    Dev dev_[2];
+    TwinHead head_;
+    uint64_t body_ms_ = 0;              // the last twin_body
+
+    bool away(int i, uint64_t tick) const { return dev_[i].index < 0 || tick - dev_[i].good_ms >= kTwinAwayMs; }
+
+    static TwinPose part(const double p[3], const HmdQuaternion_t& q) {
+        TwinPose t;
+        for (int k = 0; k < 3; ++k) t.p[k] = p[k];
+        t.q[0] = q.w; t.q[1] = q.x; t.q[2] = q.y; t.q[3] = q.z;
+        return t;
+    }
+
+    // the device itself in the space shared by every device
+    static TwinPose world(const DriverPose_t& p) {
+        return twin_chain(twin_chain(part(p.vecWorldFromDriverTranslation, p.qWorldFromDriverRotation), part(p.vecPosition, p.qRotation)),
+                          part(p.vecDriverFromHeadTranslation, p.qDriverFromHeadRotation));
+    }
+
+    static void put(const TwinPose& t, double p[3], HmdQuaternion_t& q) {
+        for (int k = 0; k < 3; ++k) p[k] = t.p[k];
+        q = {t.q[0], t.q[1], t.q[2], t.q[3]};
+    }
+
+    // Keeps the pose in the parts it came in, because the speeds belong to them: SteamVR
+    // takes vecVelocity in the driver's space at the tracked point (before DriverFromHead)
+    // and vecAngularVelocity in the tracked point's own space.
+    DriverPose_t mirrored(const DriverPose_t& p) const {
+        DriverPose_t m = p;   // its time, result and flags
+        const TwinPose room = part(p.vecWorldFromDriverTranslation, p.qWorldFromDriverRotation);
+        put(TwinPose{}, m.vecWorldFromDriverTranslation, m.qWorldFromDriverRotation);
+        put(twin_mirror(head_, twin_chain(room, part(p.vecPosition, p.qRotation))), m.vecPosition, m.qRotation);
+        put(twin_flip(part(p.vecDriverFromHeadTranslation, p.qDriverFromHeadRotation)), m.vecDriverFromHeadTranslation,
+            m.qDriverFromHeadRotation);
+        double v[3];
+        twin_rotate(room.q, p.vecVelocity, v);
+        twin_mirror_vector(head_, v, m.vecVelocity);
+        twin_rotate(room.q, p.vecAcceleration, v);
+        twin_mirror_vector(head_, v, m.vecAcceleration);
+        twin_flip(p.vecAngularVelocity, true, m.vecAngularVelocity);
+        twin_flip(p.vecAngularAcceleration, true, m.vecAngularAcceleration);
+        return m;
+    }
+
+    // back to what its driver last reported, or not connected when that was nothing
+    void end(int i) {
+        Dev& d = dev_[i];
+        if (!d.mirrored) return;
+        d.mirrored = d.began = false;
+        DriverPose_t p = d.last;
+        if (!d.seen) {
+            p = DriverPose_t{};
+            p.qRotation.w = p.qWorldFromDriverRotation.w = p.qDriverFromHeadRotation.w = 1;
+            p.result = TrackingResult_Uninitialized;
+        }
+        const int32_t via = dev_[1 - i].index;
+        H->send_pose(d.index, via >= 0 ? via : d.index, &p);
+    }
+};
+Twins g_twins;
 
 // One hand: its settings, the devices that report its stick, and what is learned
 // from the primary one. Every method runs with g_mu held.
@@ -529,8 +692,10 @@ public:
 
     // the picked pad now, nullptr while it is away or none is in use
     void set_pad_buttons(const PadButtons& m, const PadReading* r) {
+        const bool hold = press.down[PC_HOLD];
         unsigned changed = press.step(m, r);
         if (!changed) return;
+        if (press.down[PC_HOLD] && !hold) g_twins.toggle_hold(index);
         for (Input& in : input)
             if (in.h && (changed & (1u << in.control))) send_input(in);
         if (changed & (1u << PC_STICK))
@@ -546,6 +711,25 @@ public:
         w.stick = w.device.empty() ? PAD_OFF : cfg.pad;
         if (!w.device.empty()) w.buttons = cfg.pad_buttons;
         return w;
+    }
+
+    // the primary device, which one-controller play may mirror, 0 = none
+    uint64_t twin_container() const { return primary >= 0 && stick[primary].has_xy() ? stick[primary].container : 0; }
+    bool twin_wanted() const { return set->one_controller && pad_want().reads(); }
+
+    // the primary controller went away: what it last reported may never be let go, and
+    // games listen to it again now
+    void let_go(double now) {
+        if (primary < 0) return;
+        Stick& s = stick[primary];
+        s.raw_x = s.raw_y = 0;
+        s.click = false;
+        if (s.touch) { s.touch = false; s.gate.on_touch(false, now); }
+        update_average(s, now);
+        repush(s, 0, now);
+        send_click(primary);
+        for (Input& in : input)
+            if (in.h && in.container == s.container) { in.raw = 0; send_input(in); }
     }
 
     // shutdown: the sticks go back unfiltered (the caller turns correcting off first)
@@ -633,6 +817,7 @@ public:
         h.tilt_stick = !tilt_container() ? 0 : stuck.stuck ? 2 : 1;
         // the stuck watch runs for edge learning too, with the tilt stick off
         h.stuck_watch = !stuck_container() ? 0 : stuck.stuck ? 2 : 1;
+        h.position = g_twins.state(index, GetTickCount64());
         h.tilt_limit = h.stuck_watch ? limits().limit() : 0.0f;
         // center point check off: nothing watched, nothing to offer
         h.rest_count = 0; h.rest_moved = 0; h.rest_settled = 0;
@@ -971,6 +1156,7 @@ void apply_config(const std::string& text) {
     g_set.center_check = f.center_check;
     g_set.extras = f.extras;
     g_set.pad_deadzone = f.pad_deadzone;
+    g_set.one_controller = f.one_controller;
     g_set.mirror_right_on_left_click = f.mirror_right_on_left_click;
     for (int i = 0; i < 2; ++i) {
         g_set.tilt[i] = f.tilt[i];
@@ -1360,16 +1546,28 @@ void on_frame() {
     uint64_t tick = GetTickCount64();
     // the pose is read without g_mu: no call into SteamVR's own locks while input
     // updates of other threads wait for it
-    uint64_t posed[2];
+    uint64_t posed[2], twin[2];
+    bool mirror[2];
     {
         std::lock_guard<std::mutex> lk(g_mu);
-        for (int i = 0; i < 2; ++i) posed[i] = g_hand[i].tilt_container();
+        for (int i = 0; i < 2; ++i) {
+            posed[i] = g_hand[i].tilt_container();
+            twin[i] = g_set.one_controller ? g_hand[i].twin_container() : 0;
+            mirror[i] = g_hand[i].twin_wanted();
+        }
+    }
+    bool began[2];
+    for (int i = 0; i < 2; ++i) {
+        g_twins.follow(i, twin[i] ? H->device_of(twin[i]) : -1, mirror[i], tick);
+        began[i] = g_twins.began(i);
     }
     float pose[2][12];
     bool valid[2];
     for (int i = 0; i < 2; ++i) valid[i] = posed[i] && H->get_pose(posed[i], pose[i]);
     std::lock_guard<std::mutex> lk(g_mu);
     bool changed = false;
+    for (int i = 0; i < 2; ++i)
+        if (began[i]) { g_hand[i].let_go(now); changed = true; }
     for (int i = 0; i < 2; ++i) changed |= g_hand[i].step_tilt(posed[i], valid[i] ? pose[i] : nullptr, now);
     for (Hand& hd : g_hand) changed |= hd.frame(now);
     // what frame() alone changed on the left hand (average settling, the gate's
@@ -1381,6 +1579,10 @@ void on_frame() {
         changed = true;   // heartbeat, so the panel can tell an idle stick from a stopped driver
     }
     if (changed) publish();
+}
+
+bool on_pose(uint32_t device, const void* pose) {
+    return g_twins.on_pose(device, *(const DriverPose_t*)pose, GetTickCount64());
 }
 
 // stops the worker and the mouse stick's reader (a held knob stays until shutdown()
@@ -1414,6 +1616,7 @@ void start(uint32_t generation) {
 void shutdown() {
     // normally already done by quiesce(); the worker must be gone before g_mu is taken
     quiesce();
+    g_twins.stop();
     // hand the sticks back unfiltered so nothing stays parked at 0
     std::lock_guard<std::mutex> lk(g_mu);
     g_set.enable = false;
@@ -1424,7 +1627,7 @@ void shutdown() {
     log("logic shutdown");
 }
 
-const AncoraLogic kLogic{ANCORA_API_VERSION, start, on_create, on_bool, on_scalar, on_frame, quiesce, shutdown};
+const AncoraLogic kLogic{ANCORA_API_VERSION, start, on_create, on_bool, on_scalar, on_frame, on_pose, quiesce, shutdown};
 
 } // namespace
 

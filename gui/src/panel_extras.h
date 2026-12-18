@@ -383,40 +383,51 @@ bool pad_reading(int hand, float& x, float& y) {
 
 // ---- gamepad page ------------------------------------------------------------------------------
 // the second tab: a row per button of the controller with the pad button that presses it,
-// lit while that one is held; a click on it asks for another, the cross takes it away
+// lit while that one is held; a click on it asks for another, the cross takes it away.
+// Under them the switch for playing with one controller, for both hands
 void draw_pad_buttons(ID2D1RenderTarget* t, int hand, float x0, float x1, float y, uint64_t now) {
     const HandConfig& hc = g.cfg.hand[hand];
     const PadReading* r = pad_picked(hand);
     const bool picked = !hc.pad_device.empty();
     const int n = pad_controls(hand);
-    const float rh = 44;
+    const float rh = 36;
     D2D1_RECT_F card = {x0, y, x1, y + 8 + n * rh};
     fill_round(t, card, 14, kCard);
     const std::wstring name[PC_COUNT] = {hand ? L"A" : L"X", hand ? L"B" : L"Y", tr(S_pad_ctl_trigger), tr(S_pad_ctl_grip),
-                                         tr(S_pad_ctl_stick), tr(S_pad_ctl_menu)};
+                                         tr(S_pad_ctl_stick), tr(S_pad_ctl_hold), tr(S_pad_ctl_menu)};
     for (int c = 0; c < n; ++c) {
         D2D1_RECT_F row = {x0 + 4, y + 4 + c * rh, x1 - 4, y + 4 + (c + 1) * rh};
         const int b = hc.pad_buttons.b[c];
         const bool asking = g_padp.map_pick.on && g_padp.map_control == c;
         const bool held = r && (r->buttons & pad_bit(b));
         if (asking || held) fill_round(t, row, 10, kSel);
-        text(t, name[c], g.f_body, row.left + 18, row.top + 11, picked ? kText : kDim, 240);
+        text(t, name[c], g.f_body, row.left + 18, row.top + 7, picked ? kText : kDim, 240);
         std::wstring v = asking ? sub(tr(S_pad_map_press), {{L"n", std::to_wstring(g_padp.map_pick.seconds_left(now))}})
                          : b == PB_NONE ? tr(S_pad_unset) : iso(pad_button_label(hc.pad_device, b));
-        text(t, v, g.f_body, row.left + 266, row.top + 11,
+        text(t, v, g.f_body, row.left + 266, row.top + 7,
              asking ? kBrass : b == PB_NONE || !picked ? kDim : held ? kOut : kWhite, row.right - row.left - 266 - (asking ? 8 : 48));
+        if (c == PC_HOLD) tip(row, S_tip_pad_hold, ID_PAD_MAP, c);
         if (!picked) continue;
         if (focused(ID_PAD_MAP, c)) ring(t, row, 10);
         region(row, ID_PAD_MAP, c);
         if (b == PB_NONE || asking) continue;
-        D2D1_RECT_F cross = {row.right - 40, row.top + 6, row.right - 8, row.bottom - 6};
+        D2D1_RECT_F cross = {row.right - 40, row.top + 4, row.right - 8, row.bottom - 4};
         float cx = (cross.left + cross.right) / 2, cy = (cross.top + cross.bottom) / 2;
         line(t, cx - 5, cy - 5, cx + 5, cy + 5, kMuted, 1.8f);
         line(t, cx - 5, cy + 5, cx + 5, cy - 5, kMuted, 1.8f);
         if (focused(ID_PAD_UNMAP, c)) ring(t, cross, 8);
         region(cross, ID_PAD_UNMAP, c);
     }
-    y = card.bottom + 14;
+    y = card.bottom + 10;
+    D2D1_RECT_F one = {x0, y, x1, y + 44};
+    fill_round(t, one, 12, kCard);
+    text(t, tr(S_set_one_controller), g.f_body, one.left + 22, one.top + 11, g.cfg.one_controller ? kText : kMuted,
+         one.right - one.left - 36 - 46 - 8);
+    draw_switch(t, one.right - 14 - 46, one.top + 9, g.cfg.one_controller);
+    if (focused(ID_ONE_CONTROLLER)) ring(t, one, 12);
+    region(one, ID_ONE_CONTROLLER);
+    tip(one, S_tip_one_controller, ID_ONE_CONTROLLER, 0);
+    y = one.bottom + 10;
     std::wstring st;
     if (!g.cfg.enable) st = sub(tr(S_pad_anchoring_off), {{L"what", tr(S_what_anchoring)}, {L"page", tr(S_nav_status)}});
     else if (picked && !r) st = tr(S_pad_state_absent);

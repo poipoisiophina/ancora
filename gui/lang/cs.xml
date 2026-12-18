@@ -273,7 +273,13 @@
   <pad_ctl_grip>Úchop (prostředníček)</pad_ctl_grip>
   <pad_ctl_stick>Stisk páčky</pad_ctl_stick>
   <pad_ctl_menu>Nabídka ≡ (SteamVR)</pad_ctl_menu>
+  <pad_ctl_hold>Podržet polohu</pad_ctl_hold>
+  <tip_pad_hold>Když tato ruka zrcadlí druhou: stiskem se zastaví na místě, dalším stiskem se zase pohybuje.</tip_pad_hold>
   <pad_unset>Nenastaveno</pad_unset>
   <pad_map_press>Stiskněte tlačítko: {n} s</pad_map_press>
   <pad_map_tip>Na první kartě vyberte gamepad. Pak klikněte na tlačítko tohoto ovladače a stiskněte tlačítko gamepadu, které ho má stisknout. Vlastní tlačítka ovladače fungují dál. Ovladač musí být zapnutý. Tlačítko Meta na pravém ovladači patří headsetu a odtud ho stisknout nelze.</pad_map_tip>
+  <!-- one controller plays both hands: the switch, its tip, the Status card while it does -->
+  <set_one_controller>Hrát s jedním ovladačem</set_one_controller>
+  <tip_one_controller>Když je jeden ovladač vypnutý, jeho ruka zrcadlí druhou, aby ji mohl ovládat gamepad. Platí pro ruku s vybraným gamepadem. Aspoň jeden ovladač musí být zapnutý.</tip_one_controller>
+  <sub_one_controller>Ovladač je vypnutý. Jeho ruka zrcadlí druhou, ovládá ji gamepad.</sub_one_controller>
 </language>

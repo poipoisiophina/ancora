@@ -273,7 +273,13 @@
   <pad_ctl_grip>Punho (dedo médio)</pad_ctl_grip>
   <pad_ctl_stick>Clique do manípulo</pad_ctl_stick>
   <pad_ctl_menu>Menu ≡ (SteamVR)</pad_ctl_menu>
+  <pad_ctl_hold>Manter posição</pad_ctl_hold>
+  <tip_pad_hold>Enquanto esta mão espelha a outra: prima para a parar onde está e novamente para que volte a mover-se.</tip_pad_hold>
   <pad_unset>Não definido</pad_unset>
   <pad_map_press>Prima um botão: {n} s</pad_map_press>
   <pad_map_tip>Escolha o gamepad no primeiro separador. Depois clique num botão deste comando e prima o botão do gamepad que o deve acionar. Os botões do próprio comando continuam a funcionar. O comando tem de estar ligado. O botão Meta do comando direito é do headset e não pode ser premido daqui.</pad_map_tip>
+  <!-- one controller plays both hands: the switch, its tip, the Status card while it does -->
+  <set_one_controller>Jogar com um só comando</set_one_controller>
+  <tip_one_controller>Enquanto um comando está desligado, a mão dele espelha a outra para o gamepad a poder usar. Vale para uma mão com gamepad escolhido. Pelo menos um comando tem de estar ligado.</tip_one_controller>
+  <sub_one_controller>O comando está desligado. A mão dele espelha a outra, o gamepad usa-a.</sub_one_controller>
 </language>

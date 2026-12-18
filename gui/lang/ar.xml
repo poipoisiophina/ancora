@@ -273,7 +273,13 @@
   <pad_ctl_grip>المقبض (الإصبع الوسطى)</pad_ctl_grip>
   <pad_ctl_stick>ضغط العصا</pad_ctl_stick>
   <pad_ctl_menu>القائمة ≡ (SteamVR)</pad_ctl_menu>
+  <pad_ctl_hold>تثبيت الموضع</pad_ctl_hold>
+  <tip_pad_hold>أثناء عكس هذه اليد لليد الأخرى: اضغط لتثبيتها في مكانها، واضغط مرة أخرى لتتحرك من جديد.</tip_pad_hold>
   <pad_unset>غير معيّن</pad_unset>
   <pad_map_press>اضغط زرًا: {n} ث</pad_map_press>
   <pad_map_tip>اختر ذراع الألعاب في التبويب الأول. ثم انقر زرًا لوحدة التحكم هذه واضغط زر الذراع الذي سيضغطه. تبقى أزرار وحدة التحكم نفسها تعمل. يجب أن تكون وحدة التحكم قيد التشغيل. زر Meta في وحدة التحكم اليمنى يخص النظارة ولا يمكن ضغطه من هنا.</pad_map_tip>
+  <!-- one controller plays both hands: the switch, its tip, the Status card while it does -->
+  <set_one_controller>اللعب بوحدة تحكم واحدة</set_one_controller>
+  <tip_one_controller>عندما تكون إحدى وحدتي التحكم مطفأة، تعكس يدها اليد الأخرى ليتمكن ذراع الألعاب من استخدامها. يعمل لليد التي اختير لها ذراع ألعاب. يجب أن تعمل وحدة تحكم واحدة على الأقل.</tip_one_controller>
+  <sub_one_controller>وحدة التحكم مطفأة. تعكس يدها اليد الأخرى ويتحكم بها ذراع الألعاب.</sub_one_controller>
 </language>

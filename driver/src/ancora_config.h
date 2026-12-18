@@ -56,6 +56,8 @@ struct Config {
                                 // clicks on the rail's logo switch it, not part of profiles.
                                 // Off, the driver reads no gamepad, mirrors no stick and tilts none
     float pad_deadzone = kPadDeadzoneDefault;   // gamepad sticks, radial, 0..kPadDeadzoneMax
+    bool one_controller = false;                // a hand whose controller is away mirrors the other one
+                                                 // while a gamepad plays it (ancora_twin.h)
     bool mirror_right_on_left_click = false;    // one-handed play: holding the left stick's
                                                  // click makes the right stick copy the left
                                                  // one (what games get from it), fully, while held
@@ -195,6 +197,7 @@ inline Config parse(const std::string& text) {
     float pd = (float)std::strtod(pdz.c_str(), &pdz_end);
     if (pdz.empty() || pdz_end == pdz.c_str()) pd = kPadDeadzoneDefault;   // missing or not a number
     c.pad_deadzone = !(pd >= 0.0f) ? 0.0f : pd > kPadDeadzoneMax ? kPadDeadzoneMax : pd;
+    c.one_controller = get_int(text, "one_controller", 0) != 0;
     c.mirror_right_on_left_click = get_int(text, "mirror_right_on_left_click", 0) != 0;
     for (int i = 0; i < 2; ++i) {
         std::string k = std::string(kHandKey[i]) + "_tilt";
@@ -281,6 +284,10 @@ inline std::string format(const Config& c) {
     s += "; stops every gamepad stick), and the gamepad sticks' deadzone (0..0.50)\r\n";
     s += "extras=" + std::to_string(c.extras ? 1 : 0) + "\r\n";
     s += "pad_deadzone=" + num2(c.pad_deadzone) + "\r\n";
+    s += "; play with one controller (1 = on): while one is off, its hand mirrors the other one,\r\n";
+    s += "; left and right swapped at the body, so the gamepad can play it. Only for a hand\r\n";
+    s += "; with a gamepad picked; at least one controller has to be on\r\n";
+    s += "one_controller=" + std::to_string(c.one_controller ? 1 : 0) + "\r\n";
     s += "; one-handed play (1 = on): holding the left stick's click makes the right stick\r\n";
     s += "; copy the left one (what games get from it) fully, while held; the right stick's\r\n";
     s += "; own reading is ignored meanwhile. Games get neither the left click nor, while it\r\n";

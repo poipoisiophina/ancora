@@ -273,7 +273,13 @@
   <pad_ctl_grip>Greim (méar láir)</pad_ctl_grip>
   <pad_ctl_stick>Brú an bhata</pad_ctl_stick>
   <pad_ctl_menu>Roghchlár ≡ (SteamVR)</pad_ctl_menu>
+  <pad_ctl_hold>Coinnigh an suíomh</pad_ctl_hold>
+  <tip_pad_hold>Fad is atá an lámh seo ina scáthán ar an gceann eile: brúigh chun í a stopadh san áit a bhfuil sí, brúigh arís chun ligean di bogadh.</tip_pad_hold>
   <pad_unset>Gan socrú</pad_unset>
   <pad_map_press>Brúigh cnaipe: {n} s</pad_map_press>
   <pad_map_tip>Roghnaigh an ceap stiúrtha sa chéad chluaisín. Ansin cliceáil cnaipe den rialtóir seo agus brúigh cnaipe an chip a bhrúfaidh é. Oibríonn cnaipí an rialtóra féin i gcónaí. Caithfidh an rialtóir a bheith ar siúl. Baineann cnaipe Meta an rialtóra dheis leis an gceannbheart agus ní féidir é a bhrú as seo.</pad_map_tip>
+  <!-- one controller plays both hands: the switch, its tip, the Status card while it does -->
+  <set_one_controller>Imir le rialtóir amháin</set_one_controller>
+  <tip_one_controller>Nuair atá rialtóir amháin múchta, déanann a lámh scáthánú ar an lámh eile ionas gur féidir leis an gceap stiúrtha í a rialú. Baineann sé le lámh a bhfuil ceap roghnaithe di. Caithfidh rialtóir amháin ar a laghad a bheith ar siúl.</tip_one_controller>
+  <sub_one_controller>Tá an rialtóir múchta. Déanann a lámh scáthánú ar an lámh eile, rialaíonn an ceap í.</sub_one_controller>
 </language>

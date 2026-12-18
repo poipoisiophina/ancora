@@ -273,7 +273,13 @@
   <pad_ctl_grip>Λαβή (μεσαίο δάχτυλο)</pad_ctl_grip>
   <pad_ctl_stick>Πάτημα μοχλού</pad_ctl_stick>
   <pad_ctl_menu>Μενού ≡ (SteamVR)</pad_ctl_menu>
+  <pad_ctl_hold>Κράτημα θέσης</pad_ctl_hold>
+  <tip_pad_hold>Όσο αυτό το χέρι καθρεφτίζει το άλλο: πατήστε για να μείνει εκεί που είναι και ξανά για να κινείται πάλι.</tip_pad_hold>
   <pad_unset>Δεν ορίστηκε</pad_unset>
   <pad_map_press>Πατήστε ένα κουμπί: {n} δ</pad_map_press>
   <pad_map_tip>Επιλέξτε το gamepad στην πρώτη καρτέλα. Μετά κάντε κλικ σε ένα κουμπί αυτού του χειριστηρίου και πατήστε το κουμπί του gamepad που θα το πατά. Τα κουμπιά του χειριστηρίου συνεχίζουν να λειτουργούν. Το χειριστήριο πρέπει να είναι ανοιχτό. Το κουμπί Meta του δεξιού χειριστηρίου ανήκει στο headset και δεν πατιέται από εδώ.</pad_map_tip>
+  <!-- one controller plays both hands: the switch, its tip, the Status card while it does -->
+  <set_one_controller>Παιχνίδι με ένα χειριστήριο</set_one_controller>
+  <tip_one_controller>Όσο ένα χειριστήριο είναι κλειστό, το χέρι του καθρεφτίζει το άλλο, ώστε να το παίζει το gamepad. Ισχύει για χέρι με επιλεγμένο gamepad. Τουλάχιστον ένα χειριστήριο πρέπει να είναι ανοιχτό.</tip_one_controller>
+  <sub_one_controller>Το χειριστήριο είναι κλειστό. Το χέρι του καθρεφτίζει το άλλο και το παίζει το gamepad.</sub_one_controller>
 </language>

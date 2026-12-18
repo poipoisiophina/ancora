@@ -11,11 +11,12 @@
 // before the loader takes its exclusive lock, so file work never holds up the
 // input updates of every driver in vrserver.
 // Version 4: get_pose, for the tilt stick (ancora_tilt.h).
+// Version 5: on_pose, device_of and send_pose, to play with one controller (ancora_twin.h).
 
 #pragma once
 #include <cstdint>
 
-#define ANCORA_API_VERSION 4
+#define ANCORA_API_VERSION 5
 
 enum AncoraComponentKind { ANCORA_BOOL = 0, ANCORA_SCALAR = 1 };
 
@@ -33,6 +34,11 @@ struct AncoraHost {
     // the raw pose of the device a container belongs to, as a row major 3x4 matrix;
     // false when it has no valid one now. Only from on_frame
     bool (*get_pose)(uint64_t container, float m[12]);
+    // the index of the device a container belongs to, -1 = none. Only from on_frame
+    int32_t (*device_of)(uint64_t container);
+    // a vr::DriverPose_t for device, through the original (unhooked) call, as the driver
+    // that reported device's poses before, or via's when it never had one
+    void (*send_pose)(uint32_t device, uint32_t via, const void* pose);
 };
 
 struct AncoraLogic {
@@ -47,6 +53,8 @@ struct AncoraLogic {
     // sent the value itself through send_scalar, and this is the driver's result
     int32_t (*on_scalar)(void* iface, uint64_t handle, float* value, double time_offset);
     void (*on_frame)();            // once per server frame
+    // a driver reports device's pose (a vr::DriverPose_t): true = the loader drops it
+    bool (*on_pose)(uint32_t device, const void* pose);
     // before the loader's exclusive lock, with updates still running: stop background
     // threads and finish file work. Called once; shutdown() follows under the lock
     void (*quiesce)();

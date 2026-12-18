@@ -52,7 +52,7 @@ uint64_t view_key(uint64_t now) {
         if (!c && h.last_update_ms) k.add((int64_t)((now - h.last_update_ms) / 1000));   // "silent for n s"
         k.add(h.rest_count); k.add(h.rest_moved); k.add(h.rest_settled);
         k.add(h.tilt_stick); k.add(h.stuck_watch); k.add(q_view(h.tilt_limit));
-        k.add(h.pad); k.add(h.pad_found); k.add(h.pad_active);
+        k.add(h.pad); k.add(h.pad_found); k.add(h.pad_active); k.add(h.position);
         k.add(q_view(h.rest_x)); k.add(q_view(h.rest_y)); k.add(q_view(h.rest_spread));
         for (const char* p = h.model; *p && p < h.model + sizeof(h.model); ++p) k.add(*p);
     }

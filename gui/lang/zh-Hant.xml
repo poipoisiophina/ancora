@@ -273,7 +273,13 @@
   <pad_ctl_grip>握把（中指）</pad_ctl_grip>
   <pad_ctl_stick>按下搖桿</pad_ctl_stick>
   <pad_ctl_menu>選單 ≡ (SteamVR)</pad_ctl_menu>
+  <pad_ctl_hold>固定位置</pad_ctl_hold>
+  <tip_pad_hold>當這隻手鏡像另一隻手時：按一下讓它停在原處，再按一下恢復移動。</tip_pad_hold>
   <pad_unset>未設定</pad_unset>
   <pad_map_press>請按一個按鍵：{n} 秒</pad_map_press>
   <pad_map_tip>先在第一個分頁選擇手把。然後點擊此控制器的一個按鍵，再按下手把上用來觸發它的按鍵。控制器自己的按鍵照常運作。控制器必須開機。右控制器的 Meta 鍵屬於頭戴裝置，無法從這裡按下。</pad_map_tip>
+  <!-- one controller plays both hands: the switch, its tip, the Status card while it does -->
+  <set_one_controller>用一個控制器遊玩</set_one_controller>
+  <tip_one_controller>一個控制器關閉時，它的手會左右鏡像另一隻手，這樣手把就能操作它。適用於已選擇手把的那隻手。至少要有一個控制器開機。</tip_one_controller>
+  <sub_one_controller>控制器已關閉。它的手鏡像另一隻手，由手把操作。</sub_one_controller>
 </language>

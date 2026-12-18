@@ -26,6 +26,7 @@
 #include "../driver/src/ancora_learn.h"
 #include "../driver/src/ancora_output.h"
 #include "../driver/src/ancora_config.h"
+#include "../driver/src/ancora_twin.h"
 #include "../driver/src/ancora_mouse.h"
 #include "../driver/src/ancora_pad.h"
 #include "../driver/src/ancora_tilt.h"
@@ -1725,6 +1726,8 @@ void test_pad() {
               m.b[PC_UPPER] == PB_NONE && pad_buttons_format(0, m) == "x:b12,trigger:r2,grip:l1,menu:home",
           "buttons: ancora.ini's list reads and writes, what it does not know is left out", "%s", pad_buttons_format(0, m).c_str());
     check(!pad_buttons_parse(1, "menu:home,x:south").any() && !pad_buttons_parse(0, "").any(), "buttons: the right controller has no menu button");
+    check(pad_buttons_format(1, pad_buttons_parse(1, "hold:r3,a:south")) == "a:south,hold:r3" && pad_buttons_parse(0, "hold:l3").b[PC_HOLD] == PB_L3,
+          "buttons: both hands have one to hold the mirrored position");
     PadPresses pr;
     PadReading q;
     q.connected = true;
@@ -1813,6 +1816,77 @@ void test_pad_config() {
           "pad config: a profile from before the buttons leaves them alone and shows as changed until saved again");
 }
 
+// playing with one controller (ancora_twin.h): the mirrored pose
+void test_twin() {
+    auto turn = [](double deg) { TwinPose t; t.q[0] = std::cos(rad((float)deg) / 2); t.q[2] = std::sin(rad((float)deg) / 2); return t; };
+    auto same = [](const double* a, const double* b, int n) { for (int k = 0; k < n; ++k) if (std::fabs(a[k] - b[k]) > 1e-6) return false; return true; };
+    TwinPose hmd;
+    hmd.p[0] = 1; hmd.p[1] = 1.7; hmd.p[2] = 2;
+    TwinHead h;
+    twin_head(h, hmd);
+    TwinPose c = turn(-30);   // 0.3 right of the headset, turned 30 degrees to the right
+    c.p[0] = 1.3; c.p[1] = 1.2; c.p[2] = 1.6;
+    const TwinHead h0 = h;
+    TwinPose m = twin_mirror(h, c), left = turn(30);
+    const double want[3] = {0.7, 1.2, 1.6};
+    check(h.ok && same(m.p, want, 3) && same(m.q, left.q, 4), "one controller: right of the headset becomes left of it, turned the other way");
+    TwinPose back = twin_mirror(h, m);
+    check(same(back.p, c.p, 3) && same(back.q, c.q, 4), "one controller: mirrored twice it is the same pose");
+    // the same scene with the player turned by 90 degrees gives the same result, turned
+    TwinPose room = turn(90);
+    TwinHead h2;
+    twin_head(h2, twin_chain(room, hmd));
+    TwinPose m2 = twin_mirror(h2, twin_chain(room, c)), want2 = twin_chain(room, m);
+    check(same(m2.p, want2.p, 3) && same(m2.q, want2.q, 4), "one controller: it starts out the way the headset faces, not the room");
+    TwinPose nod;             // looking straight down
+    nod.q[0] = std::cos(rad(-90) / 2); nod.q[1] = std::sin(rad(-90) / 2);
+    double look = h2.look;
+    twin_head(h2, nod);
+    check(h2.look == look, "one controller: looking straight down keeps the last direction");
+    const double v[3] = {1, 2, 3}, mv[3] = {-1, 2, 3}, mw[3] = {1, -2, -3};
+    double o[3], w[3];
+    twin_mirror_vector(h, v, o);
+    twin_flip(v, true, w);
+    check(same(o, mv, 3) && same(w, mw, 3), "one controller: speed is mirrored, spin turns the other way");
+    // a controller whose tracked point is not its origin: mirrored in parts or whole is the same
+    TwinPose grip = turn(40);
+    grip.p[0] = 0.02; grip.p[2] = -0.1;
+    TwinPose parts = twin_chain(twin_mirror(h, c), twin_flip(grip)), whole = twin_mirror(h, twin_chain(c, grip));
+    check(same(parts.p, whole.p, 3) && same(parts.q, whole.q, 4), "one controller: mirrored in parts it is the same pose");
+    // seconds at 100 poses each, the head and the body turned by these degrees
+    auto play = [&](TwinHead& b, double head, double body, double seconds) {
+        TwinPose at = turn(head);   // the head turns on the neck at h0.p
+        double n[3];
+        twin_rotate(at.q, kTwinNeck, n);
+        for (int k = 0; k < 3; ++k) at.p[k] = h0.p[k] - n[k];
+        TwinPose hand = turn(body);
+        const double reach[3] = {-0.2, -0.4, -0.35};
+        twin_rotate(hand.q, reach, hand.p);
+        for (int k = 0; k < 3; ++k) hand.p[k] += h0.p[k];
+        for (int i = 0; i < (int)(seconds * 100 + 0.5); ++i) { twin_head(b, at); twin_body(b, hand.p, 0.01); }
+        return twin_mirror(b, hand);
+    };
+    auto moved = [](const TwinPose& a, const TwinPose& b) { return std::hypot(a.p[0] - b.p[0], a.p[2] - b.p[2]); };
+    TwinHead b = h0;
+    twin_body_start(b);
+    TwinPose still = play(b, 0, 0, 60);
+    double worst = 0;
+    for (int d = 0; d <= 30; ++d) worst = std::fmax(worst, moved(still, play(b, d, 0, 0.01)));
+    worst = std::fmax(worst, moved(still, play(b, 30, 0, 0.7)));
+    for (int d = 30; d >= 0; --d) worst = std::fmax(worst, moved(still, play(b, d, 0, 0.01)));
+    check(worst < 0.03, "one controller: a look to the side leaves the mirrored hand where it is");
+    TwinPose turned = still;
+    for (int d = 0; d <= 180; ++d) turned = play(b, d, d, 0.01);
+    check(std::fabs(twin_wrap(b.yaw - rad(180))) < 0.05, "one controller: it turns with the body at once");
+    play(b, 180 + 120, 180, 0.01);
+    check(std::fabs(twin_wrap(b.look - b.yaw)) < kTwinTwist + 1e-6, "one controller: the head is never further off than it can turn");
+    play(b, 180 + 40, 180, 120);
+    check(std::fabs(twin_wrap(b.look - b.yaw)) < 0.02, "one controller: in the end the body faces where the head does");
+    ancfg::Config cfg = ancfg::parse("[ancora]\r\none_controller=1\r\n");
+    check(cfg.one_controller && ancfg::parse(ancfg::format(cfg)).one_controller && !ancfg::parse("[ancora]\r\n").one_controller,
+          "one controller: the setting is written and read, off by default");
+}
+
 int main(int argc, char** argv) {
     // the exe is built to driver\obj, two folders below the repo root
     if (argc > 0 && argv[0]) {
@@ -1821,6 +1895,7 @@ int main(int argc, char** argv) {
         g_root = slash == std::string::npos ? "../../" : exe.substr(0, slash + 1) + "../../";
     }
     test_average();
+    test_twin();
     test_measure();
     test_map_and_text();
     test_learn();
