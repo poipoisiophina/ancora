@@ -220,7 +220,7 @@
   <profile_delete>حذف {name}</profile_delete>
   <profile_delete_ask>هل تريد حذف ملف التعريف {name}؟ ستبقى الإعدادات المستخدمة كما هي.</profile_delete_ask>
   <profile_name_title>ملف تعريف جديد</profile_name_title>
-  <profile_name_prompt>اسم ملف التعريف. يحفظ إعدادات العصاتين: التشغيل أو الإيقاف، وبوابة الإبهام، والتنعيم، والمنطقة الميتة، والمنحنى، وخيارات مدّ الحافة. أما المراكز والحواف المقيسة فليست جزءًا منه.</profile_name_prompt>
+  <profile_name_prompt>اسم ملف التعريف. يحفظ إعدادات العصاتين: التشغيل أو الإيقاف، وبوابة الإبهام، والتنعيم، والمنطقة الميتة، والمنحنى، وخيارات مدّ الحافة، وأزرار ذراع الألعاب. أما المراكز والحواف المقيسة فليست جزءًا منه.</profile_name_prompt>
   <profile_name_bad>استخدم من 1 إلى 32 حرفًا، دون [ ] = ; أو #.</profile_name_bad>
   <btn_save>حفظ</btn_save>
   <btn_cancel>إلغاء</btn_cancel>

@@ -220,7 +220,7 @@
   <profile_delete>{name} verwijderen</profile_delete>
   <profile_delete_ask>Profiel {name} verwijderen? De instellingen die in gebruik zijn, blijven zoals ze zijn.</profile_delete_ask>
   <profile_name_title>Nieuw profiel</profile_name_title>
-  <profile_name_prompt>Naam van het profiel. Het bewaart de instellingen van beide sticks: aan of uit, duimpoort, afvlakking, dode zone, curve en de opties voor randrekking. Gemeten middens en randen horen er niet bij.</profile_name_prompt>
+  <profile_name_prompt>Naam van het profiel. Het bewaart de instellingen van beide sticks: aan of uit, duimpoort, afvlakking, dode zone, curve, de opties voor randrekking en de gamepadknoppen. Gemeten middens en randen horen er niet bij.</profile_name_prompt>
   <profile_name_bad>Gebruik 1 tot 32 tekens, zonder [ ] = ; of #.</profile_name_bad>
   <btn_save>Opslaan</btn_save>
   <btn_cancel>Annuleren</btn_cancel>

@@ -220,7 +220,7 @@
   <profile_delete>{name} を削除</profile_delete>
   <profile_delete_ask>プロファイル {name} を削除しますか? 使用中の設定はそのまま残ります。</profile_delete_ask>
   <profile_name_title>新しいプロファイル</profile_name_title>
-  <profile_name_prompt>プロファイルの名前です。両方のスティックの設定を保存します: オンまたはオフ、親指ゲート、スムージング、デッドゾーン、カーブ、端の補正のオプション。測定した中心と端は含まれません。</profile_name_prompt>
+  <profile_name_prompt>プロファイルの名前です。両方のスティックの設定を保存します: オンまたはオフ、親指ゲート、スムージング、デッドゾーン、カーブ、端の補正のオプション、ゲームパッドのボタン。測定した中心と端は含まれません。</profile_name_prompt>
   <profile_name_bad>名前は1〜32文字で、[ ] = ; または # は使えません。</profile_name_bad>
   <btn_save>保存</btn_save>
   <btn_cancel>キャンセル</btn_cancel>

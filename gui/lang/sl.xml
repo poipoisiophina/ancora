@@ -220,7 +220,7 @@
   <profile_delete>Izbriši {name}</profile_delete>
   <profile_delete_ask>Izbrišem profil {name}? Uporabljene nastavitve ostanejo, kot so.</profile_delete_ask>
   <profile_name_title>Nov profil</profile_name_title>
-  <profile_name_prompt>Ime profila. Hrani nastavitve obeh palic: vklopljeno ali izklopljeno, palčno zaporo, glajenje, mrtvo območje, krivuljo in možnosti raztezanja roba. Izmerjena središča in robovi niso del njega.</profile_name_prompt>
+  <profile_name_prompt>Ime profila. Hrani nastavitve obeh palic: vklopljeno ali izklopljeno, palčno zaporo, glajenje, mrtvo območje, krivuljo, možnosti raztezanja roba in gumbe igralnega ploščka. Izmerjena središča in robovi niso del njega.</profile_name_prompt>
   <profile_name_bad>Uporabite od 1 do 32 znakov, brez [ ] = ; ali #.</profile_name_bad>
   <btn_save>Shrani</btn_save>
   <btn_cancel>Prekliči</btn_cancel>

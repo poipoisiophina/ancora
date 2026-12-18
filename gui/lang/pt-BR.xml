@@ -220,7 +220,7 @@
   <profile_delete>Excluir {name}</profile_delete>
   <profile_delete_ask>Excluir o perfil {name}? As configurações em uso continuam como estão.</profile_delete_ask>
   <profile_name_title>Novo perfil</profile_name_title>
-  <profile_name_prompt>Nome do perfil. Ele guarda as configurações dos dois analógicos: ligado ou desligado, trava do polegar, suavização, zona morta, curva e as opções de ajuste de borda. Centros e bordas medidos não fazem parte dele.</profile_name_prompt>
+  <profile_name_prompt>Nome do perfil. Ele guarda as configurações dos dois analógicos: ligado ou desligado, trava do polegar, suavização, zona morta, curva, as opções de ajuste de borda e os botões do gamepad. Centros e bordas medidos não fazem parte dele.</profile_name_prompt>
   <profile_name_bad>Use de 1 a 32 caracteres, sem [ ] = ; ou #.</profile_name_bad>
   <btn_save>Salvar</btn_save>
   <btn_cancel>Cancelar</btn_cancel>

@@ -222,7 +222,7 @@
   <profile_delete>o weka e {name}</profile_delete>
   <profile_delete_ask>o weka e nasin nimi {name} anu seme? nasin lon li awen sama.</profile_delete_ask>
   <profile_name_title>nasin nimi sin</profile_name_title>
-  <profile_name_prompt>nimi pi nasin nimi ni. ona li awen e nasin pi palisa tu: open anu pini, lupa luka, tawa suwi, ma moli, nasin tawa, en nasin pi suli selo. ma insa en selo pi lukin li lon ala ona.</profile_name_prompt>
+  <profile_name_prompt>nimi pi nasin nimi ni. ona li awen e nasin pi palisa tu: open anu pini, lupa luka, tawa suwi, ma moli, nasin tawa, nasin pi suli selo, en nena pi ilo musi. ma insa en selo pi lukin li lon ala ona.</profile_name_prompt>
   <profile_name_bad>o kepeken sitelen 1 tawa 32. [ ] = ; anu # li ken ala.</profile_name_bad>
   <btn_save>o awen</btn_save>
   <btn_cancel>o ala</btn_cancel>

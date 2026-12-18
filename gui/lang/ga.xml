@@ -220,7 +220,7 @@
   <profile_delete>Scrios {name}</profile_delete>
   <profile_delete_ask>An scriosfaidh tú an phróifíl {name}? Fanann na socruithe atá in úsáid mar atá siad.</profile_delete_ask>
   <profile_name_title>Próifíl nua</profile_name_title>
-  <profile_name_prompt>Ainm na próifíle. Coinníonn sí socruithe an dá mhaide: ar siúl nó as, geata ordóige, mínú, crios marbh, cuar agus na roghanna síneadh imill. Ní bhaineann lár ná imill tomhaiste léi.</profile_name_prompt>
+  <profile_name_prompt>Ainm na próifíle. Coinníonn sí socruithe an dá mhaide: ar siúl nó as, geata ordóige, mínú, crios marbh, cuar, na roghanna síneadh imill agus cnaipí an chip stiúrtha. Ní bhaineann lár ná imill tomhaiste léi.</profile_name_prompt>
   <profile_name_bad>Úsáid 1 go 32 carachtar, gan [ ] = ; ná #.</profile_name_bad>
   <btn_save>Sábháil</btn_save>
   <btn_cancel>Cealaigh</btn_cancel>

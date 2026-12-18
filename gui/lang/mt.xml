@@ -220,7 +220,7 @@
   <profile_delete>Ħassar {name}</profile_delete>
   <profile_delete_ask>Tħassar il-profil {name}? L-issettjar li qed jintuża jibqa' kif inhu.</profile_delete_ask>
   <profile_name_title>Profil ġdid</profile_name_title>
-  <profile_name_prompt>L-isem tal-profil. Iżomm l-issettjar taż-żewġ levi: mixgħul jew mitfi, bieb tas-saba', twittija, żona mejta, kurva u l-għażliet tat-tiġbid tat-tarf. Iċ-ċentri u t-truf imkejla ma jidħlux fih.</profile_name_prompt>
+  <profile_name_prompt>L-isem tal-profil. Iżomm l-issettjar taż-żewġ levi: mixgħul jew mitfi, bieb tas-saba', twittija, żona mejta, kurva, l-għażliet tat-tiġbid tat-tarf u l-buttuni tal-gamepad. Iċ-ċentri u t-truf imkejla ma jidħlux fih.</profile_name_prompt>
   <profile_name_bad>Uża minn 1 sa 32 karattru, mingħajr [ ] = ; jew #.</profile_name_bad>
   <btn_save>Issejvja</btn_save>
   <btn_cancel>Ikkanċella</btn_cancel>

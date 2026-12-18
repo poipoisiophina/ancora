@@ -220,7 +220,7 @@
   <profile_delete>Supprimer {name}</profile_delete>
   <profile_delete_ask>Supprimer le profil {name} ? Les réglages en cours restent tels quels.</profile_delete_ask>
   <profile_name_title>Nouveau profil</profile_name_title>
-  <profile_name_prompt>Nom du profil. Il garde les réglages des deux sticks : activé ou désactivé, détection du pouce, lissage, zone morte, courbe et les options d’extension du bord. Les centres et bords mesurés n’en font pas partie.</profile_name_prompt>
+  <profile_name_prompt>Nom du profil. Il garde les réglages des deux sticks : activé ou désactivé, détection du pouce, lissage, zone morte, courbe, les options d’extension du bord et les boutons du gamepad. Les centres et bords mesurés n’en font pas partie.</profile_name_prompt>
   <profile_name_bad>Utilisez de 1 à 32 caractères, sans [ ] = ; ni #.</profile_name_bad>
   <btn_save>Enregistrer</btn_save>
   <btn_cancel>Annuler</btn_cancel>

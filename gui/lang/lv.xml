@@ -220,7 +220,7 @@
   <profile_delete>Dzēst {name}</profile_delete>
   <profile_delete_ask>Vai dzēst profilu {name}? Izmantotie iestatījumi paliek nemainīti.</profile_delete_ask>
   <profile_name_title>Jauns profils</profile_name_title>
-  <profile_name_prompt>Profila nosaukums. Tajā tiek glabāti abu sviru iestatījumi: ieslēgts vai izslēgts, īkšķa vārti, izlīdzināšana, mirusī zona, līkne un malas izstiepšanas opcijas. Izmērītie centri un malas tajā neietilpst.</profile_name_prompt>
+  <profile_name_prompt>Profila nosaukums. Tajā tiek glabāti abu sviru iestatījumi: ieslēgts vai izslēgts, īkšķa vārti, izlīdzināšana, mirusī zona, līkne, malas izstiepšanas opcijas un spēļu pults pogas. Izmērītie centri un malas tajā neietilpst.</profile_name_prompt>
   <profile_name_bad>Izmantojiet 1 līdz 32 rakstzīmes, bez [ ] = ; vai #.</profile_name_bad>
   <btn_save>Saglabāt</btn_save>
   <btn_cancel>Atcelt</btn_cancel>

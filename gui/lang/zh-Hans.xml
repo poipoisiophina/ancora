@@ -220,7 +220,7 @@
   <profile_delete>删除 {name}</profile_delete>
   <profile_delete_ask>删除配置文件 {name}? 正在使用的设置保持不变。</profile_delete_ask>
   <profile_name_title>新配置文件</profile_name_title>
-  <profile_name_prompt>配置文件名称。它保存两根摇杆的设置：开启或关闭、拇指门控、平滑、死区、曲线以及边缘拉伸选项。测量得到的中心和边缘不包含在内。</profile_name_prompt>
+  <profile_name_prompt>配置文件名称。它保存两根摇杆的设置：开启或关闭、拇指门控、平滑、死区、曲线、边缘拉伸选项以及游戏手柄按键。测量得到的中心和边缘不包含在内。</profile_name_prompt>
   <profile_name_bad>请使用 1 到 32 个字符，不能包含 [ ] = ; 或 #。</profile_name_bad>
   <btn_save>保存</btn_save>
   <btn_cancel>取消</btn_cancel>

@@ -220,7 +220,7 @@
   <profile_delete>刪除 {name}</profile_delete>
   <profile_delete_ask>刪除設定檔 {name}? 正在使用的設定保持不變。</profile_delete_ask>
   <profile_name_title>新設定檔</profile_name_title>
-  <profile_name_prompt>設定檔名稱。它儲存兩支搖桿的設定：開啟或關閉、拇指閘控、平滑、死區、曲線以及邊緣拉伸選項。測量得到的中心和邊緣不包含在內。</profile_name_prompt>
+  <profile_name_prompt>設定檔名稱。它儲存兩支搖桿的設定：開啟或關閉、拇指閘控、平滑、死區、曲線、邊緣拉伸選項以及遊戲手把按鍵。測量得到的中心和邊緣不包含在內。</profile_name_prompt>
   <profile_name_bad>請使用 1 到 32 個字元，不能包含 [ ] = ; 或 #。</profile_name_bad>
   <btn_save>儲存</btn_save>
   <btn_cancel>取消</btn_cancel>

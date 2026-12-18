@@ -220,7 +220,7 @@
   <profile_delete>Elimina {name}</profile_delete>
   <profile_delete_ask>Eliminare il profilo {name}? Le impostazioni in uso restano come sono.</profile_delete_ask>
   <profile_name_title>Nuovo profilo</profile_name_title>
-  <profile_name_prompt>Nome del profilo. Conserva le impostazioni di entrambi gli stick: attivo o disattivo, blocco pollice, levigatura, zona morta, curva e le opzioni di estensione bordo. I centri e i bordi misurati non ne fanno parte.</profile_name_prompt>
+  <profile_name_prompt>Nome del profilo. Conserva le impostazioni di entrambi gli stick: attivo o disattivo, blocco pollice, levigatura, zona morta, curva, le opzioni di estensione bordo e i tasti del gamepad. I centri e i bordi misurati non ne fanno parte.</profile_name_prompt>
   <profile_name_bad>Usa da 1 a 32 caratteri, senza [ ] = ; o #.</profile_name_bad>
   <btn_save>Salva</btn_save>
   <btn_cancel>Annulla</btn_cancel>

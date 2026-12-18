@@ -220,7 +220,7 @@
   <profile_delete>Ištrinti {name}</profile_delete>
   <profile_delete_ask>Ištrinti profilį {name}? Naudojami nustatymai lieka tokie, kokie yra.</profile_delete_ask>
   <profile_name_title>Naujas profilis</profile_name_title>
-  <profile_name_prompt>Profilio pavadinimas. Jame laikomi abiejų svirčių nustatymai: įjungta ar išjungta, nykščio užtvara, glotninimas, mirtina zona, kreivė ir krašto ištempimo parinktys. Išmatuoti centrai ir kraštai į jį neįeina.</profile_name_prompt>
+  <profile_name_prompt>Profilio pavadinimas. Jame laikomi abiejų svirčių nustatymai: įjungta ar išjungta, nykščio užtvara, glotninimas, mirtina zona, kreivė, krašto ištempimo parinktys ir pultelio mygtukai. Išmatuoti centrai ir kraštai į jį neįeina.</profile_name_prompt>
   <profile_name_bad>Naudokite nuo 1 iki 32 simbolių, be [ ] = ; arba #.</profile_name_bad>
   <btn_save>Išsaugoti</btn_save>
   <btn_cancel>Atšaukti</btn_cancel>

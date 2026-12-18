@@ -1220,6 +1220,7 @@ void test_profiles() {
     c.hand[0].deadzone = 0.25f;
     c.hand[1].touch_gate = false;
     c.hand[1].curve = 0.4f;
+    c.hand[0].pad_buttons = pad_buttons_parse(0, "x:south,grip:l1");
     c.hand[0].center = center_clamped(0.1f, 0.2f);   // measured: never part of a profile
     std::string t = format(c);
     std::string s = profile_save(t, "Racing");
@@ -1229,20 +1230,22 @@ void test_profiles() {
           "profiles: saving leaves the settings in use alone");
     size_t a, b;
     check(profile_span(s, "racing", a, b) && s.substr(a, b - a).find("_center") == std::string::npos &&
-              s.substr(a, b - a).find("_edge=") == std::string::npos && s.substr(a, b - a).find("left_deadzone=0.25") != std::string::npos,
-          "profiles: a profile holds the chosen settings, not the measured center or edge");
+              s.substr(a, b - a).find("_edge=") == std::string::npos && s.substr(a, b - a).find("left_deadzone=0.25") != std::string::npos &&
+              s.substr(a, b - a).find("left_pad_buttons=x:south,grip:l1") != std::string::npos,
+          "profiles: a profile holds the chosen settings and gamepad buttons, not the measured center or edge");
     // the driver reads [ancora] only: a profile after it changes nothing
     std::string evil = s + "[profile X]\r\nenable=0\r\nleft_deadzone=0.90\r\n";
     check(parse(evil).enable == parse(s).enable && parse(evil).hand[0].deadzone == 0.25f,
           "profiles: the driver ignores profile sections");
     // change the settings, save a second profile, load the first back
     std::string m = set(set(s, "left_deadzone", "0.50"), "right_touch_gate", "1");
-    m = set(m, "left_center", "0.300,0.000");
+    m = set(set(m, "left_center", "0.300,0.000"), "left_pad_buttons", "y:north");
     check(!profile_matches(m, "Racing"), "profiles: a changed setting shows the profile as changed");
     m = profile_save(m, "Social");
     std::string l = profile_load(m, "RACING");
     Config lc = parse(l);
     check(lc.hand[0].deadzone == 0.25f && !lc.hand[1].touch_gate && std::fabs(lc.hand[1].curve - 0.4f) < 1e-6f &&
+              get(l, "left_pad_buttons") == "x:south,grip:l1" && get(profile_load(l, "Social"), "left_pad_buttons") == "y:north" &&
               get(l, "profile") == "Racing" && profile_matches(l, "Racing"),
           "profiles: loading puts every saved setting back, the name in any case");
     check(std::fabs(lc.hand[0].center.x - 0.3f) < 1e-6f, "profiles: loading keeps the stick's measured center");

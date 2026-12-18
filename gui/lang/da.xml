@@ -220,7 +220,7 @@
   <profile_delete>Slet {name}</profile_delete>
   <profile_delete_ask>Slet profilen {name}? De indstillinger, der er i brug, forbliver uændrede.</profile_delete_ask>
   <profile_name_title>Ny profil</profile_name_title>
-  <profile_name_prompt>Profilens navn. Den gemmer indstillingerne for begge pinde: til eller fra, tommelspærre, udjævning, dødzone, kurve og kantudstrækning. Målte midtpunkter og kanter er ikke med.</profile_name_prompt>
+  <profile_name_prompt>Profilens navn. Den gemmer indstillingerne for begge pinde: til eller fra, tommelspærre, udjævning, dødzone, kurve, kantudstrækning og gamepad-knapper. Målte midtpunkter og kanter er ikke med.</profile_name_prompt>
   <profile_name_bad>Brug 1 til 32 tegn, uden [ ] = ; eller #.</profile_name_bad>
   <btn_save>Gem</btn_save>
   <btn_cancel>Annuller</btn_cancel>

@@ -220,7 +220,7 @@
   <profile_delete>{name} löschen</profile_delete>
   <profile_delete_ask>Profil {name} löschen? Die verwendeten Einstellungen bleiben unverändert.</profile_delete_ask>
   <profile_name_title>Neues Profil</profile_name_title>
-  <profile_name_prompt>Name des Profils. Es merkt sich die Einstellungen beider Sticks: ein oder aus, Daumensperre, Glättung, Totzone, Kurve und die Optionen für den Randausgleich. Gemessene Mitten und Ränder gehören nicht dazu.</profile_name_prompt>
+  <profile_name_prompt>Name des Profils. Es merkt sich die Einstellungen beider Sticks: ein oder aus, Daumensperre, Glättung, Totzone, Kurve, die Optionen für den Randausgleich und die Gamepad-Tasten. Gemessene Mitten und Ränder gehören nicht dazu.</profile_name_prompt>
   <profile_name_bad>Verwende 1 bis 32 Zeichen, ohne [ ] = ; oder #.</profile_name_bad>
   <btn_save>Speichern</btn_save>
   <btn_cancel>Abbrechen</btn_cancel>

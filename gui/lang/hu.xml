@@ -220,7 +220,7 @@
   <profile_delete>Törlés: {name}</profile_delete>
   <profile_delete_ask>Törlöd a(z) {name} profilt? A használatban lévő beállítások megmaradnak.</profile_delete_ask>
   <profile_name_title>Új profil</profile_name_title>
-  <profile_name_prompt>A profil neve. Mindkét kar beállításait őrzi: be vagy ki, ujjkapu, simítás, holtzóna, görbe és a peremnyújtás beállításai. A mért középpontok és peremek nem tartoznak bele.</profile_name_prompt>
+  <profile_name_prompt>A profil neve. Mindkét kar beállításait őrzi: be vagy ki, ujjkapu, simítás, holtzóna, görbe, a peremnyújtás beállításai és a gamepad gombjai. A mért középpontok és peremek nem tartoznak bele.</profile_name_prompt>
   <profile_name_bad>Használj 1 és 32 közötti számú karaktert, [ ] = ; vagy # nélkül.</profile_name_bad>
   <btn_save>Mentés</btn_save>
   <btn_cancel>Mégse</btn_cancel>

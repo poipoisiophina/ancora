@@ -220,7 +220,7 @@
   <profile_delete>Smazat {name}</profile_delete>
   <profile_delete_ask>Smazat profil {name}? Používané nastavení zůstane, jak je.</profile_delete_ask>
   <profile_name_title>Nový profil</profile_name_title>
-  <profile_name_prompt>Název profilu. Uchovává nastavení obou páček: zapnuto nebo vypnuto, palcovou bránu, vyhlazení, mrtvou zónu, křivku a volby natažení okraje. Změřené středy a okraje jeho součástí nejsou.</profile_name_prompt>
+  <profile_name_prompt>Název profilu. Uchovává nastavení obou páček: zapnuto nebo vypnuto, palcovou bránu, vyhlazení, mrtvou zónu, křivku, volby natažení okraje a tlačítka gamepadu. Změřené středy a okraje jeho součástí nejsou.</profile_name_prompt>
   <profile_name_bad>Použijte 1 až 32 znaků, bez [ ] = ; nebo #.</profile_name_bad>
   <btn_save>Uložit</btn_save>
   <btn_cancel>Zrušit</btn_cancel>

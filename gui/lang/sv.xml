@@ -220,7 +220,7 @@
   <profile_delete>Ta bort {name}</profile_delete>
   <profile_delete_ask>Ta bort profilen {name}? Inställningarna som används ändras inte.</profile_delete_ask>
   <profile_name_title>Ny profil</profile_name_title>
-  <profile_name_prompt>Profilens namn. Den sparar inställningarna för båda spakarna: på eller av, tumspärr, utjämning, dödzon, kurva och alternativen för kantsträckning. Uppmätta mitter och kanter ingår inte.</profile_name_prompt>
+  <profile_name_prompt>Profilens namn. Den sparar inställningarna för båda spakarna: på eller av, tumspärr, utjämning, dödzon, kurva, alternativen för kantsträckning och gamepadens knappar. Uppmätta mitter och kanter ingår inte.</profile_name_prompt>
   <profile_name_bad>Använd 1 till 32 tecken, utan [ ] = ; eller #.</profile_name_bad>
   <btn_save>Spara</btn_save>
   <btn_cancel>Avbryt</btn_cancel>

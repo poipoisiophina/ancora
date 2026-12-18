@@ -247,7 +247,7 @@
   <profile_delete>Delete {name}</profile_delete>
   <profile_delete_ask>Delete the profile {name}? The settings in use stay as they are.</profile_delete_ask>
   <profile_name_title>New profile</profile_name_title>
-  <profile_name_prompt>Name of the profile. It keeps the settings of both sticks: on or off, thumb gate, smoothing, deadzone, curve and the edge stretch options. Measured centers and edges are not part of it.</profile_name_prompt>
+  <profile_name_prompt>Name of the profile. It keeps the settings of both sticks: on or off, thumb gate, smoothing, deadzone, curve, the edge stretch options and the gamepad buttons. Measured centers and edges are not part of it.</profile_name_prompt>
   <profile_name_bad>Use 1 to 32 characters, without [ ] = ; or #.</profile_name_bad>
   <btn_save>Save</btn_save>
   <btn_cancel>Cancel</btn_cancel>

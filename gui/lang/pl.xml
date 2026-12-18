@@ -220,7 +220,7 @@
   <profile_delete>Usuń {name}</profile_delete>
   <profile_delete_ask>Usunąć profil {name}? Używane ustawienia pozostaną bez zmian.</profile_delete_ask>
   <profile_name_title>Nowy profil</profile_name_title>
-  <profile_name_prompt>Nazwa profilu. Przechowuje ustawienia obu gałek: włączenie lub wyłączenie, blokadę kciuka, wygładzanie, martwą strefę, krzywą i opcje rozciągnięcia krawędzi. Zmierzone środki i krawędzie nie wchodzą w jego skład.</profile_name_prompt>
+  <profile_name_prompt>Nazwa profilu. Przechowuje ustawienia obu gałek: włączenie lub wyłączenie, blokadę kciuka, wygładzanie, martwą strefę, krzywą, opcje rozciągnięcia krawędzi i przyciski pada. Zmierzone środki i krawędzie nie wchodzą w jego skład.</profile_name_prompt>
   <profile_name_bad>Użyj od 1 do 32 znaków, bez [ ] = ; lub #.</profile_name_bad>
   <btn_save>Zapisz</btn_save>
   <btn_cancel>Anuluj</btn_cancel>

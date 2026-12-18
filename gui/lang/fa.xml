@@ -220,7 +220,7 @@
   <profile_delete>حذف {name}</profile_delete>
   <profile_delete_ask>نمایهٔ {name} حذف شود؟ تنظیمات در حال استفاده همان‌طور می‌مانند.</profile_delete_ask>
   <profile_name_title>نمایهٔ جدید</profile_name_title>
-  <profile_name_prompt>نام نمایه. تنظیمات هر دو استیک را نگه می‌دارد: روشن یا خاموش، دروازهٔ شست، نرم‌سازی، ناحیهٔ مرده، منحنی و گزینه‌های کشش لبه. مرکزها و لبه‌های اندازه‌گیری‌شده جزو آن نیستند.</profile_name_prompt>
+  <profile_name_prompt>نام نمایه. تنظیمات هر دو استیک را نگه می‌دارد: روشن یا خاموش، دروازهٔ شست، نرم‌سازی، ناحیهٔ مرده، منحنی، گزینه‌های کشش لبه و دکمه‌های گیم‌پد. مرکزها و لبه‌های اندازه‌گیری‌شده جزو آن نیستند.</profile_name_prompt>
   <profile_name_bad>از 1 تا 32 نویسه استفاده کنید، بدون [ ] = ; یا #.</profile_name_bad>
   <btn_save>ذخیره</btn_save>
   <btn_cancel>لغو</btn_cancel>

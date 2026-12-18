@@ -220,7 +220,7 @@
   <profile_delete>삭제: {name}</profile_delete>
   <profile_delete_ask>프로필 {name}을(를) 삭제할까요? 사용 중인 설정은 그대로 유지됩니다.</profile_delete_ask>
   <profile_name_title>새 프로필</profile_name_title>
-  <profile_name_prompt>프로필 이름입니다. 두 스틱의 설정을 저장합니다: 켜기 또는 끄기, 엄지 게이트, 스무딩, 데드존, 커브, 가장자리 보정 옵션. 측정한 중심과 가장자리는 포함되지 않습니다.</profile_name_prompt>
+  <profile_name_prompt>프로필 이름입니다. 두 스틱의 설정을 저장합니다: 켜기 또는 끄기, 엄지 게이트, 스무딩, 데드존, 커브, 가장자리 보정 옵션, 게임패드 버튼. 측정한 중심과 가장자리는 포함되지 않습니다.</profile_name_prompt>
   <profile_name_bad>1~32자로 입력하세요. [ ] = ; 또는 # 문자는 사용할 수 없습니다.</profile_name_bad>
   <btn_save>저장</btn_save>
   <btn_cancel>취소</btn_cancel>

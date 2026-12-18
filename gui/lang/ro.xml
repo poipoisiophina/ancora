@@ -220,7 +220,7 @@
   <profile_delete>Ștergere {name}</profile_delete>
   <profile_delete_ask>Ștergeți profilul {name}? Setările în uz rămân neschimbate.</profile_delete_ask>
   <profile_name_title>Profil nou</profile_name_title>
-  <profile_name_prompt>Numele profilului. Păstrează setările ambelor stickuri: pornit sau oprit, poarta degetului, netezire, zonă moartă, curbă și opțiunile de întindere a marginii. Centrele și marginile măsurate nu fac parte din el.</profile_name_prompt>
+  <profile_name_prompt>Numele profilului. Păstrează setările ambelor stickuri: pornit sau oprit, poarta degetului, netezire, zonă moartă, curbă, opțiunile de întindere a marginii și butoanele gamepadului. Centrele și marginile măsurate nu fac parte din el.</profile_name_prompt>
   <profile_name_bad>Folosiți de la 1 la 32 de caractere, fără [ ] = ; sau #.</profile_name_bad>
   <btn_save>Salvare</btn_save>
   <btn_cancel>Anulare</btn_cancel>

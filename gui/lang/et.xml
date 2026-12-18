@@ -220,7 +220,7 @@
   <profile_delete>Kustuta {name}</profile_delete>
   <profile_delete_ask>Kas kustutada profiil {name}? Kasutusel olevad seaded jäävad samaks.</profile_delete_ask>
   <profile_name_title>Uus profiil</profile_name_title>
-  <profile_name_prompt>Profiili nimi. See hoiab mõlema kangi seadeid: sees või väljas, pöidlavärav, silumine, surnud tsoon, kõver ja serva venituse valikud. Mõõdetud keskpunktid ja servad sinna ei kuulu.</profile_name_prompt>
+  <profile_name_prompt>Profiili nimi. See hoiab mõlema kangi seadeid: sees või väljas, pöidlavärav, silumine, surnud tsoon, kõver, serva venituse valikud ja mängupuldi nupud. Mõõdetud keskpunktid ja servad sinna ei kuulu.</profile_name_prompt>
   <profile_name_bad>Kasuta 1 kuni 32 märki, ilma [ ] = ; või #.</profile_name_bad>
   <btn_save>Salvesta</btn_save>
   <btn_cancel>Tühista</btn_cancel>

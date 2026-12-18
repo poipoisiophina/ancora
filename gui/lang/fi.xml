@@ -220,7 +220,7 @@
   <profile_delete>Poista {name}</profile_delete>
   <profile_delete_ask>Poistetaanko profiili {name}? Käytössä olevat asetukset säilyvät ennallaan.</profile_delete_ask>
   <profile_name_title>Uusi profiili</profile_name_title>
-  <profile_name_prompt>Profiilin nimi. Se tallentaa molempien tikkujen asetukset: päällä tai pois, peukalolukko, tasoitus, kuollut alue, käyrä ja reunan venytyksen valinnat. Mitattuja keskikohtia ja reunoja ei tallenneta siihen.</profile_name_prompt>
+  <profile_name_prompt>Profiilin nimi. Se tallentaa molempien tikkujen asetukset: päällä tai pois, peukalolukko, tasoitus, kuollut alue, käyrä, reunan venytyksen valinnat ja peliohjaimen painikkeet. Mitattuja keskikohtia ja reunoja ei tallenneta siihen.</profile_name_prompt>
   <profile_name_bad>Käytä 1-32 merkkiä. Merkit [ ] = ; tai # eivät kelpaa.</profile_name_bad>
   <btn_save>Tallenna</btn_save>
   <btn_cancel>Peruuta</btn_cancel>
