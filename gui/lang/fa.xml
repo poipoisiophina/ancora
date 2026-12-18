@@ -266,4 +266,14 @@
   <what_right_pad>گیم‌پد (دستهٔ راست)</what_right_pad>
   <what_pad_deadzone>ناحیهٔ مردهٔ گیم‌پد</what_pad_deadzone>
   <read_pad>گیم‌پد</read_pad>
+  <!-- the gamepad page's buttons tab: pad buttons that press the controller's; {n} is a
+       number of seconds -->
+  <pad_buttons>دکمه‌ها</pad_buttons>
+  <pad_ctl_trigger>ماشه</pad_ctl_trigger>
+  <pad_ctl_grip>گریپ (انگشت میانی)</pad_ctl_grip>
+  <pad_ctl_stick>فشردن استیک</pad_ctl_stick>
+  <pad_ctl_menu>منو ≡ (SteamVR)</pad_ctl_menu>
+  <pad_unset>تنظیم نشده</pad_unset>
+  <pad_map_press>دکمه‌ای بزنید: {n} ثانیه</pad_map_press>
+  <pad_map_tip>گیم‌پد را در زبانهٔ اول انتخاب کنید. سپس روی یکی از دکمه‌های این دسته کلیک کنید و دکمه‌ای از گیم‌پد را بزنید که باید آن را فشار دهد. دکمه‌های خود دسته همچنان کار می‌کنند. دسته باید روشن باشد. دکمهٔ Meta در دستهٔ راست متعلق به هدست است و از اینجا فشرده نمی‌شود.</pad_map_tip>
 </language>

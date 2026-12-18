@@ -266,4 +266,14 @@
   <what_right_pad>游戏手柄 (右控制器)</what_right_pad>
   <what_pad_deadzone>游戏手柄死区</what_pad_deadzone>
   <read_pad>手柄</read_pad>
+  <!-- the gamepad page's buttons tab: pad buttons that press the controller's; {n} is a
+       number of seconds -->
+  <pad_buttons>按键</pad_buttons>
+  <pad_ctl_trigger>扳机</pad_ctl_trigger>
+  <pad_ctl_grip>握把（中指）</pad_ctl_grip>
+  <pad_ctl_stick>按下摇杆</pad_ctl_stick>
+  <pad_ctl_menu>菜单 ≡ (SteamVR)</pad_ctl_menu>
+  <pad_unset>未设置</pad_unset>
+  <pad_map_press>请按一个按键：{n} 秒</pad_map_press>
+  <pad_map_tip>先在第一个标签页选择手柄。然后点击此控制器的一个按键，再按下手柄上用来触发它的按键。控制器自己的按键照常工作。控制器必须开机。右控制器的 Meta 键属于头显，无法从这里按下。</pad_map_tip>
 </language>

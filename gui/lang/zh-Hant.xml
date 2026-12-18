@@ -266,4 +266,14 @@
   <what_right_pad>遊戲手把 (右控制器)</what_right_pad>
   <what_pad_deadzone>遊戲手把死區</what_pad_deadzone>
   <read_pad>手把</read_pad>
+  <!-- the gamepad page's buttons tab: pad buttons that press the controller's; {n} is a
+       number of seconds -->
+  <pad_buttons>按鍵</pad_buttons>
+  <pad_ctl_trigger>扳機</pad_ctl_trigger>
+  <pad_ctl_grip>握把（中指）</pad_ctl_grip>
+  <pad_ctl_stick>按下搖桿</pad_ctl_stick>
+  <pad_ctl_menu>選單 ≡ (SteamVR)</pad_ctl_menu>
+  <pad_unset>未設定</pad_unset>
+  <pad_map_press>請按一個按鍵：{n} 秒</pad_map_press>
+  <pad_map_tip>先在第一個分頁選擇手把。然後點擊此控制器的一個按鍵，再按下手把上用來觸發它的按鍵。控制器自己的按鍵照常運作。控制器必須開機。右控制器的 Meta 鍵屬於頭戴裝置，無法從這裡按下。</pad_map_tip>
 </language>

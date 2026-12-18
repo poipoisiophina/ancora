@@ -295,7 +295,7 @@ LRESULT CALLBACK wndproc(HWND h, UINT m, WPARAM wp, LPARAM lp) {
             g_upd.scroll = std::fmax(0.0f, std::fmin(g_upd.notes_max, g_upd.scroll));
         } else if (wp == VK_ESCAPE) {
             if (g_knob.held) mouse_end();
-            else if (g_padp.pick.listening()) g_padp.pick.stop();
+            else if (pad_picking()) pad_pick_stop();
             else if (g_upd.open) upd_close();
             else if (g.page != PAGE_STATUS) { set_page(PAGE_STATUS); g_focus = ID_NAV_STATUS; g_focus_hand = 0; }
             else hide_panel();

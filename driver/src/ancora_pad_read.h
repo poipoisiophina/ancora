@@ -5,7 +5,7 @@
 //   XInput: Xbox pads, and pads Steam Input or DS4Windows present as Xbox pads.
 //   HID: every other gamepad, from its own input reports: PS4 and PS5 pads by their
 //   report layout (ancora_pad.h), any other through its descriptor (left stick X/Y,
-//   right stick Z/Rz, else Rx/Ry; buttons from the button page).
+//   right stick Z/Rz, else Rx/Ry; buttons from the button page, the d-pad from its hat).
 // No DirectInput or winmm joystick calls: those run DirectInput inside the process.
 // An Xbox pad shows up on both; its HID twin (Microsoft's vendor id) is left out while
 // any XInput pad is there. The list holds the XInput slots first, then the HID pads
@@ -152,7 +152,9 @@ public:
         r.ly = pad_xinput_axis(s.ly);
         r.rx = pad_xinput_axis(s.rx);
         r.ry = pad_xinput_axis(s.ry);
-        r.buttons = s.buttons | (s.lt > 128 ? 1u << 16 : 0u) | (s.rt > 128 ? 1u << 17 : 0u);
+        r.lt = s.lt / 255.0f;
+        r.rt = s.rt / 255.0f;
+        r.buttons = pad_xinput_buttons(s.buttons, s.lt, s.rt);
         return true;
     }
 
@@ -292,6 +294,7 @@ private:
     USHORT report_len_ = 0;
     int sony_ = 0;                  // pad_sony_model
     Axis axes_[4];                  // lx, ly, rx, ry of a pad read through its descriptor
+    Axis hat_;                      // its d-pad: lo..hi in 4 or 8 steps clockwise from up
     unsigned char buf_[1024] = {};  // a DualShock 4 on Bluetooth declares 547 byte input reports
 
     // X, Y for the left stick; Z, Rz for the right one when the pad has both, else Rx, Ry
@@ -303,6 +306,12 @@ private:
         Axis found[6];   // X, Y, Z, Rx, Ry, Rz
         for (USHORT i = 0; i < n; ++i) {
             const HIDP_VALUE_CAPS& c = vc[i];
+            if (c.UsagePage == 0x01 && !c.IsRange && c.NotRange.Usage == 0x39 && !hat_.on &&
+                (c.LogicalMax - c.LogicalMin == 7 || c.LogicalMax - c.LogicalMin == 3)) {
+                hat_.on = true;
+                hat_.lo = c.LogicalMin;
+                hat_.hi = c.LogicalMax;
+            }
             if (c.UsagePage != 0x01 || c.IsRange || c.NotRange.Usage < 0x30 || c.NotRange.Usage > 0x35) continue;
             Axis& a = found[c.NotRange.Usage - 0x30];
             a.on = true;
@@ -340,8 +349,12 @@ private:
         USAGE used[64];
         ULONG nu = 64;
         if (HidP_GetUsages(HidP_Input, 0x09, 0, used, &nu, pp_, (PCHAR)buf_, n) == HIDP_STATUS_SUCCESS) {
-            unsigned mask = 0;
-            for (ULONG i = 0; i < nu; ++i) if (used[i] >= 1 && used[i] <= 32) mask |= 1u << (used[i] - 1);
+            uint64_t mask = 0;
+            for (ULONG i = 0; i < nu; ++i) if (used[i] >= 1 && used[i] <= 32) mask |= pad_bit(PB_GENERIC + used[i] - 1);
+            ULONG v = 0;
+            if (hat_.on && HidP_GetUsageValue(HidP_Input, 0x01, 0, 0x39, &v, pp_, (PCHAR)buf_, n) == HIDP_STATUS_SUCCESS &&
+                (LONG)v >= hat_.lo && (LONG)v <= hat_.hi)
+                mask |= pad_dpad(((LONG)v - hat_.lo) * (hat_.hi - hat_.lo == 3 ? 2 : 1));
             r.buttons = mask;
             any = true;
         }

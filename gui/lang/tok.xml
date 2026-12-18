@@ -268,4 +268,14 @@
   <what_right_pad>ilo musi (ilo luka teje)</what_right_pad>
   <what_pad_deadzone>ma moli pi ilo musi</what_pad_deadzone>
   <read_pad>ilo musi</read_pad>
+  <!-- the gamepad page's buttons tab: pad buttons that press the controller's; {n} is a
+       number of seconds -->
+  <pad_buttons>nena</pad_buttons>
+  <pad_ctl_trigger>nena palisa luka</pad_ctl_trigger>
+  <pad_ctl_grip>nena luka (palisa luka insa)</pad_ctl_grip>
+  <pad_ctl_stick>nena palisa</pad_ctl_stick>
+  <pad_ctl_menu>lipu ≡ (SteamVR)</pad_ctl_menu>
+  <pad_unset>ala</pad_unset>
+  <pad_map_press>o luka e nena: tenpo {n}</pad_map_press>
+  <pad_map_tip>o pana e ilo musi lon lipu nanpa wan. ni la o luka e nena pi ilo luka ni, o luka e nena pi ilo musi. nena pi ilo luka li pali kin. ilo luka o open. nena Meta pi ilo luka teje li ijo pi ilo lukin, sina ken ala luka e ona tan ni.</pad_map_tip>
 </language>

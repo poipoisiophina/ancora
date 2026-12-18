@@ -252,11 +252,14 @@ void activate(Id id, int hand) {
     case ID_GYRO_HAND:  g_gyro_hand = hand; break;
     case ID_PAD_HAND:   // a pick by press belongs to the hand it started for
         g_padp.hand = hand;
-        g_padp.pick.stop();
+        pad_pick_stop();
         break;
     case ID_PAD_ROW:    // 0 None, k + 1 pad k of the list drawn; one that went away since picks nothing
         if (hand <= g_padp.seen.count) pad_choose(g_padp.hand, hand ? g_padp.seen.id[hand - 1] : "");
         break;
+    case ID_PAD_TAB:    pad_pick_stop(); g_padp.tab = hand; break;
+    case ID_PAD_MAP:    pad_map_listen(g_padp.hand, hand, GetTickCount64()); break;
+    case ID_PAD_UNMAP:  pad_pick_stop(); pad_map_set(g_padp.hand, hand, PB_NONE); break;
     case ID_PAD_STICK:  pad_stick_choose(g_padp.hand, hand); break;
     case ID_PAD_LISTEN:
         if (g_padp.pick.listening()) g_padp.pick.stop();

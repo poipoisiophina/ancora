@@ -266,4 +266,14 @@
   <what_right_pad>ذراع الألعاب (وحدة التحكم اليمنى)</what_right_pad>
   <what_pad_deadzone>المنطقة الميتة لذراع الألعاب</what_pad_deadzone>
   <read_pad>الذراع</read_pad>
+  <!-- the gamepad page's buttons tab: pad buttons that press the controller's; {n} is a
+       number of seconds -->
+  <pad_buttons>الأزرار</pad_buttons>
+  <pad_ctl_trigger>الزناد</pad_ctl_trigger>
+  <pad_ctl_grip>المقبض (الإصبع الوسطى)</pad_ctl_grip>
+  <pad_ctl_stick>ضغط العصا</pad_ctl_stick>
+  <pad_ctl_menu>القائمة ≡ (SteamVR)</pad_ctl_menu>
+  <pad_unset>غير معيّن</pad_unset>
+  <pad_map_press>اضغط زرًا: {n} ث</pad_map_press>
+  <pad_map_tip>اختر ذراع الألعاب في التبويب الأول. ثم انقر زرًا لوحدة التحكم هذه واضغط زر الذراع الذي سيضغطه. تبقى أزرار وحدة التحكم نفسها تعمل. يجب أن تكون وحدة التحكم قيد التشغيل. زر Meta في وحدة التحكم اليمنى يخص النظارة ولا يمكن ضغطه من هنا.</pad_map_tip>
 </language>

@@ -74,7 +74,8 @@
     X(mouse_hint) X(mouse_anchoring_off) X(mouse_tip) \
     X(tip_pad) X(pad_none) X(pad_listen) X(pad_listening) X(pad_absent) \
     X(pad_stick_off) X(pad_stick_left) X(pad_stick_right) X(pad_state_none) X(pad_state_absent) X(pad_state_ready) \
-    X(pad_anchoring_off) X(state_pad) X(sub_pad) X(what_left_pad) X(what_right_pad) X(what_pad_deadzone) X(read_pad)
+    X(pad_anchoring_off) X(state_pad) X(sub_pad) X(what_left_pad) X(what_right_pad) X(what_pad_deadzone) X(read_pad) \
+    X(pad_buttons) X(pad_ctl_trigger) X(pad_ctl_grip) X(pad_ctl_stick) X(pad_ctl_menu) X(pad_unset) X(pad_map_press) X(pad_map_tip)
 
 enum Str {
 #define ANCORA_ENUM(k) S_##k,

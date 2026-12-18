@@ -266,4 +266,14 @@
   <what_right_pad>Peliohjain (Oikea ohjain)</what_right_pad>
   <what_pad_deadzone>Peliohjaimen kuollut alue</what_pad_deadzone>
   <read_pad>Peliohjain</read_pad>
+  <!-- the gamepad page's buttons tab: pad buttons that press the controller's; {n} is a
+       number of seconds -->
+  <pad_buttons>Painikkeet</pad_buttons>
+  <pad_ctl_trigger>Liipaisin</pad_ctl_trigger>
+  <pad_ctl_grip>Ote (keskisormi)</pad_ctl_grip>
+  <pad_ctl_stick>Sauvan painallus</pad_ctl_stick>
+  <pad_ctl_menu>Valikko ≡ (SteamVR)</pad_ctl_menu>
+  <pad_unset>Ei asetettu</pad_unset>
+  <pad_map_press>Paina painiketta: {n} s</pad_map_press>
+  <pad_map_tip>Valitse peliohjain ensimmäisellä välilehdellä. Napsauta sitten tämän ohjaimen painiketta ja paina peliohjaimen painiketta, jonka pitää painaa sitä. Ohjaimen omat painikkeet toimivat edelleen. Ohjaimen on oltava päällä. Oikean ohjaimen Meta-painike kuuluu laseille, eikä sitä voi painaa täältä.</pad_map_tip>
 </language>

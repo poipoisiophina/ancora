@@ -21,6 +21,8 @@
 // play); the left stick itself then sends 0,0; else, for either hand, the
 // controller's own tilt (ancora_tilt.h) while <hand>_tilt is on, by default only while
 // the stick is stuck.
+// The buttons of that gamepad press the hand's buttons, trigger and grip as
+// <hand>_pad_buttons maps them (kInputs below), beside the controller's own.
 // Publishes live state to shared memory for the ancora panel and keeps the slowly
 // learned stick histories in ancora.learn (ancora_learn.h).
 // Rebuild this dll while SteamVR runs; the loader swaps it in. File work runs in
@@ -56,6 +58,7 @@ namespace {
 const AncoraHost* H = nullptr;
 
 const int kDevices = 4;                   // devices tracked per hand
+const int kInputMax = 48;                 // buttons, triggers and grips tracked per hand, all its devices
 const uint64_t kPrimarySilentMs = 500;    // a primary silent this long gives way to a device that sends
 const uint64_t kClickSilentMs = 5000;     // a held click of a device silent this long counts as let go
 const uint64_t kConfigPollMs = 250;
@@ -110,7 +113,20 @@ struct Takeover {
 struct PadWant {
     std::string device;
     int stick = PAD_OFF;
-    bool active() const { return stick != PAD_OFF && !device.empty(); }
+    PadButtons buttons;
+    bool active() const { return stick != PAD_OFF && !device.empty(); }           // moves the stick
+    bool reads() const { return active() || (!device.empty() && buttons.any()); }   // needs the pad
+};
+
+// a button, trigger or grip component of one device, which a gamepad button can press too
+struct Input {
+    enum Part { CLICK, TOUCH, VALUE };
+    std::atomic<uint64_t> h{0};         // 0 = slot free; written under g_mu, read before it is taken
+    uint64_t container = 0;
+    void* iface = nullptr;
+    int control = 0, part = 0;          // PadControl, Part
+    float raw = 0;                      // what the controller reports, a bool as 0 or 1
+    int settle = 0;                     // frames left to send it again (on_button)
 };
 
 // the joystick of one device
@@ -126,6 +142,7 @@ struct Stick {
     bool  touch = false;
     bool  click = false;
     bool  click_sent = false;           // the click as games last got it
+    int   click_settle = 0;             // as Input::settle
     uint32_t click_count = 0;           // presses seen since this device took the slot
     uint64_t last_click_ms = 0;         // GetTickCount64 of the last press, 0 = never
     uint64_t last_ms = 0;               // last update from the controller driver
@@ -151,6 +168,7 @@ struct Stick {
         raw_x = raw_y = 0;
         touch = false;
         click = click_sent = false;
+        click_settle = 0;
         click_count = 0;
         last_click_ms = 0;
         last_ms = 0;
@@ -185,6 +203,8 @@ public:
     Takeover tilt;                      // the controller's tilt, on once its pose is known
     bool parked = false;                // one-handed play: the other hand has this stick, games get 0,0
     bool pad_found = false;             // the picked pad is connected
+    Input input[kInputMax];
+    PadPresses press;                   // what the picked pad's buttons press now
 
     Hand() { learned_clear(stored); }
 
@@ -219,7 +239,7 @@ public:
     void withhold_click() {
         if (primary < 0) return;
         Stick& s = stick[primary];
-        if (!s.click_sent || !s.click_iface || !s.hc) return;
+        if (!s.click_sent || !s.click_iface || !s.hc || press.down[PC_STICK]) return;   // the pad's press stays
         s.click_sent = false;
         H->send_bool(s.click_iface, s.hc, false, 0);
     }
@@ -380,7 +400,9 @@ public:
         s.last_ms = GetTickCount64();
         bool pressed = *v;
         if (withhold) *v = false;
+        if (press.down[PC_STICK]) *v = true;
         s.click_sent = *v;
+        if (pad_want().buttons.any()) s.click_settle = 2;
         if (pressed == s.click) return false;
         s.click = pressed;
         if (pressed) { ++s.click_count; s.last_click_ms = s.last_ms; }
@@ -392,9 +414,12 @@ public:
     bool frame(double now) {
         bool changed = false;
         uint64_t tick = GetTickCount64();
+        for (Input& in : input)
+            if (in.settle > 0) { --in.settle; send_input(in); }
         for (int d = 0; d < kDevices; ++d) {
             Stick& s = stick[d];
             if (!s.used()) continue;
+            if (s.click_settle > 0) { --s.click_settle; send_click(d); }
             // a controller that drops out with its click held (battery, sleep) never sends
             // the release, and one-handed play would hold the other stick for good
             if (s.click && tick - s.last_ms >= kClickSilentMs) {
@@ -458,13 +483,68 @@ public:
         return take(pad, u.on, u.x, u.y, now) || seen;
     }
 
-    // the gamepad stick this hand asks for: none while ancora is off or the extra pages
-    // are hidden
+    // ---- the gamepad's buttons
+    int find_input(uint64_t h) const {
+        if (h) for (int k = 0; k < kInputMax; ++k) if (input[k].h == h) return k;
+        return -1;
+    }
+
+    // a component of device c was created; made again, it takes its old slot
+    void add_input(int control, int part, uint64_t c, uint64_t h, void* iface) {
+        int at = -1;
+        for (int k = 0; k < kInputMax && at < 0; ++k)
+            if (input[k].h && input[k].container == c && input[k].control == control && input[k].part == part) at = k;
+        for (int k = 0; k < kInputMax && at < 0; ++k) if (!input[k].h) at = k;
+        if (at < 0) { at = next_input; next_input = (next_input + 1) % kInputMax; }   // full: the oldest goes
+        Input& in = input[at];
+        in.container = c;
+        in.iface = iface;
+        in.control = control;
+        in.part = part;
+        in.raw = 0;
+        in.settle = 0;
+        in.h = h;
+        if (press.down[control] || press.value[control] > 0) send_input(in);
+    }
+
+    // the controller's own button k: pressed for games while it or the pad holds it. The
+    // loader sends *v after g_mu is let go, so a pad press right then could be overwritten
+    // by it: the next frames send the result again
+    void on_button(int k, bool* v) {
+        Input& in = input[k];
+        in.raw = *v ? 1.0f : 0.0f;
+        *v = input_out(in) != 0;
+        if (pad_want().buttons.any()) in.settle = 2;
+    }
+
+    // the controller's own trigger or grip k, -1 for the loader to send it: the one
+    // pulled further counts
+    int32_t on_value(int k, float* v, double dt) {
+        Input& in = input[k];
+        in.raw = *v;
+        if (!pad_want().buttons.any()) return -1;
+        *v = input_out(in);
+        return H->send_scalar(in.iface, in.h, *v, dt);
+    }
+
+    // the picked pad now, nullptr while it is away or none is in use
+    void set_pad_buttons(const PadButtons& m, const PadReading* r) {
+        unsigned changed = press.step(m, r);
+        if (!changed) return;
+        for (Input& in : input)
+            if (in.h && (changed & (1u << in.control))) send_input(in);
+        if (changed & (1u << PC_STICK))
+            for (int d = 0; d < kDevices; ++d) send_click(d);
+    }
+
+    // the gamepad stick and buttons this hand asks for: none while ancora is off or the
+    // extra pages are hidden
     PadWant pad_want() const {
         PadWant w;
         if (!set->enable || !set->extras) return w;
         w.device = cfg.pad_device;
         w.stick = w.device.empty() ? PAD_OFF : cfg.pad;
+        if (!w.device.empty()) w.buttons = cfg.pad_buttons;
         return w;
     }
 
@@ -475,6 +555,7 @@ public:
         stuck = StuckWatch{};
         parked = false;
         pad_found = false;
+        set_pad_buttons(PadButtons{}, nullptr);
         for (Stick& s : stick)
             if (s.used()) { s.avg.reset(); repush(s, 0, now); }
     }
@@ -575,6 +656,30 @@ private:
         StuckLimits l = stuck_limits(rest, cfg.center.on ? std::sqrt(cfg.center.x * cfg.center.x + cfg.center.y * cfg.center.y) : 0.0f);
         if (!set->tilt[index].limit_learn) l.fixed = set->tilt[index].limit;
         return l;
+    }
+
+    int next_input = 0;                 // the slot that goes next when input is full
+
+    float input_out(const Input& in) const {
+        bool down = press.down[in.control];
+        float v = press.value[in.control];
+        if (in.part == Input::VALUE) return std::fmax(in.raw, v);
+        return in.raw != 0 || down || (in.part == Input::TOUCH && v > 0) ? 1.0f : 0.0f;
+    }
+
+    void send_input(const Input& in) const {
+        if (in.part == Input::VALUE) H->send_scalar(in.iface, in.h, input_out(in), 0);
+        else H->send_bool(in.iface, in.h, input_out(in) != 0, 0);
+    }
+
+    // the stick's click of device d, without the controller's own while one-handed play
+    // keeps that from games
+    void send_click(int d) {
+        Stick& s = stick[d];
+        if (!s.hc || !s.click_iface) return;
+        bool withheld = index == 0 && d == primary && set->enable && set->extras && set->mirror_right_on_left_click;
+        s.click_sent = (s.click && !withheld) || press.down[PC_STICK];
+        H->send_bool(s.click_iface, s.hc, s.click_sent, 0);
     }
 
     uint64_t tilt_of = 0;               // the container tilt_stick follows
@@ -1090,7 +1195,7 @@ bool pad_wants(PadWant (&want)[2]) {
     std::lock_guard<std::mutex> lk(g_mu);
     for (int i = 0; i < 2; ++i) want[i] = g_hand[i].pad_want();
     if (pad_taken(want[1].device, want[1].stick, want[0].device, want[0].stick)) want[1].stick = PAD_OFF;
-    return want[0].active() || want[1].active();
+    return want[0].reads() || want[1].reads();
 }
 
 void log_pads(const PadList& l) {
@@ -1115,7 +1220,7 @@ void pad_main(HANDLE stop) {
                 std::lock_guard<std::mutex> lk(g_mu);
                 double now = now_precise_ms();
                 bool any = false;
-                for (Hand& hd : g_hand) any |= hd.set_pad(PadUse{}, now);
+                for (Hand& hd : g_hand) { any |= hd.set_pad(PadUse{}, now); hd.set_pad_buttons(PadButtons{}, nullptr); }
                 if (any) publish();
             }
             if (WaitForSingleObject(stop, kPadIdleMs) != WAIT_TIMEOUT) break;
@@ -1126,8 +1231,8 @@ void pad_main(HANDLE stop) {
             scanned = tick;
             if (src.scan()) log_pads(src.list());
         } else {
-            int k0 = want[0].active() ? src.list().find(want[0].device) : -1;
-            int k1 = want[1].active() ? src.list().find(want[1].device) : -1;
+            int k0 = want[0].reads() ? src.list().find(want[0].device) : -1;
+            int k1 = want[1].reads() ? src.list().find(want[1].device) : -1;
             if (k0 >= 0) src.poll(k0);
             if (k1 >= 0 && k1 != k0) src.poll(k1);
         }
@@ -1135,8 +1240,11 @@ void pad_main(HANDLE stop) {
             std::lock_guard<std::mutex> lk(g_mu);
             double now = now_precise_ms();
             bool any = false;
-            for (int i = 0; i < 2; ++i)
+            for (int i = 0; i < 2; ++i) {
                 any |= g_hand[i].set_pad(pad_use(want[i].stick, want[i].device, g_set.pad_deadzone, src.list()), now);
+                int k = src.list().find(want[i].device);
+                g_hand[i].set_pad_buttons(want[i].buttons, k >= 0 ? &src.list().read[k] : nullptr);
+            }
             if (any) publish();
         }
         if (!timer.wait(stop, kPadPollMs)) break;
@@ -1155,7 +1263,35 @@ const ComponentSpec kComponents[] = {
     {ANCORA_BOOL, "/input/joystick/click", Stick::CLICK},
 };
 
+// the buttons, triggers and grips a gamepad button can press (ancora_pad.h); hand -1 = both
+struct InputSpec { int kind; const char* name; int hand, control, part; };
+const InputSpec kInputs[] = {
+    {ANCORA_BOOL, "/input/x/click", 0, PC_LOWER, Input::CLICK},
+    {ANCORA_BOOL, "/input/x/touch", 0, PC_LOWER, Input::TOUCH},
+    {ANCORA_BOOL, "/input/y/click", 0, PC_UPPER, Input::CLICK},
+    {ANCORA_BOOL, "/input/y/touch", 0, PC_UPPER, Input::TOUCH},
+    {ANCORA_BOOL, "/input/system/click", 0, PC_MENU, Input::CLICK},
+    {ANCORA_BOOL, "/input/a/click", 1, PC_LOWER, Input::CLICK},
+    {ANCORA_BOOL, "/input/a/touch", 1, PC_LOWER, Input::TOUCH},
+    {ANCORA_BOOL, "/input/b/click", 1, PC_UPPER, Input::CLICK},
+    {ANCORA_BOOL, "/input/b/touch", 1, PC_UPPER, Input::TOUCH},
+    {ANCORA_SCALAR, "/input/trigger/value", -1, PC_TRIGGER, Input::VALUE},
+    {ANCORA_BOOL, "/input/trigger/click", -1, PC_TRIGGER, Input::CLICK},
+    {ANCORA_BOOL, "/input/trigger/touch", -1, PC_TRIGGER, Input::TOUCH},
+    {ANCORA_SCALAR, "/input/grip/value", -1, PC_GRIP, Input::VALUE},
+    {ANCORA_BOOL, "/input/grip/click", -1, PC_GRIP, Input::CLICK},
+    {ANCORA_BOOL, "/input/grip/touch", -1, PC_GRIP, Input::TOUCH},
+};
+
 void on_create(int kind, uint64_t c, const char* name, uint64_t h, void* iface) {
+    for (const InputSpec& s : kInputs)
+        if (s.kind == kind && std::strcmp(name, s.name) == 0) {
+            int i = hand_of(c);
+            if (i < 0 || (s.hand >= 0 && s.hand != i)) return;
+            std::lock_guard<std::mutex> lk(g_mu);
+            g_hand[i].add_input(s.control, s.part, c, h, iface);
+            return;
+        }
     int axis = -1;
     for (const ComponentSpec& s : kComponents)
         if (s.kind == kind && std::strcmp(name, s.name) == 0) { axis = s.axis; break; }
@@ -1170,6 +1306,13 @@ void on_create(int kind, uint64_t c, const char* name, uint64_t h, void* iface) 
 }
 
 void on_bool(void*, uint64_t h, bool* v, double dt) {
+    for (Hand& hd : g_hand) {
+        int k = hd.find_input(h);
+        if (k < 0) continue;
+        std::lock_guard<std::mutex> lk(g_mu);
+        if (hd.input[k].h == h) hd.on_button(k, v);
+        return;
+    }
     for (Hand& hd : g_hand) {
         int axis = -1, d = hd.find(h, axis);
         if (d < 0 || (axis != Stick::TOUCH && axis != Stick::CLICK)) continue;
@@ -1202,6 +1345,12 @@ int32_t on_scalar(void* iface, uint64_t h, float* v, double dt) {
         if (hd.index == 0) refresh_mirror(now_precise_ms());   // the left stick moved
         publish();
         return r;
+    }
+    for (Hand& hd : g_hand) {
+        int k = hd.find_input(h);
+        if (k < 0) continue;
+        std::lock_guard<std::mutex> lk(g_mu);
+        return hd.input[k].h == h ? hd.on_value(k, v, dt) : -1;
     }
     return -1;
 }

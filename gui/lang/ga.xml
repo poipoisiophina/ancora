@@ -266,4 +266,14 @@
   <what_right_pad>Ceap stiúrtha (Rialtóir deas)</what_right_pad>
   <what_pad_deadzone>Crios marbh an chip stiúrtha</what_pad_deadzone>
   <read_pad>Ceap</read_pad>
+  <!-- the gamepad page's buttons tab: pad buttons that press the controller's; {n} is a
+       number of seconds -->
+  <pad_buttons>Cnaipí</pad_buttons>
+  <pad_ctl_trigger>Truicear</pad_ctl_trigger>
+  <pad_ctl_grip>Greim (méar láir)</pad_ctl_grip>
+  <pad_ctl_stick>Brú an bhata</pad_ctl_stick>
+  <pad_ctl_menu>Roghchlár ≡ (SteamVR)</pad_ctl_menu>
+  <pad_unset>Gan socrú</pad_unset>
+  <pad_map_press>Brúigh cnaipe: {n} s</pad_map_press>
+  <pad_map_tip>Roghnaigh an ceap stiúrtha sa chéad chluaisín. Ansin cliceáil cnaipe den rialtóir seo agus brúigh cnaipe an chip a bhrúfaidh é. Oibríonn cnaipí an rialtóra féin i gcónaí. Caithfidh an rialtóir a bheith ar siúl. Baineann cnaipe Meta an rialtóra dheis leis an gceannbheart agus ní féidir é a bhrú as seo.</pad_map_tip>
 </language>

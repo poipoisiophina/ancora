@@ -266,4 +266,14 @@
   <what_right_pad>Gamepad (Rechter Controller)</what_right_pad>
   <what_pad_deadzone>Gamepad-Totzone</what_pad_deadzone>
   <read_pad>Gamepad</read_pad>
+  <!-- the gamepad page's buttons tab: pad buttons that press the controller's; {n} is a
+       number of seconds -->
+  <pad_buttons>Tasten</pad_buttons>
+  <pad_ctl_trigger>Trigger</pad_ctl_trigger>
+  <pad_ctl_grip>Griff (Mittelfinger)</pad_ctl_grip>
+  <pad_ctl_stick>Stick drücken</pad_ctl_stick>
+  <pad_ctl_menu>Menü ≡ (SteamVR)</pad_ctl_menu>
+  <pad_unset>Nicht belegt</pad_unset>
+  <pad_map_press>Taste drücken: {n} s</pad_map_press>
+  <pad_map_tip>Wähle das Gamepad im ersten Tab. Klicke dann eine Taste dieses Controllers an und drücke die Gamepad-Taste, die sie auslösen soll. Die Tasten des Controllers funktionieren weiter. Der Controller muss an sein. Die Meta-Taste des rechten Controllers gehört zum Headset und lässt sich hier nicht auslösen.</pad_map_tip>
 </language>

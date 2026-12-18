@@ -266,4 +266,14 @@
   <what_right_pad>Spēļu pults (Labais kontrolieris)</what_right_pad>
   <what_pad_deadzone>Spēļu pults mirusī zona</what_pad_deadzone>
   <read_pad>Pults</read_pad>
+  <!-- the gamepad page's buttons tab: pad buttons that press the controller's; {n} is a
+       number of seconds -->
+  <pad_buttons>Pogas</pad_buttons>
+  <pad_ctl_trigger>Mēlīte</pad_ctl_trigger>
+  <pad_ctl_grip>Satvēriens (vidējais pirksts)</pad_ctl_grip>
+  <pad_ctl_stick>Sviras nospiešana</pad_ctl_stick>
+  <pad_ctl_menu>Izvēlne ≡ (SteamVR)</pad_ctl_menu>
+  <pad_unset>Nav iestatīts</pad_unset>
+  <pad_map_press>Nospiediet pogu: {n} s</pad_map_press>
+  <pad_map_tip>Pirmajā cilnē izvēlieties spēļu pulti. Tad noklikšķiniet uz šī kontroliera pogas un nospiediet pults pogu, kurai tā jānospiež. Paša kontroliera pogas turpina darboties. Kontrolierim jābūt ieslēgtam. Labā kontroliera Meta poga pieder brillēm, un no šejienes to nospiest nevar.</pad_map_tip>
 </language>

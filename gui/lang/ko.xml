@@ -266,4 +266,14 @@
   <what_right_pad>게임패드 (오른쪽 컨트롤러)</what_right_pad>
   <what_pad_deadzone>게임패드 데드존</what_pad_deadzone>
   <read_pad>패드</read_pad>
+  <!-- the gamepad page's buttons tab: pad buttons that press the controller's; {n} is a
+       number of seconds -->
+  <pad_buttons>버튼</pad_buttons>
+  <pad_ctl_trigger>트리거</pad_ctl_trigger>
+  <pad_ctl_grip>그립 (가운뎃손가락)</pad_ctl_grip>
+  <pad_ctl_stick>스틱 누르기</pad_ctl_stick>
+  <pad_ctl_menu>메뉴 ≡ (SteamVR)</pad_ctl_menu>
+  <pad_unset>설정 안 됨</pad_unset>
+  <pad_map_press>버튼을 누르세요: {n}초</pad_map_press>
+  <pad_map_tip>첫 번째 탭에서 패드를 고르세요. 그런 다음 이 컨트롤러의 버튼을 클릭하고 그 버튼을 누를 패드 버튼을 누르세요. 컨트롤러의 버튼도 계속 작동합니다. 컨트롤러가 켜져 있어야 합니다. 오른쪽 컨트롤러의 Meta 버튼은 헤드셋 전용이라 여기서 누를 수 없습니다.</pad_map_tip>
 </language>

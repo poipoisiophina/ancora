@@ -992,6 +992,68 @@ void test_pad() {
     check(last(LX) == 0.5f && !g_hand[0].pad.on && g_fake_pads.closes() > closes + 1, "pad: shutdown lets go of the pads and the stick");
 }
 
+void test_pad_buttons() {
+    // a pad with no stick chosen still presses the left controller's buttons
+    const uint64_t XC = 61, XT = 62, TV = 63, GV = 64, SC = 65, RS = 66;
+    auto pad = [](uint64_t buttons, float rt) {
+        PadList l = pad_list(0, 0, 0, 0);
+        l.read[0].buttons = buttons;
+        l.read[0].rt = rt;
+        g_fake_pads.set(l);
+    };
+    auto button = [](uint64_t h, bool on) { bool v = on; kLogic.on_bool(kIface, h, &v, 0); return v; };
+    auto armed = [] { std::lock_guard<std::mutex> lk(g_mu); return g_hand[0].press.armed[PC_LOWER]; };
+    std::string t = read_ini();
+    const char* const keys[][2] = {{"extras", "1"}, {"left_pad", "off"}, {"left_pad_device", "xinput:0"}, {"right_pad_device", ""},
+                                   {"left_pad_buttons", "x:south,trigger:r2,grip:r1,stick:l3,menu:home"}};
+    for (auto& kv : keys) t = ancfg::set(t, kv[0], kv[1]);
+    write_ini(t);
+    pad(0, 0);
+    instance(6);
+    kLogic.on_create(ANCORA_BOOL, 1, "/input/joystick/click", LC, kIface);
+    kLogic.on_create(ANCORA_BOOL, 1, "/input/x/click", XC, kIface);
+    kLogic.on_create(ANCORA_BOOL, 1, "/input/x/touch", XT, kIface);
+    kLogic.on_create(ANCORA_SCALAR, 1, "/input/trigger/value", TV, kIface);
+    kLogic.on_create(ANCORA_SCALAR, 1, "/input/grip/value", GV, kIface);
+    kLogic.on_create(ANCORA_BOOL, 1, "/input/system/click", SC, kIface);
+    kLogic.on_create(ANCORA_BOOL, 2, "/input/system/click", RS, kIface);
+    check(g_hand[1].find_input(RS) < 0, "pad buttons: the right controller's system button is left alone");
+    check(wait_for(armed), "pad buttons: the pad is read with its stick off");
+    axis(TV, 0.1f);
+    check(last(TV) == 0.1f, "pad buttons: the controller's own trigger passes");
+    pad(pad_bit(PB_SOUTH) | pad_bit(PB_R1) | pad_bit(PB_HOME) | pad_bit(PB_L3), 0.6f);
+    check(wait_for([&] { return last_bool(XC) == 1 && last_bool(XT) == 1 && last_bool(SC) == 1 && last_bool(LC) == 1 && last(GV) == 1.0f && last(TV) == 0.6f; }),
+          "pad buttons: they press X, the menu button and the stick, the grip fully, the trigger as far as R2 is pulled");
+    check(button(XC, false) && button(XC, true), "pad buttons: the controller's own release does not end the pad's press");
+    axis(TV, 0.9f);
+    check(last(TV) == 0.9f, "pad buttons: the trigger pulled further counts");
+    pad(0, 0);
+    check(wait_for([&] { return last_bool(SC) == 0 && last_bool(LC) == 0 && last(GV) == 0.0f; }) && last_bool(XC) == 1 && last(TV) == 0.9f,
+          "pad buttons: let go, what the controller holds itself stays pressed");
+    check(!button(XC, false), "pad buttons: and is let go with the controller");
+    axis(TV, 0.0f);
+    pad(pad_bit(PB_SOUTH), 0);
+    check(wait_for([&] { return last_bool(XT) == 1; }), "pad buttons: pressed again");
+    g_fake_pads.set(PadList{});
+    check(wait_for([&] { return last_bool(XC) == 0 && last_bool(XT) == 0; }), "pad buttons: a pad that goes away lets go");
+    pad(0, 0);
+    check(wait_for(armed), "pad buttons: the pad is back");
+    pad(pad_bit(PB_SOUTH), 0);
+    bool pressed = wait_for([&] { return last_bool(XC) == 1; });
+    write_ini(ancfg::set(read_ini(), "extras", "0"));
+    check(pressed && wait_for([&] { return last_bool(XC) == 0; }), "pad buttons: extra pages hidden, everything is let go");
+    float v = 0.2f;
+    check(kLogic.on_scalar(kIface, TV, &v, 0) == -1 && v == 0.2f, "pad buttons: not in use, the trigger is left to the loader");
+    pad(0, 0);
+    write_ini(ancfg::set(read_ini(), "extras", "1"));
+    wait_for(armed);
+    pad(pad_bit(PB_SOUTH), 0);
+    pressed = wait_for([&] { return last_bool(XC) == 1; });
+    kLogic.quiesce();
+    kLogic.shutdown();
+    check(pressed && last_bool(XC) == 0, "pad buttons: shutdown lets go of them");
+}
+
 } // namespace
 
 int main() {
@@ -1022,6 +1084,7 @@ int main() {
     test_missed_thumb();
     test_pad();
     test_devices();
+    test_pad_buttons();
     DeleteFileW(g_ini_path.c_str());
     DeleteFileW((g_dir + L"\\ancora.learn").c_str());
     RemoveDirectoryW(g_dir.c_str());

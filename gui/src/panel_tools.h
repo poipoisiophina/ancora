@@ -68,7 +68,7 @@ int screenshot(const std::wstring& out, const std::wstring& page, const std::wst
     g.ini_time = file_time(g_ini);   // refresh_slow below must not re-read it and undo --lang
     apply_language(lang.empty() ? lang_setting(g.cfg) : lang);
     g.page = page == L"tune" || page == L"edge" || page == L"tune-idle" ? PAGE_TUNE : page == L"diag" ? PAGE_DIAG
-           : page == L"mouse" ? PAGE_MOUSE : page == L"pad" ? PAGE_PAD : page == L"gyro" || page == L"gyro-left" ? PAGE_GYRO : PAGE_STATUS;
+           : page == L"mouse" ? PAGE_MOUSE : page == L"pad" || page == L"pad-buttons" ? PAGE_PAD : page == L"gyro" || page == L"gyro-left" ? PAGE_GYRO : PAGE_STATUS;
     g_upd.installed = upd::parse_version(ancfg::utf8(ANCORA_VERSION));
     // update: the window over the status page, update-rail / update-toast: only the
 // rail's offer and the notice; all
@@ -140,7 +140,7 @@ int screenshot(const std::wstring& out, const std::wstring& page, const std::wst
         g.profiles = {"Racing", "Social"};   // the rail's profile button
         g.profile = "Racing";
         g.profile_changed = true;
-        if (page == L"pad") {     // two pads, the left stick of the DualSense pushed for the left controller
+        if (g.page == PAGE_PAD) {     // two pads, the left stick of the DualSense pushed for the left controller
             static PadListSource fake;
             PadList l;
             l.count = 2;
@@ -151,6 +151,11 @@ int screenshot(const std::wstring& out, const std::wstring& page, const std::wst
             l.read[0].connected = l.read[1].connected = true;
             l.read[1].lx = 0.48f;
             l.read[1].ly = 0.66f;
+            if (page == L"pad-buttons") {   // its buttons tab, R1 held
+                g_padp.tab = 1;
+                l.read[1].buttons = pad_bit(PB_R1);
+                g.cfg.hand[0].pad_buttons = pad_buttons_parse(0, "x:west,y:north,trigger:r2,grip:r1,menu:home");
+            }
             fake.set(l);
             g_pad_src = &fake;
             g.cfg.extras = true;
@@ -831,6 +836,26 @@ int selftest() {
                 tap(rect_of(ID_PAD_LISTEN, 0));
                 key(VK_ESCAPE);
                 check(!g_padp.pick.listening() && g.page == PAGE_PAD, "pad: Esc ends the pick by press and stays on the page");
+                // the buttons tab: a control takes the next button pressed on the picked pad
+                tap(rect_of(ID_PAD_TAB, 1));
+                check(rect_of(ID_PAD_MAP, PC_STICK).left >= 0 && rect_of(ID_PAD_MAP, PC_MENU).left < 0 && rect_of(ID_PAD_ROW, 0).left < 0,
+                      "pad: the buttons tab lists the right controller's buttons, without a menu button");
+                tap(rect_of(ID_PAD_MAP, PC_GRIP));
+                tick();   // the button from the pick above is still held: it does not count
+                bool waiting = g_padp.map_pick.on;
+                fl.read[0].buttons = 1 | pad_bit(PB_R1);
+                fake.set(fl);
+                tick();
+                c1 = ini();
+                check(waiting && !g_padp.map_pick.on && c1.hand[1].pad_buttons.b[PC_GRIP] == PB_R1 && !c1.hand[0].pad_buttons.any(),
+                      "pad: a new button pressed on the pad is saved for the control that asked");
+                tap(rect_of(ID_PAD_MAP, PC_LOWER));
+                bool asked = g_padp.map_pick.on;
+                key(VK_ESCAPE);
+                check(asked && !g_padp.map_pick.on && g.page == PAGE_PAD, "pad: Esc ends the wait for a button and stays on the page");
+                tap(rect_of(ID_PAD_UNMAP, PC_GRIP));
+                check(!ini().hand[1].pad_buttons.any() && rect_of(ID_PAD_UNMAP, PC_GRIP).left < 0, "pad: the cross takes the button away");
+                tap(rect_of(ID_PAD_TAB, 0));
                 D2D1_RECT_F dz = rect_of(ID_PAD_DZ, 0);
                 send(WM_LBUTTONDOWN, (dz.left + dz.right) / 2, (dz.top + dz.bottom) / 2);
                 send(WM_LBUTTONUP, (dz.left + dz.right) / 2, (dz.top + dz.bottom) / 2);
@@ -1206,8 +1231,10 @@ int pads_command(bool watch) {
         else for (int k = 0; k < l.count; ++k) r.poll(k);
         for (int k = 0; k < l.count; ++k) {
             const PadReading& p = l.read[k];
-            std::printf("%-16s left %+.2f %+.2f  right %+.2f %+.2f  buttons %06x%s\n", l.id[k], p.lx, p.ly, p.rx, p.ry,
-                        p.buttons, p.connected ? "" : "  (not answering)");
+            std::string held;
+            for (int b = 0; b < PB_END; ++b) if (p.buttons & pad_bit(b)) held += " " + pad_button_name(b);
+            std::printf("%-16s left %+.2f %+.2f  right %+.2f %+.2f  triggers %.2f %.2f  buttons%s%s\n", l.id[k], p.lx, p.ly, p.rx, p.ry,
+                        p.lt, p.rt, held.c_str(), p.connected ? "" : "  (not answering)");
         }
     }
     return 0;

@@ -12,7 +12,8 @@
 // its window is in the background.
 // The gamepad (ancora_pad.h): a pad's stick moves the chosen controller's stick while
 // it is pushed. Its page picks the pad (from the list, or by a button pressed on it),
-// which of its sticks, and the deadzone; the logic dll reads the pad. The page reads
+// which of its sticks, and the deadzone, and on its second tab which of the pad's buttons
+// press the controller's; the logic dll reads the pad. The page reads
 // the pads too, for the list and the live values, and only while it shows.
 // The controller gyro: each controller's tilt stick (ancora_tilt.h) with its two angles,
 // and for the right one one-handed play, all for a stick that no longer works.
@@ -240,6 +241,9 @@ struct PadPage {
     PadList seen;                 // the pads as last read: the page's rows, names on the Status card
     PadPick pick;                 // a pick by a button pressed on the pad
     int pick_hand = 0;            // the hand it picks for
+    int tab = 0;                  // 0 the pad and its stick, 1 its buttons
+    PadButtonPick map_pick;       // a pick of the pad button for one control of hand
+    int map_control = 0;          // that control (PadControl)
 };
 PadPage g_padp;
 
@@ -259,12 +263,15 @@ std::wstring pad_name_of(const std::string& id) {
     return k >= 0 ? pad_label(g_padp.seen, k) : iso(widen(id));
 }
 
+bool pad_picking() { return g_padp.pick.listening() || g_padp.map_pick.on; }
+void pad_pick_stop() { g_padp.pick.stop(); g_padp.map_pick.stop(); }
+
 // lets go of every pad the page reads, and of a pick by press; the names stay for the
 // Status card
 void pad_page_close() {
     if (g_padp.scanned) g_pad_src->close();
     g_padp.scanned = 0;
-    g_padp.pick.stop();
+    pad_pick_stop();
 }
 
 // the one pad that may move this hand's stick ("" = none). With no stick chosen yet,
@@ -294,7 +301,49 @@ void pad_stick_choose(int hand, int stick) {
         hc.pad = stick;
 }
 
+// the pad button that presses control c of this hand, PB_NONE = none
+void pad_map_set(int hand, int c, int button) {
+    if (c < 0 || c >= pad_controls(hand)) return;
+    PadButtons m = g.cfg.hand[hand].pad_buttons;
+    m.b[c] = button;
+    ensure_file();
+    if (committed(write_key(g_ini, hand_key(hand, "_pad_buttons"), pad_buttons_format(hand, m)), tr(hand ? S_what_right_pad : S_what_left_pad)))
+        g.cfg.hand[hand].pad_buttons = m;
+}
+
+// a click on a control's row: the next button pressed on the pad is its button; a second
+// click on it ends that
+void pad_map_listen(int hand, int c, uint64_t now) {
+    bool same = g_padp.map_pick.on && g_padp.map_control == c;
+    pad_pick_stop();
+    if (same || g.cfg.hand[hand].pad_device.empty() || c >= pad_controls(hand)) return;
+    g_padp.map_control = c;
+    g_padp.map_pick.start(now);
+}
+
+// the hand's picked pad as the page last read it, nullptr while it is away
+const PadReading* pad_picked(int hand) {
+    int k = g_padp.seen.find(g.cfg.hand[hand].pad_device);
+    return k >= 0 && g_padp.seen.read[k].connected ? &g_padp.seen.read[k] : nullptr;
+}
+
+// pad button b as printed on the pad with this id; names on a pad are the same in every language
+std::wstring pad_button_label(const std::string& id, int b) {
+    if (b >= PB_GENERIC) return L"#" + std::to_wstring(b - PB_GENERIC + 1);
+    if (b < 0 || b >= PB_NAMED) return L"";
+    static const wchar_t* const xbox[PB_NAMED] = {L"A", L"B", L"X", L"Y", L"LB", L"RB", L"LT", L"RT", L"LS", L"RS", L"View", L"Menu",
+        L"Xbox", L"Touchpad", L"Mute", L"D-pad \x2191", L"D-pad \x2193", L"D-pad \x2190", L"D-pad \x2192"};
+    static const wchar_t* const sony[PB_HOME + 1] = {L"\x2715", L"\x25CB", L"\x25A1", L"\x25B3", L"L1", L"R1", L"L2", L"R2", L"L3", L"R3",
+        L"Create", L"Options", L"PS"};
+    int model = id.size() >= 13 && id.compare(0, 4, "hid:") == 0
+                    ? pad_sony_model((unsigned)std::strtoul(id.substr(4, 4).c_str(), nullptr, 16),
+                                     (unsigned)std::strtoul(id.substr(9, 4).c_str(), nullptr, 16)) : 0;
+    if (!model || b > PB_HOME) return xbox[b];
+    return model == 4 && b == PB_SELECT ? L"Share" : sony[b];
+}
+
 void pad_listen(int hand, uint64_t now) {
+    pad_pick_stop();
     g_padp.pick_hand = hand;
     g_padp.pick.start(g_padp.seen, now);
 }
@@ -314,7 +363,10 @@ bool pad_page_tick(uint64_t now) {
     bool was = g_padp.pick.listening();
     int hit = g_padp.pick.step(g_padp.seen, now);
     if (hit >= 0) pad_choose(g_padp.pick_hand, g_padp.seen.id[hit]);
-    return changed || hit >= 0 || was != g_padp.pick.listening();
+    bool mapping = g_padp.map_pick.on;
+    int button = g_padp.map_pick.step(pad_picked(g_padp.hand), now);
+    if (button != PB_NONE) pad_map_set(g_padp.hand, g_padp.map_control, button);
+    return changed || hit >= 0 || was != g_padp.pick.listening() || mapping != g_padp.map_pick.on;
 }
 
 // the stick the hand uses, as the page last read it; false when there is none to read
@@ -330,9 +382,54 @@ bool pad_reading(int hand, float& x, float& y) {
 }
 
 // ---- gamepad page ------------------------------------------------------------------------------
+// the second tab: a row per button of the controller with the pad button that presses it,
+// lit while that one is held; a click on it asks for another, the cross takes it away
+void draw_pad_buttons(ID2D1RenderTarget* t, int hand, float x0, float x1, float y, uint64_t now) {
+    const HandConfig& hc = g.cfg.hand[hand];
+    const PadReading* r = pad_picked(hand);
+    const bool picked = !hc.pad_device.empty();
+    const int n = pad_controls(hand);
+    const float rh = 44;
+    D2D1_RECT_F card = {x0, y, x1, y + 8 + n * rh};
+    fill_round(t, card, 14, kCard);
+    const std::wstring name[PC_COUNT] = {hand ? L"A" : L"X", hand ? L"B" : L"Y", tr(S_pad_ctl_trigger), tr(S_pad_ctl_grip),
+                                         tr(S_pad_ctl_stick), tr(S_pad_ctl_menu)};
+    for (int c = 0; c < n; ++c) {
+        D2D1_RECT_F row = {x0 + 4, y + 4 + c * rh, x1 - 4, y + 4 + (c + 1) * rh};
+        const int b = hc.pad_buttons.b[c];
+        const bool asking = g_padp.map_pick.on && g_padp.map_control == c;
+        const bool held = r && (r->buttons & pad_bit(b));
+        if (asking || held) fill_round(t, row, 10, kSel);
+        text(t, name[c], g.f_body, row.left + 18, row.top + 11, picked ? kText : kDim, 240);
+        std::wstring v = asking ? sub(tr(S_pad_map_press), {{L"n", std::to_wstring(g_padp.map_pick.seconds_left(now))}})
+                         : b == PB_NONE ? tr(S_pad_unset) : iso(pad_button_label(hc.pad_device, b));
+        text(t, v, g.f_body, row.left + 266, row.top + 11,
+             asking ? kBrass : b == PB_NONE || !picked ? kDim : held ? kOut : kWhite, row.right - row.left - 266 - (asking ? 8 : 48));
+        if (!picked) continue;
+        if (focused(ID_PAD_MAP, c)) ring(t, row, 10);
+        region(row, ID_PAD_MAP, c);
+        if (b == PB_NONE || asking) continue;
+        D2D1_RECT_F cross = {row.right - 40, row.top + 6, row.right - 8, row.bottom - 6};
+        float cx = (cross.left + cross.right) / 2, cy = (cross.top + cross.bottom) / 2;
+        line(t, cx - 5, cy - 5, cx + 5, cy + 5, kMuted, 1.8f);
+        line(t, cx - 5, cy + 5, cx + 5, cy - 5, kMuted, 1.8f);
+        if (focused(ID_PAD_UNMAP, c)) ring(t, cross, 8);
+        region(cross, ID_PAD_UNMAP, c);
+    }
+    y = card.bottom + 14;
+    std::wstring st;
+    if (!g.cfg.enable) st = sub(tr(S_pad_anchoring_off), {{L"what", tr(S_what_anchoring)}, {L"page", tr(S_nav_status)}});
+    else if (picked && !r) st = tr(S_pad_state_absent);
+    if (!st.empty()) {
+        para(t, st, g.f_body, x0 + 4, y, x1 - x0 - 8, kWarn, 46);
+        y += 50;
+    }
+    para(t, tr(S_pad_map_tip), g.f_small, x0 + 4, y, x1 - x0 - 8, kDim, kH - kFootH - 12 - y);
+}
+
 // laid out like the Tune page: the hand selector at the top; the pad's stick, what
-// games get and the deadzone in the left card; the pads, the pick by press, which of
-// its sticks and what it does now in the column on the right
+// games get and the deadzone in the left card; two tabs in the column on the right: the
+// pads, the pick by press, which of its sticks and what it does now, or its buttons
 void draw_pad(ID2D1RenderTarget* t, uint64_t now) {
     text(t, tr(S_nav_pad), g.f_title, 292, 24, kText, 400);
     draw_hand_select(t, g_padp.hand, ID_PAD_HAND);
@@ -378,6 +475,19 @@ void draw_pad(ID2D1RenderTarget* t, uint64_t now) {
 
     // the pads: None, the ones connected now, and the picked one while it is away
     float x0 = 692, x1 = kW - 32, y = 84;
+    D2D1_RECT_F tabs = {x0, y, x1, y + 44};
+    fill_round(t, tabs, 12, kCard);
+    for (int k = 0; k < 2; ++k) {
+        float tw = (tabs.right - tabs.left - 8) / 2;
+        D2D1_RECT_F b = {tabs.left + 4 + k * tw, tabs.top + 4, tabs.left + 4 + (k + 1) * tw, tabs.bottom - 4};
+        if (g_padp.tab == k) fill_round(t, b, 9, kGrid);
+        text(t, tr(k ? S_pad_buttons : S_nav_pad), g.f_body, b.left + 6, b.top + 9, g_padp.tab == k ? kWhite : kMuted,
+             b.right - b.left - 12, DWRITE_TEXT_ALIGNMENT_CENTER);
+        if (focused(ID_PAD_TAB, k)) ring(t, b, 9);
+        region(b, ID_PAD_TAB, k);
+    }
+    y += 56;
+    if (g_padp.tab) { draw_pad_buttons(t, i, x0, x1, y, now); return; }
     struct Row { std::wstring s; int value; bool on; };   // value: ID_PAD_ROW's 0 none, k + 1 pad k; -1 no action
     std::vector<Row> rows = {{tr(S_pad_none), 0, hc.pad_device.empty()}};
     for (int k = 0; k < l.count && rows.size() < 5; ++k) rows.push_back({pad_label(l, k), k + 1, k == found});

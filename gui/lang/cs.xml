@@ -266,4 +266,14 @@
   <what_right_pad>Gamepad (Pravý ovladač)</what_right_pad>
   <what_pad_deadzone>Mrtvá zóna gamepadu</what_pad_deadzone>
   <read_pad>Gamepad</read_pad>
+  <!-- the gamepad page's buttons tab: pad buttons that press the controller's; {n} is a
+       number of seconds -->
+  <pad_buttons>Tlačítka</pad_buttons>
+  <pad_ctl_trigger>Spoušť</pad_ctl_trigger>
+  <pad_ctl_grip>Úchop (prostředníček)</pad_ctl_grip>
+  <pad_ctl_stick>Stisk páčky</pad_ctl_stick>
+  <pad_ctl_menu>Nabídka ≡ (SteamVR)</pad_ctl_menu>
+  <pad_unset>Nenastaveno</pad_unset>
+  <pad_map_press>Stiskněte tlačítko: {n} s</pad_map_press>
+  <pad_map_tip>Na první kartě vyberte gamepad. Pak klikněte na tlačítko tohoto ovladače a stiskněte tlačítko gamepadu, které ho má stisknout. Vlastní tlačítka ovladače fungují dál. Ovladač musí být zapnutý. Tlačítko Meta na pravém ovladači patří headsetu a odtud ho stisknout nelze.</pad_map_tip>
 </language>

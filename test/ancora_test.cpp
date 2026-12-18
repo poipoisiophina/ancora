@@ -1639,7 +1639,7 @@ void test_tilt() {
 }
 
 // a list of one pad, the id and the left and right stick given
-PadList one_pad(const char* id, float lx, float ly, float rx, float ry, unsigned buttons = 0) {
+PadList one_pad(const char* id, float lx, float ly, float rx, float ry, uint64_t buttons = 0) {
     PadList l;
     l.count = 1;
     std::snprintf(l.id[0], kPadIdLen, "%s", id);
@@ -1696,17 +1696,52 @@ void test_pad() {
     r[0] = 0x01; r[1] = 255; r[2] = 0; r[3] = 128; r[4] = 255; r[5] = 0x28; r[6] = 0x01; r[7] = 0xFD;
     PadReading p;
     check(pad_parse_sony(4, r, 64, 64, p) && p.connected && p.lx == 1.0f && p.ly == 1.0f && p.ry == -1.0f &&
-              p.buttons == (0x20u | 0x01u << 8 | 0x01u << 16),
+              p.buttons == (pad_bit(PB_SOUTH) | pad_bit(PB_L1) | pad_bit(PB_HOME)),
           "pad: a DualShock 4 USB report: sticks with y up, the d-pad left released, its buttons, the counter left out",
-          "buttons %06x", p.buttons);
+          "buttons %llx", (unsigned long long)p.buttons);
+    r[5] = 0x04; r[6] = 0; r[7] = 0; r[8] = 102; r[9] = 255;
+    check(pad_parse_sony(4, r, 64, 64, p) && near(p.lt, 0.4, 1e-6) && p.rt == 1.0f && p.buttons == (pad_bit(PB_DOWN) | pad_bit(PB_R2)),
+          "pad: the triggers read 0..1 and count as buttons past half, d-pad down is not square");
     unsigned char bt[78] = {};
     bt[0] = 0x31; bt[2] = 0; bt[3] = 255; bt[9] = 0x08; bt[10] = 0x02;
-    check(pad_parse_sony(5, bt, 78, 78, p) && p.lx == -1.0f && p.ly == -1.0f && p.buttons == (0x02u << 8),
+    check(pad_parse_sony(5, bt, 78, 78, p) && p.lx == -1.0f && p.ly == -1.0f && p.buttons == pad_bit(PB_R1) && p.lt == 0,
           "pad: a DualSense Bluetooth report 0x31: its sticks and buttons by their own offsets");
     unsigned char ds[64] = {};
     ds[0] = 0x01; ds[3] = 255; ds[8] = 0x08; ds[9] = 0x10;
-    check(pad_parse_sony(5, ds, 64, 64, p) && p.rx == 1.0f && p.buttons == (0x10u << 8), "pad: a DualSense USB report has its buttons from byte 8");
+    check(pad_parse_sony(5, ds, 64, 64, p) && p.rx == 1.0f && p.buttons == pad_bit(PB_SELECT) && p.lt == 0, "pad: a DualSense USB report has its buttons from byte 8");
     check(!pad_parse_sony(4, bt, 78, 78, p) && !pad_parse_sony(5, r, 5, 64, p), "pad: a report of another layout or too short is not read");
+
+    check(pad_xinput_buttons(0x1000 | 0x0200 | 0x0002, 200, 100) == (pad_bit(PB_SOUTH) | pad_bit(PB_R1) | pad_bit(PB_DOWN) | pad_bit(PB_L2)),
+          "pad: an Xbox pad's buttons go to the same places");
+    check(pad_dpad(1) == (pad_bit(PB_UP) | pad_bit(PB_RIGHT)) && pad_dpad(7) == (pad_bit(PB_UP) | pad_bit(PB_LEFT)) && !pad_dpad(8),
+          "pad: a diagonal of the d-pad is two directions, let go is none");
+
+    // the buttons that press the controller's
+    PadButtons m = pad_buttons_parse(0, "Trigger:R2, grip:l1,menu:home,a:south,x:b12,y:nope");
+    check(m.b[PC_TRIGGER] == PB_R2 && m.b[PC_GRIP] == PB_L1 && m.b[PC_MENU] == PB_HOME && m.b[PC_LOWER] == PB_GENERIC + 11 &&
+              m.b[PC_UPPER] == PB_NONE && pad_buttons_format(0, m) == "x:b12,trigger:r2,grip:l1,menu:home",
+          "buttons: ancora.ini's list reads and writes, what it does not know is left out", "%s", pad_buttons_format(0, m).c_str());
+    check(!pad_buttons_parse(1, "menu:home,x:south").any() && !pad_buttons_parse(0, "").any(), "buttons: the right controller has no menu button");
+    PadPresses pr;
+    PadReading q;
+    q.connected = true;
+    q.buttons = pad_bit(PB_L1);
+    check(!pr.step(m, &q) && !pr.down[PC_GRIP], "buttons: one held when it is mapped does not press");
+    q.buttons = 0;
+    pr.step(m, &q);
+    q.buttons = pad_bit(PB_L1);
+    q.rt = 0.3f;
+    check(pr.step(m, &q) == (1u << PC_GRIP | 1u << PC_TRIGGER) && pr.down[PC_GRIP] && pr.value[PC_GRIP] == 1 && !pr.down[PC_TRIGGER] &&
+              pr.value[PC_TRIGGER] == 0.3f, "buttons: let go and pressed again it does, a pad trigger gives how far it is pulled");
+    check(pr.step(m, nullptr) && !pr.down[PC_GRIP] && pr.value[PC_TRIGGER] == 0 && !pr.step(m, &q), "buttons: a pad that goes away lets go of everything");
+    PadButtonPick bp;
+    q.buttons = pad_bit(PB_SOUTH);
+    bp.start(1000);
+    check(bp.step(&q, 1010) == PB_NONE && bp.step(&q, 1020) == PB_NONE, "buttons: one held when the pick starts does not count");
+    q.buttons |= pad_bit(PB_UP);
+    check(bp.step(&q, 1030) == PB_UP && !bp.on, "buttons: the next one pressed is picked");
+    bp.start(2000);
+    check(bp.step(nullptr, 12000) == PB_NONE && !bp.on, "buttons: the pick ends after 10 seconds");
 
     // the pick by press
     PadList a = one_pad("xinput:0", 0, 0, 0, 0, 0x1);
@@ -1753,10 +1788,26 @@ void test_pad_config() {
     check(back.hand[1].pad == PAD_LEFT && back.hand[1].pad_device == "hid:054c:0ce6#2" && near(back.pad_deadzone, 0.3, 1e-6),
           "pad config: written and read back");
     bool listed = false;
-    for (auto& kv : profile_values(w)) listed |= kv.first.find("pad") != std::string::npos;
+    for (auto& kv : profile_values(w)) listed |= kv.first.find("pad") != std::string::npos && kv.first.find("_pad_buttons") == std::string::npos;
     std::string got = add_missing("[ancora]\r\nenable=1\r\n");
     check(!listed && get(got, "left_pad") == "off" && get(got, "pad_deadzone") == "0.15",
           "pad config: not part of profiles, an older ini gets the keys with their defaults");
+
+    // the buttons are: each profile has its own, the pad stays the one picked
+    w.hand[0].pad_device = "hid:054c:0ce6";
+    w.hand[0].pad_buttons = pad_buttons_parse(0, "x:south,menu:home");
+    std::string t = profile_save(format(w), "One");
+    t = profile_save(set(set(t, "left_pad_buttons", ""), "right_pad_buttons", "grip:r1"), "Two");
+    t = set(t, "left_pad_device", "xinput:0");
+    std::string one = profile_load(t, "One"), two = profile_load(one, "Two");
+    check(get(one, "left_pad_buttons") == "x:south,menu:home" && get(one, "right_pad_buttons").empty() && profile_matches(one, "One") &&
+              get(two, "left_pad_buttons").empty() && get(two, "right_pad_buttons") == "grip:r1",
+          "pad config: each profile loads its own buttons, none too");
+    check(get(one, "left_pad_device") == "xinput:0", "pad config: loading a profile keeps the pad picked");
+    std::string old = "[ancora]\r\nleft_pad_buttons=x:south\r\nprofile=Old\r\n[profile Old]\r\nleft_deadzone=0.00\r\n";
+    check(get(profile_load(old, "Old"), "left_pad_buttons") == "x:south" && !profile_matches(old, "Old") &&
+              profile_matches(profile_save(old, "Old"), "Old") && profile_matches(set(old, "left_pad_buttons", ""), "Old"),
+          "pad config: a profile from before the buttons leaves them alone and shows as changed until saved again");
 }
 
 int main(int argc, char** argv) {

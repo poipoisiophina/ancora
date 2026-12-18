@@ -266,4 +266,14 @@
   <what_right_pad>Pultelis (Dešinysis valdiklis)</what_right_pad>
   <what_pad_deadzone>Pultelio mirtina zona</what_pad_deadzone>
   <read_pad>Pultelis</read_pad>
+  <!-- the gamepad page's buttons tab: pad buttons that press the controller's; {n} is a
+       number of seconds -->
+  <pad_buttons>Mygtukai</pad_buttons>
+  <pad_ctl_trigger>Gaidukas</pad_ctl_trigger>
+  <pad_ctl_grip>Suėmimas (vidurinis pirštas)</pad_ctl_grip>
+  <pad_ctl_stick>Svirties paspaudimas</pad_ctl_stick>
+  <pad_ctl_menu>Meniu ≡ (SteamVR)</pad_ctl_menu>
+  <pad_unset>Nenustatyta</pad_unset>
+  <pad_map_press>Paspauskite mygtuką: {n} s</pad_map_press>
+  <pad_map_tip>Pirmame skirtuke pasirinkite pultelį. Tada spustelėkite šio valdiklio mygtuką ir paspauskite pultelio mygtuką, kuris turi jį spausti. Paties valdiklio mygtukai veikia toliau. Valdiklis turi būti įjungtas. Dešiniojo valdiklio Meta mygtukas priklauso akiniams, iš čia jo paspausti negalima.</pad_map_tip>
 </language>

@@ -25,7 +25,7 @@
 //   ancora.exe                    open the panel
 //   ancora.exe --tray             start hidden in the tray
 //   ancora.exe --steamvr          started by SteamVR: tray, exit when SteamVR exits
-//   ancora.exe --screenshot f.png [--fake] [--page status|tune|tune-idle|edge|diag|mouse|pad|gyro|gyro-left|update|update-rail|update-toast|update-ready|update-ready-window
+//   ancora.exe --screenshot f.png [--fake] [--page status|tune|tune-idle|edge|diag|mouse|pad|pad-buttons|gyro|gyro-left|update|update-rail|update-toast|update-ready|update-ready-window
 //                                 |profile-name|profile-name-bad|profile-name-exists|profile-delete]
 //                                 [--lang code] [--kbd KLID]
 //                                 [--tip n] (n: settings row of the right card whose tooltip shows)

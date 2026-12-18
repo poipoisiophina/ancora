@@ -266,4 +266,14 @@
   <what_right_pad>Геймпад (Десен контролер)</what_right_pad>
   <what_pad_deadzone>Мъртва зона на геймпада</what_pad_deadzone>
   <read_pad>Геймпад</read_pad>
+  <!-- the gamepad page's buttons tab: pad buttons that press the controller's; {n} is a
+       number of seconds -->
+  <pad_buttons>Бутони</pad_buttons>
+  <pad_ctl_trigger>Спусък</pad_ctl_trigger>
+  <pad_ctl_grip>Захват (среден пръст)</pad_ctl_grip>
+  <pad_ctl_stick>Натискане на стика</pad_ctl_stick>
+  <pad_ctl_menu>Меню ≡ (SteamVR)</pad_ctl_menu>
+  <pad_unset>Не е зададен</pad_unset>
+  <pad_map_press>Натиснете бутон: {n} с</pad_map_press>
+  <pad_map_tip>Изберете геймпада в първия раздел. После щракнете върху бутон на този контролер и натиснете бутона на геймпада, който да го натиска. Бутоните на контролера продължават да работят. Контролерът трябва да е включен. Бутонът Meta на десния контролер е на шлема и не може да се натиска оттук.</pad_map_tip>
 </language>

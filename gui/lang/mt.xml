@@ -266,4 +266,14 @@
   <what_right_pad>Gamepad (Kontrollur tal-lemin)</what_right_pad>
   <what_pad_deadzone>Żona mejta tal-gamepad</what_pad_deadzone>
   <read_pad>Gamepad</read_pad>
+  <!-- the gamepad page's buttons tab: pad buttons that press the controller's; {n} is a
+       number of seconds -->
+  <pad_buttons>Buttuni</pad_buttons>
+  <pad_ctl_trigger>Grillu</pad_ctl_trigger>
+  <pad_ctl_grip>Qabda (saba' tan-nofs)</pad_ctl_grip>
+  <pad_ctl_stick>Għafsa tal-istick</pad_ctl_stick>
+  <pad_ctl_menu>Menu ≡ (SteamVR)</pad_ctl_menu>
+  <pad_unset>Mhux issettjat</pad_unset>
+  <pad_map_press>Agħfas buttuna: {n} s</pad_map_press>
+  <pad_map_tip>Agħżel il-gamepad fl-ewwel tab. Imbagħad ikklikkja buttuna ta' dan il-kontrollur u agħfas il-buttuna tal-gamepad li għandha tagħfasha. Il-buttuni tal-kontrollur jibqgħu jaħdmu. Il-kontrollur irid ikun mixgħul. Il-buttuna Meta tal-kontrollur tal-lemin hija tal-headset u ma tistax tingħafas minn hawn.</pad_map_tip>
 </language>

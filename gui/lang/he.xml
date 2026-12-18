@@ -266,4 +266,14 @@
   <what_right_pad>גיימפד (בקר ימני)</what_right_pad>
   <what_pad_deadzone>אזור מת של הגיימפד</what_pad_deadzone>
   <read_pad>גיימפד</read_pad>
+  <!-- the gamepad page's buttons tab: pad buttons that press the controller's; {n} is a
+       number of seconds -->
+  <pad_buttons>כפתורים</pad_buttons>
+  <pad_ctl_trigger>הדק</pad_ctl_trigger>
+  <pad_ctl_grip>אחיזה (אצבע אמצעית)</pad_ctl_grip>
+  <pad_ctl_stick>לחיצת סטיק</pad_ctl_stick>
+  <pad_ctl_menu>תפריט ≡ (SteamVR)</pad_ctl_menu>
+  <pad_unset>לא מוגדר</pad_unset>
+  <pad_map_press>לחצו על כפתור: {n} שניות</pad_map_press>
+  <pad_map_tip>בחרו את הגיימפד בלשונית הראשונה. אחר כך לחצו על כפתור של הבקר הזה ואז על כפתור הגיימפד שיפעיל אותו. הכפתורים של הבקר עצמו ממשיכים לעבוד. הבקר צריך להיות דלוק. כפתור Meta בבקר הימני שייך לקסדה ואי אפשר ללחוץ עליו מכאן.</pad_map_tip>
 </language>

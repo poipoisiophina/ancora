@@ -266,4 +266,14 @@
   <what_right_pad>Igralni plošček (Desni krmilnik)</what_right_pad>
   <what_pad_deadzone>Mrtvo območje igralnega ploščka</what_pad_deadzone>
   <read_pad>Plošček</read_pad>
+  <!-- the gamepad page's buttons tab: pad buttons that press the controller's; {n} is a
+       number of seconds -->
+  <pad_buttons>Gumbi</pad_buttons>
+  <pad_ctl_trigger>Sprožilec</pad_ctl_trigger>
+  <pad_ctl_grip>Prijem (sredinec)</pad_ctl_grip>
+  <pad_ctl_stick>Pritisk palice</pad_ctl_stick>
+  <pad_ctl_menu>Meni ≡ (SteamVR)</pad_ctl_menu>
+  <pad_unset>Ni nastavljeno</pad_unset>
+  <pad_map_press>Pritisnite gumb: {n} s</pad_map_press>
+  <pad_map_tip>Na prvem zavihku izberite igralni plošček. Nato kliknite gumb tega krmilnika in pritisnite gumb ploščka, ki naj ga pritisne. Gumbi samega krmilnika delujejo naprej. Krmilnik mora biti vklopljen. Gumb Meta na desnem krmilniku pripada očalom in ga od tu ni mogoče pritisniti.</pad_map_tip>
 </language>

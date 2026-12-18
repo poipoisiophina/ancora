@@ -44,6 +44,7 @@ struct HandConfig {
     float curve = 0.0f;         // response curve, 0 = off
     int   pad = PAD_OFF;        // the gamepad stick that moves this one while pushed (ancora_pad.h)
     std::string pad_device;     // the id of the one pad that may, "" = none picked
+    PadButtons pad_buttons;     // that pad's buttons that press this controller's
 };
 
 struct Config {
@@ -182,6 +183,7 @@ inline Config parse(const std::string& text) {
         h.edge_typical = same_nocase(get(text, (k + "_edge_learn").c_str()), "typical");
         h.pad = pad_stick_parse(get(text, (k + "_pad").c_str()));
         h.pad_device = pad_device_parse(get(text, (k + "_pad_device").c_str()));
+        h.pad_buttons = pad_buttons_parse(i, get(text, (k + "_pad_buttons").c_str()));
     }
     bool found;
     std::string lang = get(text, "language", &found);
@@ -248,7 +250,11 @@ inline std::string format(const Config& c) {
         "; output (0.50..1.00), and what learning during play follows: best = the\r\n"
         "; furthest push, typical = most pushes (for a stick whose reach varies),\r\n"
         "; the gamepad stick that moves this one while it is pushed (extra pages): off,\r\n"
-        "; left or right, of the one pad with this id (the Gamepad page picks it; empty = none)\r\n";
+        "; left or right, of the one pad with this id (the Gamepad page picks it; empty = none),\r\n"
+        "; and that pad's buttons that press this controller's: x, y, menu (left), a, b (right),\r\n"
+        "; trigger, grip, stick, each with a pad button: south east west north l1 r1 l2 r2 l3 r3\r\n"
+        "; select start home touchpad mute up down left right, or b1..b32 on another kind of\r\n"
+        "; pad (the Gamepad page picks them; such as trigger:r2,grip:r1)\r\n";
     for (int i = 0; i < 2; ++i) {
         const HandConfig& h = c.hand[i];
         std::string k = kHandKey[i];
@@ -266,6 +272,7 @@ inline std::string format(const Config& c) {
         s += k + "_edge_learn=" + std::string(h.edge_typical ? "typical" : "best") + "\r\n";
         s += k + "_pad=" + std::string(pad_stick_name(h.pad)) + "\r\n";
         s += k + "_pad_device=" + h.pad_device + "\r\n";
+        s += k + "_pad_buttons=" + pad_buttons_format(i, h.pad_buttons) + "\r\n";
     }
     s += "; center point check (advanced, 1 = on): watch where each stick comes to rest when\r\n";
     s += "; the thumb lets go, and offer that spot as its new center once it moved away\r\n";
@@ -303,7 +310,8 @@ inline std::string format(const Config& c) {
     s += "update_skip=" + c.update_skip + "\r\n";
     s += "; settings profile last saved or loaded on the panel. Profiles follow this section\r\n";
     s += "; as [profile <name>] sections, each with the per hand keys above except the\r\n";
-    s += "; measured ones (center, deadzone shape, edge, edge base), which stay with the stick\r\n";
+    s += "; measured ones (center, deadzone shape, edge, edge base), which stay with the stick,\r\n";
+    s += "; and the gamepad and its stick (pad, pad_device)\r\n";
     s += "profile=" + c.profile + "\r\n";
     return s;
 }
@@ -359,9 +367,10 @@ inline std::string add_missing(const std::string& text) {
 
 // ---- settings profiles ---------------------------------------------------------------
 // A profile is a named copy of the per hand settings a player picks: on or off, thumb
-// gate, smoothing, deadzone, curve and the edge stretch options. What is measured on a
-// stick (center, deadzone shape, edge, edge base) is not part of it: that belongs to
-// the stick and stays as it is when a profile is loaded. Profiles are kept as
+// gate, smoothing, deadzone, curve, the edge stretch options and the gamepad buttons.
+// What is measured on a stick (center, deadzone shape, edge, edge base) is not part of it:
+// that belongs to the stick and stays as it is when a profile is loaded, and so do the
+// gamepad picked and its stick. Profiles are kept as
 // [profile <name>] sections after [ancora]; [ancora] holds the settings in use and
 // profile=, the profile last saved or loaded. Names compare without regard to case.
 
@@ -432,6 +441,7 @@ inline std::vector<std::pair<std::string, std::string>> profile_values(const Con
         v.push_back({k + "_edge_on", h.edge_on ? "1" : "0"});
         v.push_back({k + "_edge_full", num2(h.edge_full)});
         v.push_back({k + "_edge_learn", h.edge_typical ? "typical" : "best"});
+        v.push_back({k + "_pad_buttons", pad_buttons_format(i, h.pad_buttons)});
     }
     return v;
 }
@@ -490,14 +500,18 @@ inline std::string profile_delete(const std::string& text, const std::string& na
     return out;
 }
 
-// the settings in use are what profile name holds
+// the settings in use are what profile name holds. Gamepad buttons in use that a profile
+// from before they were part of it lacks count as a change, so they can be saved into it
 inline bool profile_matches(const std::string& text, const std::string& name) {
     size_t a, b;
     if (!profile_span(text, name, a, b)) return false;
-    auto now = profile_values(parse(text));
-    for (auto& kv : profile_read(text, name))
-        for (auto& cur : now)
-            if (cur.first == kv.first && cur.second != kv.second) return false;
+    auto saved = profile_read(text, name);
+    for (auto& cur : profile_values(parse(text))) {
+        bool has = false;
+        for (auto& kv : saved)
+            if (kv.first == cur.first) { has = true; if (kv.second != cur.second) return false; }
+        if (!has && !cur.second.empty() && cur.first.find("_pad_buttons") != std::string::npos) return false;
+    }
     return true;
 }
 

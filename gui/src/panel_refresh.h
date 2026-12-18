@@ -64,6 +64,8 @@ uint64_t view_key(uint64_t now) {
         const PadList& l = g_padp.seen;
         k.add(g_padp.hand); k.add(l.count); k.add(g_padp.pick.listening()); k.add(g_padp.pick.seconds_left(now));
         for (int n = 0; n < l.count; ++n) for (const char* p = l.id[n]; *p; ++p) k.add(*p);
+        k.add(g_padp.tab); k.add(g_padp.map_pick.on); k.add(g_padp.map_control); k.add(g_padp.map_pick.seconds_left(now));
+        if (const PadReading* r = pad_picked(g_padp.hand)) k.add(g_padp.tab ? (int64_t)r->buttons : 1);
         float px, py;
         if (pad_reading(g_padp.hand, px, py)) { k.add(q_view(px)); k.add(q_view(py)); }
     }

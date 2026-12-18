@@ -293,4 +293,14 @@
   <what_right_pad>Gamepad (Right controller)</what_right_pad>
   <what_pad_deadzone>Gamepad deadzone</what_pad_deadzone>
   <read_pad>Pad</read_pad>
+  <!-- the gamepad page's buttons tab: pad buttons that press the controller's; {n} is a
+       number of seconds -->
+  <pad_buttons>Buttons</pad_buttons>
+  <pad_ctl_trigger>Trigger</pad_ctl_trigger>
+  <pad_ctl_grip>Grip (middle finger)</pad_ctl_grip>
+  <pad_ctl_stick>Stick click</pad_ctl_stick>
+  <pad_ctl_menu>Menu &#x2261; (SteamVR)</pad_ctl_menu>
+  <pad_unset>Not set</pad_unset>
+  <pad_map_press>Press a button: {n} s</pad_map_press>
+  <pad_map_tip>Pick the pad on the first tab. Then click a button of this controller and press the pad button that should press it. The controller's own buttons keep working. The controller has to be on. The right controller's Meta button belongs to the headset and cannot be pressed from here.</pad_map_tip>
 </language>

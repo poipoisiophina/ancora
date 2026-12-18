@@ -266,4 +266,14 @@
   <what_right_pad>Gamepad (Controller destro)</what_right_pad>
   <what_pad_deadzone>Zona morta del gamepad</what_pad_deadzone>
   <read_pad>Gamepad</read_pad>
+  <!-- the gamepad page's buttons tab: pad buttons that press the controller's; {n} is a
+       number of seconds -->
+  <pad_buttons>Tasti</pad_buttons>
+  <pad_ctl_trigger>Grilletto</pad_ctl_trigger>
+  <pad_ctl_grip>Presa (dito medio)</pad_ctl_grip>
+  <pad_ctl_stick>Clic della levetta</pad_ctl_stick>
+  <pad_ctl_menu>Menu ≡ (SteamVR)</pad_ctl_menu>
+  <pad_unset>Non impostato</pad_unset>
+  <pad_map_press>Premi un tasto: {n} s</pad_map_press>
+  <pad_map_tip>Scegli il gamepad nella prima scheda. Poi fai clic su un tasto di questo controller e premi il tasto del gamepad che deve azionarlo. I tasti del controller continuano a funzionare. Il controller deve essere acceso. Il tasto Meta del controller destro è del visore e non si può premere da qui.</pad_map_tip>
 </language>
