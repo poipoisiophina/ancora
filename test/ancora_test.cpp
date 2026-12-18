@@ -1541,6 +1541,76 @@ void test_tilt() {
         check(!w.stuck, "stuck: a full push that springs back is not stuck");
         for (int k = 0; k < 200; ++k) hold(false, k % 4 ? 0.45f : 0.95f, 0, 50);
         check(!w.stuck, "stuck: a loose stick that jumps far out for moments is not stuck");
+
+        // a thumb the sensor misses: the gate turns suspect 250 ms into the push
+        StuckWatch m;
+        bool ever = false;
+        auto miss = [&](float x, double ms, bool suspect, float jitter = 0) {
+            int k = 0;
+            for (double end = now + ms; now < end; now += 10) m.step(false, x + (k++ / 10 % 2 ? jitter : 0), 0, l, now, suspect);
+            ever = ever || m.stuck;
+        };
+        m.step(true, 0, 0, l, now);
+        miss(0, 700, false);
+        check(!ever, "stuck: back at its center it is free");
+        miss(0.95f, 250, false);
+        miss(0.95f, 400, true, 0.01f);
+        check(m.stuck, "stuck: at the rim again with the thumb sensor off it is held first");
+        miss(0.95f, 200, true, 0.01f);
+        check(!m.stuck, "stuck: a reading that keeps changing for half a second is a thumb");
+        miss(0.95f, 3000, true, 0.01f);
+        check(!m.stuck, "stuck: and stays one");
+        miss(0.95f, 700, false);
+        check(m.stuck, "stuck: frozen there, so no thumb after all, it is");
+        miss(0.95f, 400, true, 0.01f);
+        miss(0.95f, 700, true);
+        check(m.stuck, "stuck: moving for a moment only does not free it");
+        m.step(true, 0, 0, l, now);
+        miss(0, 2000, false);
+        bool free_before = !m.stuck;
+        miss(0.95f, 250, false);
+        miss(0.95f, 750, true);
+        miss(0.95f, 100, false);
+        check(free_before && m.stuck, "stuck: from its center to the rim and frozen is caught");
+        m.step(true, 0, 0, l, now);
+        miss(0, 2000, false);
+        miss(0.95f, 200, true, 0.01f);
+        miss(0, 20, false);
+        check(!m.stuck, "stuck: a short push the sensor misses leaves nothing behind");
+        miss(0, 700, false);
+        miss(0.95f, 200, true, 0.01f);
+        m.step(true, 0.95f, 0, l, now);
+        check(!m.stuck, "stuck: nor does one the sensor reads after all");
+        miss(0.95f, 3000, true, 0.01f);
+        check(m.stuck, "stuck: one that never came back after the let-go is caught, jitter or not");
+
+        // the thumb gate off: games have the push already
+        StuckWatch o;
+        bool cut = false;
+        auto open = [&](float x, double ms, double every, bool rim) {   // at the rim the gate turns suspect after 250 ms
+            double from = now;
+            for (double end = now + ms; now < end; now += 10) {
+                o.step(false, x + ((int)((now - from) / every) % 2 ? 0.01f : 0), 0, l, now, rim && now - from >= 250, false);
+                cut = cut || o.stuck;
+            }
+        };
+        for (double every : {10.0, 250.0, 400.0, 800.0}) {
+            o.step(true, 0, 0, l, now, false, false);
+            open(0, 700, 1e9, false);
+            open(0.95f, 3000, every, true);
+            open(0, 700, 1e9, false);
+            open(0.80f, 3000, every, false);
+        }
+        check(!cut, "stuck, gate off: a push from the center is never cut, at the rim or short of it");
+        open(0.95f, 900, 1e9, true);
+        check(!o.stuck, "stuck, gate off: nor while it only pauses");
+        open(0.95f, 1200, 1e9, false);
+        check(o.stuck, "stuck, gate off: frozen it is stuck");
+        open(0.95f, 1000, 100, true);
+        check(!o.stuck, "stuck, gate off: and moved again it is free");
+        o.step(true, 0.95f, 0, l, now, false, false);
+        open(0.95f, 700, 100, false);
+        check(o.stuck, "stuck, gate off: one that never came back is caught as with the gate on");
     }
 
     using namespace ancfg;

@@ -106,13 +106,38 @@ const double kStuckMs = 400.0;          // then the mean of this long is judged,
 // Stuck takes one such part, free again this many in a row within one let-go: a worn
 // stick that creeps in and out between short let-gos would otherwise keep switching
 const int kStuckFreeParts = 3;
+// A stick that was back since the let-go and is at its rim again was pushed by a thumb the
+// sensor misses, or caught by itself. It counts as stuck until its reading has kept
+// changing for kStuckThumbMs, with no pause over kStuckPauseMs: a caught one freezes
+const double kStuckThumbMs = 500.0;
+const double kStuckPauseMs = 300.0;
+// With the thumb gate off games have that push already, so it stays a push until the
+// reading has not changed for kStuckFrozenMs, as long as the gate itself waits
+const double kStuckFrozenMs = 1000.0;
+const float  kStuckStep = 0.004f;       // a smaller change is none (Quest steps are 1/127)
 
 struct StuckWatch {
     bool stuck = false;
 
-    // once a frame: the thumb sensor and the raw stick. True when the answer changed
-    bool step(bool touch, float x, float y, const StuckLimits& l, double now) {
-        if (touch) { start = -1; free_parts = 0; return false; }
+    // once a frame: the thumb sensor and the raw stick; suspect: the thumb gate takes it
+    // for a push the sensor misses (TouchGate); gated: that gate is on, so games get 0,0
+    // while the thumb is off. True when the answer changed
+    bool step(bool touch, float x, float y, const StuckLimits& l, double now, bool suspect = false, bool gated = true) {
+        bool moved = std::fabs(x - last_x) >= kStuckStep || std::fabs(y - last_y) >= kStuckStep;
+        double pause = now - moved_at;
+        if (moved) { moved_at = now; last_x = x; last_y = y; }
+        if (touch) {
+            start = -1;
+            free_parts = 0;
+            home = unread = thumb = false;
+            return undo_guess();
+        }
+        if (suspect && home && (gated || stuck)) return step_unread(moved, pause, now);
+        if (unread) {           // frozen, or off the rim
+            unread = thumb = false;
+            if (std::sqrt(x * x + y * y) <= l.limit() && undo_guess()) return true;
+            guess = false;
+        }
         if (start < 0) { start = now + kStuckSettleMs; sum = 0; n = 0; }
         if (now < start) return false;
         sum += std::sqrt(x * x + y * y);
@@ -122,18 +147,56 @@ struct StuckWatch {
         start = now;
         sum = 0;
         n = 0;
-        if (!stuck) return stuck = reach > l.limit();
+        if (!stuck) {
+            if (reach <= l.limit()) { home = true; return false; }
+            if (home && !gated && now - moved_at < kStuckFrozenMs) return false;
+            return stuck = true;
+        }
         free_parts = reach > l.release() ? 0 : free_parts + 1;
         if (free_parts < kStuckFreeParts) return false;
         stuck = false;
+        home = true;
         free_parts = 0;
         return true;
     }
 
 private:
+    // at the rim again with the thumb sensor off: a thumb or caught. moved: the reading
+    // changed now, pause ms after the last change
+    bool step_unread(bool moved, double pause, double now) {
+        if (!unread) {
+            unread = true;
+            start = -1;
+            free_parts = 0;
+            moving_since = moved_at = now;
+            if (stuck) return false;
+            return stuck = guess = true;
+        }
+        if (thumb || !moved) return false;
+        if (pause > kStuckPauseMs) moving_since = now;
+        if (now - moving_since < kStuckThumbMs) return false;
+        thumb = true;
+        stuck = guess = false;
+        return true;
+    }
+
+    // stuck only while that was open, and it ended without an answer: free as before
+    bool undo_guess() {
+        if (!guess) return false;
+        stuck = guess = false;
+        return true;
+    }
+
     double start = -1, sum = 0;         // start of the part being averaged, -1 = thumb on
     int n = 0;
     int free_parts = 0;                 // parts in a row a stuck stick was back
+    bool home = false;                  // judged free since the thumb came off
+    bool unread = false;                // step_unread is at work
+    bool thumb = false;                 // and found a thumb
+    bool guess = false;                 // stuck only until it has an answer
+    double moving_since = 0;
+    double moved_at = 0;                // the reading last changed, to last_x, last_y
+    float last_x = 0, last_y = 0;
 };
 
 struct TiltQuat { double w = 1, x = 0, y = 0, z = 0; };

@@ -112,6 +112,13 @@ struct LearnedFile {
 
 inline void learned_clear(LearnedHand& h) { std::memset(&h, 0, sizeof h); }
 
+// h holds at least one let-go or push
+inline bool learned_any(const LearnedHand& h) {
+    if (h.rest_count > 0) return true;
+    for (int d = 0; d < kEdgeSectors; ++d) if (h.short_pushes[d] > 0 || h.typ_n[d] > 0) return true;
+    return false;
+}
+
 // center and learning mode as the ini spells them (<hand>_center, <hand>_edge_learn)
 inline uint64_t learn_key(const std::string& center_text, bool typical) {
     uint64_t h = 1469598103934665603ull;   // FNV-1a

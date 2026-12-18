@@ -93,9 +93,7 @@ void set_tilt_full(int hand, float v) {
 // the stuck limit the user sets, in stick reach (ancora_tilt.h), to 0.01; never under
 // stuck_floor of the saved center, where the driver would raise it anyway
 void set_tilt_limit(int hand, float v) {
-    const CenterOffset& c = g.cfg.hand[hand].center;
-    float floor = c.on ? stuck_floor(std::sqrt(c.x * c.x + c.y * c.y)) : 0.0f;
-    float lo = std::ceil(std::fmax(kStuckLimitMin, std::fmin(floor, kStuckLimitMax)) * 100 - 1e-3f) / 100;
+    float lo = std::ceil(std::fmax(kStuckLimitMin, std::fmin(tilt_limit_floor(hand), kStuckLimitMax)) * 100 - 1e-3f) / 100;
     g.cfg.tilt[hand].limit = std::fmax(lo, std::round(std::fmax(kStuckLimitMin, std::fmin(kStuckLimitMax, v)) * 100) / 100);
 }
 
@@ -137,10 +135,7 @@ void slider_step(Id id, int hand, bool more) {
     else if (id == ID_PAD_DZ) set_pad_deadzone(g.cfg.pad_deadzone + 0.05f * d);
     else if (id == ID_TILT_DEAD) set_tilt_dead(hand, g.cfg.tilt[hand].dead + d);
     else if (id == ID_TILT_FULL) set_tilt_full(hand, g.cfg.tilt[hand].full + d);
-    else if (id == ID_TILT_LIMIT) {   // from the value shown: the one the driver uses
-        float used = g_live.snap.hand[hand].tilt_limit;
-        set_tilt_limit(hand, (used > 0 ? used : g.cfg.tilt[hand].limit) + 0.05f * d);
-    }
+    else if (id == ID_TILT_LIMIT) set_tilt_limit(hand, tilt_limit_shown(hand, GetTickCount64()) + 0.05f * d);
     else set_deadzone(hand, g.cfg.hand[hand].deadzone + 0.05f * d);
 }
 
@@ -156,6 +151,16 @@ void slider_commit(Id id, int hand) {
 
 // slider position (0..1) to the dragged setting
 void set_dragged(float fraction) { slider_set((Id)g.drag_id, g.drag_hand, fraction); }
+
+// a drag ends where the knob is: the button let go, or another window took the mouse
+void slider_release() {
+    if (g.drag_hand < 0) return;
+    int hand = g.drag_hand;
+    g.drag_hand = -1;        // before ReleaseCapture, whose WM_CAPTURECHANGED comes back here
+    ReleaseCapture();
+    slider_commit((Id)g.drag_id, hand);
+    redraw();
+}
 
 // text on the clipboard; false when there is none to put or the clipboard is busy
 bool clipboard_put(const std::wstring& s) {

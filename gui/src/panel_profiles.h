@@ -136,7 +136,7 @@ bool sheet_key(WPARAM k) {
     }
     if (g_sheet.kind != SHEET_NAME || g_focus != ID_SHEET_FIELD || k == VK_TAB) return false;
     TextField& f = g_sheet.field;
-    bool shift = GetKeyState(VK_SHIFT) < 0, ctrl = GetKeyState(VK_CONTROL) < 0;
+    bool shift = g.key_down(VK_SHIFT), ctrl = g.key_down(VK_CONTROL);
     switch (k) {
     case VK_LEFT:
     case VK_RIGHT: f.move((k == VK_RIGHT) != g.rtl ? 1 : -1, shift); break;   // on screen, in either direction

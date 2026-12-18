@@ -602,6 +602,7 @@ int selftest() {
         if (wic) wic->CreateBitmap((UINT)kW, (UINT)kH, GUID_WICPixelFormat32bppPBGRA, WICBitmapCacheOnLoad, &bmp);
         auto frame = [&]() { if (bmp) draw_frame(bmp, 96); };
         auto key = [&](WPARAM k) { SendMessageW(g.hwnd, WM_KEYDOWN, k, 0); };
+        g.key_down = [](int) { return false; };   // keys held on the real keyboard do not count
         auto type = [&](const wchar_t* s) { for (; *s; ++s) SendMessageW(g.hwnd, WM_CHAR, *s, 0); };
         auto click = [&](float x) {
             LPARAM at = MAKELPARAM((int)x, (int)((g_sheet.text_box.top + g_sheet.text_box.bottom) / 2));
@@ -621,6 +622,10 @@ int selftest() {
         frame();
         click(g_sheet.text_box.left + 1);
         check(g_sheet.field.caret == 0 && !g_sheet.drag, "sheet: a click puts the caret at that spot");
+        g.key_down = [](int vk) { return vk == VK_SHIFT; };
+        key(VK_END);
+        check(g_sheet.field.selection() == L"Fun", "sheet: Shift+End selects to the end");
+        g.key_down = [](int) { return false; };
         key(VK_RETURN);
         check(!g_sheet.kind && names().size() == 1 && ancfg::profile_active(read_file(g_ini)) == "Fun",
               "sheet: Enter in the field saves the profile and closes the sheet");
@@ -724,6 +729,29 @@ int selftest() {
                 drag(ID_TILT_LIMIT, 1, 0.0f);
                 check(std::fabs(tilt_ini(1).limit - 0.63f) < 1e-6f, "tilt: the stuck limit stays kStuckBeyond past the saved center");
                 g.cfg.hand[1].center = keep;
+            }
+            {
+                D2D1_RECT_F r = rect_of(ID_TILT_LIMIT, 1);
+                float mid = (r.left + r.right) / 2, at = (r.top + r.bottom) / 2;
+                send(WM_LBUTTONDOWN, mid, at);
+                float held = g.cfg.tilt[1].limit;
+                SendMessageW(g.hwnd, WM_CAPTURECHANGED, 0, 0);
+                send(WM_MOUSEMOVE, r.right - 12, at);
+                check(g.drag_hand < 0 && g.cfg.tilt[1].limit == held && std::fabs(tilt_ini(1).limit - held) < 1e-6f,
+                      "slider: another window takes the mouse, the drag ends there and is saved");
+                send(WM_LBUTTONUP, mid, at);
+            }
+            {
+                Live keep = g_live;
+                g.cfg.tilt[1].limit_learn = true;
+                g_live.valid = true;
+                g_live.snap.tick_ms = GetTickCount64();
+                g_live.snap.hand[1].tracked = 3;
+                g_live.snap.hand[1].tilt_limit = 0.70f;   // stays: the driver publishes late
+                for (int k = 0; k < 3; ++k) { slider_step(ID_TILT_LIMIT, 1, true); slider_commit(ID_TILT_LIMIT, 1); }
+                check(std::fabs(tilt_ini(1).limit - 0.85f) < 1e-6f && !tilt_ini(1).limit_learn,
+                      "tilt: quick arrow keys start at the learned limit and each one counts");
+                g_live = keep;
             }
             tap(rect_of(ID_TILT_LEARN, 1));
             tap(rect_of(ID_GYRO_HAND, 0));

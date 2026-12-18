@@ -176,8 +176,9 @@ public:
     int primary = -1;                   // index into stick, -1 = no device yet
     RestWatch rest;                     // where the primary stick settles with the thumb off
     EdgeLearnState learn;               // edge learning during play, from the primary stick
-    LearnedHand stored;                 // ancora.learn's entry for this hand
+    LearnedHand stored;                 // ancora.learn's entry for this hand, or what the last primary had
     bool stored_pending = false;        // stored waits for its controller to become primary
+    bool stored_read = false;           // stored came from ancora.learn
     Takeover mouse;                     // the panel's mouse stick, held
     Takeover pad;                       // the gamepad's stick, pushed
     Takeover mirror;                    // one-handed play: this hand copies the other's, held
@@ -261,7 +262,7 @@ public:
         if (judged) {
             const Stick& s = stick[primary];
             StuckLimits l = limits();
-            seen = stuck.step(s.touch, s.raw_x, s.raw_y, l, now);
+            seen = stuck.step(s.touch, s.raw_x, s.raw_y, l, now, s.gate.suspect(), cfg.touch_gate);
             if (seen) log(std::string(name) + " stick " + (stuck.stuck ? "stuck at " : "free again at ") +
                           ancfg::num2(s.raw_x) + "," + ancfg::num2(s.raw_y) + ", its limit is " + ancfg::num2(l.limit()) +
                           (set->tilt[index].limit_learn ? " from " + std::to_string(rest.count) + " let-go(s)" : std::string(" as set")) +
@@ -337,7 +338,12 @@ public:
         ++s.updates;
         if (d != primary && (primary < 0 || tick - stick[primary].last_ms > kPrimarySilentMs)) make_primary(d);
         if (s.pair.update(is_x, *v) && d == primary) on_pair(s, now);
-        if (s.ht) gate_event(s.gate.on_stick(s.magnitude(), now, s.raw_x, s.raw_y));
+        if (s.ht) {
+            int e = s.gate.on_stick(s.magnitude(), now, s.raw_x, s.raw_y);
+            gate_event(e);
+            // the gate opens now: StuckWatch decides first, before this reading goes out
+            if (e == GATE_SUSPECT && d == primary) step_tilt(0, nullptr, now);
+        }
         update_average(s, now);
         float x, y;
         output(s, now, x, y);
@@ -484,19 +490,19 @@ public:
         return true;
     }
 
-    // ancora.learn's entry: what the primary stick has, else what the file had
+    // ancora.learn's entry, one controller per hand: what the primary stick has; while
+    // it has learned nothing, what waits for another controller
     void snapshot(LearnedHand& out) const {
-        if (primary >= 0 && !stick[primary].serial.empty())
-            learned_take(out, stick[primary].serial, key(), rest, learn.learner);
-        else
-            out = stored;
+        if (primary < 0 || stick[primary].serial.empty()) { out = stored; return; }
+        learned_take(out, stick[primary].serial, key(), rest, learn.learner);
+        if (stored_pending && !learned_any(out)) out = stored;
     }
 
     // ancora.learn was read: its entry goes to the stick it came from, now or once
     // that controller shows up
     void stored_loaded(const LearnedHand& h) {
         stored = h;
-        stored_pending = h.serial[0] != 0;
+        stored_pending = stored_read = h.serial[0] != 0;
         take_stored();
     }
 
@@ -592,10 +598,21 @@ private:
     void make_primary(int d) {
         if (primary >= 0 && primary != d)
             log(std::string(name) + " stick: following " + stick[d].model + " now");
+        // another controller starts with its own histories; those of the one before wait
+        // in stored until it is back
+        LearnedHand was;
+        learned_clear(was);
+        if (primary >= 0 && stick[primary].serial != stick[d].serial) {
+            learned_take(was, stick[primary].serial, key(), rest, learn.learner);
+            rest = RestWatch{};
+            learn.learner = EdgeLearner{};
+            rest_logged = false;
+        }
         primary = d;
         learn.learner.drop_push();   // a push of another device is no push of this one
         rest.pause();
         take_stored();
+        if (learned_any(was)) { stored = was; stored_pending = true; stored_read = false; }
     }
 
     void take_stored() {
@@ -603,7 +620,7 @@ private:
         const Stick& s = stick[primary];
         if (s.serial.empty() || s.serial != stored.serial) return;
         stored_pending = false;
-        if (learned_give(stored, key(), rest, learn.learner))
+        if (learned_give(stored, key(), rest, learn.learner) && stored_read)
             log(std::string(name) + " stick: carried on from ancora.learn, " + std::to_string(rest.count) + " let-go(s)");
     }
 

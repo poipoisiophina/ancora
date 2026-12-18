@@ -39,6 +39,7 @@ struct App {
     std::wstring status_note;       // short feedback such as "saved"
     uint64_t note_until = 0;
     bool steamvr = false, registered = false;
+    bool (*key_down)(int vk) = [](int vk) { return GetKeyState(vk) < 0; };   // Shift and Ctrl; the self test has its own
     int drag_hand = -1;             // a slider is being dragged: its hand (0 for the gamepad deadzone)
     int drag_id = 0;                // and its region id (is_slider)
     D2D1_RECT_F drag_track{};

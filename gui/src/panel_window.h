@@ -261,6 +261,7 @@ LRESULT CALLBACK wndproc(HWND h, UINT m, WPARAM wp, LPARAM lp) {
     case WM_CAPTURECHANGED:
         g_sheet.drag = false;
         mouse_end();   // another window took the mouse: let go of the stick
+        if ((HWND)lp != h) slider_release();
         return 0;
     case WM_LBUTTONUP:
         mouse_end();
@@ -268,16 +269,10 @@ LRESULT CALLBACK wndproc(HWND h, UINT m, WPARAM wp, LPARAM lp) {
             g_sheet.drag = false;
             ReleaseCapture();
         }
-        if (g.drag_hand >= 0) {
-            int hand = g.drag_hand;
-            g.drag_hand = -1;
-            ReleaseCapture();
-            slider_commit((Id)g.drag_id, hand);
-            redraw();
-        }
+        slider_release();
         return 0;
     case WM_KEYDOWN: {
-        bool shift = GetKeyState(VK_SHIFT) < 0;
+        bool shift = g.key_down(VK_SHIFT);
         trace("key %u focus=%d hand=%d regions=%zu", (unsigned)wp, (int)g_focus, g_focus_hand, g_regions.size());
         g_focus_visible = true;
         if (sheet_key(wp)) { redraw(); return 0; }   // Esc, Enter and the name field's editing keys

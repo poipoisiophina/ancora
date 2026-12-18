@@ -469,6 +469,21 @@ void draw_gyro_switch(ID2D1RenderTarget* t, D2D1_RECT_F r, Str name, bool on, Id
     region(r, id, hand);
 }
 
+// the lowest stuck limit the driver uses for this hand's saved center (stuck_floor)
+float tilt_limit_floor(int hand) {
+    const CenterOffset& c = g.cfg.hand[hand].center;
+    return stuck_floor(c.on ? std::sqrt(c.x * c.x + c.y * c.y) : 0.0f);
+}
+
+// the stuck limit on the slider: the learned one from the driver, else the set one. The
+// driver publishes a set one late, so it comes from the settings
+float tilt_limit_shown(int hand, uint64_t now) {
+    const TiltSettings& ts = g.cfg.tilt[hand];
+    const AncoraHandState& h = g_live.snap.hand[hand];
+    if (ts.limit_learn && live_now(now) && (h.tracked & 3) == 3 && h.tilt_limit > 0) return h.tilt_limit;
+    return std::fmax(ts.limit, tilt_limit_floor(hand));
+}
+
 // laid out like the mouse stick page: the hand selector at the top, the stick in the left
 // card; the tilt stick with its angles in the column on the right, under it one-handed
 // play, on the right controller only, whose stick it moves
@@ -531,10 +546,9 @@ void draw_gyro(ID2D1RenderTarget* t, uint64_t now) {
     float lw = std::fmax(std::fmax(measure(tr(S_set_deadzone), g.f_body), measure(tr(S_set_tilt_full), g.f_body)),
                          measure(tr(S_set_stuck_limit), g.f_body));
     {
-        // the limit the driver uses: learned, or set and at least stuck_floor of the saved
-        // center; moving it sets one (commit_tilt_limit)
+        // moving it sets a limit (commit_tilt_limit)
         bool dragged = g.drag_hand == i && g.drag_id == ID_TILT_LIMIT;
-        float v = !dragged && seen && h.tilt_limit > 0 ? h.tilt_limit : ts.limit;
+        float v = dragged ? ts.limit : tilt_limit_shown(i, now);
         D2D1_RECT_F r = row(y + 12 + 3 * P);
         fill_round(t, r, 12, kWell);
         draw_slider(t, r, tr(S_set_stuck_limit), iso(fmt1(L"%.2f", v)), !ts.limit_learn || dragged,

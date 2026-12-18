@@ -352,6 +352,47 @@ bool in_order(const std::vector<float>& sent, int period, float first_before) {
     return true;
 }
 
+void test_histories_per_device() {
+    // what is learned belongs to one controller: devices 1 and 3 take turns as primary
+    Hand& hd = g_hand[0];
+    RestWatch keep;
+    auto saved = [&] { std::lock_guard<std::mutex> lk(g_mu); LearnedHand h; hd.snapshot(h); return h; };
+    {
+        std::lock_guard<std::mutex> lk(g_mu);
+        keep = hd.rest;
+        hd.rest = RestWatch{};
+        for (int k = 0; k < kRestMinSamples; ++k) hd.rest.sx[k] = 0.30f;
+        hd.rest.head = hd.rest.count = kRestMinSamples;
+        hd.learn.learner.typ_n[5] = 3;
+    }
+    age(1, 1000);
+    axis(31, 0.1f);
+    check(hd.stick[hd.primary].container == 3 && hd.rest.count == 0 && hd.learn.learner.typ_n[5] == 0 &&
+              panel(0).rest_moved == 0, "histories: another controller starts with none, no center offered");
+    LearnedHand h = saved();
+    check(std::string(h.serial) == "SER1" && h.rest_count == kRestMinSamples,
+          "histories: ancora.learn keeps the first one's until the new one has learned something");
+    {
+        std::lock_guard<std::mutex> lk(g_mu);
+        hd.rest.sx[0] = 0.10f;
+        hd.rest.head = hd.rest.count = 1;
+    }
+    h = saved();
+    check(std::string(h.serial) == "SER3" && h.rest_count == 1, "histories: then it has the new one's own");
+    age(3, 1000);
+    axis(LX, 0.12f);
+    check(hd.rest.count == kRestMinSamples && hd.rest.sx[0] == 0.30f && hd.learn.learner.typ_n[5] == 3,
+          "histories: the first one back carries on with its own");
+    age(1, 1000);
+    axis(31, 0.2f);
+    check(hd.rest.count == 1 && hd.rest.sx[0] == 0.10f, "histories: and so does the other");
+    age(3, 1000);
+    axis(LX, 0.13f);
+    std::lock_guard<std::mutex> lk(g_mu);
+    hd.rest = keep;
+    hd.learn.learner = EdgeLearner{};
+}
+
 void test_threads() {
     // x, y and touch from three threads and on_frame from a fourth, as several drivers
     // and SteamVR's frame do: no deadlock, no reading lost and none sent out of order.
@@ -799,6 +840,73 @@ void test_stuck_edge() {
     write_ini(before);
 }
 
+void test_missed_thumb() {
+    // the left stick, tilt only while stuck, and a thumb sensor that stays off
+    std::string before = read_ini(), t = before;
+    for (const char* k : {"left_edge_on", "left_deadzone", "left_average_ms", "left_curve"}) t = ancfg::set(t, k, "0");
+    for (const char* k : {"left_tilt", "left_tilt_auto", "extras"}) t = ancfg::set(t, k, "1");
+    write_ini(ancfg::set(t, "left_center", "off"));
+    instance(11);
+    touch(true);
+    axis(LX, 0.0f);
+    axis(LY, 0.0f);
+    touch(false);
+    wait_for([] { return false; }, 700);   // at its center with the thumb off
+    bool stuck = false;
+    for (int k = 0; k < 160; ++k) {
+        axis(LX, k % 2 ? 0.95f : 0.96f);
+        kLogic.on_frame();
+        stuck = stuck || (k > 100 && panel(0).tilt_stick != 1);
+        Sleep(10);
+    }
+    check(!stuck && last(LX) >= 0.95f, "missed thumb: with tilt on, a push the sensor misses still reaches the game", "x %.3f", last(LX));
+    check(wait_for([] { return panel(0).tilt_stick == 2; }, 3000) && last(LX) == 0, "missed thumb: frozen at the rim it is stuck");
+    // back at its center, then caught again by itself
+    touch(true);
+    axis(LX, 0.0f);
+    touch(false);
+    check(wait_for([] { return panel(0).tilt_stick == 1; }, 4000), "missed thumb: back at its center it is free");
+    wait_for([] { return false; }, 100);
+    {
+        std::lock_guard<std::mutex> lk(g_fake_mu);
+        g_record = true;
+        g_seq.clear();
+    }
+    axis(LX, 0.93f);
+    wait_for([] { return false; }, 300);
+    axis(LX, 0.94f);   // moved since it got there: the gate opens
+    bool opened = panel(0).gate_suspect == 1;
+    wait_for([] { return false; }, 1500);
+    {
+        std::lock_guard<std::mutex> lk(g_fake_mu);
+        g_record = false;
+        bool leaked = false;
+        for (float v : g_seq[LX]) leaked = leaked || v != 0;
+        check(opened && !leaked && !g_seq[LX].empty(), "missed thumb: caught again by itself, games never see it, though the gate opens",
+              "opened %d sends %zu", opened, g_seq[LX].size());
+    }
+    check(panel(0).tilt_stick == 2, "missed thumb: and it is stuck");
+    // the thumb gate off: the same push is in the game from its first reading on
+    write_ini(ancfg::set(read_ini(), "left_touch_gate", "0"));
+    check(wait_for([] { std::lock_guard<std::mutex> lk(g_mu); return !g_hand[0].cfg.touch_gate; }), "missed thumb: gate switched off");
+    touch(true);
+    axis(LX, 0.0f);
+    touch(false);
+    check(wait_for([] { return panel(0).tilt_stick == 1; }, 4000), "missed thumb: gate off, free at its center");
+    bool cut = false;
+    for (int k = 0; k < 200; ++k) {
+        axis(LX, k / 40 % 2 ? 0.95f : 0.96f);
+        kLogic.on_frame();
+        cut = cut || last(LX) < 0.9f;
+        Sleep(10);
+    }
+    check(!cut, "missed thumb: gate off, tilt never cuts the push");
+    check(wait_for([] { return panel(0).tilt_stick == 2; }, 4000) && last(LX) == 0, "missed thumb: gate off, frozen it is stuck");
+    kLogic.quiesce();
+    kLogic.shutdown();
+    write_ini(before);
+}
+
 void test_devices() {
     // last, since it replaces the devices the other tests use
     instance(8);
@@ -904,12 +1012,14 @@ int main() {
     test_learned_edge_saved();
     test_second_device();
     test_rest_without_updates();
+    test_histories_per_device();
     test_threads();
     test_mouse();
     test_mirror();
     test_mirror_rules();
     test_tilt_stick();
     test_stuck_edge();
+    test_missed_thumb();
     test_pad();
     test_devices();
     DeleteFileW(g_ini_path.c_str());
