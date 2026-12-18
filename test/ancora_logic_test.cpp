@@ -750,7 +750,7 @@ void test_tilt_stick() {
     kLogic.on_frame();
     check(near_(last(RX), 0.5f), "tilt: the stick coming loose does not switch in the middle of a hold");
     thumb(false);
-    check(wait_for([&] { return panel(1).tilt_stick == 1; }, 1500) && logged("right stick free again"), "tilt: let go near the center, it is free again");
+    check(wait_for([&] { return panel(1).tilt_stick == 1; }, 3000) && logged("right stick free again"), "tilt: let go near the center, it is free again");
     thumb(true);
     check(last(RX) == 0.1f, "tilt: and the stick counts itself");
     kLogic.quiesce();
@@ -788,7 +788,7 @@ void test_stuck_edge() {
     check(std::fabs(reach() - 0.85f) < 1e-4f, "stuck edge: nor with the thumb back on", "r0 %.3f", reach());
     center();
     touch(false);
-    check(wait_for([&] { return !is_stuck(); }, 2000) && logged("edge learning goes on"), "stuck edge: back at its center, learning goes on");
+    check(wait_for([&] { return !is_stuck(); }, 3000) && logged("edge learning goes on"), "stuck edge: back at its center, learning goes on");
     touch(true);
     push_right(0.95f);
     check(std::fabs(reach() - 0.95f) < 1e-4f, "stuck edge: a push counts again", "r0 %.3f", reach());

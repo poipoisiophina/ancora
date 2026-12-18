@@ -103,13 +103,16 @@ inline StuckLimits stuck_limits(const RestWatch& rest, float center_reach) {
 
 const double kStuckSettleMs = 200.0;    // after a let-go the stick springs back, not judged
 const double kStuckMs = 400.0;          // then the mean of this long is judged, again and again
+// Stuck takes one such part, free again this many in a row within one let-go: a worn
+// stick that creeps in and out between short let-gos would otherwise keep switching
+const int kStuckFreeParts = 3;
 
 struct StuckWatch {
     bool stuck = false;
 
     // once a frame: the thumb sensor and the raw stick. True when the answer changed
     bool step(bool touch, float x, float y, const StuckLimits& l, double now) {
-        if (touch) { start = -1; return false; }
+        if (touch) { start = -1; free_parts = 0; return false; }
         if (start < 0) { start = now + kStuckSettleMs; sum = 0; n = 0; }
         if (now < start) return false;
         sum += std::sqrt(x * x + y * y);
@@ -119,14 +122,18 @@ struct StuckWatch {
         start = now;
         sum = 0;
         n = 0;
-        bool was = stuck;
-        stuck = reach > (stuck ? l.release() : l.limit());
-        return stuck != was;
+        if (!stuck) return stuck = reach > l.limit();
+        free_parts = reach > l.release() ? 0 : free_parts + 1;
+        if (free_parts < kStuckFreeParts) return false;
+        stuck = false;
+        free_parts = 0;
+        return true;
     }
 
 private:
     double start = -1, sum = 0;         // start of the part being averaged, -1 = thumb on
     int n = 0;
+    int free_parts = 0;                 // parts in a row a stuck stick was back
 };
 
 struct TiltQuat { double w = 1, x = 0, y = 0, z = 0; };

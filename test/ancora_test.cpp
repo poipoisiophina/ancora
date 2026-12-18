@@ -1523,11 +1523,18 @@ void test_tilt() {
         check(w.stuck, "stuck: the answer stays while the thumb is on, whatever the stick reads");
         hold(false, 0.60f, 0, 2000);
         check(w.stuck, "stuck: just under the limit a stuck one stays stuck");
-        hold(false, 0.45f, -0.17f, 700);
-        check(!w.stuck, "stuck: back with its loose let-gos it is free again");
+        hold(true, 0, 0, 500);
+        for (int k = 0; k < 5; ++k) { hold(false, 0.45f, -0.17f, 1100); hold(true, 0, 0, 500); }
+        check(w.stuck, "stuck: short let-gos near the center do not free it");
+        for (int k = 0; k < 5; ++k) { hold(false, 0.45f, -0.17f, 800); hold(false, 0.70f, 0, 600); }
+        check(w.stuck, "stuck: nor does a stick that keeps creeping back out");
+        hold(true, 0, 0, 500);
+        hold(false, 0.45f, -0.17f, 1500);
+        check(!w.stuck, "stuck: back with its loose let-gos for kStuckFreeParts parts in a row it is free again");
         hold(false, -0.5f, 0.7f, 700);
         check(w.stuck, "stuck: caught in another direction counts the same");
-        hold(false, 0, 0, 700);
+        hold(false, 0, 0, 2000);
+        check(!w.stuck, "stuck: and it comes free from there too");
         hold(true, 1, 0, 3000);
         hold(false, 1, 0, 150);
         hold(false, 0.5f, 0, 2000);
