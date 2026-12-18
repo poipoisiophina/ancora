@@ -490,7 +490,7 @@ void draw_gyro(ID2D1RenderTarget* t, uint64_t now) {
     draw_stick_marks(t, i, cx, cy, R, now);
     // a stick that rests beyond this with the thumb off counts as stuck, as learned; the
     // color of "Stick: stuck", as the marks of the center point check are brass
-    if (seen && g.cfg.enable && h.tilt_stick) circle(t, cx, cy, h.tilt_limit * R, kWarn, 0.8f, false, 1.4f, g.dash);
+    if (seen && g.cfg.enable && h.stuck_watch && h.tilt_limit > 0) circle(t, cx, cy, h.tilt_limit * R, kWarn, 0.8f, false, 1.4f, g.dash);
     if (seen) {
         circle(t, cx + h.raw_x * R, cy - h.raw_y * R, 7, kRaw, 1, false, 2);
         circle(t, cx + h.out_x * R, cy - h.out_y * R, 15, kOut, 0.18f);
@@ -509,10 +509,10 @@ void draw_gyro(ID2D1RenderTarget* t, uint64_t now) {
                       : tr(S_read_thumb) + L": " + tr(thumb_label(h));
     uint32_t color = !live ? kDim : !seen || !g.cfg.enable ? kWarn : thumb_color(h);
     para(t, st, g.f_body, left.left + 24, ry + 64, left.right - left.left - 48, color, left.bottom - ry - 72);
-    // the stuck watch's answer, while the tilt stick is on
-    if (seen && g.cfg.enable && ts.on && h.tilt_stick)
-        para(t, tr(h.tilt_stick == 2 ? S_stick_stuck : S_stick_free), g.f_body, left.left + 24, ry + 90,
-             left.right - left.left - 48, h.tilt_stick == 2 ? kWarn : kOut, left.bottom - ry - 98);
+    // the stuck watch's answer, while the tilt stick or edge learning asks for it
+    if (seen && g.cfg.enable && h.stuck_watch)
+        para(t, tr(h.stuck_watch == 2 ? S_stick_stuck : S_stick_free), g.f_body, left.left + 24, ry + 90,
+             left.right - left.left - 48, h.stuck_watch == 2 ? kWarn : kOut, left.bottom - ry - 98);
 
     float x0 = 692, x1 = kW - 32, y = 84, w = x1 - x0;
     // six rows, 48 apart, then the tip; the right controller needs room below for one-handed play
@@ -531,9 +531,10 @@ void draw_gyro(ID2D1RenderTarget* t, uint64_t now) {
     float lw = std::fmax(std::fmax(measure(tr(S_set_deadzone), g.f_body), measure(tr(S_set_tilt_full), g.f_body)),
                          measure(tr(S_set_stuck_limit), g.f_body));
     {
-        // while learned it shows the learned limit; moving it sets one (commit_tilt_limit)
+        // the limit the driver uses: learned, or set and at least stuck_floor of the saved
+        // center; moving it sets one (commit_tilt_limit)
         bool dragged = g.drag_hand == i && g.drag_id == ID_TILT_LIMIT;
-        float v = ts.limit_learn && !dragged && seen && h.tilt_limit > 0 ? h.tilt_limit : ts.limit;
+        float v = !dragged && seen && h.tilt_limit > 0 ? h.tilt_limit : ts.limit;
         D2D1_RECT_F r = row(y + 12 + 3 * P);
         fill_round(t, r, 12, kWell);
         draw_slider(t, r, tr(S_set_stuck_limit), iso(fmt1(L"%.2f", v)), !ts.limit_learn || dragged,

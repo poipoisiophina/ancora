@@ -777,6 +777,8 @@ void test_stuck_edge() {
     check(wait_for([&] { return is_stuck(); }, 2000) && logged("edge learning paused"),
           "stuck edge: let go and still at the rim, learning pauses without tilt");
     check(panel(0).tilt_stick == 0, "stuck edge: the panel's tilt state stays off");
+    check(panel(0).stuck_watch == 2 && panel(0).tilt_limit > 0, "stuck edge: the panel sees the stuck watch and its limit",
+          "watch %u limit %.2f", panel(0).stuck_watch, panel(0).tilt_limit);
     push_right(0.95f);
     check(std::fabs(reach() - 0.85f) < 1e-4f, "stuck edge: nothing is learned with the thumb off", "r0 %.3f", reach());
     touch(true);

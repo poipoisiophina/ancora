@@ -544,7 +544,9 @@ public:
         h.pad_active = set->enable && pad.on && !mouse.on;
         h.mirror_active = set->enable && mirror.on && !mouse.on && !pad.on;
         h.tilt_stick = !tilt_container() ? 0 : stuck.stuck ? 2 : 1;
-        h.tilt_limit = h.tilt_stick ? limits().limit() : 0.0f;
+        // the stuck watch runs for edge learning too, with the tilt stick off
+        h.stuck_watch = !stuck_container() ? 0 : stuck.stuck ? 2 : 1;
+        h.tilt_limit = h.stuck_watch ? limits().limit() : 0.0f;
         // center point check off: nothing watched, nothing to offer
         h.rest_count = 0; h.rest_moved = 0; h.rest_settled = 0;
         h.rest_x = h.rest_y = h.rest_spread = 0;

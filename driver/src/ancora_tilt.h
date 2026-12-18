@@ -47,10 +47,17 @@ inline void tilt_clamp(TiltSettings& t) {
 // center would pull the split down among its normal let-gos.
 // A worn stick wobbles where it rests, so the limit keeps kStuckBeyond from the center,
 // and free again takes kStuckGap less than stuck: without them one that rests near the
-// limit changes its answer every few seconds.
+// limit changes its answer every few seconds. A limit the user set keeps that distance
+// too: at or below the saved center the stick would count as stuck where it rests.
 const float kStuckBeyond = 0.15f;
 const float kStuckGap = 0.10f;
 const float kStuckBack = 0.05f;         // this close to the saved center is always free
+
+// the lowest limit for a saved center center_reach out from 0,0: kStuckBeyond past it,
+// or half way to the rim when that is nearer
+inline float stuck_floor(float center_reach) {
+    return std::fmin(center_reach + kStuckBeyond, (center_reach + 1) / 2);
+}
 
 struct StuckLimits {
     float back = 0, caught = 1;         // the furthest let-go that came back, the nearest caught one
@@ -58,8 +65,7 @@ struct StuckLimits {
     float fixed = 0;                    // a limit the user set, 0 = learned
     // further out: stuck
     float limit() const {
-        if (fixed > 0) return fixed;
-        return std::fmax((back + caught) / 2, std::fmin(center + kStuckBeyond, (center + 1) / 2));
+        return std::fmax(fixed > 0 ? fixed : (back + caught) / 2, stuck_floor(center));
     }
     // a stuck one has to come in to here; under a set limit by kStuckGap only
     float release() const {

@@ -90,9 +90,13 @@ void set_tilt_full(int hand, float v) {
     ts.full = std::max((int)std::lround(std::fmax(kGyroFullMin, std::fmin(kGyroFullMax, v))), ts.dead + 1);
 }
 
-// the stuck limit the user sets, in stick reach (ancora_tilt.h), to 0.01
+// the stuck limit the user sets, in stick reach (ancora_tilt.h), to 0.01; never under
+// stuck_floor of the saved center, where the driver would raise it anyway
 void set_tilt_limit(int hand, float v) {
-    g.cfg.tilt[hand].limit = std::round(std::fmax(kStuckLimitMin, std::fmin(kStuckLimitMax, v)) * 100) / 100;
+    const CenterOffset& c = g.cfg.hand[hand].center;
+    float floor = c.on ? stuck_floor(std::sqrt(c.x * c.x + c.y * c.y)) : 0.0f;
+    float lo = std::ceil(std::fmax(kStuckLimitMin, std::fmin(floor, kStuckLimitMax)) * 100 - 1e-3f) / 100;
+    g.cfg.tilt[hand].limit = std::fmax(lo, std::round(std::fmax(kStuckLimitMin, std::fmin(kStuckLimitMax, v)) * 100) / 100);
 }
 
 // setting a limit ends learning it
@@ -133,10 +137,9 @@ void slider_step(Id id, int hand, bool more) {
     else if (id == ID_PAD_DZ) set_pad_deadzone(g.cfg.pad_deadzone + 0.05f * d);
     else if (id == ID_TILT_DEAD) set_tilt_dead(hand, g.cfg.tilt[hand].dead + d);
     else if (id == ID_TILT_FULL) set_tilt_full(hand, g.cfg.tilt[hand].full + d);
-    else if (id == ID_TILT_LIMIT) {   // from the value shown: the learned limit while learned
-        float at = g.cfg.tilt[hand].limit, learned = g_live.snap.hand[hand].tilt_limit;
-        if (g.cfg.tilt[hand].limit_learn && learned > 0) at = learned;
-        set_tilt_limit(hand, at + 0.05f * d);
+    else if (id == ID_TILT_LIMIT) {   // from the value shown: the one the driver uses
+        float used = g_live.snap.hand[hand].tilt_limit;
+        set_tilt_limit(hand, (used > 0 ? used : g.cfg.tilt[hand].limit) + 0.05f * d);
     }
     else set_deadzone(hand, g.cfg.hand[hand].deadzone + 0.05f * d);
 }
@@ -196,6 +199,7 @@ void copy_diagnostics() {
              (h.last_click_ms ? fmt1(L" last_click_ms_ago=%.0f", (float)(g_live.snap.tick_ms - h.last_click_ms))
                                : std::wstring(L" last_click=never")) +
              fmt1(L" mirror_active=%.0f", h.mirror_active) + fmt1(L" tilt_stick=%.0f", h.tilt_stick) +
+             fmt1(L" stuck_watch=%.0f", h.stuck_watch) + fmt1(L" stuck_limit=%.2f", h.tilt_limit) +
              L"\r\n";
     }
     for (auto& l : g.log.lines) d += l + L"\r\n";

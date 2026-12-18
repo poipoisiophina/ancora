@@ -1494,10 +1494,15 @@ void test_tilt() {
         set.fixed = 0.80f;
         check(set.limit() == 0.80f && std::fabs(set.release() - 0.70f) < 1e-6f,
               "stuck: a set limit replaces the learned one, free again kStuckGap below it");
+        set.fixed = 0.30f;
+        check(std::fabs(set.limit() - stuck_floor(0.477f)) < 1e-6f, "stuck: a set limit under the saved center is raised past it");
         set.fixed = 0.50f;
-        check(set.limit() == 0.50f && set.release() == 0.50f, "stuck: a set limit near the saved center frees at the limit");
+        check(std::fabs(set.limit() - (0.477f + kStuckBeyond)) < 1e-6f &&
+                  std::fabs(set.limit() - set.release() - kStuckGap) < 1e-6f,
+              "stuck: a set limit near the saved center keeps kStuckBeyond from it, free again kStuckGap below");
+        check(std::fabs(stuck_floor(0.9f) - 0.95f) < 1e-6f, "stuck: the floor of a center near the rim is half way to it");
         int changes = 0;   // thumb off for a minute, wandering 0.1 around the normal rest every half second
-        const struct { const StuckLimits* l; float at; } cases[] = {{&r2, 0.50f}, {&l2, 0.34f}};
+        const struct { const StuckLimits* l; float at; } cases[] = {{&r2, 0.50f}, {&l2, 0.34f}, {&set, 0.477f}};
         for (auto& c : cases) {
             StuckWatch w2;
             for (int k = 0; k < 6000; ++k) changes += w2.step(false, c.at + (k / 50 % 2 ? 0.1f : -0.1f), 0, *c.l, k * 10.0);

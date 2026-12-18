@@ -177,6 +177,7 @@ int screenshot(const std::wstring& out, const std::wstring& page, const std::wst
             h.out_x = 0.52f; h.out_y = 0.18f;
             h.touch = 1;
             h.tilt_stick = 2;
+            h.stuck_watch = 2;
             h.tilt_limit = 0.61f;
             note(sub(tr(S_note_saved), {{L"what", tr(S_set_tilt)}}));
             g.note_until = ~0ull;
@@ -717,6 +718,13 @@ int selftest() {
             check(tilt_ini(1).limit_learn && tilt_ini(1).limit == kStuckLimitMax, "tilt: learning on again keeps the set limit for later");
             drag(ID_TILT_LIMIT, 1, 0.5f);
             check(!tilt_ini(1).limit_learn && tilt_ini(1).limit < kStuckLimitMax, "tilt: moving the stuck limit while learned sets it, learning off");
+            {
+                CenterOffset keep = g.cfg.hand[1].center;
+                g.cfg.hand[1].center = {true, 0.477f, 0.0f};
+                drag(ID_TILT_LIMIT, 1, 0.0f);
+                check(std::fabs(tilt_ini(1).limit - 0.63f) < 1e-6f, "tilt: the stuck limit stays kStuckBeyond past the saved center");
+                g.cfg.hand[1].center = keep;
+            }
             tap(rect_of(ID_TILT_LEARN, 1));
             tap(rect_of(ID_GYRO_HAND, 0));
             check(g_gyro_hand == 0 && rect_of(ID_TILT, 0).left >= 0 && !has(ID_MIRROR), "tilt: the left controller has tilt but no one-handed play");
