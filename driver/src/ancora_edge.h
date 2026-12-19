@@ -20,6 +20,8 @@ const int kEdgeOldSectors = 16;         // older ini lines; read and spread over
 const float kEdgeMinReach = 0.3f;       // a reach below this is a measuring error
 const float kEdgeMinSpan = 0.05f;       // reach - deadzone never below this
 const float kEdgeCountFrom = 0.4f;      // stick readings below this never count as reach
+const float kEdgeMeasureFrom = 0.3f;    // while measuring: from a center far out, all the travel the
+                                        // other way can be a small share of the way to the rim
 const int kEdgePasses = 2;              // separate passes through each direction, at least
 const float kEdgeSettle = 0.015f;       // a pass that pushes a direction further than this is not settled
 
@@ -390,7 +392,7 @@ struct EdgeMeasure {
 
     void feed(float x, float y) {
         float m = std::sqrt(x * x + y * y);
-        if (m < kEdgeCountFrom) { cur = -1; return; }
+        if (m < kEdgeMeasureFrom) { cur = -1; return; }
         double a = std::atan2((double)y, (double)x) * 180.0 / 3.14159265358979;
         if (a < 0) a += 360.0;
         int b = (int)std::lround(a / (360.0 / kEdgeBins)) % kEdgeBins;

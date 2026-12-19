@@ -45,6 +45,8 @@ struct HandConfig {
     int   pad = PAD_OFF;        // the gamepad stick that moves this one while pushed (ancora_pad.h)
     std::string pad_device;     // the id of the one pad that may, "" = none picked
     PadButtons pad_buttons;     // that pad's buttons that press this controller's
+    bool  touch_trust = false;  // the gate never opens without touch (ancora_output.h)
+    BlockedStrip blocked;       // a line a worn stick drifts along, reads 0,0; off when the key is empty
 };
 
 struct Config {
@@ -164,12 +166,14 @@ inline Config parse(const std::string& text) {
         std::string k = kHandKey[i];
         h.enable = get_int(text, k.c_str(), 1) != 0;
         h.touch_gate = get_int(text, (k + "_touch_gate").c_str(), 1) != 0;
+        h.touch_trust = get_int(text, (k + "_touch_trust").c_str(), 0) != 0;
         float dz = (float)std::atof(get(text, (k + "_deadzone").c_str()).c_str());
         h.deadzone = !(dz >= 0.0f) ? 0.0f : dz > kMaxDeadzone ? kMaxDeadzone : dz;
         int ms = get_int(text, (k + "_average_ms").c_str(), 0);
         h.average_ms = ms < 0 ? 0 : ms > kMaxAverageMs ? kMaxAverageMs : ms;
         h.deadzone_shape = dz_shape_parse(get(text, (k + "_deadzone_shape").c_str()).c_str());
         h.center = center_parse(get(text, (k + "_center").c_str()).c_str());
+        h.blocked = blocked_parse(get(text, (k + "_blocked").c_str()).c_str());
         float cv = (float)std::atof(get(text, (k + "_curve").c_str()).c_str());
         h.curve = !(cv >= 0.0f) ? 0.0f : cv > kMaxCurve ? kMaxCurve : cv;
         std::string edge = get(text, (k + "_edge").c_str());
@@ -240,11 +244,15 @@ inline std::string format(const Config& c) {
         "; master switch, 0 = pass all input through unchanged\r\n"
         "enable=" + std::to_string(c.enable ? 1 : 0) + "\r\n"
         "; per hand: correct the stick (1 = on), thumb gate (thumb off the cap -> 0,0),\r\n"
+        "; always trust the thumb sensor (1 = on): else a stick held at its rim passes the gate,\r\n"
+        "; in case the sensor misses the thumb; for a worn stick that drifts to its rim by itself,\r\n"
         "; moving average for a shaky stick (0..300 ms, 0 = off, adds lag),\r\n"
         "; deadzone while touched (0..0.95, 0 = off) and its shape: " + std::to_string(kDzSectors) + " shares of it\r\n"
         "; per direction, from right counterclockwise (the Tune page writes them; empty = round),\r\n"
         "; rest point x,y the stick is moved back from, so it reads 0,0 there and full\r\n"
         "; at the rim (the Tune page writes it; empty = off),\r\n"
+        "; blocked: the line a worn stick drifts along, from its rest point to the rim, reads 0,0,\r\n"
+        "; real pushes there too: auto = found from its let-gos, x,y = through this point (empty = off),\r\n"
         "; response curve, softer small pushes for finer control (0..1, 0 = off),\r\n"
         "; edge stretch: " + std::to_string(kEdgeSectors) + " measured reach values, from right counterclockwise\r\n"
         "; (the Tune page writes them; empty = off), whether to use them (1 = on), and the\r\n"
@@ -263,10 +271,12 @@ inline std::string format(const Config& c) {
         std::string k = kHandKey[i];
         s += k + "=" + std::to_string(h.enable ? 1 : 0) + "\r\n";
         s += k + "_touch_gate=" + std::to_string(h.touch_gate ? 1 : 0) + "\r\n";
+        s += k + "_touch_trust=" + std::to_string(h.touch_trust ? 1 : 0) + "\r\n";
         s += k + "_average_ms=" + std::to_string(h.average_ms) + "\r\n";
         s += k + "_deadzone=" + num2(h.deadzone) + "\r\n";
         s += k + "_deadzone_shape=" + dz_shape_format(h.deadzone_shape) + "\r\n";
         s += k + "_center=" + center_format(h.center) + "\r\n";
+        s += k + "_blocked=" + blocked_format(h.blocked) + "\r\n";
         s += k + "_curve=" + num2(h.curve) + "\r\n";
         s += k + "_edge=" + edge_format(h.edge) + "\r\n";
         s += k + "_edge_on=" + std::to_string(h.edge_on ? 1 : 0) + "\r\n";
@@ -317,8 +327,8 @@ inline std::string format(const Config& c) {
     s += "update_skip=" + c.update_skip + "\r\n";
     s += "; settings profile last saved or loaded on the panel. Profiles follow this section\r\n";
     s += "; as [profile <name>] sections, each with the per hand keys above except the\r\n";
-    s += "; measured ones (center, deadzone shape, edge, edge base), which stay with the stick,\r\n";
-    s += "; and the gamepad and its stick (pad, pad_device)\r\n";
+    s += "; measured ones (center, deadzone shape, edge, edge base), touch_trust and blocked, which stay\r\n";
+    s += "; with the stick, and the gamepad and its stick (pad, pad_device)\r\n";
     s += "profile=" + c.profile + "\r\n";
     return s;
 }
@@ -376,9 +386,9 @@ inline std::string add_missing(const std::string& text) {
 // A profile is a named copy of the per hand settings a player picks: on or off, thumb
 // gate, smoothing, deadzone, curve, the edge stretch options and the gamepad buttons.
 // What is measured on a stick (center, deadzone shape, edge, edge base) is not part of it:
-// that belongs to the stick and stays as it is when a profile is loaded, and so do the
-// gamepad picked and its stick. Profiles are kept as
-// [profile <name>] sections after [ancora]; [ancora] holds the settings in use and
+// that belongs to the stick and stays as it is when a profile is loaded, and so do
+// whether its thumb sensor is always believed (touch_trust), its blocked strip, the gamepad
+// picked and its stick. Profiles are kept as [profile <name>] sections after [ancora]; [ancora] holds the settings in use and
 // profile=, the profile last saved or loaded. Names compare without regard to case.
 
 const int kProfileNameMax = 32;           // characters

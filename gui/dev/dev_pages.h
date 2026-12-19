@@ -84,6 +84,19 @@ void page_tune_idle() {   // the start of the page with every action on offer
     g.cfg.hand[1].center = center_clamped(0.44f, -0.17f);
 }
 
+void page_edge_part() {   // a worn right stick that never gets to the upper left, centered where it rests
+    g_tune = Tune{};
+    g_tune.hand = 1;
+    HandConfig& c = g.cfg.hand[1];
+    c.center = center_clamped(0.453f, -0.213f);
+    c.edge = EdgeReach{};
+    c.edge.on = true;
+    for (int k = 0; k < kEdgeSectors; ++k) {
+        c.edge.missing[k] = k >= 12 && k <= 37;
+        c.edge.r[k] = c.edge.missing[k] ? 1.0f : k == 10 || k == 11 ? 0.62f : k == 9 ? 0.78f : k >= 38 && k < 46 ? 0.49f + (k - 38) * 0.064f : 0.995f;
+    }
+}
+
 // ---- extra pages --------------------------------------------------------------------------
 void page_mouse() {       // the knob held up and to the right
     g.cfg.extras = true;
@@ -184,6 +197,8 @@ const Preview kPreviews[] = {
     {L"tune", PAGE_TUNE, nullptr, false},
     {L"tune-idle", PAGE_TUNE, page_tune_idle, true},
     {L"edge", PAGE_TUNE, page_edge, true},
+    {L"edge-part", PAGE_TUNE, page_edge_part, true},
+    {L"status-edge-part", PAGE_STATUS, page_edge_part, false},
     {L"diag", PAGE_DIAG, nullptr, false},
     {L"mouse", PAGE_MOUSE, page_mouse, true},
     {L"pad", PAGE_PAD, page_pad, true},

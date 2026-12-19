@@ -71,6 +71,12 @@ what it does):
   your thumb (a worn sensor, a silicone cap, pushing with the side of your
   thumb), pushing the stick to its edge still works. The card's **Thumb** box
   then says **sensor ignored**.
+  If a worn stick drifts to its edge by itself and still moves you, set
+  `left_touch_trust=1` or `right_touch_trust=1` in `ancora.ini`. Then nothing
+  gets through while the sensor does not feel your thumb.
+  If it also drifts along one line under your thumb, `left_blocked` or
+  `right_blocked` set to `auto` finds that line from your let-gos and blocks a narrow
+  strip there. Your own pushes in that direction are then blocked too.
 - **Deadzone**: only needed if your stick drifts even while your thumb rests
   on it. Leave it **off** unless you need it. Higher numbers mean you must push
   the stick further before you move. SteamVR's own controller bindings can

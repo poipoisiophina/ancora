@@ -373,6 +373,7 @@ public:
 
     bool correcting() const { return set->enable && cfg.enable; }
     uint64_t key() const { return learn_key(center_format(cfg.center), cfg.edge_typical); }
+    bool trusts_touch() const { return cfg.touch_gate && cfg.touch_trust; }
     bool gate_closed(const Stick& s, double now) const { return cfg.touch_gate && s.ht && s.gate.closed(now); }
 
     // this hand's primary stick's click, for the other hand's mirror takeover; frame()
@@ -430,7 +431,7 @@ public:
 
     // the rest watch collects let-gos: for the center point check, and for StuckWatch,
     // which learns from them when the stick is stuck
-    bool watching() const { return set->center_check || stuck_container(); }
+    bool watching() const { return set->center_check || cfg.blocked.learned || stuck_container(); }
 
     // once a frame: pose is container c's, nullptr without a valid one. Until a first
     // pose, and with only_stuck while the stick works, the controller's stick counts.
@@ -459,6 +460,12 @@ public:
         return true;
     }
 
+    // the strip in use: as set, or from this stick's own let-gos
+    BlockedStrip blocked() const {
+        if (!cfg.blocked.learned) return cfg.blocked;
+        return rest.count < kRestMinSamples ? BlockedStrip{} : drift_line(rest.sx, rest.sy, rest.count, cfg.center);
+    }
+
     StickSettings settings() const {
         StickSettings st;
         st.correct = correcting();
@@ -468,6 +475,7 @@ public:
         st.curve = cfg.curve;
         st.edge = ancfg::effective_edge(cfg);
         st.edge_full = cfg.edge_full;
+        st.blocked = blocked();
         return st;
     }
 
@@ -522,7 +530,9 @@ public:
         if (d != primary && (primary < 0 || tick - stick[primary].last_ms > kPrimarySilentMs)) make_primary(d);
         if (s.pair.update(is_x, *v) && d == primary) on_pair(s, now);
         if (s.ht) {
-            int e = s.gate.on_stick(s.magnitude(), now, s.raw_x, s.raw_y);
+            int e = GATE_NONE;
+            if (trusts_touch()) s.gate.trust_sensor();
+            else e = s.gate.on_stick(s.magnitude(), now, s.raw_x, s.raw_y);
             gate_event(e);
             // the gate opens now: StuckWatch decides first, before this reading goes out
             if (e == GATE_SUSPECT && d == primary) step_tilt(0, nullptr, now);
@@ -622,6 +632,8 @@ public:
         // it on again carries on counting from there (ancora_rest.h)
         if (!watching()) rest.pause();
         cfg = c;
+        // a fallback that is open ends with the switch, not at the next reading
+        if (trusts_touch()) for (Stick& s : stick) s.gate.trust_sensor();
     }
 
     // after a config change or a shutdown: every stick sends again
@@ -982,6 +994,14 @@ private:
         if (edge_learning() && !stuck.stuck) {
             float x, y;
             center_map(cfg.center, s.pair.x, s.pair.y, x, y);
+            // a trusted sensor says no thumb: drift, which ends the push like a let-go
+            if (trusts_touch() && s.ht && s.gate.closed(now)) x = y = 0;
+            // nor is the strip games get nothing from
+            if (blocked_has(blocked(), cfg.center, s.pair.x, s.pair.y)) x = y = 0;
+            // where the stick rests by itself is no push either
+            RestSkip skip = rest_skip(rest, cfg.center);
+            if (skip.has(x, y)) x = y = 0;
+            learn.restore(cfg.edge, skip, now);
             learn.on_pair(cfg.edge, x, y, now, cfg.edge_typical);
         }
         // the touch sensor itself, not the gate setting: thumb off is thumb off

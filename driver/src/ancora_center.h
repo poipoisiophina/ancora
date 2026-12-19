@@ -16,7 +16,8 @@
 #include <cstdlib>
 #include <string>
 
-const float kMaxCenter = 0.50f;     // a rest point further out than this is clamped to it
+const float kMaxCenter = 0.85f;     // a rest point further out than this is clamped to it: some
+                                    // travel has to stay on its far side
 const float kCenterMin = 0.02f;     // the Tune page does not center a stick closer than this
 
 struct CenterOffset {
@@ -52,24 +53,29 @@ inline void center_map(const CenterOffset& c, float x, float y, float& ox, float
     oy = uy * m;
 }
 
-// "x,y"; empty or anything else = off
-inline CenterOffset center_parse(const char* s) {
+// "x,y"; false when empty or anything else
+inline bool point_parse(const char* s, double& x, double& y) {
     const char* p = s;
     while (*p == ' ') ++p;
-    if (!*p) return CenterOffset{};
+    if (!*p) return false;
     char* end = nullptr;
-    double x = std::strtod(p, &end);
-    if (end == p) return CenterOffset{};
+    x = std::strtod(p, &end);
+    if (end == p) return false;
     p = end;
     while (*p == ' ') ++p;
-    if (*p != ',') return CenterOffset{};
+    if (*p != ',') return false;
     ++p;
-    double y = std::strtod(p, &end);
-    if (end == p) return CenterOffset{};
+    y = std::strtod(p, &end);
+    if (end == p) return false;
     p = end;
     while (*p == ' ') ++p;
-    if (*p) return CenterOffset{};
-    return center_clamped((float)x, (float)y);
+    return !*p;
+}
+
+// empty or anything else = off
+inline CenterOffset center_parse(const char* s) {
+    double x, y;
+    return point_parse(s, x, y) ? center_clamped((float)x, (float)y) : CenterOffset{};
 }
 
 inline std::string center_format(const CenterOffset& c) {
@@ -77,4 +83,85 @@ inline std::string center_format(const CenterOffset& c) {
     char buf[48];
     std::snprintf(buf, sizeof(buf), "%.3f,%.3f", c.x, c.y);
     return buf;
+}
+
+// Blocked strip (<hand>_blocked): a worn stick can drift along one line, from its center
+// to the rim, where no deadzone reaches. Readings within kBlockedHalf of the line from the
+// saved center through this point and on to the rim read 0,0, real pushes there too.
+const float kBlockedHalf = 0.08f;
+
+struct BlockedStrip {
+    bool  on = false;
+    float x = 0.0f, y = 0.0f;           // a point on the line, raw
+    float half = kBlockedHalf;
+    bool  learned = false;              // "auto": the line comes from the let-gos (drift_line)
+};
+
+// "auto" or "x,y"; empty, anything else or a point off the stick = off
+inline BlockedStrip blocked_parse(const char* s) {
+    BlockedStrip b;
+    if (std::string(s) == "auto") { b.learned = true; return b; }
+    double x, y;
+    if (!point_parse(s, x, y) || !(std::fabs(x) <= 1.0 && std::fabs(y) <= 1.0)) return b;
+    b.on = true;
+    b.x = (float)x;
+    b.y = (float)y;
+    return b;
+}
+
+inline std::string blocked_format(const BlockedStrip& b) {
+    if (b.learned) return "auto";
+    CenterOffset c;
+    c.on = b.on;
+    c.x = b.x;
+    c.y = b.y;
+    return center_format(c);
+}
+
+// raw x, y lies in the strip
+inline bool blocked_has(const BlockedStrip& b, const CenterOffset& c, float x, float y) {
+    if (!b.on) return false;
+    float ox = c.on ? c.x : 0.0f, oy = c.on ? c.y : 0.0f;
+    float ux = b.x - ox, uy = b.y - oy, len = std::sqrt(ux * ux + uy * uy);
+    if (len < kCenterMin) return false;   // the center itself gives no direction
+    ux /= len;
+    uy /= len;
+    float dx = x - ox, dy = y - oy;
+    return dx * ux + dy * uy >= 0 && std::fabs(dx * uy - dy * ux) <= b.half;
+}
+
+// The line a stick drifts along, from n raw rest points: their main axis through the
+// center, toward the side they get furthest on, as wide as they scatter beside it. Off
+// when they stay within kLineFrom of the way to the rim, which a deadzone covers, or
+// scatter more than kLineWidest beside it, so they are no line.
+const float kLineFrom = 0.5f;
+const float kLineMargin = 0.03f;        // beside the furthest one
+const float kLineWidest = 0.15f;
+
+inline BlockedStrip drift_line(const float* xs, const float* ys, int n, const CenterOffset& c) {
+    BlockedStrip b;
+    float ox = c.on ? c.x : 0.0f, oy = c.on ? c.y : 0.0f;
+    double xx = 0, yy = 0, xy = 0;
+    float most = 0, fx = 0, fy = 0;
+    for (int i = 0; i < n; ++i) {
+        float dx = xs[i] - ox, dy = ys[i] - oy, mx, my;
+        xx += dx * dx; yy += dy * dy; xy += dx * dy;
+        center_map(c, xs[i], ys[i], mx, my);
+        float m = std::sqrt(mx * mx + my * my);
+        if (m > most) { most = m; fx = dx; fy = dy; }
+    }
+    if (most <= kLineFrom) return b;
+    double a = 0.5 * std::atan2(2 * xy, xx - yy);
+    float ux = (float)std::cos(a), uy = (float)std::sin(a), side = 0;
+    if (ux * fx + uy * fy < 0) { ux = -ux; uy = -uy; }
+    for (int i = 0; i < n; ++i) {
+        float dx = xs[i] - ox, dy = ys[i] - oy;
+        if (dx * ux + dy * uy >= 0) side = std::fmax(side, std::fabs(dx * uy - dy * ux));
+    }
+    if (side + kLineMargin > kLineWidest) return b;
+    b.on = true;
+    b.half = side + kLineMargin;
+    b.x = ox + ux * 0.1f;
+    b.y = oy + uy * 0.1f;
+    return b;
 }

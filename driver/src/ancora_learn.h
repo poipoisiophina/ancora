@@ -9,6 +9,7 @@
 #include <cstdint>
 #include <cstring>
 #include <string>
+#include "ancora_center.h"
 #include "ancora_edge.h"
 #include "ancora_rest.h"
 
@@ -39,6 +40,43 @@ private:
 
 const double kEdgeSaveMs = 5000;        // learned reach is saved this long after the last change
 
+// The directions a worn stick goes to by itself (ancora_rest.h), seen from its saved
+// center. Out there its drift reads like a push that stops short, also under a resting
+// thumb, so edge learning leaves them out: those within kRestSkip of the rest point,
+// sideways, when that lies far enough out to count as a push at all.
+const float kRestSkip = 0.10f;
+
+struct RestSkip {
+    bool  on = false;
+    float ux = 0, uy = 0, cosw = 1;     // unit direction, and how near it is left out
+
+    // centered x, y
+    bool has(float x, float y) const {
+        float m = std::sqrt(x * x + y * y);
+        return on && m > 0 && (x * ux + y * uy) / m >= cosw;
+    }
+    bool has_dir(int k) const {
+        float a = k * 2 * 3.14159265f / kEdgeSectors;
+        return has(std::cos(a), std::sin(a));
+    }
+};
+
+inline RestSkip rest_skip(const RestWatch& rest, const CenterOffset& c) {
+    RestSkip s;
+    float x, y, mx, my;
+    if (!rest.usable(x, y)) return s;
+    center_map(c, x, y, mx, my);
+    float m = std::sqrt(mx * mx + my * my);
+    if (m <= kEdgeCountFrom) return s;
+    float dx = x - (c.on ? c.x : 0.0f), dy = y - (c.on ? c.y : 0.0f);
+    float w = std::fmin(1.0f, kRestSkip / std::sqrt(dx * dx + dy * dy));
+    s.on = true;
+    s.ux = mx / m;
+    s.uy = my / m;
+    s.cosw = std::sqrt(1 - w * w);
+    return s;
+}
+
 // per hand bookkeeping of edge learning
 struct EdgeLearnState {
     EdgeLearner learner;
@@ -54,6 +92,21 @@ struct EdgeLearnState {
         dirty = true;
         last_ms = now;
         return true;
+    }
+
+    // the directions left out go back to the furthest reach confirmed there: what
+    // lowered them was the stick resting. True when that changed any
+    bool restore(EdgeReach& e, const RestSkip& skip, double now) {
+        if (!skip.on || !e.on || !best.on) return false;
+        bool changed = false;
+        for (int k = 0; k < kEdgeSectors; ++k) {
+            if (best.r[k] - e.r[k] < kEdgeLearnMin || !skip.has_dir(k)) continue;
+            e.r[k] = best.r[k];
+            learner.typ_n[k] = learner.typ_head[k] = learner.short_pushes[k] = 0;
+            changed = true;
+        }
+        if (changed) { dirty = true; last_ms = now; }
+        return changed;
     }
 
     // time to save: learned something, and nothing more for kEdgeSaveMs

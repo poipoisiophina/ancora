@@ -200,20 +200,42 @@ void draw_target(ID2D1RenderTarget* t, float cx, float cy, float R, float dz, bo
     }
 }
 
-// edge stretch outline: how far the stick reaches in each direction
+// from the center point to the rim along (ux, uy), as center_map scales that direction
+float rim_span(const CenterOffset& c, float ux, float uy) {
+    if (!c.on) return 1.0f;
+    float b = c.x * ux + c.y * uy;
+    return -b + std::sqrt(b * b - (c.x * c.x + c.y * c.y) + 1.0f);
+}
+
+// raw stick space: the point r of the way from the center point to the rim at angle a
+D2D1_POINT_2F from_center(const CenterOffset& c, float cx, float cy, float R, float a, float r) {
+    float ux = std::cos(a), uy = std::sin(a), m = r * rim_span(c, ux, uy);
+    return {cx + ((c.on ? c.x : 0.0f) + ux * m) * R, cy - ((c.on ? c.y : 0.0f) + uy * m) * R};
+}
+
+// edge stretch outline: how far the stick reaches in each direction from its center point
 // directions that were not measured are a gap in the outline, with the dim marks on
-// the rim that the measurement shows where the stick has not been
-void draw_edge(ID2D1RenderTarget* t, float cx, float cy, float R, const EdgeReach& e, float w, float a) {
+// the rim that the measurement shows where the stick has not been; a dim line from each
+// end of a gap to the center point closes the area the stick covers
+void draw_edge(ID2D1RenderTarget* t, float cx, float cy, float R, const EdgeReach& e, const CenterOffset& c, float w, float a) {
     const int per = 3, n = kEdgeSectors * per;   // line segments per direction
-    float px = 0, py = 0;
+    const D2D1_POINT_2F mid = from_center(c, cx, cy, R, 0, 0);
+    D2D1_POINT_2F p = mid;
     for (int k = 0; k <= n; ++k) {
-        float ang = k * 2 * 3.14159265f / n, x = std::cos(ang), y = std::sin(ang), r = edge_reach(e, x, y);
-        float qx = cx + x * r * R, qy = cy - y * r * R;
+        float ang = k * 2 * 3.14159265f / n;
+        D2D1_POINT_2F q = from_center(c, cx, cy, R, ang, edge_reach(e, std::cos(ang), std::sin(ang)));
         int d = k / per % kEdgeSectors;
-        if (k % per == 0 && k < n && !e.measured(d)) circle(t, cx + x * R, cy - y * R, 2.5f, kDim, 0.8f);
+        if (k % per == 0 && k < n) {
+            if (!e.measured(d)) {
+                D2D1_POINT_2F rim = from_center(c, cx, cy, R, ang, 1);
+                circle(t, rim.x, rim.y, 2.5f, kDim, 0.8f);
+            } else if (!e.measured((d + 1) % kEdgeSectors) || !e.measured((d + kEdgeSectors - 1) % kEdgeSectors)) {
+                line(t, mid.x, mid.y, q.x, q.y, kBrass, w, a * 0.5f);
+            }
+        }
         int from = k ? (k - 1) / per : 0;           // this segment lies between from and from + 1
-        if (k && e.measured(from) && e.measured((from + 1) % kEdgeSectors)) line(t, px, py, qx, qy, kBrass, w, a);
-        px = qx; py = qy;
+        if (k && e.measured(from) && e.measured((from + 1) % kEdgeSectors)) line(t, p.x, p.y, q.x, q.y, kBrass, w, a);
+        p = q;
     }
 }
 
@@ -245,16 +267,12 @@ void draw_deadzone(ID2D1RenderTarget* t, float cx, float cy, float R, float dz, 
         return;
     }
     const int n = 96;
-    float c2 = center.on ? center.x * center.x + center.y * center.y : 0;
-    float ox = center.on ? center.x : 0, oy = center.on ? center.y : 0;
-    float px = 0, py = 0;
+    D2D1_POINT_2F p = {};
     for (int k = 0; k <= n; ++k) {
         float a = k * 2 * 3.14159265f / n, ux = std::cos(a), uy = std::sin(a);
-        float b = ox * ux + oy * uy, span = -b + std::sqrt(b * b - c2 + 1.0f);
-        float r = dz * dz_shape_at(shape, ux, uy) * span;
-        float qx = cx + (ox + ux * r) * R, qy = cy - (oy + uy * r) * R;
-        if (k) line(t, px, py, qx, qy, kOut, dashed ? 2.0f : 1.4f, 0.8f);
-        px = qx; py = qy;
+        D2D1_POINT_2F q = from_center(center, cx, cy, R, a, dz * dz_shape_at(shape, ux, uy));
+        if (k) line(t, p.x, p.y, q.x, q.y, kOut, dashed ? 2.0f : 1.4f, 0.8f);
+        p = q;
     }
 }
 

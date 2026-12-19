@@ -31,6 +31,8 @@ const double kGateStuckMs = 1000.0;
 // kGateSuspectReach for kGateLeaveMs, the gate closes again, so a stick that
 // drifts off the rim afterwards never leaks into games.
 const double kGateLeaveMs = 300.0;
+// <hand>_touch_trust=1 leaves the fallback out: thumb off is always thumb off
+// (trust_sensor), for a worn stick that drifts to its rim and jitters there.
 const float  kGateStillStep = 0.004f;   // a reading closer than this to the last one is the same (Quest steps are 1/127)
 
 // what on_stick found
@@ -99,6 +101,13 @@ struct TouchGate {
         return GATE_NONE;
     }
 
+    // instead of on_stick while the sensor is always believed: no fallback, and one
+    // that is open ends now
+    void trust_sensor() {
+        if (state == SUSPECT) state = OFF;
+        far_since = near_since = -1;
+    }
+
     bool closed(double now) const {
         if (state != OFF) return false;
         return off_since < 0 || now - off_since >= kGateReleaseMs;
@@ -120,10 +129,11 @@ struct StickSettings {
     EdgeReach edge;             // in use, .on false when off
     float edge_full = kEdgeFullDefault;   // share of the reach that gives full output
     float curve = 0.0f;         // response curve (ancora_deadzone.h), 0 = off
+    BlockedStrip blocked;       // reads 0,0 (ancora_center.h), .on false when off
 };
 
 // output for raw (x, y): gate_closed -> 0,0; has_avg -> the average replaces the
-// raw position; then the center offset (ancora_center.h); then the deadzone (in
+// raw position; in the blocked strip -> 0,0; then the center offset (ancora_center.h); then the deadzone (in
 // its shape) and edge stretch on the radial magnitude; then the curve
 inline void stick_output(const StickSettings& s, bool gate_closed, bool has_avg, float avg_x, float avg_y,
                          float raw_x, float raw_y, float& out_x, float& out_y) {
@@ -132,6 +142,7 @@ inline void stick_output(const StickSettings& s, bool gate_closed, bool has_avg,
     if (!s.correct) return;
     if (gate_closed) { out_x = out_y = 0.0f; return; }
     float x = has_avg ? avg_x : raw_x, y = has_avg ? avg_y : raw_y;
+    if (blocked_has(s.blocked, s.center, x, y)) { out_x = out_y = 0.0f; return; }
     center_map(s.center, x, y, x, y);
     float dz = s.deadzone;
     if (!(dz > 0.0f && dz < 1.0f)) dz = 0.0f;

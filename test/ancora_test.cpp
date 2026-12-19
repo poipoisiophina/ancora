@@ -863,7 +863,7 @@ void test_center() {
     check(near(y, 1.0, 1e-6), "center: a reading past the rim is capped at 1", "got %.4f", y);
 
     CenterOffset far = center_clamped(0.9f, 0.0f);
-    check(far.on && near(far.x, 0.5, 1e-6), "center: a rest point past 0.5 is clamped to 0.5", "x %.4f", far.x);
+    check(far.on && near(far.x, 0.85, 1e-6), "center: a rest point past 0.85 is clamped to 0.85", "x %.4f", far.x);
     check(!center_clamped(std::numeric_limits<float>::quiet_NaN(), 0).on, "center: nan is off");
 
     CenterOffset p = center_parse(" 0.031 , -0.012 ");
@@ -1077,6 +1077,18 @@ void test_gate() {
     for (double t = 0; t < 1000; t += 1) d.on_stick(0.6f, t);
     check(d.closed(1000), "gate: drift short of the rim never opens the gate");
 
+    // <hand>_touch_trust: the fallback never comes, and one that is open ends at once
+    TouchGate tr;
+    for (double t = 0; t <= 300; t += 1) tr.on_stick(0.95f, t);
+    bool was_open = !tr.closed(300);
+    tr.trust_sensor();
+    check(was_open && tr.closed(300), "gate: trusting the sensor ends an open fallback at once");
+    tr.on_touch(true, 400);
+    tr.trust_sensor();
+    check(!tr.closed(400), "gate: a trusted sensor still opens the gate on touch");
+    tr.on_touch(false, 500);
+    check(!tr.closed(524) && tr.closed(525), "gate: and closes it 25 ms after touch goes off");
+
     // README numbers: closes 25 ms after touch goes off, falls back after a quarter
     // second at 0.9 or more of full travel
     TouchGate r;
@@ -1213,6 +1225,143 @@ void test_add_missing() {
     check(!found && !parse(add_missing(off)).enable, "add_missing: a file without enable= stays off, enable=1 is not added");
     std::string full = format(Config{});
     check(add_missing(full) == full, "add_missing: the default file needs nothing");
+}
+
+void test_rest_skip() {
+    // a worn right stick: saved center 0.463,-0.189, rests at 0.767,-0.291
+    CenterOffset c = center_clamped(0.463f, -0.189f);
+    auto rests_at = [](float x, float y) {
+        RestWatch w;
+        for (int k = 0; k < kRestMinSamples; ++k) { w.sx[k] = x; w.sy[k] = y; }
+        w.count = w.head = kRestMinSamples;
+        return w;
+    };
+    RestWatch worn = rests_at(0.767f, -0.291f);
+    RestSkip s = rest_skip(worn, c);
+    int n = 0;
+    for (int k = 0; k < kEdgeSectors; ++k) n += s.has_dir(k);
+    check(s.on && s.has_dir(58) && s.has_dir(59) && s.has_dir(60) && s.has_dir(63) && !s.has_dir(57) && !s.has_dir(32) && n <= 8,
+          "rest skip: only the directions around the rest point are left out", "%d directions", n);
+    check(!rest_skip(RestWatch{}, c).on && !rest_skip(rests_at(0.47f, -0.18f), c).on && !rest_skip(rests_at(0.1f, 0.05f), CenterOffset{}).on,
+          "rest skip: none without a rest point, or with one near the center");
+    EdgeLearnState st;
+    EdgeReach e;
+    e.on = st.best.on = true;
+    for (int k = 0; k < kEdgeSectors; ++k) { e.r[k] = 0.8f; st.best.r[k] = 0.99f; }
+    bool changed = st.restore(e, s, 50);
+    check(changed && e.r[59] == 0.99f && e.r[60] == 0.99f && e.r[32] == 0.8f && st.dirty && st.last_ms == 50,
+          "rest skip: what drift lowered there goes back to the measured reach, the rest stays");
+    st.dirty = false;
+    check(!st.restore(e, s, 60) && !st.dirty, "rest skip: once put back nothing more is saved");
+}
+
+void test_far_center() {
+    // a worn right stick that rests at 0.740,-0.292 and never reports anything left of 0
+    CenterOffset c = center_clamped(0.740f, -0.292f);
+    check(std::fabs(c.x - 0.740f) < 1e-6f && std::fabs(c.y + 0.292f) < 1e-6f, "far center: a rest point 0.80 out is used as it is");
+    float x, y;
+    center_map(c, 0.0f, -0.292f, x, y);
+    EdgeMeasure em;
+    for (int pass = 0; pass < kEdgePasses; ++pass)
+        for (int b = 0; b < kEdgeBins; ++b) {
+            float a = b * 2 * 3.14159265f / kEdgeBins, r = std::cos(a) < -0.5f ? 0.35f : 0.95f;
+            em.feed(r * std::cos(a), r * std::sin(a));
+        }
+    check(em.done() && em.result().r[32] > 0.34f && em.result().r[32] < 0.36f, "far center: a side with 0.35 of the way to the rim is measured");
+    StickSettings st;
+    st.correct = true;
+    st.center = c;
+    st.blocked = blocked_parse("0.920,-0.370");
+    st.deadzone = 0.15f;
+    st.edge.on = true;
+    for (float& r : st.edge.r) r = -x;   // all the way it gets to the left
+    float ox, oy;
+    stick_output(st, false, false, 0, 0, 0.0f, -0.292f, ox, oy);
+    check(ox < -0.99f && std::fabs(oy) < 0.01f, "far center: its furthest push left is a full push left", "%.3f,%.3f", ox, oy);
+    stick_output(st, false, false, 0, 0, 0.3f, -0.292f, ox, oy);
+    check(ox < -0.3f && ox > -0.9f, "far center: part of the way left is part of a push", "%.3f", ox);
+    stick_output(st, false, false, 0, 0, 0.740f, -0.292f, ox, oy);
+    float dx, dy;
+    stick_output(st, false, false, 0, 0, 0.929f, -0.362f, dx, dy);
+    check(ox == 0 && oy == 0 && dx == 0 && dy == 0, "far center: where it rests and drifts to still reads 0,0");
+}
+
+void test_drift_line() {
+    // the let-gos of a worn right stick: its line is found from them alone
+    const float xs[] = {0.929f, 0.750f, 0.658f, 0.786f, 0.605f, 0.872f, 0.702f, 0.619f, 0.728f, 0.685f, 0.573f, 0.884f, 0.890f};
+    const float ys[] = {-0.362f, -0.292f, -0.292f, -0.324f, -0.248f, -0.375f, -0.266f, -0.240f, -0.332f, -0.327f, -0.268f, -0.409f, -0.305f};
+    const int n = 13;
+    CenterOffset c = center_clamped(0.728f, -0.289f);
+    BlockedStrip b = drift_line(xs, ys, n, c);
+    int open = 0;
+    for (int i = 0; i < n; ++i) {
+        float x, y;
+        center_map(c, xs[i], ys[i], x, y);
+        if (std::sqrt(x * x + y * y) > 0.3f && !blocked_has(b, c, xs[i], ys[i])) ++open;
+    }
+    check(b.on && open == 0, "drift line: found from the let-gos, every far one lies in it", "on %d, %d outside, half %.3f", b.on, open, b.half);
+    check(!blocked_has(b, c, 0.0f, -0.289f) && !blocked_has(b, c, 0.75f, -0.66f) && !blocked_has(b, c, 0.9f, 0.3f),
+          "drift line: left, back and forward stay free");
+    // the same drift turned the other way round gives the mirrored line
+    float mx[13], my[13];
+    for (int i = 0; i < n; ++i) { mx[i] = -xs[i]; my[i] = -ys[i]; }
+    BlockedStrip o = drift_line(mx, my, n, center_clamped(-0.728f, 0.289f));
+    check(o.on && std::fabs(o.x + b.x) < 1e-3f && std::fabs(o.y + b.y) < 1e-3f, "drift line: any direction, none is built in");
+    const float rx[] = {0.7f, -0.7f, 0, 0}, ry[] = {0, 0, 0.7f, -0.7f}, hx[] = {0.02f, -0.03f, 0.05f, 0}, hy[] = {0.01f, 0, 0.02f, -0.04f};
+    check(!drift_line(rx, ry, 4, CenterOffset{}).on && !drift_line(hx, hy, 4, CenterOffset{}).on && !drift_line(hx, hy, 0, CenterOffset{}).on,
+          "drift line: none for a stick that scatters all around or stays near its center");
+    check(blocked_parse("auto").learned && !blocked_parse("auto").on && blocked_format(blocked_parse("auto")) == "auto", "drift line: auto is read and written");
+}
+
+void test_blocked() {
+    using namespace ancfg;
+    // a worn right stick, and where it was seen drifting with the thumb off
+    StickSettings st;
+    st.correct = true;
+    st.center = center_clamped(0.453f, -0.213f);
+    st.blocked = blocked_parse("0.920,-0.370");
+    const float drift[][2] = {{0.929f, -0.362f}, {0.750f, -0.292f}, {0.658f, -0.292f}, {0.786f, -0.324f}, {0.605f, -0.248f},
+        {0.872f, -0.375f}, {0.702f, -0.266f}, {0.745f, -0.329f}, {0.884f, -0.409f}, {0.487f, -0.210f}, {0.577f, -0.239f},
+        {0.607f, -0.287f}, {0.890f, -0.305f}, {0.622f, -0.236f}, {0.80f, -0.37f}, {0.87f, -0.39f}, {0.74f, -0.35f}};
+    int out = 0;
+    float x, y;
+    for (auto& d : drift) {
+        stick_output(st, false, false, 0, 0, d[0], d[1], x, y);
+        if (x != 0 || y != 0) ++out;
+    }
+    check(out == 0, "blocked: all of the drift line reads 0,0 with the thumb on, out to the rim", "%d get through", out);
+    const float push[][2] = {{0.977f, -0.213f}, {1.0f, 0.0f}, {0.75f, -0.66f}, {0.45f, -0.89f}, {0.0f, 1.0f}, {-0.9f, 0.2f}, {0.2f, -0.13f}};
+    int lost = 0;
+    for (auto& p : push) {
+        stick_output(st, false, false, 0, 0, p[0], p[1], x, y);
+        if (x == 0 && y == 0) ++lost;
+    }
+    check(lost == 0, "blocked: straight right, the other directions and behind the center still pass", "%d lost", lost);
+    st.blocked = BlockedStrip{};
+    stick_output(st, false, false, 0, 0, 0.929f, -0.362f, x, y);
+    check(x > 0.9f, "blocked: off, the same spot passes");
+    check(!blocked_has(blocked_parse("0.453,-0.213"), st.center, 0.9f, -0.3f) && !blocked_parse("").on && !blocked_parse("x").on &&
+              !blocked_parse("0.5").on && !blocked_parse("2,0").on && !blocked_parse("nan,0").on,
+          "blocked: empty, unreadable, off the stick or the center itself is off");
+    Config c = parse("[ancora]\r\nenable=1\r\nright_blocked=0.920,-0.370\r\n");
+    check(c.hand[1].blocked.on && !c.hand[0].blocked.on && get(format(c), "right_blocked") == "0.920,-0.370" &&
+              get(format(c), "left_blocked").empty(), "blocked: read per hand, survives a write");
+    std::string s = profile_save(format(c), "P");
+    size_t a, b;
+    check(profile_span(s, "P", a, b) && s.substr(a, b - a).find("_blocked") == std::string::npos, "blocked: not part of a profile");
+}
+
+void test_touch_trust() {
+    using namespace ancfg;
+    Config c = parse("[ancora]\r\nenable=1\r\nright_touch_trust=1\r\n");
+    check(!parse("[ancora]\r\nenable=1\r\n").hand[1].touch_trust && c.hand[1].touch_trust && !c.hand[0].touch_trust,
+          "touch_trust: off when missing, read per hand");
+    check(parse(format(c)).hand[1].touch_trust && !parse(format(c)).hand[0].touch_trust, "touch_trust: survives a write and read");
+    std::string s = profile_save(set(format(c), "right_touch_trust", "0"), "P");
+    size_t a, b;
+    check(profile_span(s, "P", a, b) && s.substr(a, b - a).find("touch_trust") == std::string::npos &&
+              parse(profile_load(set(s, "right_touch_trust", "1"), "P")).hand[1].touch_trust,
+          "touch_trust: stays with the stick, not part of a profile");
 }
 
 void test_profiles() {
@@ -1911,6 +2060,11 @@ int main(int argc, char** argv) {
     test_gate();
     test_edge_full_and_typical();
     test_add_missing();
+    test_rest_skip();
+    test_far_center();
+    test_drift_line();
+    test_blocked();
+    test_touch_trust();
     test_profiles();
     test_learned_file();
     test_mouse();

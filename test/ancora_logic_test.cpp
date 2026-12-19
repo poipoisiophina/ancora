@@ -918,6 +918,119 @@ void test_missed_thumb() {
     write_ini(before);
 }
 
+void test_touch_trust() {
+    // the left stick, a worn one that drifts to its rim and jitters there with the thumb
+    // off; tilt off, so only the gate stands between it and the game
+    std::string before = read_ini(), t = before;
+    for (const char* k : {"left_deadzone", "left_average_ms", "left_curve", "left_tilt", "left_touch_trust"}) t = ancfg::set(t, k, "0");
+    for (const char* k : {"left", "left_touch_gate", "left_edge_on"}) t = ancfg::set(t, k, "1");
+    t = ancfg::set(ancfg::set(t, "left_center", "off"), "left_edge_learn", "best");
+    write_ini(ancfg::set(ancfg::set(t, "left_edge", edge_text(0.8f)), "left_edge_base", edge_text(0.8f)));
+    instance(12);
+    auto reach = [] { std::lock_guard<std::mutex> lk(g_mu); return g_hand[0].cfg.edge.r[0]; };
+    // ms of drift; true when a game got any of it
+    auto drift = [](int ms) {
+        {
+            std::lock_guard<std::mutex> lk(g_fake_mu);
+            g_record = true;
+            g_seq.clear();
+        }
+        for (int k = 0; k * 10 < ms; ++k) {
+            axis(LX, k % 2 ? 0.95f : 0.96f);
+            kLogic.on_frame();
+            Sleep(10);
+        }
+        std::lock_guard<std::mutex> lk(g_fake_mu);
+        g_record = false;
+        bool leaked = false;
+        for (float v : g_seq[LX]) leaked = leaked || v != 0;
+        return leaked;
+    };
+    auto let_go = [] {
+        touch(true);
+        axis(LX, 0.0f);
+        axis(LY, 0.0f);
+        touch(false);
+        Sleep(60);
+    };
+    let_go();
+    check(drift(600) && panel(0).gate_suspect == 1, "touch trust: off, drift at the rim opens the gate");
+    write_ini(ancfg::set(read_ini(), "left_touch_trust", "1"));
+    check(wait_for([] { std::lock_guard<std::mutex> lk(g_mu); return g_hand[0].cfg.touch_trust; }), "touch trust: switched on");
+    check(last(LX) == 0 && panel(0).gate_suspect == 0, "touch trust: the open gate closes at once, without a new reading", "x %.3f", last(LX));
+    let_go();
+    float r0 = reach();
+    check(!drift(1500) && last(LX) == 0 && panel(0).gate_suspect == 0, "touch trust: no drift reaches the game");
+    check(reach() == r0, "touch trust: drift teaches no edge", "r0 %.3f, before %.3f", reach(), r0);
+    let_go();
+    touch(true);
+    check(drift(100), "touch trust: a push with the thumb on reaches the game");
+    touch(false);
+    check(wait_for([] { return last(LX) == 0; }, 1000), "touch trust: and ends when the thumb lets go at the rim");
+    // the blocked strip, switched on while the thumb holds the stick there
+    touch(true);
+    axis(LX, 0.95f);
+    bool passed = last(LX) != 0;
+    r0 = reach();
+    write_ini(ancfg::set(read_ini(), "left_blocked", "0.900,0.000"));
+    check(passed && wait_for([] { return last(LX) == 0; }, 2000), "blocked: a thumb on the stick, the strip stops it at once");
+    push_right(0.99f);
+    check(last(LX) == 0 && reach() == r0, "blocked: nothing gets through and no edge is learned there", "r0 %.3f, before %.3f", reach(), r0);
+    axis(LY, 0.5f);
+    check(last(LX) != 0 && last(LY) != 0, "blocked: out of the strip it passes again");
+    axis(LY, 0.0f);
+    write_ini(ancfg::set(read_ini(), "left_blocked", ""));
+    check(wait_for([] { return last(LX) != 0; }, 2000), "blocked: switched off it passes again");
+    touch(false);
+    write_ini(ancfg::set(read_ini(), "left_touch_gate", "0"));
+    check(wait_for([] { return last(LX) != 0; }, 2000), "touch trust: without the thumb gate it has no effect");
+    kLogic.quiesce();
+    kLogic.shutdown();
+    write_ini(before);
+}
+
+void test_rest_edge() {
+    // the left stick rests at 0.80 to the right by itself, and drift lowered its edge there
+    std::string before = read_ini(), t = before;
+    for (const char* k : {"left_tilt", "left_average_ms", "left_deadzone"}) t = ancfg::set(t, k, "0");
+    for (const char* k : {"left", "left_touch_gate", "left_edge_on"}) t = ancfg::set(t, k, "1");
+    t = ancfg::set(ancfg::set(t, "left_center", "off"), "left_edge_learn", "typical");
+    write_ini(ancfg::set(ancfg::set(t, "left_edge", edge_text(0.8f)), "left_edge_base", edge_text(0.9f)));
+    // the rest point below is set by hand: nothing may be loaded over it by the worker
+    DeleteFileW((g_dir + L"\\ancora.learn").c_str());
+    instance(13);
+    auto reach = [](int k) { std::lock_guard<std::mutex> lk(g_mu); return g_hand[0].cfg.edge.r[k]; };
+    auto best = [] { std::lock_guard<std::mutex> lk(g_mu); return g_hand[0].learn.best.r[0]; };
+    touch(true);
+    axis(LX, 0.0f);
+    axis(LY, 0.0f);
+    {
+        std::lock_guard<std::mutex> lk(g_mu);
+        RestWatch& w = g_hand[0].rest;
+        for (int k = 0; k < kRestMinSamples; ++k) { w.sx[k] = 0.8f; w.sy[k] = 0; }
+        w.count = w.head = kRestMinSamples;
+    }
+    for (int n = 0; n < 8; ++n) {
+        push_right(0.8f);
+        axis(LX, 0.0f);
+        axis(LY, 0.0f);
+    }
+    push_right(0.97f);
+    check(reach(0) == 0.9f && best() == 0.9f, "rest edge: where the stick rests nothing is learned, the measured edge is back",
+          "reach %.3f, best %.3f", reach(0), best());
+    check(reach(32) == 0.8f, "rest edge: the other directions keep what was learned", "reach %.3f", reach(32));
+    bool passed = last(LX) != 0;
+    write_ini(ancfg::set(read_ini(), "left_blocked", "auto"));
+    check(passed && wait_for([] { return last(LX) == 0; }, 2000), "blocked auto: the line the let-gos show is blocked, thumb on");
+    axis(LX, -0.9f);
+    check(last(LX) < -0.5f, "blocked auto: the other way passes", "x %.3f", last(LX));
+    kLogic.quiesce();
+    kLogic.shutdown();
+    EdgeReach saved = edge_parse(ancfg::get(read_ini(), "left_edge").c_str());
+    check(saved.on && saved.r[0] == 0.9f && saved.r[32] == 0.8f, "rest edge: and it is saved", "r0 %.3f", saved.r[0]);
+    write_ini(before);
+}
+
 void test_devices() {
     // last, since it replaces the devices the other tests use
     instance(8);
@@ -1199,6 +1312,8 @@ int main() {
     test_tilt_stick();
     test_stuck_edge();
     test_missed_thumb();
+    test_touch_trust();
+    test_rest_edge();
     test_pad();
     test_devices();
     test_pad_buttons();

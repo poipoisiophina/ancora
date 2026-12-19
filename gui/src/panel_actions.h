@@ -307,7 +307,7 @@ void activate(Id id, int hand) {
     case ID_SHEET_OK: sheet_ok(); break;
     case ID_SHEET_CANCEL: sheet_close(); break;
     case ID_TUNE_HAND:  if (g_tune.hand != hand) tune_reset(hand); break;
-    case ID_TUNE_START: tune_start(); break;
+    case ID_TUNE_START: tune_start(); g_tune.blocked = g.cfg.hand[g_tune.hand].blocked; break;
     case ID_TUNE_RESET: tune_reset(g_tune.hand); break;
     case ID_TUNE_APPLY: {
         // the center and shape go with the deadzone measured around them: a stick

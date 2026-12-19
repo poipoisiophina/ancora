@@ -72,7 +72,7 @@ void draw_stick_marks(ID2D1RenderTarget* t, int i, float cx, float cy, float R, 
     const HandConfig& hc = g.cfg.hand[i];
     bool live = live_now(now);
     if (live && h.enable && g_live.snap.enable) draw_deadzone(t, cx, cy, R, h.deadzone, hc.deadzone_shape, hc.center, false);
-    if (hc.edge.on && hc.edge_on && hc.enable && g.cfg.enable) draw_edge(t, cx, cy, R, hc.edge, 1.2f, 0.7f);
+    if (hc.edge.on && hc.edge_on && hc.enable && g.cfg.enable) draw_edge(t, cx, cy, R, hc.edge, hc.center, 1.2f, 0.7f);
     if (hc.center.on && hc.enable && g.cfg.enable) draw_center(t, cx, cy, R, hc.center);
     // center point check (ancora_rest.h), only while it is switched on
     bool watch = live && connected(h, now) && hc.enable && g.cfg.enable && g.cfg.center_check;
@@ -307,17 +307,18 @@ void draw_tune(ID2D1RenderTarget* t, uint64_t now) {
         draw_center(t, cx, cy, R, hc.center);
     }
     if (edge_review) {
-        draw_edge(t, cx, cy, R, g_tune.edge_result, 2.2f, 1.0f);
+        draw_edge(t, cx, cy, R, g_tune.edge_result, hc.center, 2.2f, 1.0f);
     } else if (st == TUNE_EDGE) {
         // every direction: brass once settled, red while it still needs a pass, a dim
         // mark on the rim where the stick has not been yet
         for (int b = 0; b < kEdgeBins; ++b) {
-            float r = g_tune.edge.bin[b], a = b * 2 * 3.14159265f / kEdgeBins, c = std::cos(a), s = std::sin(a);
-            if (r <= 0) circle(t, cx + c * R, cy - s * R, 2.5f, kDim, 0.8f);
-            else circle(t, cx + c * r * R, cy - s * r * R, 3.5f, g_tune.edge.settled(b) ? kBrass : kRaw);
+            float r = g_tune.edge.bin[b];
+            D2D1_POINT_2F p = from_center(hc.center, cx, cy, R, b * 2 * 3.14159265f / kEdgeBins, r <= 0 ? 1 : r);
+            if (r <= 0) circle(t, p.x, p.y, 2.5f, kDim, 0.8f);
+            else circle(t, p.x, p.y, 3.5f, g_tune.edge.settled(b) ? kBrass : kRaw);
         }
     } else if (st == TUNE_IDLE && hc.edge.on) {
-        draw_edge(t, cx, cy, R, hc.edge, 1.2f, 0.6f);
+        draw_edge(t, cx, cy, R, hc.edge, hc.center, 1.2f, 0.6f);
     }
     if (st == TUNE_IDLE && rest_offer) draw_rest(t, cx, cy, R, th.rest_x, th.rest_y);
     if (!edge_mode)

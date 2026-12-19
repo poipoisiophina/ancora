@@ -47,6 +47,37 @@ void test_tune_math() {
     check(tune_compute({{0.0f, 0.95f}}, 0, 10, true).suggested <= 0.95f, "tune suggestion never above 0.95");
 }
 
+// a worn stick that rests near its rim and drifts on out along one line
+void test_tune_worn() {
+    auto run = [](bool sensor, float far_x, float far_y) {
+        tune_reset(1);
+        g_tune.stage = TUNE_REST;
+        g_tune.t0 = g_tune.last_sample = 0;
+        g_tune.blocked = blocked_parse("auto");
+        uint64_t now = 0;
+        for (int k = 0; now <= kRestMs + 33; now += 33, ++k) tune_feed(0.74f + k % 5 * 0.02f, -0.29f - k % 5 * 0.008f, false, sensor, now);
+        for (int f = 0; f < kFlicks; ++f) {
+            for (int k = 0; k < 6; ++k, now += 33) tune_feed(0.1f, -0.2f, sensor, sensor, now);
+            for (int k = 0; k < 40; ++k, now += 33) tune_feed(f % 2 ? far_x : 0.72f, f % 2 ? far_y : -0.28f, false, sensor, now);
+        }
+    };
+    run(true, 0.929f, -0.362f);
+    check(g_tune.stage == TUNE_REVIEW && g_tune.flicks == kFlicks, "tune worn: flicks count on a stick that rests near its rim");
+    check(g_tune.result.center.x > 0.7f && g_tune.result.suggested <= 0.3f, "tune worn: centered there, and the drift line needs no deadzone");
+    run(false, 0.929f, -0.362f);
+    check(g_tune.stage == TUNE_REVIEW, "tune worn: without a thumb sensor they count too");
+    // drift alone, far enough to look like a push, is no flick once the sensor has read a thumb
+    tune_reset(1);
+    g_tune.stage = TUNE_REST;
+    g_tune.t0 = g_tune.last_sample = 0;
+    uint64_t now = 0;
+    for (; now <= kRestMs + 33; now += 33) tune_feed(0.8f, -0.3f, false, true, now);
+    tune_feed(0.8f, -0.3f, true, true, now += 33);
+    for (int k = 0; k < 200; ++k, now += 33) tune_feed(k / 50 % 2 ? 0.3f : 0.8f, -0.3f, false, true, now);
+    check(g_tune.stage == TUNE_FLICK && g_tune.flicks == 0, "tune worn: the stick moving by itself is no flick");
+    tune_reset(0);
+}
+
 // one stick reading while measuring the edge; returns true when it is done
 bool tune_feed_edge(float x, float y) {
     if (g_tune.stage != TUNE_EDGE) return false;

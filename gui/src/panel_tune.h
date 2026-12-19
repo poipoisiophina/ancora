@@ -20,7 +20,8 @@ struct TuneResult {
 };
 
 // peak and median magnitude, main direction, deadzone suggestion rounded up to 5 %
-TuneResult tune_compute(const std::vector<Point>& pts, int touch_on, int samples, bool sensor) {
+TuneResult tune_compute(const std::vector<Point>& pts, int touch_on, int samples, bool sensor,
+                        const BlockedStrip& blocked = BlockedStrip{}) {
     TuneResult r;
     r.has_sensor = sensor;
     r.gate_ok = sensor && samples > 0 && touch_on * 20 < samples;   // under 5 % of samples touched
@@ -37,9 +38,16 @@ TuneResult tune_compute(const std::vector<Point>& pts, int touch_on, int samples
     float n = (float)pts.size();
     r.center = center_clamped(sx / n, sy / n);
     r.centered = std::sqrt(r.center.x * r.center.x + r.center.y * r.center.y) >= kCenterMin;
-    // the deadzone per direction around where the stick will read 0,0
+    // the deadzone per direction around where the stick will read 0,0; what lies in the
+    // blocked strip needs none
     std::vector<float> xs, ys;
+    for (const Point& p : pts) { xs.push_back(p.x); ys.push_back(p.y); }
+    const CenterOffset used = r.centered ? r.center : CenterOffset{};
+    const BlockedStrip strip = blocked.learned ? drift_line(xs.data(), ys.data(), (int)xs.size(), used) : blocked;
+    xs.clear();
+    ys.clear();
     for (const Point& p : pts) {
+        if (blocked_has(strip, used, p.x, p.y)) continue;
         float cx = p.x, cy = p.y;
         if (r.centered) center_map(r.center, p.x, p.y, cx, cy);
         xs.push_back(cx);
@@ -68,7 +76,11 @@ const uint64_t kRestMs = 5000;
 const int kFlicks = 6;
 // after a flick the stick never truly stops (it creeps and jitters off center),
 // so its rest point is the average over a fixed window after release
-const float kArm = 0.7f;                   // a push past this arms a flick
+// A flick starts with a push away from where the stick rested in the first step, twice as
+// far as it moved there by itself and at least kFlickMin. It ends when the thumb sensor
+// reads off, wherever the stick goes then. Until that sensor has read a thumb, the stick
+// coming back as near as that ends it.
+const float kFlickMin = 0.3f;
 const uint64_t kSettleMs = 600, kAverageMs = 500;
 // measuring the edge: no further direction settled for this long, so the stick may not
 // get to the rest, and finishing with the part it reaches is offered
@@ -81,6 +93,9 @@ struct Tune {
     std::vector<Point> pts;
     int touch_on = 0, samples = 0, flicks = 0;
     bool armed = false;
+    bool thumb_seen = false;    // the sensor has read a thumb during the flicks
+    float rest_x = 0, rest_y = 0, push_from = 0;   // the first step's rest point, and how far off it a push starts
+    BlockedStrip blocked;       // the hand's, as set
     float sum_x = 0, sum_y = 0;
     int sum_n = 0;
     TuneResult result;
@@ -224,6 +239,15 @@ void tune_start() {
     g_tune.t0 = g_tune.last_sample = GetTickCount64();
 }
 
+void tune_begin_flicks() {
+    g_tune.stage = TUNE_FLICK;
+    float n = (float)g_tune.pts.size(), sx = 0, sy = 0, wide = 0;
+    for (const Point& p : g_tune.pts) { sx += p.x; sy += p.y; }
+    if (n > 0) { g_tune.rest_x = sx / n; g_tune.rest_y = sy / n; }
+    for (const Point& p : g_tune.pts) wide = std::fmax(wide, std::hypot(p.x - g_tune.rest_x, p.y - g_tune.rest_y));
+    g_tune.push_from = std::fmax(kFlickMin, 2 * wide);
+}
+
 // one stick reading while measuring; returns true when something visible changed
 bool tune_feed(float x, float y, bool touch, bool sensor, uint64_t now) {
     if (g_tune.stage == TUNE_REST) {
@@ -235,17 +259,23 @@ bool tune_feed(float x, float y, bool touch, bool sensor, uint64_t now) {
             g_tune.last_sample += 100;
             if (now - g_tune.last_sample >= 100) g_tune.last_sample = now;   // fell far behind
         }
-        if (now - g_tune.t0 >= kRestMs) { g_tune.stage = TUNE_FLICK; return true; }
+        if (now - g_tune.t0 >= kRestMs) { tune_begin_flicks(); return true; }
         return false;
     }
     if (g_tune.stage != TUNE_FLICK) return false;
-    // a push past kArm (re)arms; after release wait kSettleMs, then average kAverageMs
-    if (std::sqrt(x * x + y * y) > kArm) {
-        g_tune.armed = true;
+    // a push (re)arms; after release wait kSettleMs, then average kAverageMs
+    if (sensor && touch && !g_tune.thumb_seen) {
+        g_tune.thumb_seen = true;
+        g_tune.armed = false;   // what came before was the stick moving by itself
+    }
+    bool away = std::hypot(x - g_tune.rest_x, y - g_tune.rest_y) > g_tune.push_from;
+    if (g_tune.thumb_seen ? touch : away) {
+        bool was = g_tune.armed;
+        g_tune.armed = was || away;
         g_tune.release_t = 0;
         g_tune.sum_x = g_tune.sum_y = 0;
         g_tune.sum_n = 0;
-        return false;
+        return g_tune.armed != was;
     }
     if (!g_tune.armed) return false;
     if (!g_tune.release_t) g_tune.release_t = now;
@@ -261,7 +291,7 @@ bool tune_feed(float x, float y, bool touch, bool sensor, uint64_t now) {
     g_tune.armed = false;
     g_tune.release_t = 0;
     if (++g_tune.flicks >= kFlicks) {
-        g_tune.result = tune_compute(g_tune.pts, g_tune.touch_on, g_tune.samples, sensor);
+        g_tune.result = tune_compute(g_tune.pts, g_tune.touch_on, g_tune.samples, sensor, g_tune.blocked);
         g_tune.stage = TUNE_REVIEW;
     }
     return true;
