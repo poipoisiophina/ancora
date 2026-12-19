@@ -4,9 +4,9 @@ ancora itself is licensed under the BSD 3-Clause License in `LICENSE`.
 The installer and the `diag` tools also ship the following third-party
 component, whose license requires this notice to travel with the binary.
 
-## OpenVR SDK 2.15.6 (`openvr_api.dll`, headers)
+## OpenVR SDK 2.18.4 (`openvr_api.dll`, headers)
 
-Source: https://github.com/ValveSoftware/openvr (tag v2.15.6, fetched by
+Source: https://github.com/ValveSoftware/openvr (tag v2.18.4, fetched by
 `build_driver.bat`, not stored in this repository).
 
 Copyright (c) 2015, Valve Corporation

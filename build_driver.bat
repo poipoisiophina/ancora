@@ -12,8 +12,8 @@ rem Fetches the OpenVR SDK into external\openvr first if it is missing: a pinned
 rem release, checked by its commit id, since its openvr_api.dll ships in the installer.
 setlocal
 cd /d %~dp0
-set "OPENVR_TAG=v2.15.6"
-set "OPENVR_COMMIT=0924064316de3effbcd1acf1e309182a2deb1c05"
+set "OPENVR_TAG=v2.18.4"
+set "OPENVR_COMMIT=89a78f2224fae83a99334ee87609be92daed17f1"
 where git >nul 2>nul || (echo git not found, install git & exit /b 1)
 rem fetched by its commit id rather than the tag name: the exact files, and no
 rem "tag is not a commit" warning that a shallow clone of the annotated tag gives
