@@ -11,7 +11,7 @@
 ; When it is not equal, the user can also pick Later: the files go to {app}\update and the
 ; driver puts them in place itself the next time it starts (driver\src\ancora_staged.h).
 
-#define AppVersion "0.3.4"
+#define AppVersion "0.3.5"
 
 [Setup]
 AppId={{6AB13E94-DDD3-4AAB-B3FE-6965F0462422}
