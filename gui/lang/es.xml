@@ -205,6 +205,7 @@
   <set_tilt_auto>Solo cuando el stick está atascado</set_tilt_auto>
   <tip_tilt_auto>Activado: la inclinación dirige solo si el stick no vuelve a su centro sin el pulgar. Hasta entonces el stick funciona como siempre. Desactivado: la inclinación dirige siempre y el stick se ignora.</tip_tilt_auto>
   <stick_stuck>Stick: atascado</stick_stuck>
+  <stick_stuck_hint>¿Lo mantienes tú? El sensor no nota el pulgar. Suéltalo 2 segundos y luego empuja con el pulgar encima.</stick_stuck_hint>
   <stick_free>Stick: vuelve al centro</stick_free>
   <set_stuck_learn>Aprender cuándo se atasca</set_stuck_learn>
   <set_stuck_limit>Atascado más allá de</set_stuck_limit>

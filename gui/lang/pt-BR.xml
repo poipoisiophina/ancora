@@ -205,6 +205,7 @@
   <set_tilt_auto>Só quando o analógico travar</set_tilt_auto>
   <tip_tilt_auto>Ligado: a inclinação só controla se o analógico não voltar ao centro sem o polegar. Até lá o analógico funciona normalmente. Desligado: a inclinação sempre controla e o analógico é ignorado.</tip_tilt_auto>
   <stick_stuck>Analógico: travado</stick_stuck>
+  <stick_stuck_hint>É você que está segurando? O sensor não sente o polegar. Solte por 2 segundos e depois empurre com o polegar em cima.</stick_stuck_hint>
   <stick_free>Analógico: volta ao centro</stick_free>
   <set_stuck_learn>Aprender quando trava</set_stuck_learn>
   <set_stuck_limit>Travado além de</set_stuck_limit>

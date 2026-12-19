@@ -1,6 +1,6 @@
 // panel_tune.h
-// Part of ancora_panel.cpp: the Tune page measurements: drift, rest point and edge.
-// Not a header of its own: ancora_panel.cpp includes the panel_*.h parts in order,
+// Part of ancora_panel.h: the Tune page measurements: drift, rest point and edge.
+// Not a header of its own: ancora_panel.h includes the panel_*.h parts in order,
 // inside its unnamed namespace, as one translation unit.
 
 // ---- tune: drift measurement from the live stick ------------------------------------
@@ -149,36 +149,27 @@ void edge_sampler_stop() {
     if (g_edge_thread.joinable()) g_edge_thread.join();
 }
 
-// sampler: false in the self test, which feeds readings itself; center: the
-// hand's center offset in use, so the edge is measured on the centered stick
-void tune_start_edge(bool sampler = true, CenterOffset center = {}) {
+// an empty measurement of the hand Tune is on
+void tune_begin_edge() {
     edge_sampler_stop();
     int hand = g_tune.hand;
     g_tune = Tune{};
     g_tune.hand = hand;
     g_tune.stage = TUNE_EDGE;
-    {
-        std::lock_guard<std::mutex> lk(g_edge_mu);
-        g_edge_live = EdgeMeasure{};
-    }
-    if (sampler && !g_fake) {
-        g_edge_run = true;
-        g_edge_thread = std::thread(edge_sampler, hand, center);
-    }
+    std::lock_guard<std::mutex> lk(g_edge_mu);
+    g_edge_live = EdgeMeasure{};
+}
+
+// center: the hand's center offset in use, so the edge is measured on the centered stick
+void tune_start_edge(CenterOffset center) {
+    tune_begin_edge();
+    g_edge_run = true;
+    g_edge_thread = std::thread(edge_sampler, g_tune.hand, center);
 }
 
 void tune_finish_edge() {
     g_tune.edge_result = g_tune.edge.result(true);
     g_tune.stage = TUNE_EDGE_REVIEW;
-}
-
-// one stick reading while measuring the edge (self test); returns true when it is done
-bool tune_feed_edge(float x, float y) {
-    if (g_tune.stage != TUNE_EDGE) return false;
-    g_tune.edge.feed(x, y);
-    if (!g_tune.edge.done()) return false;
-    tune_finish_edge();
-    return true;
 }
 
 // UI thread, once a frame: take over what the sampler collected

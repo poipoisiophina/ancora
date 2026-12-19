@@ -1,6 +1,6 @@
 // panel_draw.h
-// Part of ancora_panel.cpp: drawing helpers, the left rail and the footer.
-// Not a header of its own: ancora_panel.cpp includes the panel_*.h parts in order,
+// Part of ancora_panel.h: drawing helpers, the left rail and the footer.
+// Not a header of its own: ancora_panel.h includes the panel_*.h parts in order,
 // inside its unnamed namespace, as one translation unit.
 
 // ---- drawing helpers -----------------------------------------------------------------
@@ -34,14 +34,8 @@ void draw_layout(ID2D1RenderTarget* t, IDWriteTextLayout* lay, float x, float y,
     }
 }
 
-void note_overflow(const std::wstring& s, float need, float have) {
-    wchar_t buf[48];
-    swprintf(buf, 48, L"  (needs %.0f, has %.0f)", need, have);
-    if (g.overflow.size() < 200) g.overflow.push_back(s + buf);
-}
-
 // one line of text; w is the space it may use: text wider than that shrinks to
-// fit, down to 75 %, and what still does not fit is listed for --screenshot
+// fit, down to 75 %, and what still does not fit goes to g_sys.overflow
 void text(ID2D1RenderTarget* t, const std::wstring& s, IDWriteTextFormat* f, float x, float y, uint32_t c,
           float w = 800, DWRITE_TEXT_ALIGNMENT al = DWRITE_TEXT_ALIGNMENT_LEADING) {
     IDWriteTextLayout* lay = nullptr;
@@ -59,7 +53,7 @@ void text(ID2D1RenderTarget* t, const std::wstring& s, IDWriteTextFormat* f, flo
         dy = size * (1 - k) * 0.6f;   // keep the shrunk line on the same middle
         if (k <= 0.75f) {
             lay->GetMetrics(&m);
-            if (m.widthIncludingTrailingWhitespace > w + 0.5f) note_overflow(s, m.widthIncludingTrailingWhitespace, w);
+            if (m.widthIncludingTrailingWhitespace > w + 0.5f && g_sys.overflow) g_sys.overflow(s, m.widthIncludingTrailingWhitespace, w);
         }
     }
     g.br->SetColor(rgb(c));
@@ -80,7 +74,7 @@ void para(ID2D1RenderTarget* t, const std::wstring& s, IDWriteTextFormat* f, flo
         for (float k = 1.0f; ; k -= 0.05f) {
             lay->GetMetrics(&m);
             if (m.height <= h + 0.5f) break;
-            if (k < 0.8f) { note_overflow(s, m.height, h); break; }
+            if (k < 0.8f) { if (g_sys.overflow) g_sys.overflow(s, m.height, h); break; }
             lay->SetFontSize(size * (k - 0.05f), {0, (UINT32)s.size()});
         }
     }

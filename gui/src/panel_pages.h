@@ -1,6 +1,6 @@
 // panel_pages.h
-// Part of ancora_panel.cpp: the Status, Tune and Diagnostics pages.
-// Not a header of its own: ancora_panel.cpp includes the panel_*.h parts in order,
+// Part of ancora_panel.h: the Status, Tune and Diagnostics pages.
+// Not a header of its own: ancora_panel.h includes the panel_*.h parts in order,
 // inside its unnamed namespace, as one translation unit.
 
 // ---- status page ----------------------------------------------------------------------------

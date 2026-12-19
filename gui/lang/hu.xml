@@ -205,6 +205,7 @@
   <set_tilt_auto>Csak ha a kar beragadt</set_tilt_auto>
   <tip_tilt_auto>Be: a döntés csak akkor irányít, ha a kar ujj nélkül nem tér vissza középre. Addig a kar a szokásos módon működik. Ki: mindig a döntés irányít, a kar nem számít.</tip_tilt_auto>
   <stick_stuck>Kar: beragadt</stick_stuck>
+  <stick_stuck_hint>Te tartod kitolva? Az érzékelő nem érez hüvelykujjat. Engedd el 2 másodpercre, majd told úgy, hogy az ujjad a tetején van.</stick_stuck_hint>
   <stick_free>Kar: visszatér középre</stick_free>
   <set_stuck_learn>Tanulja meg, mikor akad</set_stuck_learn>
   <set_stuck_limit>Beakadt e fölött</set_stuck_limit>

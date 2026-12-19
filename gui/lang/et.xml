@@ -205,6 +205,7 @@
   <set_tilt_auto>Ainult siis, kui kang on kinni</set_tilt_auto>
   <tip_tilt_auto>Sees: kallutamine juhib ainult siis, kui kang ei naase pöidlata keskele. Seni töötab kang nagu tavaliselt. Väljas: kallutamine juhib alati ja kangi eiratakse.</tip_tilt_auto>
   <stick_stuck>Kang: kinni</stick_stuck>
+  <stick_stuck_hint>Hoiad seda ise? Andur ei tunne pöialt. Lase 2 sekundiks lahti, siis lükka pöidlaga pealt.</stick_stuck_hint>
   <stick_free>Kang: naaseb keskele</stick_free>
   <set_stuck_learn>Õpi, millal see kinni jääb</set_stuck_learn>
   <set_stuck_limit>Kinni alates</set_stuck_limit>

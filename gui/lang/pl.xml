@@ -205,6 +205,7 @@
   <set_tilt_auto>Tylko gdy gałka jest zacięta</set_tilt_auto>
   <tip_tilt_auto>Wł.: przechył steruje tylko wtedy, gdy gałka bez kciuka nie wraca do środka. Do tego czasu gałka działa jak zwykle. Wył.: przechył steruje zawsze, a gałka jest ignorowana.</tip_tilt_auto>
   <stick_stuck>Gałka: zacięta</stick_stuck>
+  <stick_stuck_hint>Sam ją trzymasz wychyloną? Czujnik nie czuje kciuka. Puść na 2 sekundy, potem pchaj z kciukiem na górze.</stick_stuck_hint>
   <stick_free>Gałka: wraca do środka</stick_free>
   <set_stuck_learn>Ucz się, kiedy się zacina</set_stuck_learn>
   <set_stuck_limit>Zacięty powyżej</set_stuck_limit>

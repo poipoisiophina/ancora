@@ -205,6 +205,7 @@
   <set_tilt_auto>Biss meta l-istick ikun weħel</set_tilt_auto>
   <tip_tilt_auto>Mixgħul: ix-xaqliba tikkontrolla biss meta l-istick ma jerġax lura fiċ-ċentru mingħajr is-saba'. Sa dak il-ħin l-istick jaħdem bħas-soltu. Mitfi: ix-xaqliba dejjem tikkontrolla u l-istick jiġi injorat.</tip_tilt_auto>
   <stick_stuck>Stick: weħel</stick_stuck>
+  <stick_stuck_hint>Qed iżżommu int? Is-sensur ma jħossx is-saba'. Itilqu għal 2 sekondi, imbagħad imbotta bis-saba' fuqu.</stick_stuck_hint>
   <stick_free>Stick: jerġa' lura fiċ-ċentru</stick_free>
   <set_stuck_learn>Tgħallem meta jeħel</set_stuck_learn>
   <set_stuck_limit>Weħel lil hinn minn</set_stuck_limit>

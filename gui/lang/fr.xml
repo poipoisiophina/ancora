@@ -205,6 +205,7 @@
   <set_tilt_auto>Seulement si le stick est bloqué</set_tilt_auto>
   <tip_tilt_auto>Activé : l'inclinaison dirige seulement si le stick ne revient pas au centre sans le pouce. D'ici là, le stick fonctionne normalement. Désactivé : l'inclinaison dirige toujours et le stick est ignoré.</tip_tilt_auto>
   <stick_stuck>Stick : bloqué</stick_stuck>
+  <stick_stuck_hint>C'est vous qui le poussez ? Le capteur ne sent pas de pouce. Lâchez 2 secondes, puis poussez avec le pouce dessus.</stick_stuck_hint>
   <stick_free>Stick : revient au centre</stick_free>
   <set_stuck_learn>Apprendre quand il est bloqué</set_stuck_learn>
   <set_stuck_limit>Bloqué au-delà de</set_stuck_limit>

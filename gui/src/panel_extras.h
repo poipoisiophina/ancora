@@ -1,5 +1,5 @@
 // panel_extras.h
-// Part of ancora_panel.cpp: the extra pages, the mouse stick, the gamepad and the
+// Part of ancora_panel.h: the extra pages, the mouse stick, the gamepad and the
 // controller gyro.
 // The extra pages stay out of the rail until its logo is clicked 8 times in a row
 // (extras= in ancora.ini, LogoTaps below); 8 more clicks hide them again.
@@ -17,7 +17,7 @@
 // the pads too, for the list and the live values, and only while it shows.
 // The controller gyro: each controller's tilt stick (ancora_tilt.h) with its two angles,
 // and for the right one one-handed play, all for a stick that no longer works.
-// Not a header of its own: ancora_panel.cpp includes the panel_*.h parts in order,
+// Not a header of its own: ancora_panel.h includes the panel_*.h parts in order,
 // inside its unnamed namespace, as one translation unit.
 
 // ---- unlock: 8 clicks on the rail's logo ------------------------------------------------------
@@ -49,17 +49,10 @@ bool page_extra(Page p) { return p == PAGE_MOUSE || p == PAGE_PAD || p == PAGE_G
 // made on the first write and kept; a part that failed is tried again on the next one.
 class MouseBlock {
 public:
-    MouseBlock(const wchar_t* map_name, const wchar_t* event_name) : map_name_(map_name), event_name_(event_name) {}
+    MouseBlock() = default;
     ~MouseBlock() { close(); }
     MouseBlock(const MouseBlock&) = delete;
     MouseBlock& operator=(const MouseBlock&) = delete;
-
-    // --selftest: a block of its own, so the test never moves the stick of a SteamVR that runs
-    void rename(const wchar_t* map_name, const wchar_t* event_name) {
-        close();
-        map_name_ = map_name;
-        event_name_ = event_name;
-    }
 
     // hand -1: no stick held. Also refreshes the time a held knob is kept for
     bool write(int hand, float x, float y) {
@@ -80,16 +73,14 @@ public:
     const AncoraMouse* view() const { return view_; }
 
 private:
-    const wchar_t* map_name_;
-    const wchar_t* event_name_;
     HANDLE map_ = nullptr, changed_ = nullptr;
     AncoraMouse* view_ = nullptr;
 
     bool open() {
         if (view_) return true;
-        if (!map_) map_ = CreateFileMappingW(INVALID_HANDLE_VALUE, nullptr, PAGE_READWRITE, 0, ANCORA_MOUSE_BYTES, map_name_);
+        if (!map_) map_ = CreateFileMappingW(INVALID_HANDLE_VALUE, nullptr, PAGE_READWRITE, 0, ANCORA_MOUSE_BYTES, g_sys.mouse_map);
         if (map_) view_ = (AncoraMouse*)MapViewOfFile(map_, FILE_MAP_WRITE, 0, 0, ANCORA_MOUSE_BYTES);
-        if (!changed_) changed_ = CreateEventW(nullptr, FALSE, FALSE, event_name_);
+        if (!changed_) changed_ = CreateEventW(nullptr, FALSE, FALSE, g_sys.mouse_event);
         if (!view_) {
             trace("mouse stick shared memory failed %lu", GetLastError());
             return false;
@@ -106,7 +97,7 @@ private:
         map_ = changed_ = nullptr;
     }
 };
-MouseBlock g_mouse_block(L"" ANCORA_MOUSE_NAME, L"" ANCORA_MOUSE_EVENT);
+MouseBlock g_mouse_block;
 
 // ---- mouse stick: the knob -------------------------------------------------------------------
 struct MouseKnob {
@@ -232,7 +223,7 @@ void draw_mouse(ID2D1RenderTarget* t, uint64_t now) {
 
 // ---- gamepad ---------------------------------------------------------------------------------
 PadReader g_pad_reader;
-PadSource* g_pad_src = &g_pad_reader;   // --screenshot --fake and --selftest put a list of their own here
+PadSource* g_pad_src = &g_pad_reader;   // replaceable: ancora_dev.exe puts a made up list here
 const uint64_t kPadPageScanMs = 1000;   // the page looks for new pads this often, and reads them every frame
 
 struct PadPage {
@@ -648,7 +639,10 @@ void draw_gyro(ID2D1RenderTarget* t, uint64_t now) {
     // the stuck watch's answer, while the tilt stick or edge learning asks for it
     if (seen && g.cfg.enable && h.stuck_watch)
         para(t, tr(h.stuck_watch == 2 ? S_stick_stuck : S_stick_free), g.f_body, left.left + 24, ry + 90,
-             left.right - left.left - 48, h.stuck_watch == 2 ? kWarn : kOut, left.bottom - ry - 98);
+             left.right - left.left - 48, h.stuck_watch == 2 ? kWarn : kOut, 24);
+    // a push the thumb sensor does not read looks the same as a caught stick
+    if (seen && g.cfg.enable && h.stuck_watch == 2 && !h.touch)
+        para(t, tr(S_stick_stuck_hint), g.f_small, left.left + 24, ry + 116, left.right - left.left - 48, kMuted, left.bottom - ry - 124);
 
     float x0 = 692, x1 = kW - 32, y = 84, w = x1 - x0;
     // six rows, 48 apart, then the tip; the right controller needs room below for one-handed play

@@ -205,6 +205,7 @@
   <set_tilt_auto>Bara när spaken har fastnat</set_tilt_auto>
   <tip_tilt_auto>På: lutningen styr bara när spaken inte återgår till mitten utan tumme. Tills dess fungerar spaken som vanligt. Av: lutningen styr alltid och spaken ignoreras.</tip_tilt_auto>
   <stick_stuck>Spak: har fastnat</stick_stuck>
+  <stick_stuck_hint>Håller du ut den själv? Sensorn känner ingen tumme. Släpp i 2 sekunder och tryck sedan med tummen ovanpå.</stick_stuck_hint>
   <stick_free>Spak: återgår till mitten</stick_free>
   <set_stuck_learn>Lär dig när den fastnar</set_stuck_learn>
   <set_stuck_limit>Fast bortom</set_stuck_limit>

@@ -205,6 +205,7 @@
   <set_tilt_auto>スティックが引っかかったときだけ</set_tilt_auto>
   <tip_tilt_auto>オン：親指を離してもスティックが中心に戻らないときだけ、傾きで操作します。それまではスティックが通常どおり働きます。オフ：常に傾きで操作し、スティックは無視されます。</tip_tilt_auto>
   <stick_stuck>スティック：引っかかっています</stick_stuck>
+  <stick_stuck_hint>自分で倒していますか？センサーが親指を検知していません。2秒離してから、親指を上に乗せて倒してください。</stick_stuck_hint>
   <stick_free>スティック：中心に戻ります</stick_free>
   <set_stuck_learn>引っかかりを学習</set_stuck_learn>
   <set_stuck_limit>引っかかり判定の距離</set_stuck_limit>

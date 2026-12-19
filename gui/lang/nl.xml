@@ -205,6 +205,7 @@
   <set_tilt_auto>Alleen als de stick vastzit</set_tilt_auto>
   <tip_tilt_auto>Aan: kantelen stuurt alleen als de stick zonder duim niet naar het midden terugkeert. Tot dan werkt de stick zoals altijd. Uit: kantelen stuurt altijd en de stick wordt genegeerd.</tip_tilt_auto>
   <stick_stuck>Stick: zit vast</stick_stuck>
+  <stick_stuck_hint>Houd je hem zelf weggeduwd? De sensor voelt geen duim. Laat 2 seconden los en duw dan met je duim erop.</stick_stuck_hint>
   <stick_free>Stick: keert terug naar het midden</stick_free>
   <set_stuck_learn>Leren wanneer hij vastzit</set_stuck_learn>
   <set_stuck_limit>Vast voorbij</set_stuck_limit>

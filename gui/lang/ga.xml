@@ -205,6 +205,7 @@
   <set_tilt_auto>Nuair atá an maide i bhfostú amháin</set_tilt_auto>
   <tip_tilt_auto>Air: ní stiúrann claonadh ach nuair nach bhfilleann an maide ar a lár gan d'ordóg. Go dtí sin oibríonn an maide mar is gnách. As: stiúrann claonadh i gcónaí agus déantar neamhaird den mhaide.</tip_tilt_auto>
   <stick_stuck>Maide: i bhfostú</stick_stuck>
+  <stick_stuck_hint>An tusa atá á bhrú? Ní bhraitheann an braiteoir ordóg. Scaoil leis ar feadh 2 shoicind, ansin brúigh le d'ordóg ar a bharr.</stick_stuck_hint>
   <stick_free>Maide: filleann ar an lár</stick_free>
   <set_stuck_learn>Foghlaim cathain atá sé i bhfostú</set_stuck_learn>
   <set_stuck_limit>I bhfostú thar</set_stuck_limit>

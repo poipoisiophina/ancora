@@ -1,6 +1,6 @@
 // panel_window.h
-// Part of ancora_panel.cpp: the window, tray, messages, language and resources.
-// Not a header of its own: ancora_panel.cpp includes the panel_*.h parts in order,
+// Part of ancora_panel.h: the window, tray, messages, language and resources.
+// Not a header of its own: ancora_panel.h includes the panel_*.h parts in order,
 // inside its unnamed namespace, as one translation unit.
 
 // ---- window --------------------------------------------------------------------------------------
@@ -272,7 +272,7 @@ LRESULT CALLBACK wndproc(HWND h, UINT m, WPARAM wp, LPARAM lp) {
         slider_release();
         return 0;
     case WM_KEYDOWN: {
-        bool shift = g.key_down(VK_SHIFT);
+        bool shift = g_sys.key_down(VK_SHIFT);
         trace("key %u focus=%d hand=%d regions=%zu", (unsigned)wp, (int)g_focus, g_focus_hand, g_regions.size());
         g_focus_visible = true;
         if (sheet_key(wp)) { redraw(); return 0; }   // Esc, Enter and the name field's editing keys

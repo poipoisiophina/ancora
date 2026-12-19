@@ -1,6 +1,6 @@
 // panel_refresh.h
-// Part of ancora_panel.cpp: data refresh and redraw only on a visible change.
-// Not a header of its own: ancora_panel.cpp includes the panel_*.h parts in order,
+// Part of ancora_panel.h: data refresh and redraw only on a visible change.
+// Not a header of its own: ancora_panel.h includes the panel_*.h parts in order,
 // inside its unnamed namespace, as one translation unit.
 
 // ---- data refresh ------------------------------------------------------------------------------
@@ -94,22 +94,6 @@ bool refresh_fast() {
             const Trail& tr = g.trail[i];
             if (tr.count && now - tr.p[(tr.head - 1 + kTrail) % kTrail].t < kTrailMs + 100) changed = true;
         }
-    if (g_upd.demo && g_upd.downloading) {   // --demo-update: about three seconds for the whole file
-        uint64_t got = g_upd.got.load() + g_upd.total.load() / 90 + 1;
-        g_upd.got = std::min(got, g_upd.total.load());
-        if (got >= g_upd.total.load()) {
-            g_upd.downloading = false;
-            if (g_upd.demo_only) note(L"demo: the setup would now show in Downloads");
-            else {   // as after Later in setup, with the notification the tray would show
-                g_upd.staged = L"v" + ver_text(g_upd.rel[0].version) + L"-demo";
-                std::replace(g_upd.staged.begin(), g_upd.staged.end(), L'.', L'-');
-                g_upd.staged_version = g_upd.rel[0].version;
-                upd_ready_balloon();
-                note(L"demo: setup ran and Later was picked");
-            }
-        }
-        changed = true;
-    }
     if (toast_shown() && g_upd.toast_since && now - g_upd.toast_since < kToastSlideMs + 50) changed = true;
     return changed || g.drag_hand >= 0 || (g_upd.open && g_upd.downloading) || view_key(now) != g_drawn_key;
 }

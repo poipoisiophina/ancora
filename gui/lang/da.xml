@@ -205,6 +205,7 @@
   <set_tilt_auto>Kun når sticket sidder fast</set_tilt_auto>
   <tip_tilt_auto>Til: vippen styrer kun, når sticket ikke vender tilbage til midten uden tommelfinger. Indtil da virker sticket som normalt. Fra: vippen styrer altid, og sticket ignoreres.</tip_tilt_auto>
   <stick_stuck>Stick: sidder fast</stick_stuck>
+  <stick_stuck_hint>Holder du den selv ude? Sensoren mærker ingen tommelfinger. Slip i 2 sekunder, og skub så med tommelfingeren ovenpå.</stick_stuck_hint>
   <stick_free>Stick: vender tilbage til midten</stick_free>
   <set_stuck_learn>Lær hvornår den sidder fast</set_stuck_learn>
   <set_stuck_limit>Fast ud over</set_stuck_limit>

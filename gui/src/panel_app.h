@@ -1,6 +1,6 @@
 // panel_app.h
-// Part of ancora_panel.cpp: the panel's state, focus regions and tooltips.
-// Not a header of its own: ancora_panel.cpp includes the panel_*.h parts in order,
+// Part of ancora_panel.h: the panel's state, focus regions and tooltips.
+// Not a header of its own: ancora_panel.h includes the panel_*.h parts in order,
 // inside its unnamed namespace, as one translation unit.
 
 // ---- log facts for diagnostics ----------------------------------------------------------
@@ -39,7 +39,6 @@ struct App {
     std::wstring status_note;       // short feedback such as "saved"
     uint64_t note_until = 0;
     bool steamvr = false, registered = false;
-    bool (*key_down)(int vk) = [](int vk) { return GetKeyState(vk) < 0; };   // Shift and Ctrl; the self test has its own
     int drag_hand = -1;             // a slider is being dragged: its hand (0 for the gamepad deadzone)
     int drag_id = 0;                // and its region id (is_slider)
     D2D1_RECT_F drag_track{};
@@ -60,7 +59,6 @@ struct App {
     D2D1_RECT_F lang_button{};
     D2D1_RECT_F logo_box{};         // the rail's logo, 8 clicks show or hide the extra pages
     std::wstring key_esc = L"Esc", key_enter = L"Enter", key_tab = L"Tab";   // as the keyboard layout names them
-    std::vector<std::wstring> overflow;   // text that did not fit, for --screenshot
 };
 
 App g;
@@ -145,7 +143,6 @@ int g_hover_key = -1;                // id * 2 + hand of the row under the mouse
 uint64_t g_hover_since = 0;
 bool g_tip_dismissed = false;        // a click hides the tip until the mouse moves to another row
 bool g_mouse_tracked = false;        // WM_MOUSELEAVE requested
-int g_tip_forced = -1;               // --screenshot --tip n: show row n's tip of the right card
 void tip(D2D1_RECT_F r, Str s, Id id, int hand, float w = 0) { g_tips.push_back({r, s, id, hand, w}); }
 int tip_key(const Tip& t) { return (int)t.id * 2 + t.hand; }
 void region(D2D1_RECT_F r, Id id, int hand = 0) { g_regions.push_back({r, id, hand}); }

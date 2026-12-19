@@ -205,6 +205,7 @@
   <set_tilt_auto>Samo ko je palica zataknjena</set_tilt_auto>
   <tip_tilt_auto>Vklopljeno: nagib upravlja le, če se palica brez palca ne vrne v sredino. Do takrat palica deluje kot običajno. Izklopljeno: vedno upravlja nagib, palica se ne upošteva.</tip_tilt_auto>
   <stick_stuck>Palica: zataknjena</stick_stuck>
+  <stick_stuck_hint>Jo držiš ti? Senzor ne čuti palca. Spusti jo za 2 sekundi, nato potiskaj s palcem na vrhu.</stick_stuck_hint>
   <stick_free>Palica: vrača se v sredino</stick_free>
   <set_stuck_learn>Nauči se, kdaj se zatakne</set_stuck_learn>
   <set_stuck_limit>Zataknjen nad</set_stuck_limit>

@@ -205,6 +205,7 @@
   <set_tilt_auto>仅在摇杆卡住时</set_tilt_auto>
   <tip_tilt_auto>开：只有松开拇指后摇杆没有回到中心时，才用倾斜操控。在此之前摇杆照常工作。关：始终用倾斜操控，摇杆被忽略。</tip_tilt_auto>
   <stick_stuck>摇杆：卡住</stick_stuck>
+  <stick_stuck_hint>是你自己在推吗？传感器没有感应到拇指。松开 2 秒，再把拇指放在摇杆顶部推动。</stick_stuck_hint>
   <stick_free>摇杆：能回到中心</stick_free>
   <set_stuck_learn>自动学习卡住位置</set_stuck_learn>
   <set_stuck_limit>超过此值算卡住</set_stuck_limit>

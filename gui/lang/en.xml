@@ -233,6 +233,7 @@
   <set_tilt_auto>Only when the stick is stuck</set_tilt_auto>
   <tip_tilt_auto>On: tilt steers only after the stick fails to return to its center with your thumb off. Until then the stick works as usual. Off: tilt always steers and the stick is ignored.</tip_tilt_auto>
   <stick_stuck>Stick: stuck</stick_stuck>
+  <stick_stuck_hint>Holding it out yourself? The sensor feels no thumb. Let go for 2 seconds, then push with your thumb on top.</stick_stuck_hint>
   <stick_free>Stick: returns to center</stick_free>
   <set_stuck_learn>Learn when it is stuck</set_stuck_learn>
   <set_stuck_limit>Stuck beyond</set_stuck_limit>

@@ -304,7 +304,7 @@ and is checked by running it in SteamVR:
   updates from several threads at once. Own temp folder and names, so it runs
   next to a live SteamVR. Both driver test programs run before any dll is
   built, also in the quick logic only build.
-- `ancora.exe --selftest`, panel side: ini files and profiles, the Tune page
+- `ancora_dev.exe --selftest`, panel side: ini files and profiles, the Tune page
   flow, every language file, the update download checks, the SteamVR settings
   edits. Runs in `build_driver.bat all`, so also in `package.bat`.
 
@@ -329,6 +329,9 @@ Layout:
   reading, profiles, and locked, atomic key writes, shared by the driver and the panel.
 - `test/ancora_test.cpp`, `test/ancora_logic_test.cpp` driver side tests.
 - `gui/src/ancora_panel.cpp` the panel, with its parts by concern in `gui/src/panel_*.h`.
+- `gui/dev/ancora_dev.cpp` the same panel with the self test, page previews and an update
+  demo, built as `gui/bin/ancora_dev.exe`. A debug build with
+  symbols (`ancora_dev.pdb`), for development only, not in the installer.
 - `gui/src/ancora_lang.h` panel text loading; `gui/lang/*.xml` one file per language.
 - `driver/src/ancora_staged.h` an update installed while SteamVR runs: staged by setup,
   put in place by the loader at its next start.
@@ -348,8 +351,8 @@ Layout:
 4. To try it without building: put the file in a `lang` folder next to
    `ancora.exe` and pick it from the globe menu. A file there replaces a
    built-in language with the same code.
-5. To check it: `ancora.exe --screenshot shot.png --fake --page tune --lang <code>`
-   renders a page and lists any text that does not fit. `ancora.exe --selftest`
+5. To check it, build ancora (see above), then `gui\bin\ancora_dev.exe --screenshot shot.png --fake --page tune --lang <code>`
+   renders a page and lists any text that does not fit. `ancora_dev.exe --selftest`
    checks that every built-in language has every string with the right
    placeholders. `--lang qps-ploc` (40 % longer text) and `--lang qps-plocm`
    (the same, right to left) are pseudo languages for layout testing.

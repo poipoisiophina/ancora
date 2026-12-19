@@ -205,6 +205,7 @@
   <set_tilt_auto>Samo kad je palica zapela</set_tilt_auto>
   <tip_tilt_auto>Uključeno: nagib upravlja samo ako se palica bez palca ne vrati u središte. Do tada palica radi kao i obično. Isključeno: nagib uvijek upravlja, a palica se zanemaruje.</tip_tilt_auto>
   <stick_stuck>Palica: zapela</stick_stuck>
+  <stick_stuck_hint>Držiš li je ti? Senzor ne osjeća palac. Pusti je 2 sekunde, zatim guraj s palcem na vrhu.</stick_stuck_hint>
   <stick_free>Palica: vraća se u središte</stick_free>
   <set_stuck_learn>Nauči kada zapinje</set_stuck_learn>
   <set_stuck_limit>Zaglavljen iznad</set_stuck_limit>

@@ -1,6 +1,6 @@
 // panel_profiles.h
-// Part of ancora_panel.cpp: settings profiles: the rail menu, the name and delete sheets, the command line.
-// Not a header of its own: ancora_panel.cpp includes the panel_*.h parts in order,
+// Part of ancora_panel.h: settings profiles: the rail menu, the name and delete sheets, the command line.
+// Not a header of its own: ancora_panel.h includes the panel_*.h parts in order,
 // inside its unnamed namespace, as one translation unit.
 
 // ---- settings profiles ---------------------------------------------------------------------
@@ -136,7 +136,7 @@ bool sheet_key(WPARAM k) {
     }
     if (g_sheet.kind != SHEET_NAME || g_focus != ID_SHEET_FIELD || k == VK_TAB) return false;
     TextField& f = g_sheet.field;
-    bool shift = g.key_down(VK_SHIFT), ctrl = g.key_down(VK_CONTROL);
+    bool shift = g_sys.key_down(VK_SHIFT), ctrl = g_sys.key_down(VK_CONTROL);
     switch (k) {
     case VK_LEFT:
     case VK_RIGHT: f.move((k == VK_RIGHT) != g.rtl ? 1 : -1, shift); break;   // on screen, in either direction

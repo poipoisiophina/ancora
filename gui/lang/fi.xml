@@ -205,6 +205,7 @@
   <set_tilt_auto>Vain kun tatti on jumissa</set_tilt_auto>
   <tip_tilt_auto>Päällä: kallistus ohjaa vain, kun tatti ei palaa keskelle ilman peukaloa. Siihen asti tatti toimii normaalisti. Pois: kallistus ohjaa aina eikä tattia huomioida.</tip_tilt_auto>
   <stick_stuck>Tatti: jumissa</stick_stuck>
+  <stick_stuck_hint>Pidätkö sitä itse? Anturi ei tunne peukaloa. Päästä irti 2 sekunniksi ja työnnä sitten peukalo päällä.</stick_stuck_hint>
   <stick_free>Tatti: palaa keskelle</stick_free>
   <set_stuck_learn>Opi, milloin se jumittaa</set_stuck_learn>
   <set_stuck_limit>Jumissa yli</set_stuck_limit>

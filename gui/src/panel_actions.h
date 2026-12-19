@@ -1,6 +1,6 @@
 // panel_actions.h
-// Part of ancora_panel.cpp: what a click or a key does, and committing ini writes.
-// Not a header of its own: ancora_panel.cpp includes the panel_*.h parts in order,
+// Part of ancora_panel.h: what a click or a key does, and committing ini writes.
+// Not a header of its own: ancora_panel.h includes the panel_*.h parts in order,
 // inside its unnamed namespace, as one translation unit.
 
 // ---- actions ---------------------------------------------------------------------------------------
@@ -348,7 +348,7 @@ void activate(Id id, int hand) {
         ensure_file();
         committed(write_center(g_ini, g_tune.hand, CenterOffset{}), tr(g_tune.hand ? S_hand_right : S_hand_left));
         break;
-    case ID_TUNE_EDGE: tune_start_edge(true, g.cfg.hand[g_tune.hand].center); break;
+    case ID_TUNE_EDGE: tune_start_edge(g.cfg.hand[g_tune.hand].center); break;
     case ID_TUNE_EDGE_FINISH: tune_finish_edge_early(); break;
     case ID_EDGE_ON:
         if (!g.cfg.hand[hand].edge.on) {   // nothing measured yet: open the Tune page on this hand

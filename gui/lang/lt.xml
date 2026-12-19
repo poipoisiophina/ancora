@@ -205,6 +205,7 @@
   <set_tilt_auto>Tik kai svirtelė užstrigusi</set_tilt_auto>
   <tip_tilt_auto>Įjungta: pakreipimas valdo tik tada, kai svirtelė be nykščio negrįžta į centrą. Iki tol svirtelė veikia kaip įprasta. Išjungta: visada valdo pakreipimas, o svirtelės nepaisoma.</tip_tilt_auto>
   <stick_stuck>Svirtelė: užstrigusi</stick_stuck>
+  <stick_stuck_hint>Laikote ją patys? Jutiklis nejaučia nykščio. Atleiskite 2 sekundėms, tada stumkite uždėję nykštį ant viršaus.</stick_stuck_hint>
   <stick_free>Svirtelė: grįžta į centrą</stick_free>
   <set_stuck_learn>Mokytis, kada užstringa</set_stuck_learn>
   <set_stuck_limit>Užstrigusi nuo</set_stuck_limit>

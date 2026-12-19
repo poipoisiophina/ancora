@@ -1,6 +1,6 @@
 // panel_update_view.h
-// Part of ancora_panel.cpp: the update window and the update notice.
-// Not a header of its own: ancora_panel.cpp includes the panel_*.h parts in order,
+// Part of ancora_panel.h: the update window and the update notice.
+// Not a header of its own: ancora_panel.h includes the panel_*.h parts in order,
 // inside its unnamed namespace, as one translation unit.
 
 // ---- update window -------------------------------------------------------------------------
@@ -419,12 +419,6 @@ void update_menu() {
 // the tip to show now, if any: keyboard focus first, then the mouse after the delay
 const Tip* active_tip() {
     if (g.drag_hand >= 0) return nullptr;
-    if (g_tip_forced >= 0) {
-        int n = 0;
-        for (const Tip& t : g_tips)
-            if (t.hand == 1 && n++ == g_tip_forced) return &t;
-        return nullptr;
-    }
     if (g_focus_visible) {
         for (const Tip& t : g_tips)
             if (t.id == g_focus && t.hand == g_focus_hand) return &t;
@@ -476,9 +470,9 @@ const uint64_t kToastSlideMs = 260;
 
 void draw_toast(ID2D1RenderTarget* t) {
     if (!toast_shown()) { g_upd.toast_since = 0; return; }
-    uint64_t now = g_fake ? ~0ull : GetTickCount64();
-    if (!g_upd.toast_since) g_upd.toast_since = g_fake ? 1 : now;
-    float k = g_fake ? 1.0f : std::fmin(1.0f, (now - g_upd.toast_since) / (float)kToastSlideMs);
+    uint64_t now = g_sys.clock();
+    if (!g_upd.toast_since) g_upd.toast_since = now;
+    float k = std::fmin(1.0f, (now - g_upd.toast_since) / (float)kToastSlideMs);
     float ease = 1 - (1 - k) * (1 - k) * (1 - k);
     bool ready = upd_ready(), more = upd_newest() != nullptr;   // more: there are notes to open
     std::wstring title = ready ? tr(S_upd_ready) : sub(tr(S_upd_title), {{L"version", ver_text(g_upd.rel[0].version)}});
@@ -523,10 +517,9 @@ void draw_toast(ID2D1RenderTarget* t) {
 }
 
 void draw(ID2D1RenderTarget* t) {
-    uint64_t now = g_fake ? g_live.snap.tick_ms : GetTickCount64();
+    uint64_t now = g_sys.clock();
     g_regions.clear();
     g_tips.clear();
-    g.overflow.clear();
     t->SetTransform(D2D1::Matrix3x2F::Identity());
     t->Clear(rgb(kBg));
     g.mirror = g.rtl;

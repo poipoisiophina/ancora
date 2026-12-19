@@ -205,6 +205,7 @@
   <set_tilt_auto>Jen když je páčka zaseknutá</set_tilt_auto>
   <tip_tilt_auto>Zapnuto: náklon řídí jen tehdy, když se páčka bez palce nevrátí do středu. Do té doby páčka funguje jako obvykle. Vypnuto: náklon řídí vždy a páčka se ignoruje.</tip_tilt_auto>
   <stick_stuck>Páčka: zaseknutá</stick_stuck>
+  <stick_stuck_hint>Držíš ji vychýlenou ty? Senzor necítí palec. Pusť ji na 2 sekundy a pak tlač s palcem nahoře.</stick_stuck_hint>
   <stick_free>Páčka: vrací se do středu</stick_free>
   <set_stuck_learn>Naučit se, kdy se zasekne</set_stuck_learn>
   <set_stuck_limit>Zaseknutá od</set_stuck_limit>

@@ -205,6 +205,7 @@
   <set_tilt_auto>Tikai tad, kad svira iestrēgusi</set_tilt_auto>
   <tip_tilt_auto>Ieslēgts: sasvēršana vada tikai tad, ja svira bez īkšķa neatgriežas centrā. Līdz tam svira darbojas kā parasti. Izslēgts: vienmēr vada sasvēršana, un svira netiek ņemta vērā.</tip_tilt_auto>
   <stick_stuck>Svira: iestrēgusi</stick_stuck>
+  <stick_stuck_hint>Vai turat to paši? Sensors nejūt īkšķi. Atlaidiet uz 2 sekundēm, tad spiediet ar īkšķi virsū.</stick_stuck_hint>
   <stick_free>Svira: atgriežas centrā</stick_free>
   <set_stuck_learn>Mācīties, kad tā iestrēgst</set_stuck_learn>
   <set_stuck_limit>Iestrēgusi no</set_stuck_limit>

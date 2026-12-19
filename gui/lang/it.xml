@@ -205,6 +205,7 @@
   <set_tilt_auto>Solo quando lo stick è bloccato</set_tilt_auto>
   <tip_tilt_auto>Attivo: l'inclinazione guida solo se lo stick non torna al centro senza il pollice. Fino ad allora lo stick funziona come al solito. Disattivo: l'inclinazione guida sempre e lo stick viene ignorato.</tip_tilt_auto>
   <stick_stuck>Stick: bloccato</stick_stuck>
+  <stick_stuck_hint>Lo stai tenendo tu? Il sensore non sente il pollice. Lascialo per 2 secondi, poi spingi con il pollice sopra.</stick_stuck_hint>
   <stick_free>Stick: torna al centro</stick_free>
   <set_stuck_learn>Impara quando si blocca</set_stuck_learn>
   <set_stuck_limit>Bloccato oltre</set_stuck_limit>

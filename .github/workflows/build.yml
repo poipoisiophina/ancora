@@ -80,7 +80,7 @@ jobs:
         shell: cmd
         run: |
           mkdir shots
-          for %%p in (status tune edge diag) do gui\bin\ancora.exe --screenshot shots\%%p.png --fake --page %%p
+          for %%p in (status tune edge diag) do gui\bin\ancora_dev.exe --screenshot shots\%%p.png --fake --page %%p
           dir shots
       - name: Keep the screenshots
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'

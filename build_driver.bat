@@ -62,7 +62,7 @@ rem driver side tests first (test\ancora_test.cpp): a failing test stops the bui
 rem before any dll is copied or deployed into a running SteamVR
 cl /nologo /std:c++17 /O2 /EHsc /MT /W3 /Fodriver\obj\ test\ancora_test.cpp /Fe:driver\obj\ancora_test.exe >nul || (echo driver tests did not compile & exit /b 1)
 driver\obj\ancora_test.exe > driver\obj\ancora_test.log
-if errorlevel 1 (
+if %errorlevel% neq 0 (
     rem every line but the passes: each FAIL with the values printed under it, and the count
     findstr /v /b /c:"PASS " driver\obj\ancora_test.log
     echo driver tests failed, nothing built or deployed, full output in driver\obj\ancora_test.log
@@ -74,7 +74,7 @@ rem callbacks driven the way the loader drives them, also from several threads; 
 rem temp folder, shared memory and lock names, so a running SteamVR is not touched
 cl /nologo /std:c++17 /O2 /EHsc /MT /W3 /Iexternal\openvr\headers /Fodriver\obj\ test\ancora_logic_test.cpp /Fe:driver\obj\ancora_logic_test.exe /link /NOIMPLIB /NOEXP >nul || (echo logic tests did not compile & exit /b 1)
 driver\obj\ancora_logic_test.exe > driver\obj\ancora_logic_test.log
-if errorlevel 1 (
+if %errorlevel% neq 0 (
     findstr /v /b /c:"PASS " driver\obj\ancora_logic_test.log
     echo logic tests failed, nothing built or deployed, full output in driver\obj\ancora_logic_test.log
     exit /b 1
@@ -111,12 +111,19 @@ for /f "tokens=3" %%v in ('findstr /b /c:"#define AppVersion" packaging\ancora.i
 if not defined ANCORA_VER (echo no AppVersion in packaging\ancora.iss & exit /b 1)
 > driver\obj\ancora_version.h echo #define ANCORA_VERSION L"%ANCORA_VER%"
 echo version %ANCORA_VER%
-cl /nologo /std:c++17 /utf-8 /O2 /EHsc /MT /W3 /DUNICODE /D_UNICODE /Idriver\obj /Fodriver\obj\ ^
-   gui\src\ancora_panel.cpp /Fe:gui\bin\ancora.exe ^
-   /link /SUBSYSTEM:WINDOWS || exit /b 1
-rem the panel draws its own icon: write it as an .ico, then relink with it embedded
+rem two programs from the same panel code: ancora.exe, which ships, and ancora_dev.exe with
+rem the self test, the previews and the icon writer (gui\dev), which never does. That one is a
+rem debug build: not optimized, debug runtime with its checks (_DEBUG, iterators, /RTC1:
+rem stack and unset variables), symbols in gui\bin\ancora_dev.pdb
+set "PANEL_CL=/nologo /c /std:c++17 /utf-8 /EHsc /W3 /DUNICODE /D_UNICODE /Idriver\obj /Fodriver\obj\"
+cl %PANEL_CL% /O2 /MT gui\src\ancora_panel.cpp || exit /b 1
+cl %PANEL_CL% /Od /MTd /D_DEBUG /RTC1 /Zi /Fddriver\obj\ancora_dev_cl.pdb gui\dev\ancora_dev.cpp || exit /b 1
+set "DEV_LINK=/nologo /SUBSYSTEM:WINDOWS /DEBUG:FULL /INCREMENTAL:NO /PDB:gui\bin\ancora_dev.pdb /OUT:gui\bin\ancora_dev.exe"
+set "PANEL_LIBS=d2d1.lib dwrite.lib windowscodecs.lib shell32.lib user32.lib gdi32.lib ole32.lib"
+rem the panel draws its own icon: write it as an .ico, then link with it embedded
 rem as resource 1, so Explorer and Settings > Apps show it (the installer uses it too)
-gui\bin\ancora.exe --icon-ico "%~dp0driver\obj\ancora.ico" || exit /b 1
+link %DEV_LINK% driver\obj\ancora_dev.obj %PANEL_LIBS% || exit /b 1
+gui\bin\ancora_dev.exe --icon-ico "%~dp0driver\obj\ancora.ico" || exit /b 1
 > driver\obj\ancora.rc echo 1 ICON "ancora.ico"
 rem every panel language file goes in as an RCDATA resource; the panel finds them by
 rem enumerating RCDATA, so adding gui\lang\xx.xml is all a new language needs
@@ -124,13 +131,24 @@ for %%f in (gui\lang\*.xml) do >> driver\obj\ancora.rc echo "%%~nf" RCDATA "../.
 pushd driver\obj
 rc /nologo /fo ancora.res ancora.rc || (popd & exit /b 1)
 popd
-link /nologo /SUBSYSTEM:WINDOWS /OUT:gui\bin\ancora.exe driver\obj\ancora_panel.obj driver\obj\ancora.res ^
-   d2d1.lib dwrite.lib windowscodecs.lib shell32.lib user32.lib gdi32.lib ole32.lib || exit /b 1
+link /nologo /SUBSYSTEM:WINDOWS /OUT:gui\bin\ancora.exe driver\obj\ancora_panel.obj driver\obj\ancora.res %PANEL_LIBS% || exit /b 1
+link %DEV_LINK% driver\obj\ancora_dev.obj driver\obj\ancora.res %PANEL_LIBS% || exit /b 1
 copy /y gui\ancora.vrmanifest gui\bin\ >nul
-echo built gui\bin\ancora.exe
+echo built gui\bin\ancora.exe, gui\bin\ancora_dev.exe
+rem nothing of gui\dev in the program that ships: gui\src includes none of it, and a tag from
+rem the made up release list is in ancora_dev.exe, so the search works, and not in ancora.exe
+findstr /i /r /c:"#include.*dev[/_]" gui\src\*.h gui\src\*.cpp && (echo gui\src includes gui\dev code & exit /b 1)
+findstr /m /c:"v0.3.0-draft" gui\bin\ancora_dev.exe >nul || (echo the gui\dev marker is gone, update this check & exit /b 1)
+findstr /m /c:"v0.3.0-draft" gui\bin\ancora.exe >nul && (echo gui\dev code got into ancora.exe & exit /b 1)
+rem the program that ships starts and runs a command
+if exist driver\obj\smoke rmdir /s /q driver\obj\smoke
+mkdir driver\obj\smoke
+copy /y driver\ancora\ancora.ini driver\obj\smoke\ >nul || exit /b 1
+gui\bin\ancora.exe --profile-save check --root "%~dp0driver\obj\smoke" >nul || (echo ancora.exe does not run & exit /b 1)
+gui\bin\ancora.exe --profiles --root "%~dp0driver\obj\smoke" | findstr /c:"check" >nul || (echo ancora.exe does not save & exit /b 1)
 rem panel self test: ini files, the Tune page flow and every language file
-gui\bin\ancora.exe --selftest > driver\obj\panel_test.log
-if errorlevel 1 (
+gui\bin\ancora_dev.exe --selftest > driver\obj\panel_test.log
+if %errorlevel% neq 0 (
     findstr /v /b /c:"PASS " driver\obj\panel_test.log
     echo panel self test failed, full output in driver\obj\panel_test.log
     exit /b 1

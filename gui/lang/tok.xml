@@ -207,6 +207,7 @@
   <set_tilt_auto>palisa li ken ala tawa la taso</set_tilt_auto>
   <tip_tilt_auto>open: luka suli li weka la palisa li kama ala insa, la sike li lawa. ante la palisa li pali sama tenpo ale. pini: sike li lawa lon tenpo ale, palisa li suli ala.</tip_tilt_auto>
   <stick_stuck>palisa: ken ala tawa</stick_stuck>
+  <stick_stuck_hint>sina awen e palisa kepeken wawa sina anu seme? ilo li pilin ala e luka. o weka e luka lon tenpo lili. o tawa e palisa kepeken luka lon sewi ona.</stick_stuck_hint>
   <stick_free>palisa: kama insa</stick_free>
   <set_stuck_learn>o kama sona e ken ala tawa</set_stuck_learn>
   <set_stuck_limit>ken ala tawa lon</set_stuck_limit>

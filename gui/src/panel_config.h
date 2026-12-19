@@ -1,6 +1,6 @@
 // panel_config.h
-// Part of ancora_panel.cpp: ancora.ini reads and writes, paths and files.
-// Not a header of its own: ancora_panel.cpp includes the panel_*.h parts in order,
+// Part of ancora_panel.h: ancora.ini reads and writes, paths and files.
+// Not a header of its own: ancora_panel.h includes the panel_*.h parts in order,
 // inside its unnamed namespace, as one translation unit.
 
 // ---- config (ancora.ini) ---------------------------------------------------------

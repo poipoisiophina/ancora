@@ -205,6 +205,7 @@
   <set_tilt_auto>فقط عندما تعلق العصا</set_tilt_auto>
   <tip_tilt_auto>مفعّل: لا يوجّه الميل إلا بعد أن تفشل العصا في العودة إلى مركزها وإبهامك مرفوع. وحتى ذلك الحين تعمل العصا كالمعتاد. متوقف: يوجّه الميل دائمًا وتُتجاهل العصا.</tip_tilt_auto>
   <stick_stuck>العصا: عالقة</stick_stuck>
+  <stick_stuck_hint>هل تدفعها بنفسك؟ المستشعر لا يشعر بإبهامك. اتركها ثانيتين، ثم ادفعها وإبهامك فوقها.</stick_stuck_hint>
   <stick_free>العصا: تعود إلى المركز</stick_free>
   <set_stuck_learn>تعلّم متى تكون عالقة</set_stuck_learn>
   <set_stuck_limit>عالقة بعد</set_stuck_limit>

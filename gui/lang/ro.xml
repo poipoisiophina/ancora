@@ -205,6 +205,7 @@
   <set_tilt_auto>Doar când stickul e blocat</set_tilt_auto>
   <tip_tilt_auto>Pornit: înclinarea controlează doar dacă stickul nu revine la centru fără deget. Până atunci stickul funcționează ca de obicei. Oprit: înclinarea controlează mereu, iar stickul este ignorat.</tip_tilt_auto>
   <stick_stuck>Stick: blocat</stick_stuck>
+  <stick_stuck_hint>Îl ții chiar tu? Senzorul nu simte degetul. Lasă-l 2 secunde, apoi împinge cu degetul deasupra.</stick_stuck_hint>
   <stick_free>Stick: revine la centru</stick_free>
   <set_stuck_learn>Învață când se blochează</set_stuck_learn>
   <set_stuck_limit>Blocat peste</set_stuck_limit>

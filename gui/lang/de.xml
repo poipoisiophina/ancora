@@ -205,6 +205,7 @@
   <set_tilt_auto>Nur wenn der Stick klemmt</set_tilt_auto>
   <tip_tilt_auto>An: Neigen steuert nur, wenn der Stick ohne Daumen nicht zur Mitte zurückkehrt. Bis dahin funktioniert der Stick wie gewohnt. Aus: Neigen steuert immer, der Stick wird ignoriert.</tip_tilt_auto>
   <stick_stuck>Stick: klemmt</stick_stuck>
+  <stick_stuck_hint>Hältst du ihn selbst gedrückt? Der Sensor spürt keinen Daumen. Lass 2 Sekunden los, dann drücke mit dem Daumen obenauf.</stick_stuck_hint>
   <stick_free>Stick: kehrt zur Mitte zurück</stick_free>
   <set_stuck_learn>Lernen, wann er klemmt</set_stuck_learn>
   <set_stuck_limit>Klemmt ab</set_stuck_limit>

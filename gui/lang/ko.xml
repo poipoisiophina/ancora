@@ -205,6 +205,7 @@
   <set_tilt_auto>스틱이 걸렸을 때만</set_tilt_auto>
   <tip_tilt_auto>켜짐: 엄지를 떼도 스틱이 중심으로 돌아오지 않을 때만 기울기로 조작합니다. 그전까지는 스틱이 평소처럼 작동합니다. 꺼짐: 항상 기울기로 조작하고 스틱은 무시됩니다.</tip_tilt_auto>
   <stick_stuck>스틱: 걸림</stick_stuck>
+  <stick_stuck_hint>직접 밀고 있나요? 센서가 엄지를 느끼지 못합니다. 2초 동안 놓았다가 엄지를 위에 올리고 미세요.</stick_stuck_hint>
   <stick_free>스틱: 중심으로 돌아옴</stick_free>
   <set_stuck_learn>걸림 자동 학습</set_stuck_learn>
   <set_stuck_limit>걸림 판정 거리</set_stuck_limit>

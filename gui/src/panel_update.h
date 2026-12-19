@@ -1,6 +1,6 @@
 // panel_update.h
-// Part of ancora_panel.cpp: the update check, download and setup start.
-// Not a header of its own: ancora_panel.cpp includes the panel_*.h parts in order,
+// Part of ancora_panel.h: the update check, download and setup start.
+// Not a header of its own: ancora_panel.h includes the panel_*.h parts in order,
 // inside its unnamed namespace, as one translation unit.
 
 // ---- update check ------------------------------------------------------------------------
@@ -25,15 +25,13 @@ struct UpdateState {
     D2D1_RECT_F notes_view{}, tree_view{}, more_button{};
     // setup download
     bool downloading = false, failed = false, starting = false;
-    // the in-panel notice (a toast above the footer) and the --demo-update run
+    // the in-panel notice (a toast above the footer)
     std::wstring toast_closed;          // version whose notice was closed in this run
     uint64_t toast_since = 0;           // when the notice first showed, for its slide in
     // an update setup has staged for the next start of SteamVR (ancora_staged.h)
     std::wstring staged;                // its package name, empty = none waits
     upd::Version staged_version;        // not ok when the name does not tell
     FILETIME staged_time{};             // of the ready file last read
-    bool demo = false;                  // fixed release list, simulated download, no ini writes
-    bool demo_only = false;             // the simulated download is a Download only
     std::atomic<uint64_t> got{0}, total{0};
     std::atomic<bool> cancel{false};
 };
@@ -49,24 +47,6 @@ void profile_refresh();
 void profile_menu();
 void redraw();
 void path_lines(ID2D1RenderTarget* t, const D2D1_POINT_2F* p, int n, bool closed, uint32_t c, float w, bool fill = false);
-
-// a release list as the GitHub API sends it, for --screenshot --fake and the self test
-const char* const kFakeReleases = R"json([
- {"tag_name":"v0.2.7","name":"ancora 0.2.7","draft":false,"prerelease":true,"published_at":"2026-12-02T10:00:00Z",
-  "html_url":"https://github.com/poipoisiophina/ancora/releases/tag/v0.2.7",
-  "body":"### New features\n- An update window: the panel looks for a new release once a day and shows its notes\n- Skip a version you do not want, or download the setup only\n\n### Improvements\n* The thumb gate fallback ends off the rim and on a frozen stick\n* Tune buttons wrap when a language needs more room\n\n### Fixes\n- The tray icon comes back after Explorer restarts by @someone in https://github.com/poipoisiophina/ancora/pull/7\n\n**Full Changelog**: https://github.com/poipoisiophina/ancora/compare/v0.2.6...v0.2.7",
-  "assets":[{"name":"ancora-setup-0.2.7.exe","size":3712345,"digest":"sha256:200026d6ec76e37c535fef29e62ed1b16d848ca5c357f966522e9660be4ad7d1",
-             "browser_download_url":"https://github.com/poipoisiophina/ancora/releases/download/v0.2.7/ancora-setup-0.2.7.exe"},
-            {"name":"panel-screenshots.zip","size":583747,"browser_download_url":"https://github.com/poipoisiophina/ancora/releases/download/v0.2.7/panel-screenshots.zip"}]},
- {"tag_name":"v0.3.0-draft","draft":true,"prerelease":false,"published_at":null,"body":"","assets":[]},
- {"tag_name":"v0.2.6","draft":false,"prerelease":true,"published_at":"2026-11-29T13:16:02Z","html_url":"https://github.com/poipoisiophina/ancora/releases/tag/v0.2.6",
-  "body":"**Full Changelog**: https://github.com/poipoisiophina/ancora/compare/v0.2.5...v0.2.6",
-  "assets":[{"name":"ancora-setup-0.2.6.exe","size":3633843,"browser_download_url":"https://example.com/ancora-setup-0.2.6.exe"}]},
- {"tag_name":"v0.2.3","draft":false,"prerelease":true,"published_at":"2026-11-19T15:47:57Z","html_url":"https://github.com/poipoisiophina/ancora/releases/tag/v0.2.3",
-  "body":"## What's Changed\n* ancora: bump the actions group with 4 updates by @dependabot[bot] in https://github.com/poipoisiophina/ancora/pull/1\n\n## New Contributors\n* @dependabot[bot] made their first contribution in https://github.com/poipoisiophina/ancora/pull/1\n\n**Full Changelog**: https://github.com/poipoisiophina/ancora/compare/v0.2.2...v0.2.3","assets":[]},
- {"tag_name":"v0.1.9","draft":false,"prerelease":true,"published_at":"2026-11-02T09:12:00Z","body":"Centering, a direction-shaped deadzone and the response curve.","assets":[]},
- {"tag_name":"nightly","draft":false,"prerelease":true,"published_at":"2026-11-01T00:00:00Z","body":"","assets":[]}
-])json";
 
 std::wstring ver_text(const upd::Version& v) { return widen(upd::version_text(v)); }
 std::wstring user_agent() { return std::wstring(L"ancora-panel/") + ANCORA_VERSION; }
@@ -141,10 +121,7 @@ void upd_close() {
     g_focus_hand = 0;
 }
 
-void upd_open();
-
 void upd_check(bool manual) {
-    if (g_upd.demo) { if (manual) upd_open(); return; }
     if (manual) g_upd.manual = true;
     if (g_upd.checking) return;
     g_upd.checking = true;
@@ -152,7 +129,7 @@ void upd_check(bool manual) {
     std::wstring ua = user_agent();
     std::thread([h, ua]() {
         auto* r = new CheckResult;
-        r->ok = upd::fetch_releases(ua, r->rel, &r->error);
+        r->ok = g_sys.fetch_releases(ua, r->rel, &r->error);
         if (!PostMessageW(h, WM_UPD_CHECKED, 0, (LPARAM)r)) delete r;
     }).detach();
 }
@@ -192,7 +169,6 @@ void upd_ready_balloon() {
 // before it has finished staging. In the tray a notification says that the update waits,
 // since a silent setup has no page of its own to say so
 void upd_poll_staged() {
-    if (g_fake || g_upd.demo) return;
     std::wstring root = g_ini.substr(0, g_ini.find_last_of(L'\\'));
     FILETIME ft = file_time(staged::ready_file(root));
     if (CompareFileTime(&ft, &g_upd.staged_time) == 0) return;
@@ -243,17 +219,10 @@ std::wstring downloads_folder() {
     return out;
 }
 
-// %TEMP%\ancora-update, where a setup is downloaded to run
-std::wstring upd_temp_dir() {
-    wchar_t tmp[MAX_PATH]{};
-    GetTempPathW(MAX_PATH, tmp);
-    return std::wstring(tmp) + L"ancora-update";
-}
-
 // setups run before and downloads cut off (.part) go; a setup still running is
 // locked and stays until the next time
 void upd_clean_temp() {
-    std::wstring dir = upd_temp_dir();
+    std::wstring dir = g_sys.update_dir();
     WIN32_FIND_DATAW fd;
     HANDLE f = FindFirstFileW((dir + L"\\*").c_str(), &fd);
     if (f == INVALID_HANDLE_VALUE) return;
@@ -273,19 +242,11 @@ void upd_download(bool only) {
     }
     std::wstring dir = only ? downloads_folder() : L"";
     if (dir.empty()) {
-        dir = upd_temp_dir();
-        if (!g_upd.demo) upd_clean_temp();
+        dir = g_sys.update_dir();
+        upd_clean_temp();
         CreateDirectoryW(dir.c_str(), nullptr);
     }
     std::wstring path = dir + L"\\" + r->setup_name;
-    if (g_upd.demo) {   // refresh_fast moves the progress, nothing is fetched
-        g_upd.downloading = true;
-        g_upd.failed = false;
-        g_upd.got = 0;
-        g_upd.total = r->setup_size ? r->setup_size : 1;
-        g_upd.demo_only = only;
-        return;
-    }
     g_upd.downloading = true;
     g_upd.failed = false;
     g_upd.cancel = false;
@@ -298,7 +259,7 @@ void upd_download(bool only) {
         auto* res = new DownloadResult;
         res->only = only;
         res->path = path;
-        res->ok = upd::download_setup(rel, ua, path, g_upd.got, g_upd.total, g_upd.cancel, &res->error);
+        res->ok = g_sys.download_setup(rel, ua, path, g_upd.got, g_upd.total, g_upd.cancel, &res->error);
         if (!PostMessageW(h, WM_UPD_DOWNLOADED, 0, (LPARAM)res)) delete res;
     }).detach();
 }
@@ -309,20 +270,11 @@ void upd_downloaded(DownloadResult* r) {
     if (!r->ok) {
         g_upd.failed = !g_upd.cancel.load();
     } else if (r->only) {
-        std::wstring args = L"/select,\"" + r->path + L"\"";
-        ShellExecuteW(g.hwnd, L"open", L"explorer.exe", args.c_str(), nullptr, SW_SHOW);
+        g_sys.show_file(g.hwnd, r->path);
+    } else if (g_sys.run_setup(g.hwnd, r->path)) {
+        g_upd.starting = true;
     } else {
-        // setup closes this panel (it already does that for every install) and starts
-        // it again once done; /SILENT shows only its progress and its own questions,
-        // such as closing SteamVR when the loader changed
-        SHELLEXECUTEINFOW se{sizeof(se)};
-        se.fMask = SEE_MASK_NOASYNC;
-        se.hwnd = g.hwnd;
-        se.lpFile = r->path.c_str();
-        se.lpParameters = L"/SILENT /NORESTART";
-        se.nShow = SW_SHOW;
-        if (ShellExecuteExW(&se)) g_upd.starting = true;
-        else g_upd.failed = true;
+        g_upd.failed = true;
     }
     delete r;
     redraw();
@@ -332,7 +284,6 @@ void upd_skip_toggle() {
     const upd::Release* r = upd_newest();
     if (!r) return;
     std::string v = upd_skipped() ? "" : upd::version_text(r->version);
-    if (g_upd.demo) { g.cfg.update_skip = v; return; }
     ensure_file();
     if (committed(write_key(g_ini, "update_skip", v), L"", false)) g.cfg.update_skip = v;
 }
