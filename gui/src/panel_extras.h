@@ -42,7 +42,7 @@ struct LogoTaps {
 LogoTaps g_taps;
 
 // the pages only the unlock shows
-bool page_extra(Page p) { return p == PAGE_MOUSE || p == PAGE_PAD || p == PAGE_GYRO; }
+bool page_extra(Page p) { return p == PAGE_MOUSE || p == PAGE_PAD || p == PAGE_GYRO || p == PAGE_RULES; }
 
 // ---- mouse stick: the block for the logic dll ------------------------------------------------
 // The panel is the block's only writer (ancora_mouse.h). The section and the event are
@@ -339,9 +339,9 @@ void pad_listen(int hand, uint64_t now) {
     g_padp.pick.start(g_padp.seen, now);
 }
 
-// on every frame while the page shows: the list once a second, the pads in it on the
-// other frames, and the pick by press; true when the page shows something new
-bool pad_page_tick(uint64_t now) {
+// the pads as they are now in g_padp.seen: the list once a second, the pads in it on the
+// other calls; true when the list changed
+bool pads_read(uint64_t now) {
     PadSource& src = *g_pad_src;
     bool changed = false;
     if (!g_padp.scanned || now - g_padp.scanned >= kPadPageScanMs) {
@@ -351,6 +351,13 @@ bool pad_page_tick(uint64_t now) {
         for (int k = 0; k < src.list().count; ++k) src.poll(k);
     }
     g_padp.seen = src.list();
+    return changed;
+}
+
+// on every frame while the page shows: the pads, and the pick by press; true when the
+// page shows something new
+bool pad_page_tick(uint64_t now) {
+    bool changed = pads_read(now);
     bool was = g_padp.pick.listening();
     int hit = g_padp.pick.step(g_padp.seen, now);
     if (hit >= 0) pad_choose(g_padp.pick_hand, g_padp.seen.id[hit]);
@@ -596,6 +603,16 @@ float tilt_limit_shown(int hand, uint64_t now) {
     return std::fmax(ts.limit, tilt_limit_floor(hand));
 }
 
+// the gamepad's stick, which comes before the tilt, moved this hand's stick just now. It
+// stays so for a moment: a pad at rest may pass its center
+const uint64_t kGyroPadMs = 1500;
+uint64_t g_gyro_pad_at[2] = {};
+bool gyro_pad_wins(int hand, uint64_t now) {
+    if (!live_now(now)) return false;
+    if (g_live.snap.hand[hand].pad_active) g_gyro_pad_at[hand] = now;
+    return g.cfg.tilt[hand].on && g_gyro_pad_at[hand] && now - g_gyro_pad_at[hand] < kGyroPadMs;
+}
+
 // laid out like the mouse stick page: the hand selector at the top, the stick in the left
 // card; the tilt stick with its angles in the column on the right, under it one-handed
 // play, on the right controller only, whose stick it moves
@@ -677,6 +694,16 @@ void draw_gyro(ID2D1RenderTarget* t, uint64_t now) {
                          share((ts.full - kGyroFullMin) / (kGyroFullMax - kGyroFullMin)), ID_TILT_FULL, i, lw);
     }
     para(t, tr(S_tip_tilt), g.f_small, x0 + 26, y + 12 + 6 * P, w - 52, kDim, card.bottom - y - 12 - 6 * P - 6);
+    if (gyro_pad_wins(i, now)) {   // all but the switch is greyed out, with the reason on it
+        auto covered = [](Id id) { return id == ID_TILT_AUTO || id == ID_TILT_LEARN || id == ID_TILT_LIMIT || id == ID_TILT_DEAD || id == ID_TILT_FULL; };
+        g_regions.erase(std::remove_if(g_regions.begin(), g_regions.end(), [&](const Region& r) { return covered(r.id); }), g_regions.end());
+        g_tips.clear();
+        const D2D1_RECT_F o = {x0 + 6, y + 12 + P - 2, x1 - 6, y + 12 + 6 * P + 58};
+        fill_round(t, o, 12, kGrid, 0.93f);
+        para(t, sub(tr(S_gyro_pad), {{L"page", tr(S_nav_pad)}}), g.f_body, o.left + 28, o.top + 70, o.right - o.left - 56, kText, 90);
+        const std::wstring s = tr(S_nav_pad);
+        draw_button(t, {o.left + 28, o.top + 176, o.left + 28 + std::fmin(measure(s, g.f_h2) + 44, o.right - o.left - 56), o.top + 224}, s, true, ID_GYRO_PAD);
+    }
 
     if (i == 0) return;
     y = card.bottom + 12;

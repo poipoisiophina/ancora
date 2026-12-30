@@ -155,7 +155,7 @@
   <btn_rest_right>Usar ponto de repouso direito</btn_rest_right>
   <rest_collecting>Aprendendo onde repousa: {n} de {total} soltadas.</rest_collecting>
   <rest_ok>Repousa no centro, verificado em {n} soltadas.</rest_ok>
-  <rest_unsettled>Repousa perto de {x}, {y}, com variação de {spread}: ainda espalhado demais para usar como centro.</rest_unsettled>
+  <rest_unsettled>Repousa perto de {x}, {y}, variação de {spread}: ainda disperso demais para ser o centro.</rest_unsettled>
   <what_left_edge>Ajuste de borda esquerdo</what_left_edge>
   <what_right_edge>Ajuste de borda direito</what_right_edge>
   <what_language>Idioma</what_language>
@@ -199,6 +199,7 @@
   <!-- Controller gyro page (extra page): one-handed play and the tilt stick -->
   <set_mirror>Analógico esquerdo como direito</set_mirror>
   <tip_mirror>Para um analógico direito quebrado. Pressione o analógico esquerdo para dentro, segure e mova: o jogo vê o analógico direito se mover. Solte e ele volta a ser o esquerdo. Enquanto você segura, o analógico esquerdo não move você e o jogo não vê o clique.</tip_mirror>
+  <gyro_pad>O gamepad controla este analógico agora, então inclinar não faz nada. Aumente a zona morta dele na página {page} ou desligue o analógico dele lá.</gyro_pad>
   <set_tilt>Controlar inclinando o controle</set_tilt>
   <tip_tilt>Um teste para um analógico travado. Apoie o polegar no analógico e incline o controle: gire para a direita ou esquerda, incline para baixo para avançar e para cima para recuar. Levante o polegar para parar.</tip_tilt>
   <set_tilt_full>Curso total</set_tilt_full>
@@ -283,4 +284,42 @@
   <set_one_controller>Jogar com um só controle</set_one_controller>
   <tip_one_controller>Enquanto um controle está desligado, a mão dele espelha a outra para o gamepad poder usá-la. Vale para uma mão com gamepad escolhido. Pelo menos um controle precisa estar ligado.</tip_one_controller>
   <sub_one_controller>O controle está desligado. A mão dele espelha a outra, o gamepad a usa.</sub_one_controller>
+
+  <!-- rules page (extra page): a button that presses another or moves a stick, in every game;
+       {name} is a rule or a button, {n} a number of seconds, {what} is what_anchoring, {page} a page.
+       The rule_ex_ strings are examples and the name a new rule gets: at most 32 characters -->
+  <nav_rules>Regras</nav_rules>
+  <rules_intro>Uma regra faz um botão fazer outra coisa, em todos os jogos. Comece pelo exemplo mais próximo do que você quer e troque os botões.</rules_intro>
+  <rules_off>{what} está desligado, então as regras não fazem nada. Ligue no topo da página {page}.</rules_off>
+  <rule_new>Nova regra</rule_new>
+  <rule_ex_hold>Apertar uma vez e segurar</rule_ex_hold>
+  <rule_ex_button>Um botão aperta outro</rule_ex_button>
+  <rule_ex_walk>Andar sem segurar o analógico</rule_ex_walk>
+  <rule_ex_swap>Trocar os dois analógicos</rule_ex_swap>
+  <rule_rename>Nome da regra</rule_rename>
+  <rule_delete_ask>Excluir a regra {name}?</rule_delete_ask>
+  <rule_broken>Esta regra tem um erro, então não faz nada. Corrija na configuração ou exclua.</rule_broken>
+  <rule_state_off>Desligada. Ajuste abaixo e depois ligue na chave acima.</rule_state_off>
+  <rule_state_on>Ligada. Funciona agora, em todos os jogos e no menu do SteamVR.</rule_state_on>
+  <rule_state_wait>Ligada. Vai funcionar assim que o SteamVR abrir.</rule_state_wait>
+  <rule_trigger>Esta regra pode bloquear um gatilho, também no menu do SteamVR. Se não conseguir mais clicar em VR, desligue aqui com o mouse.</rule_trigger>
+  <rule_no_pad>Esta regra usa o gamepad, mas nenhum foi escolhido. Escolha um na página {page}.</rule_no_pad>
+  <rule_when>O que a inicia</rule_when>
+  <rule_hold>Funciona enquanto você segura</rule_hold>
+  <rule_toggle>Aperte para iniciar, de novo para parar</rule_toggle>
+  <rule_tap>Funciona após um toque curto</rule_tap>
+  <rule_long>Funciona enquanto você segura, após {n} s</rule_long>
+  <rule_always>Funciona sempre, sem botão</rule_always>
+  <rule_after>Segurar por</rule_after>
+  <rule_within>Soltar em até</rule_within>
+  <value_s>{n} s</value_s>
+  <rule_hide>Esconder este toque do jogo</rule_hide>
+  <rule_add>Adicionar</rule_add>
+  <rule_pick>Escolha um botão ou analógico</rule_pick>
+  <rule_listen>Detectar um toque</rule_listen>
+  <rule_pressed>Apertado</rule_pressed>
+  <rule_released>Não apertado</rule_released>
+  <rule_reversed>{name}, invertido</rule_reversed>
+  <rule_instead>só isto</rule_instead>
+  <rule_also>somado ao seu</rule_also>
 </language>

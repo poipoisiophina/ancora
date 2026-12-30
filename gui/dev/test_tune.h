@@ -78,6 +78,35 @@ void test_tune_worn() {
     tune_reset(0);
 }
 
+// the stick is let go only after Tune started, or settles far from where it rested first
+void test_tune_let_go() {
+    // held: ms it is still pushed; settle: where it comes to rest after a push. The pushes needed
+    auto run = [](bool sensor, uint64_t held, float settle) {
+        tune_reset(0);
+        g_tune.stage = TUNE_REST;
+        g_tune.t0 = g_tune.last_sample = 0;
+        uint64_t now = 0;
+        for (; now <= kRestMs + 33; now += 33) tune_feed(0.02f, now < held ? 0.95f : 0.01f, sensor && now < held, sensor, now);
+        int pushes = 0;
+        for (; pushes < 20 && g_tune.stage == TUNE_FLICK; ++pushes) {
+            for (int k = 0; k < 10; ++k, now += 33) tune_feed(0, 0.98f, sensor, sensor, now);
+            for (int k = 0; k < 45; ++k, now += 33) tune_feed(0, settle, false, sensor, now);
+        }
+        return pushes;
+    };
+    bool all = true, tight = true, gate = true;
+    for (bool sensor : {false, true})
+        for (uint64_t held : {0, 150, 500, 1000}) {
+            all = all && run(sensor, held, 0.02f) == kFlicks && g_tune.stage == TUNE_REVIEW;
+            tight = tight && g_tune.result.suggested <= 0.10f;
+            gate = gate && (!sensor || g_tune.result.gate_ok);
+        }
+    check(all, "tune: a stick let go only after the start is measured in six pushes");
+    check(tight && gate, "tune: and the hold before counts neither for the deadzone nor for the thumb sensor");
+    check(run(false, 0, 0.42f) == kFlicks && run(true, 0, 0.42f) == kFlicks, "tune: a stick that settles far from its first rest point still finishes");
+    tune_reset(0);
+}
+
 // one stick reading while measuring the edge; returns true when it is done
 bool tune_feed_edge(float x, float y) {
     if (g_tune.stage != TUNE_EDGE) return false;

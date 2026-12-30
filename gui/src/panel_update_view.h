@@ -531,6 +531,7 @@ void draw(ID2D1RenderTarget* t) {
     if (g.page == PAGE_MOUSE) draw_mouse(t, now);
     if (g.page == PAGE_PAD) draw_pad(t, now);
     if (g.page == PAGE_GYRO) draw_gyro(t, now);
+    if (g.page == PAGE_RULES) draw_rules(t);
     draw_footer(t);
     draw_tip(t);
     draw_toast(t);

@@ -80,7 +80,11 @@ const int kFlicks = 6;
 // far as it moved there by itself and at least kFlickMin. It ends when the thumb sensor
 // reads off, wherever the stick goes then. Until that sensor has read a thumb, the stick
 // coming back as near as that ends it.
-const float kFlickMin = 0.3f;
+// A stick that settles further off than that has come back too once it is well in from the
+// furthest it got (kFlickBack).
+const float kFlickMin = 0.3f, kFlickMost = 0.7f;   // a push has to stay in reach
+const float kFlickBack = 0.6f;
+const size_t kLetGoPoints = 15;         // the first 1.5 s: the thumb may still be on its way off
 const uint64_t kSettleMs = 600, kAverageMs = 500;
 // measuring the edge: no further direction settled for this long, so the stick may not
 // get to the rest, and finishing with the part it reaches is offered
@@ -95,6 +99,7 @@ struct Tune {
     bool armed = false;
     bool thumb_seen = false;    // the sensor has read a thumb during the flicks
     float rest_x = 0, rest_y = 0, push_from = 0;   // the first step's rest point, and how far off it a push starts
+    float push_most = 0;        // the furthest this push got from there
     BlockedStrip blocked;       // the hand's, as set
     float sum_x = 0, sum_y = 0;
     int sum_n = 0;
@@ -239,20 +244,39 @@ void tune_start() {
     g_tune.t0 = g_tune.last_sample = GetTickCount64();
 }
 
+// a stick still held when the first step began: its points before the let-go, further out
+// than any later one, are no rest point
+void tune_drop_held() {
+    std::vector<Point>& p = g_tune.pts;
+    if (p.size() < 2 * kLetGoPoints) return;
+    float sx = 0, sy = 0, wide = kFlickMin;
+    for (size_t k = kLetGoPoints; k < p.size(); ++k) { sx += p[k].x; sy += p[k].y; }
+    sx /= p.size() - kLetGoPoints;
+    sy /= p.size() - kLetGoPoints;
+    auto off = [&](const Point& q) { return std::hypot(q.x - sx, q.y - sy); };
+    for (size_t k = kLetGoPoints; k < p.size(); ++k) wide = std::fmax(wide, off(p[k]));
+    size_t held = kLetGoPoints;
+    while (held > 0 && off(p[held - 1]) <= wide) --held;
+    p.erase(p.begin(), p.begin() + held);
+}
+
 void tune_begin_flicks() {
     g_tune.stage = TUNE_FLICK;
+    tune_drop_held();
     float n = (float)g_tune.pts.size(), sx = 0, sy = 0, wide = 0;
     for (const Point& p : g_tune.pts) { sx += p.x; sy += p.y; }
     if (n > 0) { g_tune.rest_x = sx / n; g_tune.rest_y = sy / n; }
     for (const Point& p : g_tune.pts) wide = std::fmax(wide, std::hypot(p.x - g_tune.rest_x, p.y - g_tune.rest_y));
-    g_tune.push_from = std::fmax(kFlickMin, 2 * wide);
+    g_tune.push_from = std::fmin(kFlickMost, std::fmax(kFlickMin, 2 * wide));
 }
 
 // one stick reading while measuring; returns true when something visible changed
 bool tune_feed(float x, float y, bool touch, bool sensor, uint64_t now) {
     if (g_tune.stage == TUNE_REST) {
-        ++g_tune.samples;
-        if (touch) ++g_tune.touch_on;
+        if (now - g_tune.t0 >= kLetGoPoints * 100) {
+            ++g_tune.samples;
+            if (touch) ++g_tune.touch_on;
+        }
         // a point every 100 ms on average, whatever the frame rate
         if (now - g_tune.last_sample >= 100) {
             g_tune.pts.push_back({x, y});
@@ -268,10 +292,13 @@ bool tune_feed(float x, float y, bool touch, bool sensor, uint64_t now) {
         g_tune.thumb_seen = true;
         g_tune.armed = false;   // what came before was the stick moving by itself
     }
-    bool away = std::hypot(x - g_tune.rest_x, y - g_tune.rest_y) > g_tune.push_from;
-    if (g_tune.thumb_seen ? touch : away) {
+    float off = std::hypot(x - g_tune.rest_x, y - g_tune.rest_y);
+    bool away = off > g_tune.push_from;
+    if (!g_tune.armed) g_tune.push_most = 0;
+    if (g_tune.thumb_seen ? touch : away && off > kFlickBack * g_tune.push_most) {
         bool was = g_tune.armed;
         g_tune.armed = was || away;
+        g_tune.push_most = std::fmax(g_tune.push_most, off);
         g_tune.release_t = 0;
         g_tune.sum_x = g_tune.sum_y = 0;
         g_tune.sum_n = 0;

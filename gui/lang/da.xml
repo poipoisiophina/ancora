@@ -199,6 +199,7 @@
   <!-- Controller gyro page (extra page): one-handed play and the tilt stick -->
   <set_mirror>Brug venstre stick som højre</set_mirror>
   <tip_mirror>Til et højre stick, der er i stykker. Tryk venstre stick ind, hold det, og bevæg det: spillet ser højre stick bevæge sig. Slip trykket, og det er venstre stick igen. Mens du holder det, flytter venstre stick dig ikke, og spillet ser ikke trykket.</tip_mirror>
+  <gyro_pad>Gamepad'en styrer dette stik nu, så vipning gør intet. Skru op for dens dødzone på siden {page}, eller slå dens stik fra der.</gyro_pad>
   <set_tilt>Styr ved at vippe controlleren</set_tilt>
   <tip_tilt>En test til et stick, der sidder fast. Hvil tommelfingeren på sticket og vip controlleren: rul den til højre eller venstre, vip den ned for frem og op for tilbage. Løft tommelfingeren for at stoppe.</tip_tilt>
   <set_tilt_full>Fuldt udslag</set_tilt_full>
@@ -283,4 +284,42 @@
   <set_one_controller>Spil med én controller</set_one_controller>
   <tip_one_controller>Mens den ene controller er slukket, spejler dens hånd den anden, så gamepaden kan styre den. Gælder en hånd med en valgt gamepad. Mindst én controller skal være tændt.</tip_one_controller>
   <sub_one_controller>Controlleren er slukket. Dens hånd spejler den anden, gamepaden styrer den.</sub_one_controller>
+
+  <!-- rules page (extra page): a button that presses another or moves a stick, in every game;
+       {name} is a rule or a button, {n} a number of seconds, {what} is what_anchoring, {page} a page.
+       The rule_ex_ strings are examples and the name a new rule gets: at most 32 characters -->
+  <nav_rules>Regler</nav_rules>
+  <rules_intro>En regel får en knap til at gøre noget andet, i alle spil. Start med det eksempel, der er tættest på det, du vil, og skift så knapperne.</rules_intro>
+  <rules_off>{what} er slået fra, så regler gør intet. Slå det til øverst på siden {page}.</rules_off>
+  <rule_new>Ny regel</rule_new>
+  <rule_ex_hold>Ét tryk holder en knap nede</rule_ex_hold>
+  <rule_ex_button>En knap trykker på en anden</rule_ex_button>
+  <rule_ex_walk>Gå uden at holde stikket</rule_ex_walk>
+  <rule_ex_swap>Byt om på de to stik</rule_ex_swap>
+  <rule_rename>Reglens navn</rule_rename>
+  <rule_delete_ask>Slet reglen {name}?</rule_delete_ask>
+  <rule_broken>Der er en fejl i reglen, så den gør intet. Ret den i konfigurationen, eller slet den.</rule_broken>
+  <rule_state_off>Fra. Indstil den nedenfor, og slå den til med kontakten ovenfor.</rule_state_off>
+  <rule_state_on>Til. Den virker nu, i alle spil og i SteamVR-menuen.</rule_state_on>
+  <rule_state_wait>Til. Den virker, så snart SteamVR kører.</rule_state_wait>
+  <rule_trigger>Reglen kan blokere en aftrækker, også i SteamVR-menuen. Kan du ikke længere klikke i VR, så slå den fra her med musen.</rule_trigger>
+  <rule_no_pad>Reglen bruger gamepad'en, men ingen er valgt. Vælg en på siden {page}.</rule_no_pad>
+  <rule_when>Hvad starter den</rule_when>
+  <rule_hold>Virker, mens du holder</rule_hold>
+  <rule_toggle>Tryk for start, tryk igen for stop</rule_toggle>
+  <rule_tap>Virker efter et kort tryk</rule_tap>
+  <rule_long>Virker, mens du holder, efter {n} s</rule_long>
+  <rule_always>Virker altid, uden knap</rule_always>
+  <rule_after>Hold i</rule_after>
+  <rule_within>Slip inden</rule_within>
+  <value_s>{n} s</value_s>
+  <rule_hide>Skjul trykket for spillet</rule_hide>
+  <rule_add>Tilføj</rule_add>
+  <rule_pick>Vælg en knap eller et stik</rule_pick>
+  <rule_listen>Registrer et tryk</rule_listen>
+  <rule_pressed>Trykket</rule_pressed>
+  <rule_released>Ikke trykket</rule_released>
+  <rule_reversed>{name}, omvendt</rule_reversed>
+  <rule_instead>kun dette</rule_instead>
+  <rule_also>oven i dit eget</rule_also>
 </language>

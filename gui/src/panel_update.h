@@ -280,6 +280,13 @@ void upd_downloaded(DownloadResult* r) {
     redraw();
 }
 
+// setup ended and this panel still runs: it was cancelled, so it can be started again
+void upd_poll_setup() {
+    if (!g_upd.starting || g_sys.setup_runs()) return;
+    g_upd.starting = false;
+    redraw();
+}
+
 void upd_skip_toggle() {
     const upd::Release* r = upd_newest();
     if (!r) return;

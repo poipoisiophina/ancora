@@ -5,6 +5,7 @@
 // replay a stick. Used by the logic dll.
 
 #pragma once
+#include <cmath>
 
 const int kMaxAverageMs = 300;
 const double kAverageStepMs = 3.0;
@@ -18,8 +19,10 @@ struct StickAverage {
 
     void reset() { head = count = 0; sum_x = sum_y = 0; }
 
-    // add a reading; drops samples older than window_ms, always keeps the newest
+    // add a reading; drops samples older than window_ms, always keeps the newest. One that
+    // is no number is left out: it would stay in the sums
     void add(float vx, float vy, double now_ms, double window_ms) {
+        if (!std::isfinite(vx) || !std::isfinite(vy)) return;
         int newest = (head - 1 + kAverageSlots) % kAverageSlots;
         if (count > 0 && now_ms - t[newest] < kAverageStepMs) {
             sum_x += vx - x[newest];

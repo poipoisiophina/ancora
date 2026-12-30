@@ -199,6 +199,7 @@
   <!-- Controller gyro page (extra page): one-handed play and the tilt stick -->
   <set_mirror>Левият стик вместо десния</set_mirror>
   <tip_mirror>За повреден десен стик. Натисни левия стик навътре, задръж го и го движи: играта вижда движение на десния стик. Пусни натиска и той отново е ляв стик. Докато го държиш, левият стик не те движи и играта не вижда натискането.</tip_mirror>
+  <gyro_pad>Геймпадът управлява този стик сега, затова накланянето не прави нищо. Увеличете мъртвата му зона на страницата {page} или изключете стика му там.</gyro_pad>
   <set_tilt>Управление с наклон на контролера</set_tilt>
   <tip_tilt>Тест за заседнал стик. Постави палец върху стика и наклони контролера: завърти го надясно или наляво, наклони го надолу за напред и нагоре за назад. Вдигни палеца, за да спреш.</tip_tilt>
   <set_tilt_full>Пълен натиск</set_tilt_full>
@@ -283,4 +284,42 @@
   <set_one_controller>Игра с един контролер</set_one_controller>
   <tip_one_controller>Докато единият контролер е изключен, ръката му повтаря огледално другата, за да може геймпадът да я управлява. Важи за ръка с избран геймпад. Поне един контролер трябва да е включен.</tip_one_controller>
   <sub_one_controller>Контролерът е изключен. Ръката му повтаря огледално другата, управлява я геймпадът.</sub_one_controller>
+
+  <!-- rules page (extra page): a button that presses another or moves a stick, in every game;
+       {name} is a rule or a button, {n} a number of seconds, {what} is what_anchoring, {page} a page.
+       The rule_ex_ strings are examples and the name a new rule gets: at most 32 characters -->
+  <nav_rules>Правила</nav_rules>
+  <rules_intro>Правилото кара бутон да прави нещо друго, във всяка игра. Започнете с най-близкия до целта ви пример и сменете бутоните му.</rules_intro>
+  <rules_off>{what} е изключено, затова правилата не правят нищо. Включете го горе на страницата {page}.</rules_off>
+  <rule_new>Ново правило</rule_new>
+  <rule_ex_hold>Едно натискане задържа бутон</rule_ex_hold>
+  <rule_ex_button>Един бутон натиска друг</rule_ex_button>
+  <rule_ex_walk>Ходене без задържане на стика</rule_ex_walk>
+  <rule_ex_swap>Размяна на двата стика</rule_ex_swap>
+  <rule_rename>Име на правилото</rule_rename>
+  <rule_delete_ask>Да се изтрие ли правилото {name}?</rule_delete_ask>
+  <rule_broken>В това правило има грешка, затова не прави нищо. Поправете го в конфигурацията или го изтрийте.</rule_broken>
+  <rule_state_off>Изключено. Настройте го долу, после го включете с ключа горе.</rule_state_off>
+  <rule_state_on>Включено. Работи сега, във всяка игра и в менюто на SteamVR.</rule_state_on>
+  <rule_state_wait>Включено. Ще работи, щом SteamVR се стартира.</rule_state_wait>
+  <rule_trigger>Това правило може да блокира спусък, също и в менюто на SteamVR. Ако вече не можете да щракате във VR, изключете го тук с мишката.</rule_trigger>
+  <rule_no_pad>Това правило използва геймпада, но не е избран такъв. Изберете го на страницата {page}.</rule_no_pad>
+  <rule_when>Какво го стартира</rule_when>
+  <rule_hold>Работи, докато държите</rule_hold>
+  <rule_toggle>Натиснете за старт, пак за стоп</rule_toggle>
+  <rule_tap>Работи след кратко натискане</rule_tap>
+  <rule_long>Работи, докато държите, след {n} s</rule_long>
+  <rule_always>Работи винаги, без бутон</rule_always>
+  <rule_after>Задръжте за</rule_after>
+  <rule_within>Пуснете до</rule_within>
+  <value_s>{n} s</value_s>
+  <rule_hide>Скрий натискането от играта</rule_hide>
+  <rule_add>Добави</rule_add>
+  <rule_pick>Изберете бутон или стик</rule_pick>
+  <rule_listen>Разпознай натискане</rule_listen>
+  <rule_pressed>Натиснат</rule_pressed>
+  <rule_released>Ненатиснат</rule_released>
+  <rule_reversed>{name}, обърнат</rule_reversed>
+  <rule_instead>само това</rule_instead>
+  <rule_also>плюс вашето</rule_also>
 </language>

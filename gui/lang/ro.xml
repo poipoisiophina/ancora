@@ -199,6 +199,7 @@
   <!-- Controller gyro page (extra page): one-handed play and the tilt stick -->
   <set_mirror>Stickul stâng în locul celui drept</set_mirror>
   <tip_mirror>Pentru un stick drept stricat. Apasă stickul stâng spre interior, ține-l apăsat și mișcă-l: jocul vede mișcându-se stickul drept. Eliberează apăsarea și e din nou stickul stâng. Cât îl ții, stickul stâng nu te mișcă, iar jocul nu vede apăsarea.</tip_mirror>
+  <gyro_pad>Gamepadul controlează acum acest stick, deci înclinarea nu face nimic. Măriți-i zona moartă pe pagina {page} sau opriți-i stickul acolo.</gyro_pad>
   <set_tilt>Control prin înclinarea controlerului</set_tilt>
   <tip_tilt>Un test pentru un stick blocat. Pune degetul mare pe stick și înclină controlerul: rotește-l spre dreapta sau stânga, înclină-l în jos pentru înainte și în sus pentru înapoi. Ridică degetul ca să te oprești.</tip_tilt>
   <set_tilt_full>Împingere maximă</set_tilt_full>
@@ -283,4 +284,42 @@
   <set_one_controller>Joacă cu un singur controler</set_one_controller>
   <tip_one_controller>Cât timp un controler este oprit, mâna lui o oglindește pe cealaltă, ca gamepadul să o poată folosi. Valabil pentru o mână cu gamepad ales. Cel puțin un controler trebuie să fie pornit.</tip_one_controller>
   <sub_one_controller>Controlerul este oprit. Mâna lui o oglindește pe cealaltă, gamepadul o folosește.</sub_one_controller>
+
+  <!-- rules page (extra page): a button that presses another or moves a stick, in every game;
+       {name} is a rule or a button, {n} a number of seconds, {what} is what_anchoring, {page} a page.
+       The rule_ex_ strings are examples and the name a new rule gets: at most 32 characters -->
+  <nav_rules>Reguli</nav_rules>
+  <rules_intro>O regulă face ca un buton să facă altceva, în orice joc. Începeți cu exemplul cel mai apropiat de ce doriți, apoi schimbați-i butoanele.</rules_intro>
+  <rules_off>{what} e oprită, deci regulile nu fac nimic. Pornește-o în partea de sus a paginii {page}.</rules_off>
+  <rule_new>Regulă nouă</rule_new>
+  <rule_ex_hold>O apăsare ține butonul apăsat</rule_ex_hold>
+  <rule_ex_button>Un buton apasă altul</rule_ex_button>
+  <rule_ex_walk>Mers fără a ține stickul</rule_ex_walk>
+  <rule_ex_swap>Schimbă stickurile între ele</rule_ex_swap>
+  <rule_rename>Numele regulii</rule_rename>
+  <rule_delete_ask>Ștergeți regula {name}?</rule_delete_ask>
+  <rule_broken>Această regulă are o greșeală, deci nu face nimic. Corectați-o în configurare sau ștergeți-o.</rule_broken>
+  <rule_state_off>Oprită. Setați-o mai jos, apoi porniți-o din comutatorul de sus.</rule_state_off>
+  <rule_state_on>Pornită. Funcționează acum, în orice joc și în meniul SteamVR.</rule_state_on>
+  <rule_state_wait>Pornită. Va funcționa imediat ce rulează SteamVR.</rule_state_wait>
+  <rule_trigger>Această regulă poate bloca un trăgaci, și în meniul SteamVR. Dacă nu mai puteți da clic în VR, opriți-o aici cu mouse-ul.</rule_trigger>
+  <rule_no_pad>Această regulă folosește gamepadul, dar niciunul nu e ales. Alegeți unul pe pagina {page}.</rule_no_pad>
+  <rule_when>Ce o pornește</rule_when>
+  <rule_hold>Funcționează cât țineți apăsat</rule_hold>
+  <rule_toggle>Apăsați pentru pornire, din nou pentru oprire</rule_toggle>
+  <rule_tap>Funcționează după o apăsare scurtă</rule_tap>
+  <rule_long>Funcționează cât țineți apăsat, după {n} s</rule_long>
+  <rule_always>Funcționează mereu, fără buton</rule_always>
+  <rule_after>Țineți</rule_after>
+  <rule_within>Eliberați în</rule_within>
+  <value_s>{n} s</value_s>
+  <rule_hide>Ascunde această apăsare de joc</rule_hide>
+  <rule_add>Adaugă</rule_add>
+  <rule_pick>Alegeți un buton sau un stick</rule_pick>
+  <rule_listen>Detectează o apăsare</rule_listen>
+  <rule_pressed>Apăsat</rule_pressed>
+  <rule_released>Neapăsat</rule_released>
+  <rule_reversed>{name}, inversat</rule_reversed>
+  <rule_instead>doar asta</rule_instead>
+  <rule_also>adăugat la al dvs.</rule_also>
 </language>

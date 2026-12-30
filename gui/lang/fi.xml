@@ -199,6 +199,7 @@
   <!-- Controller gyro page (extra page): one-handed play and the tilt stick -->
   <set_mirror>Vasen tatti oikeana tattina</set_mirror>
   <tip_mirror>Rikkinäiselle oikealle tatille. Paina vasen tatti sisään, pidä se painettuna ja liikuta sitä: peli näkee oikean tatin liikkuvan. Vapauta painallus, niin se on taas vasen tatti. Kun pidät sitä painettuna, vasen tatti ei liikuta sinua eikä peli näe painallusta.</tip_mirror>
+  <gyro_pad>Peliohjain ohjaa nyt tätä sauvaa, joten kallistus ei tee mitään. Suurenna sen kuollutta aluetta sivulla {page} tai kytke sen sauva siellä pois.</gyro_pad>
   <set_tilt>Ohjaa kallistamalla ohjainta</set_tilt>
   <tip_tilt>Kokeilu jumiutuneelle tatille. Lepuuta peukaloa tatilla ja kallista ohjainta: kierrä sitä oikealle tai vasemmalle, kallista alas eteenpäin ja ylös taaksepäin. Nosta peukalo, niin liike pysähtyy.</tip_tilt>
   <set_tilt_full>Täysi työntö</set_tilt_full>
@@ -283,4 +284,42 @@
   <set_one_controller>Pelaa yhdellä ohjaimella</set_one_controller>
   <tip_one_controller>Kun toinen ohjain on pois päältä, sen käsi peilaa toista, jotta peliohjain voi ohjata sitä. Koskee kättä, jolle on valittu peliohjain. Vähintään yhden ohjaimen on oltava päällä.</tip_one_controller>
   <sub_one_controller>Ohjain on pois päältä. Sen käsi peilaa toista, peliohjain ohjaa sitä.</sub_one_controller>
+
+  <!-- rules page (extra page): a button that presses another or moves a stick, in every game;
+       {name} is a rule or a button, {n} a number of seconds, {what} is what_anchoring, {page} a page.
+       The rule_ex_ strings are examples and the name a new rule gets: at most 32 characters -->
+  <nav_rules>Säännöt</nav_rules>
+  <rules_intro>Sääntö saa painikkeen tekemään jotain muuta, joka pelissä. Aloita esimerkistä, joka on lähimpänä toivomaasi, ja vaihda sen painikkeet.</rules_intro>
+  <rules_off>{what} on pois päältä, joten säännöt eivät tee mitään. Kytke se päälle sivun {page} yläosasta.</rules_off>
+  <rule_new>Uusi sääntö</rule_new>
+  <rule_ex_hold>Yksi painallus pitää pohjassa</rule_ex_hold>
+  <rule_ex_button>Painike painaa toista</rule_ex_button>
+  <rule_ex_walk>Kävely sauvaa pitämättä</rule_ex_walk>
+  <rule_ex_swap>Vaihda sauvat keskenään</rule_ex_swap>
+  <rule_rename>Säännön nimi</rule_rename>
+  <rule_delete_ask>Poistetaanko sääntö {name}?</rule_delete_ask>
+  <rule_broken>Tässä säännössä on virhe, joten se ei tee mitään. Korjaa se asetustiedostossa tai poista se.</rule_broken>
+  <rule_state_off>Pois päältä. Määritä se alla ja kytke se sitten päälle ylhäältä.</rule_state_off>
+  <rule_state_on>Päällä. Se toimii nyt, joka pelissä ja SteamVR-valikossa.</rule_state_on>
+  <rule_state_wait>Päällä. Se toimii heti, kun SteamVR on käynnissä.</rule_state_wait>
+  <rule_trigger>Tämä sääntö voi estää liipaisimen, myös SteamVR-valikossa. Jos et voi enää napsauttaa VR:ssä, kytke se pois tästä hiirellä.</rule_trigger>
+  <rule_no_pad>Tämä sääntö käyttää peliohjainta, mutta mitään ei ole valittu. Valitse se sivulla {page}.</rule_no_pad>
+  <rule_when>Mikä sen käynnistää</rule_when>
+  <rule_hold>Toimii, kun pidät pohjassa</rule_hold>
+  <rule_toggle>Paina aloittaaksesi, uudelleen lopettaaksesi</rule_toggle>
+  <rule_tap>Toimii lyhyen painalluksen jälkeen</rule_tap>
+  <rule_long>Toimii, kun pidät pohjassa, {n} s kuluttua</rule_long>
+  <rule_always>Toimii aina, ilman painiketta</rule_always>
+  <rule_after>Pidä pohjassa</rule_after>
+  <rule_within>Vapauta ennen</rule_within>
+  <value_s>{n} s</value_s>
+  <rule_hide>Piilota tämä painallus peliltä</rule_hide>
+  <rule_add>Lisää</rule_add>
+  <rule_pick>Valitse painike tai sauva</rule_pick>
+  <rule_listen>Tunnista painallus</rule_listen>
+  <rule_pressed>Painettu</rule_pressed>
+  <rule_released>Ei painettu</rule_released>
+  <rule_reversed>{name}, käänteinen</rule_reversed>
+  <rule_instead>vain tämä</rule_instead>
+  <rule_also>omasi lisäksi</rule_also>
 </language>

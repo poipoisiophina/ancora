@@ -199,6 +199,7 @@
   <!-- Controller gyro page (extra page): one-handed play and the tilt stick -->
   <set_mirror>Linkerstick als rechterstick</set_mirror>
   <tip_mirror>Voor een kapotte rechterstick. Druk de linkerstick in, houd hem ingedrukt en beweeg hem: het spel ziet de rechterstick bewegen. Laat los en het is weer de linkerstick. Zolang je hem ingedrukt houdt, beweegt de linkerstick jou niet en ziet het spel het indrukken niet.</tip_mirror>
+  <gyro_pad>De gamepad bestuurt deze stick nu, dus kantelen doet niets. Maak de deadzone groter op de pagina {page}, of zet de stick daar uit.</gyro_pad>
   <set_tilt>Sturen door de controller te kantelen</set_tilt>
   <tip_tilt>Een test voor een stick die vastzit. Leg je duim op de stick en kantel de controller: rol hem naar rechts of links, kantel hem omlaag voor vooruit, omhoog voor achteruit. Til je duim op om te stoppen.</tip_tilt>
   <set_tilt_full>Volle uitslag</set_tilt_full>
@@ -283,4 +284,42 @@
   <set_one_controller>Spelen met één controller</set_one_controller>
   <tip_one_controller>Als één controller uit staat, spiegelt die hand de andere, zodat de gamepad hem kan bedienen. Geldt voor een hand met een gekozen gamepad. Minstens één controller moet aan staan.</tip_one_controller>
   <sub_one_controller>De controller staat uit. Die hand spiegelt de andere, de gamepad bedient hem.</sub_one_controller>
+
+  <!-- rules page (extra page): a button that presses another or moves a stick, in every game;
+       {name} is a rule or a button, {n} a number of seconds, {what} is what_anchoring, {page} a page.
+       The rule_ex_ strings are examples and the name a new rule gets: at most 32 characters -->
+  <nav_rules>Regels</nav_rules>
+  <rules_intro>Een regel laat een knop iets anders doen, in elke game. Begin met het voorbeeld dat het dichtst bij je wens komt en verander dan de knoppen.</rules_intro>
+  <rules_off>{what} staat uit, dus regels doen niets. Zet het aan bovenaan de pagina {page}.</rules_off>
+  <rule_new>Nieuwe regel</rule_new>
+  <rule_ex_hold>Eén druk houdt een knop vast</rule_ex_hold>
+  <rule_ex_button>Een knop drukt op een andere</rule_ex_button>
+  <rule_ex_walk>Lopen zonder de stick te houden</rule_ex_walk>
+  <rule_ex_swap>De twee sticks omwisselen</rule_ex_swap>
+  <rule_rename>Naam van de regel</rule_rename>
+  <rule_delete_ask>Regel {name} verwijderen?</rule_delete_ask>
+  <rule_broken>Deze regel bevat een fout, dus hij doet niets. Verbeter hem in de configuratie of verwijder hem.</rule_broken>
+  <rule_state_off>Uit. Stel hem hieronder in en zet hem dan aan met de schakelaar hierboven.</rule_state_off>
+  <rule_state_on>Aan. Hij werkt nu, in elke game en in het SteamVR-menu.</rule_state_on>
+  <rule_state_wait>Aan. Hij werkt zodra SteamVR draait.</rule_state_wait>
+  <rule_trigger>Deze regel kan een trigger blokkeren, ook in het SteamVR-menu. Kun je in VR niet meer klikken, zet hem dan hier uit met je muis.</rule_trigger>
+  <rule_no_pad>Deze regel gebruikt de gamepad, maar er is er geen gekozen. Kies er een op de pagina {page}.</rule_no_pad>
+  <rule_when>Wat hem start</rule_when>
+  <rule_hold>Werkt zolang je vasthoudt</rule_hold>
+  <rule_toggle>Druk om te starten, nog eens om te stoppen</rule_toggle>
+  <rule_tap>Werkt na een korte druk</rule_tap>
+  <rule_long>Werkt zolang je vasthoudt, na {n} s</rule_long>
+  <rule_always>Werkt altijd, zonder knop</rule_always>
+  <rule_after>Vasthouden</rule_after>
+  <rule_within>Loslaten binnen</rule_within>
+  <value_s>{n} s</value_s>
+  <rule_hide>Verberg deze druk voor de game</rule_hide>
+  <rule_add>Toevoegen</rule_add>
+  <rule_pick>Kies een knop of stick</rule_pick>
+  <rule_listen>Knopdruk herkennen</rule_listen>
+  <rule_pressed>Ingedrukt</rule_pressed>
+  <rule_released>Niet ingedrukt</rule_released>
+  <rule_reversed>{name}, omgekeerd</rule_reversed>
+  <rule_instead>alleen dit</rule_instead>
+  <rule_also>boven op de jouwe</rule_also>
 </language>

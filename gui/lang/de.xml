@@ -199,6 +199,7 @@
   <!-- Controller gyro page (extra page): one-handed play and the tilt stick -->
   <set_mirror>Linken Stick als rechten nutzen</set_mirror>
   <tip_mirror>Für einen kaputten rechten Stick. Drück den linken Stick hinein, halt ihn gedrückt und beweg ihn: Das Spiel sieht den rechten Stick. Lass den Druck los, und er ist wieder der linke. Solange du ihn hältst, bewegt er dich nicht, und das Spiel sieht das Drücken nicht.</tip_mirror>
+  <gyro_pad>Das Gamepad steuert diesen Stick gerade, daher bewirkt Neigen nichts. Erhöhe seine Deadzone auf der Seite {page} oder schalte seinen Stick dort aus.</gyro_pad>
   <set_tilt>Controller zum Steuern neigen</set_tilt>
   <tip_tilt>Ein Test für einen Stick, der klemmt. Leg den Daumen auf den Stick und neige den Controller: nach rechts oder links rollen, nach unten kippen für vorwärts, nach oben für rückwärts. Daumen heben stoppt.</tip_tilt>
   <set_tilt_full>Voller Ausschlag</set_tilt_full>
@@ -283,4 +284,42 @@
   <set_one_controller>Mit einem Controller spielen</set_one_controller>
   <tip_one_controller>Ist ein Controller aus, spiegelt seine Hand die andere, damit das Gamepad sie spielen kann. Gilt für eine Hand mit gewähltem Gamepad. Mindestens ein Controller muss an sein.</tip_one_controller>
   <sub_one_controller>Der Controller ist aus. Seine Hand spiegelt die andere, das Gamepad spielt sie.</sub_one_controller>
+
+  <!-- rules page (extra page): a button that presses another or moves a stick, in every game;
+       {name} is a rule or a button, {n} a number of seconds, {what} is what_anchoring, {page} a page.
+       The rule_ex_ strings are examples and the name a new rule gets: at most 32 characters -->
+  <nav_rules>Regeln</nav_rules>
+  <rules_intro>Eine Regel lässt eine Taste etwas anderes tun, in jedem Spiel. Beginne mit dem Beispiel, das am besten passt, und ändere dann seine Tasten.</rules_intro>
+  <rules_off>{what} ist aus, daher bewirken Regeln nichts. Schalte es oben auf der Seite {page} ein.</rules_off>
+  <rule_new>Neue Regel</rule_new>
+  <rule_ex_hold>Einmal drücken hält eine Taste</rule_ex_hold>
+  <rule_ex_button>Eine Taste drückt eine andere</rule_ex_button>
+  <rule_ex_walk>Gehen, ohne den Stick zu halten</rule_ex_walk>
+  <rule_ex_swap>Beide Sticks tauschen</rule_ex_swap>
+  <rule_rename>Name der Regel</rule_rename>
+  <rule_delete_ask>Regel {name} löschen?</rule_delete_ask>
+  <rule_broken>Diese Regel hat einen Fehler und bewirkt daher nichts. Korrigiere sie in der Konfiguration oder lösche sie.</rule_broken>
+  <rule_state_off>Aus. Richte sie unten ein und schalte sie dann mit dem Schalter oben ein.</rule_state_off>
+  <rule_state_on>An. Sie wirkt jetzt, in jedem Spiel und im SteamVR-Menü.</rule_state_on>
+  <rule_state_wait>An. Sie wirkt, sobald SteamVR läuft.</rule_state_wait>
+  <rule_trigger>Diese Regel kann einen Trigger blockieren, auch im SteamVR-Menü. Wenn du in VR nicht mehr klicken kannst, schalte sie hier mit der Maus aus.</rule_trigger>
+  <rule_no_pad>Diese Regel nutzt das Gamepad, aber keines ist ausgewählt. Wähle eines auf der Seite {page}.</rule_no_pad>
+  <rule_when>Was sie auslöst</rule_when>
+  <rule_hold>Wirkt, solange du hältst</rule_hold>
+  <rule_toggle>Drücken startet, erneut drücken stoppt</rule_toggle>
+  <rule_tap>Wirkt nach kurzem Drücken</rule_tap>
+  <rule_long>Wirkt, solange du hältst, nach {n} s</rule_long>
+  <rule_always>Wirkt immer, ohne Taste</rule_always>
+  <rule_after>Halten für</rule_after>
+  <rule_within>Loslassen in</rule_within>
+  <value_s>{n} s</value_s>
+  <rule_hide>Diesen Druck vor dem Spiel verbergen</rule_hide>
+  <rule_add>Hinzufügen</rule_add>
+  <rule_pick>Taste oder Stick wählen</rule_pick>
+  <rule_listen>Tastendruck erkennen</rule_listen>
+  <rule_pressed>Gedrückt</rule_pressed>
+  <rule_released>Nicht gedrückt</rule_released>
+  <rule_reversed>{name}, umgekehrt</rule_reversed>
+  <rule_instead>nur das</rule_instead>
+  <rule_also>plus deine</rule_also>
 </language>

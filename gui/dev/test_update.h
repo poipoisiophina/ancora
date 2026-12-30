@@ -109,6 +109,14 @@ void test_update_flow() {
     };
     check(run(false, true, true) && setups == 1 && !shown && g_upd.starting && !g_upd.failed &&
               got_path == root + L"\\download\\ancora-setup-0.2.7.exe", "update flow: a download runs its setup once");
+    static bool runs;
+    runs = true;
+    g_sys.setup_runs = [] { return runs; };
+    upd_poll_setup();
+    bool waits = g_upd.starting;
+    runs = false;
+    upd_poll_setup();
+    check(waits && !g_upd.starting, "update flow: a setup that was cancelled can be started again");
     check(run(false, true, false) && setups == 1 && !g_upd.starting && g_upd.failed, "update flow: a setup that does not start is a failure");
     check(run(false, false, true) && !setups && g_upd.failed, "update flow: a failed download runs no setup");
     check(run(true, true, true) && !setups && shown == 1 && !g_upd.starting, "update flow: Download only shows the file and runs nothing");

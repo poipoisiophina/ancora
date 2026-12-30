@@ -22,15 +22,22 @@ void show_in_folder(HWND h, const std::wstring& path) {
 // setup closes this panel (it already does that for every install) and starts it again
 // once done; /SILENT shows only its progress and its own questions, such as closing
 // SteamVR when the loader changed
+HANDLE g_setup = nullptr;               // the setup that was started
+
 bool run_setup_file(HWND h, const std::wstring& path) {
     SHELLEXECUTEINFOW se{sizeof(se)};
-    se.fMask = SEE_MASK_NOASYNC;
+    se.fMask = SEE_MASK_NOASYNC | SEE_MASK_NOCLOSEPROCESS;
     se.hwnd = h;
     se.lpFile = path.c_str();
     se.lpParameters = L"/SILENT /NORESTART";
     se.nShow = SW_SHOW;
-    return ShellExecuteExW(&se) != 0;
+    if (!ShellExecuteExW(&se)) return false;
+    if (g_setup) CloseHandle(g_setup);
+    g_setup = se.hProcess;
+    return true;
 }
+
+bool setup_file_runs() { return !g_setup || WaitForSingleObject(g_setup, 0) == WAIT_TIMEOUT; }
 
 struct System {
     uint64_t (*clock)() = []() -> uint64_t { return GetTickCount64(); };      // the time a frame shows
@@ -45,5 +52,6 @@ struct System {
     std::wstring (*update_dir)() = update_temp_dir;
     void (*show_file)(HWND h, const std::wstring& path) = show_in_folder;
     bool (*run_setup)(HWND h, const std::wstring& path) = run_setup_file;
+    bool (*setup_runs)() = setup_file_runs;
 };
 System g_sys;

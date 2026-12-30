@@ -42,6 +42,7 @@ uint64_t view_key(uint64_t now) {
     k.add(upd_ready()); k.add((int64_t)g_upd.rel.size());
     k.add(now < g.note_until);   // the footer note goes away on time
     k.add(g_sheet.kind);
+    if (g_sheet.kind == SHEET_PICK) { k.add(g_listen.pick.on); k.add(g_listen.pick.seconds_left(now)); }
     if (g_sheet.kind == SHEET_NAME && g_focus == ID_SHEET_FIELD) k.add(caret_on(now));   // the caret blinks
     for (int i = 0; i < 2; ++i) {
         const AncoraHandState& h = g_live.snap.hand[i];
@@ -59,7 +60,7 @@ uint64_t view_key(uint64_t now) {
     if (g.page == PAGE_MOUSE) {   // the knob moves with the mouse, not with the live state
         k.add(g_knob.hand); k.add(g_knob.held); k.add(q_view(g_knob.x)); k.add(q_view(g_knob.y));
     }
-    if (g.page == PAGE_GYRO) k.add(g_gyro_hand);
+    if (g.page == PAGE_GYRO) { k.add(g_gyro_hand); k.add(gyro_pad_wins(g_gyro_hand, now)); }
     if (g.page == PAGE_PAD) {     // the page's own reading of the pads, and the pick by press
         const PadList& l = g_padp.seen;
         k.add(g_padp.hand); k.add(l.count); k.add(g_padp.pick.listening()); k.add(g_padp.pick.seconds_left(now));
@@ -88,6 +89,7 @@ bool refresh_fast() {
     if (g.page == PAGE_TUNE && tune_sample(now)) changed = true;
     if (g.page == PAGE_TUNE && g_tune.stage == TUNE_REST) changed = true;   // progress bar
     if (g.page == PAGE_PAD && pad_page_tick(now)) changed = true;
+    if (pick_listen_tick(now)) changed = true;
     // trails keep fading for a while after the last move
     if (g.page == PAGE_STATUS)
         for (int i = 0; i < 2; ++i) {
@@ -125,6 +127,8 @@ void refresh_log() {
     g.log = std::move(f);
 }
 
+void reread_config();   // panel_actions.h
+
 // full: false while the panel is in the tray. Only a panel SteamVR started checks
 // there, to close when SteamVR quits, and that check waits on a held handle. The
 // panel opened by hand only looks for a staged update; show_panel refreshes fully first.
@@ -132,6 +136,7 @@ void refresh_slow(bool full = true) {
     if (full || g.from_steamvr) g.steamvr = vrserver_running();
     if (g.from_steamvr && !g.steamvr) PostMessageW(g.hwnd, WM_CLOSE, 1, 0);   // SteamVR quit
     upd_poll_staged();
+    upd_poll_setup();
     if (!full) {
         g_live.rate_tick = 0;   // the update rate starts over when the panel shows
         return;
@@ -139,10 +144,7 @@ void refresh_slow(bool full = true) {
     g.registered = driver_registered();
     FILETIME ft = file_time(g_ini);
     if (CompareFileTime(&ft, &g.ini_time) != 0 && g.drag_hand < 0) {
-        g.ini_time = ft;
-        g.cfg = read_config(g_ini);   // picks up hand edits
-        ++g_cfg_gen;                  // and draws them
-        profile_refresh();
+        reread_config();              // picks up hand edits and draws them
         if (lang_setting(g.cfg) != g.lang_setting && g.dw) apply_language(lang_setting(g.cfg));
     }
     refresh_log();

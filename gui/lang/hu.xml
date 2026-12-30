@@ -199,6 +199,7 @@
   <!-- Controller gyro page (extra page): one-handed play and the tilt stick -->
   <set_mirror>Bal kar a jobb kar helyett</set_mirror>
   <tip_mirror>Elromlott jobb karhoz. Nyomd be a bal kart, tartsd benyomva, és mozgasd: a játék a jobb kar mozgását látja. Engedd fel, és újra a bal kar lesz. Amíg nyomva tartod, a bal kar nem mozgat téged, és a játék nem látja a lenyomást.</tip_mirror>
+  <gyro_pad>Most a gamepad irányítja ezt a kart, így a döntés nem csinál semmit. Növeld a holtzónáját a(z) {page} oldalon, vagy kapcsold ki ott a karját.</gyro_pad>
   <set_tilt>Irányítás a kontroller döntésével</set_tilt>
   <tip_tilt>Teszt beragadt karhoz. Tedd a hüvelykujjad a karra, és döntsd meg a kontrollert: fordítsd jobbra vagy balra, döntsd le az előre-, fel a hátramenethez. Emeld fel az ujjad a megálláshoz.</tip_tilt>
   <set_tilt_full>Teljes kitérés</set_tilt_full>
@@ -283,4 +284,42 @@
   <set_one_controller>Játék egy kontrollerrel</set_one_controller>
   <tip_one_controller>Amíg az egyik kontroller ki van kapcsolva, a keze a másikat tükrözi, hogy a gamepad irányíthassa. Olyan kézre vonatkozik, amelyhez gamepad van kiválasztva. Legalább egy kontrollernek bekapcsolva kell lennie.</tip_one_controller>
   <sub_one_controller>A kontroller ki van kapcsolva. A keze a másikat tükrözi, a gamepad irányítja.</sub_one_controller>
+
+  <!-- rules page (extra page): a button that presses another or moves a stick, in every game;
+       {name} is a rule or a button, {n} a number of seconds, {what} is what_anchoring, {page} a page.
+       The rule_ex_ strings are examples and the name a new rule gets: at most 32 characters -->
+  <nav_rules>Szabályok</nav_rules>
+  <rules_intro>Egy szabály miatt egy gomb mást csinál, minden játékban. Kezdd a céljaidhoz legközelebbi példával, aztán cseréld ki a gombjait.</rules_intro>
+  <rules_off>{what} ki van kapcsolva, így a szabályok nem csinálnak semmit. Kapcsold be a(z) {page} oldal tetején.</rules_off>
+  <rule_new>Új szabály</rule_new>
+  <rule_ex_hold>Egy nyomás lenyomva tart</rule_ex_hold>
+  <rule_ex_button>Egy gomb megnyom egy másikat</rule_ex_button>
+  <rule_ex_walk>Séta a kar tartása nélkül</rule_ex_walk>
+  <rule_ex_swap>A két kar felcserélése</rule_ex_swap>
+  <rule_rename>A szabály neve</rule_rename>
+  <rule_delete_ask>Törlöd a(z) {name} szabályt?</rule_delete_ask>
+  <rule_broken>Ebben a szabályban hiba van, ezért nem csinál semmit. Javítsd ki a beállítófájlban, vagy töröld.</rule_broken>
+  <rule_state_off>Kikapcsolva. Állítsd be lent, majd kapcsold be a fenti kapcsolóval.</rule_state_off>
+  <rule_state_on>Bekapcsolva. Most működik, minden játékban és a SteamVR menüjében.</rule_state_on>
+  <rule_state_wait>Bekapcsolva. Működni fog, amint a SteamVR elindul.</rule_state_wait>
+  <rule_trigger>Ez a szabály letilthat egy ravaszt, a SteamVR menüjében is. Ha VR-ben már nem tudsz kattintani, kapcsold ki itt az egérrel.</rule_trigger>
+  <rule_no_pad>Ez a szabály a gamepadet használja, de egy sincs kiválasztva. Válassz egyet a(z) {page} oldalon.</rule_no_pad>
+  <rule_when>Mi indítja el</rule_when>
+  <rule_hold>Addig működik, amíg nyomva tartod</rule_hold>
+  <rule_toggle>Nyomásra indul, újabb nyomásra leáll</rule_toggle>
+  <rule_tap>Rövid nyomás után működik</rule_tap>
+  <rule_long>Amíg nyomva tartod, {n} s után</rule_long>
+  <rule_always>Mindig működik, gomb nélkül</rule_always>
+  <rule_after>Nyomva tartás</rule_after>
+  <rule_within>Elengedés ennyin belül</rule_within>
+  <value_s>{n} s</value_s>
+  <rule_hide>A nyomás elrejtése a játék elől</rule_hide>
+  <rule_add>Hozzáadás</rule_add>
+  <rule_pick>Válassz gombot vagy kart</rule_pick>
+  <rule_listen>Gombnyomás észlelése</rule_listen>
+  <rule_pressed>Lenyomva</rule_pressed>
+  <rule_released>Nincs lenyomva</rule_released>
+  <rule_reversed>{name}, fordítva</rule_reversed>
+  <rule_instead>csak ez</rule_instead>
+  <rule_also>a tiédhez adva</rule_also>
 </language>

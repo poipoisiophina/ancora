@@ -303,6 +303,11 @@ void nav_icon(ID2D1RenderTarget* t, int which, float x, float y, uint32_t c) {
         path_lines(t, arc, 7, false, c, 1.6f);
         line(t, arc[6].x, arc[6].y, arc[6].x - 5, arc[6].y - 0.5f, c, 1.6f);
         line(t, arc[6].x, arc[6].y, arc[6].x + 0.5f, arc[6].y - 5, c, 1.6f);
+    } else if (which == 6) {     // rules: one button starts another
+        stroke_round(t, {x + 1, y + 2, x + 9, y + 10}, 2.5f, c, 1.8f);
+        stroke_round(t, {x + 13, y + 12, x + 21, y + 20}, 2.5f, c, 1.8f);
+        line(t, x + 5, y + 10, x + 5, y + 16, c, 1.8f);
+        line(t, x + 5, y + 16, x + 13, y + 16, c, 1.8f);
     } else {                     // gamepad: its body and two sticks
         stroke_round(t, {x + 1, y + 5, x + 21, y + 18}, 6, c, 1.8f);
         circle(t, x + 7, y + 11.5f, 2.2f, c);
@@ -327,11 +332,11 @@ void draw_nav(ID2D1RenderTarget* t, uint64_t now) {
     g.logo_box = {16, 20, 78 + measure(L"ancora", g.f_logo) + 8, 74};
 
     // the extra pages follow the three pages, while they are shown
-    const Str names[6] = {S_nav_status, S_nav_tune, S_nav_diag, S_nav_mouse, S_nav_pad, S_nav_gyro};
-    Id ids[6] = {ID_NAV_STATUS, ID_NAV_TUNE, ID_NAV_DIAG, ID_NAV_MOUSE, ID_NAV_PAD, ID_NAV_GYRO};
-    // all six end above the profile button, so they stand closer together
-    float step = g.cfg.extras ? 52.0f : 62.0f, rh = g.cfg.extras ? 48.0f : 56.0f;
-    for (int i = 0; i < (g.cfg.extras ? 6 : 3); ++i) {
+    const Str names[7] = {S_nav_status, S_nav_tune, S_nav_diag, S_nav_mouse, S_nav_pad, S_nav_gyro, S_nav_rules};
+    Id ids[7] = {ID_NAV_STATUS, ID_NAV_TUNE, ID_NAV_DIAG, ID_NAV_MOUSE, ID_NAV_PAD, ID_NAV_GYRO, ID_NAV_RULES};
+    // all seven end above the profile button, so they stand closer together
+    float step = g.cfg.extras ? 45.0f : 62.0f, rh = g.cfg.extras ? 42.0f : 56.0f;
+    for (int i = 0; i < (g.cfg.extras ? 7 : 3); ++i) {
         D2D1_RECT_F r = {16, 98 + i * step, kNavW - 16, 98 + i * step + rh};
         bool sel = g.page == (Page)i;
         if (sel) fill_round(t, r, 12, kSel);

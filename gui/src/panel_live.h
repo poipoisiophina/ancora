@@ -9,6 +9,7 @@ struct Live {
     const AncoraState* view = nullptr;
     AncoraState snap{};
     bool valid = false;
+    uint32_t version = 0;               // of the state the driver publishes, 0 = none seen
     uint32_t last_updates[2] = {0, 0};
     float rate[2] = {0, 0};
     uint64_t rate_tick = 0;
@@ -34,7 +35,8 @@ void live_poll() {
     }
     if (!got) return;   // the driver was writing all 8 times: keep the last whole snapshot
     g_live.valid = s.magic == ANCORA_STATE_MAGIC && s.version == ANCORA_STATE_VERSION;
-    g_live.snap = s;
+    g_live.version = s.magic == ANCORA_STATE_MAGIC ? s.version : 0;
+    g_live.snap = g_live.valid ? s : AncoraState{};   // another version's fields mean something else
 }
 
 bool live_now(uint64_t now) { return g_live.valid && now - g_live.snap.tick_ms < 1500; }

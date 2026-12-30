@@ -199,6 +199,7 @@
   <!-- Controller gyro page (extra page): one-handed play and the tilt stick -->
   <set_mirror>Kairė svirtelė vietoj dešinės</set_mirror>
   <tip_mirror>Sugedusiai dešinei svirtelei. Įspausk kairę svirtelę, laikyk ir judink: žaidimas mato judant dešinę svirtelę. Atleisk paspaudimą, ir ji vėl kairė. Kol laikai, kairė svirtelė tavęs nejudina, o žaidimas paspaudimo nemato.</tip_mirror>
+  <gyro_pad>Šią svirtį dabar valdo pultelis, todėl pakreipimas nieko nedaro. Padidinkite jo neveikos zoną puslapyje {page} arba ten išjunkite jo svirtį.</gyro_pad>
   <set_tilt>Valdymas pakreipiant valdiklį</set_tilt>
   <tip_tilt>Bandymas užstrigusiai svirtelei. Padėk nykštį ant svirtelės ir pakreipk valdiklį: pasuk jį dešinėn arba kairėn, palenk žemyn, kad judėtum pirmyn, aukštyn, kad atgal. Pakelk nykštį, kad sustotum.</tip_tilt>
   <set_tilt_full>Pilnas stūmis</set_tilt_full>
@@ -283,4 +284,42 @@
   <set_one_controller>Žaisti su vienu valdikliu</set_one_controller>
   <tip_one_controller>Kol vienas valdiklis išjungtas, jo ranka veidrodiškai atkartoja kitą, kad ją galėtų valdyti pultelis. Galioja rankai, kuriai pasirinktas pultelis. Bent vienas valdiklis turi būti įjungtas.</tip_one_controller>
   <sub_one_controller>Valdiklis išjungtas. Jo ranka veidrodiškai atkartoja kitą, ją valdo pultelis.</sub_one_controller>
+
+  <!-- rules page (extra page): a button that presses another or moves a stick, in every game;
+       {name} is a rule or a button, {n} a number of seconds, {what} is what_anchoring, {page} a page.
+       The rule_ex_ strings are examples and the name a new rule gets: at most 32 characters -->
+  <nav_rules>Taisyklės</nav_rules>
+  <rules_intro>Taisyklė priverčia mygtuką daryti ką nors kita, kiekviename žaidime. Pradėkite nuo artimiausio pavyzdžio ir pakeiskite jo mygtukus.</rules_intro>
+  <rules_off>{what} išjungta, todėl taisyklės nieko nedaro. Įjunkite puslapio {page} viršuje.</rules_off>
+  <rule_new>Nauja taisyklė</rule_new>
+  <rule_ex_hold>Vienas paspaudimas laiko mygtuką</rule_ex_hold>
+  <rule_ex_button>Vienas mygtukas spaudžia kitą</rule_ex_button>
+  <rule_ex_walk>Ėjimas nelaikant svirties</rule_ex_walk>
+  <rule_ex_swap>Sukeisti abi svirtis</rule_ex_swap>
+  <rule_rename>Taisyklės pavadinimas</rule_rename>
+  <rule_delete_ask>Ištrinti taisyklę {name}?</rule_delete_ask>
+  <rule_broken>Šioje taisyklėje yra klaida, todėl ji nieko nedaro. Pataisykite ją konfigūracijoje arba ištrinkite.</rule_broken>
+  <rule_state_off>Išjungta. Nustatykite ją žemiau, tada įjunkite jungikliu viršuje.</rule_state_off>
+  <rule_state_on>Įjungta. Veikia dabar, visuose žaidimuose ir SteamVR meniu.</rule_state_on>
+  <rule_state_wait>Įjungta. Veiks, kai tik bus paleistas SteamVR.</rule_state_wait>
+  <rule_trigger>Ši taisyklė gali užblokuoti gaiduką, taip pat SteamVR meniu. Jei VR nebegalite spustelėti, išjunkite ją čia pele.</rule_trigger>
+  <rule_no_pad>Ši taisyklė naudoja pultelį, bet joks nepasirinktas. Pasirinkite jį puslapyje {page}.</rule_no_pad>
+  <rule_when>Kas ją paleidžia</rule_when>
+  <rule_hold>Veikia, kol laikote</rule_hold>
+  <rule_toggle>Paspauskite pradėti, dar kartą baigti</rule_toggle>
+  <rule_tap>Veikia po trumpo paspaudimo</rule_tap>
+  <rule_long>Veikia, kol laikote, po {n} s</rule_long>
+  <rule_always>Veikia visada, be mygtuko</rule_always>
+  <rule_after>Laikykite</rule_after>
+  <rule_within>Atleiskite per</rule_within>
+  <value_s>{n} s</value_s>
+  <rule_hide>Slėpti šį paspaudimą nuo žaidimo</rule_hide>
+  <rule_add>Pridėti</rule_add>
+  <rule_pick>Pasirinkite mygtuką arba svirtį</rule_pick>
+  <rule_listen>Aptikti paspaudimą</rule_listen>
+  <rule_pressed>Paspausta</rule_pressed>
+  <rule_released>Nepaspausta</rule_released>
+  <rule_reversed>{name}, atvirkščiai</rule_reversed>
+  <rule_instead>tik tai</rule_instead>
+  <rule_also>prie jūsiškio</rule_also>
 </language>

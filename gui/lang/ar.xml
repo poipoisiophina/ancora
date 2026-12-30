@@ -199,6 +199,7 @@
   <!-- Controller gyro page (extra page): one-handed play and the tilt stick -->
   <set_mirror>استخدام العصا اليسرى بدل اليمنى</set_mirror>
   <tip_mirror>لعصا يمنى معطلة. اضغط العصا اليسرى إلى الداخل مع الاستمرار ثم حرّكها: ترى اللعبة العصا اليمنى تتحرك. ارفع الضغط فتعود عصا يسرى. أثناء الضغط لا تحرّكك العصا اليسرى، ولا ترى اللعبة الضغطة.</tip_mirror>
+  <gyro_pad>ذراع الألعاب تتحكم في هذه العصا الآن، لذا لا تأثير للإمالة. زد منطقتها الميتة في صفحة {page}، أو أوقف عصاها هناك.</gyro_pad>
   <set_tilt>التوجيه بإمالة وحدة التحكم</set_tilt>
   <tip_tilt>اختبار لعصا عالقة. ضع إبهامك على العصا وأمِل وحدة التحكم: أدرها يمينًا أو يسارًا، وأمِلها لأسفل للأمام ولأعلى للخلف. ارفع إبهامك للتوقف.</tip_tilt>
   <set_tilt_full>دفعة كاملة</set_tilt_full>
@@ -283,4 +284,42 @@
   <set_one_controller>اللعب بوحدة تحكم واحدة</set_one_controller>
   <tip_one_controller>عندما تكون إحدى وحدتي التحكم مطفأة، تعكس يدها اليد الأخرى ليتمكن ذراع الألعاب من استخدامها. يعمل لليد التي اختير لها ذراع ألعاب. يجب أن تعمل وحدة تحكم واحدة على الأقل.</tip_one_controller>
   <sub_one_controller>وحدة التحكم مطفأة. تعكس يدها اليد الأخرى ويتحكم بها ذراع الألعاب.</sub_one_controller>
+
+  <!-- rules page (extra page): a button that presses another or moves a stick, in every game;
+       {name} is a rule or a button, {n} a number of seconds, {what} is what_anchoring, {page} a page.
+       The rule_ex_ strings are examples and the name a new rule gets: at most 32 characters -->
+  <nav_rules>القواعد</nav_rules>
+  <rules_intro>تجعل القاعدة زرًا يقوم بشيء آخر، في كل لعبة. ابدأ بالمثال الأقرب إلى ما تريده، ثم غيّر أزراره.</rules_intro>
+  <rules_off>{what} متوقف، لذا لا تفعل القواعد شيئًا. شغّله أعلى صفحة {page}.</rules_off>
+  <rule_new>قاعدة جديدة</rule_new>
+  <rule_ex_hold>ضغطة واحدة تُبقي الزر مضغوطًا</rule_ex_hold>
+  <rule_ex_button>زر يضغط زرًا آخر</rule_ex_button>
+  <rule_ex_walk>المشي دون إمساك العصا</rule_ex_walk>
+  <rule_ex_swap>تبديل العصوين</rule_ex_swap>
+  <rule_rename>اسم القاعدة</rule_rename>
+  <rule_delete_ask>هل تريد حذف القاعدة {name}؟</rule_delete_ask>
+  <rule_broken>في هذه القاعدة خطأ، لذا لا تفعل شيئًا. صحّحها في ملف الإعدادات أو احذفها.</rule_broken>
+  <rule_state_off>متوقفة. اضبطها أدناه، ثم شغّلها بالمفتاح أعلاه.</rule_state_off>
+  <rule_state_on>مفعّلة. تعمل الآن في كل لعبة وفي قائمة SteamVR.</rule_state_on>
+  <rule_state_wait>مفعّلة. ستعمل فور تشغيل SteamVR.</rule_state_wait>
+  <rule_trigger>قد تعطّل هذه القاعدة الزناد، حتى في قائمة SteamVR. إن لم تعد تستطيع النقر في الواقع الافتراضي، فأوقفها هنا بالفأرة.</rule_trigger>
+  <rule_no_pad>تستخدم هذه القاعدة ذراع الألعاب، لكن لم يُختر أي ذراع. اختر واحدًا في صفحة {page}.</rule_no_pad>
+  <rule_when>ما الذي يبدؤها</rule_when>
+  <rule_hold>تعمل ما دمت تضغط</rule_hold>
+  <rule_toggle>اضغط للبدء، واضغط مجددًا للإيقاف</rule_toggle>
+  <rule_tap>تعمل بعد ضغطة قصيرة</rule_tap>
+  <rule_long>تعمل ما دمت تضغط، بعد {n} ث</rule_long>
+  <rule_always>تعمل دائمًا، دون زر</rule_always>
+  <rule_after>مدة الضغط</rule_after>
+  <rule_within>اترك خلال</rule_within>
+  <value_s>{n} ث</value_s>
+  <rule_hide>إخفاء هذه الضغطة عن اللعبة</rule_hide>
+  <rule_add>إضافة</rule_add>
+  <rule_pick>اختر زرًا أو عصا</rule_pick>
+  <rule_listen>اكتشاف ضغطة زر</rule_listen>
+  <rule_pressed>مضغوط</rule_pressed>
+  <rule_released>غير مضغوط</rule_released>
+  <rule_reversed>{name}، معكوس</rule_reversed>
+  <rule_instead>هذا فقط</rule_instead>
+  <rule_also>يُضاف إلى حركتك</rule_also>
 </language>

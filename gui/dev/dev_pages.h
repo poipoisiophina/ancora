@@ -162,6 +162,59 @@ void page_gyro_left() { caught_stick(0, true); }
 void page_gyro_stuck() { caught_stick(1, false); }        // thumb off: the hint what to do
 void page_gyro_left_stuck() { caught_stick(0, false); }
 
+void page_gyro_pad() { caught_stick(1, true); g_live.snap.hand[1].pad_active = 1; }   // the gamepad comes first
+void page_gyro_pad_left() { caught_stick(0, true); g_live.snap.hand[0].pad_active = 1; }
+
+// ---- rules --------------------------------------------------------------------------------
+void fake_rules(const std::string& text, int at) {
+    g.cfg.extras = true;
+    g.cfg.hand[0].pad_device = "hid:054c:0ce6";
+    g_rulep = RulesPage{};
+    rules_refresh(text);
+    rule_choose(at);
+    g.note_until = 0;
+}
+std::string example_rules() {
+    std::string s;
+    for (int k = 0; k < (int)std::size(kRuleExamples); ++k) {
+        Rule r = rule_example(k);
+        r.on = k != 1;
+        s = rule_append(s, r);
+    }
+    return s;
+}
+void page_rules() { fake_rules(example_rules(), 0); }
+void page_rules_swap() { fake_rules(example_rules(), 3); }
+void page_rules_off() { fake_rules(example_rules(), 1); }
+void page_rules_empty() { fake_rules("", 0); }
+void page_rules_new() { page_rules(); g_focus = ID_RULE_NEW; rule_action(ID_RULE_NEW, 0); }
+void page_rules_mode() { page_rules(); rule_action(ID_RULE_MODE, 0); }
+void page_rules_when() { page_rules(); rule_action(ID_RULE_WHEN, 0); }
+void page_rules_listen() { page_rules_when(); pick_listen(GetTickCount64()); }
+void page_rules_when_no_pad() { page_rules(); g.cfg.hand[0].pad_device = ""; rule_action(ID_RULE_WHEN, 0); }
+void page_rules_to() { page_rules(); rule_action(ID_RULE_TO, 0); }
+void page_rules_value() { page_rules(); rule_action(ID_RULE_FROM, 0); }
+void page_rules_stick() { page_rules_swap(); rule_action(ID_RULE_FROM, 0); }
+void page_rules_delete() { page_rules(); rule_action(ID_RULE_DELETE, 0); }
+void page_rules_name() { page_rules(); rule_action(ID_RULE_NAME, 0); }
+void page_rules_broken() { fake_rules(example_rules() + "[rule My own]\nwhen=right.q\ndo=left.x=1\n", 4); }
+void page_rules_time(int mode) {
+    page_rules();
+    Rule& r = g_rulep.list[0];
+    r.mode = mode;
+    r.after_ms = 1200;
+}
+void page_rules_long() { page_rules_time(RULE_LONG); }
+void page_rules_tap() { page_rules_time(RULE_TAP); }
+void page_rules_full() {   // more rules, buttons and results than fit
+    std::string s = example_rules();
+    for (int k = 1; k < 9; ++k) s += "[rule Rule " + std::to_string(k) + "]\non=0\nwhen=pad.b3\ndo=left.x=1\n";
+    fake_rules(s + "[rule Everything]\nwhen=left.x+left.grip+right.trigger+right.stick+-left.stick.y+pad.up+pad.lx+right.grip\nhide=1\n"
+                   "do=left.trigger=0.5, right.trigger+=pad.r2, left.stick.x=-right.stick.y, right.stick.y=-1, left.grip=-right.stick.x, right.b=0\n", 12);
+}
+
+void page_rules_full_long() { page_rules_full(); g_rulep.list[12].mode = RULE_LONG; }
+
 // ---- updates ------------------------------------------------------------------------------
 void page_update_offer() {        // the rail's offer and the notice
     upd::parse_releases(kFakeReleases, g_upd.rel);
@@ -207,6 +260,27 @@ const Preview kPreviews[] = {
     {L"gyro-left", PAGE_GYRO, page_gyro_left, true},
     {L"gyro-stuck", PAGE_GYRO, page_gyro_stuck, true},
     {L"gyro-left-stuck", PAGE_GYRO, page_gyro_left_stuck, true},
+    {L"gyro-pad", PAGE_GYRO, page_gyro_pad, true},
+    {L"gyro-pad-left", PAGE_GYRO, page_gyro_pad_left, true},
+    {L"rules", PAGE_RULES, page_rules, true},
+    {L"rules-swap", PAGE_RULES, page_rules_swap, true},
+    {L"rules-off", PAGE_RULES, page_rules_off, true},
+    {L"rules-empty", PAGE_RULES, page_rules_empty, true},
+    {L"rules-new", PAGE_RULES, page_rules_new, true},
+    {L"rules-mode", PAGE_RULES, page_rules_mode, true},
+    {L"rules-when", PAGE_RULES, page_rules_when, true},
+    {L"rules-listen", PAGE_RULES, page_rules_listen, true},
+    {L"rules-when-no-pad", PAGE_RULES, page_rules_when_no_pad, true},
+    {L"rules-to", PAGE_RULES, page_rules_to, true},
+    {L"rules-value", PAGE_RULES, page_rules_value, true},
+    {L"rules-stick", PAGE_RULES, page_rules_stick, true},
+    {L"rules-delete", PAGE_RULES, page_rules_delete, true},
+    {L"rules-name", PAGE_RULES, page_rules_name, true},
+    {L"rules-broken", PAGE_RULES, page_rules_broken, true},
+    {L"rules-full", PAGE_RULES, page_rules_full, true},
+    {L"rules-long", PAGE_RULES, page_rules_long, true},
+    {L"rules-tap", PAGE_RULES, page_rules_tap, true},
+    {L"rules-full-long", PAGE_RULES, page_rules_full_long, true},
     {L"update", PAGE_STATUS, page_update, false},
     {L"update-rail", PAGE_STATUS, page_update_offer, false},
     {L"update-toast", PAGE_STATUS, page_update_offer, false},

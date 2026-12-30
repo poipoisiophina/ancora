@@ -14,7 +14,7 @@ struct LogFacts {
 struct TrailPoint { float x, y; uint64_t t; };
 struct Trail { TrailPoint p[kTrail]; int head = 0, count = 0; };
 
-enum Page { PAGE_STATUS, PAGE_TUNE, PAGE_DIAG, PAGE_MOUSE, PAGE_PAD, PAGE_GYRO };   // in rail order; mouse stick, gamepad and controller gyro are extra pages
+enum Page { PAGE_STATUS, PAGE_TUNE, PAGE_DIAG, PAGE_MOUSE, PAGE_PAD, PAGE_GYRO, PAGE_RULES };   // in rail order; from the mouse stick on they are extra pages
 
 struct App {
     HWND hwnd = nullptr;
@@ -121,8 +121,10 @@ enum Id { ID_NONE, ID_NAV_STATUS, ID_NAV_TUNE, ID_NAV_DIAG, ID_MASTER, ID_CORREC
           ID_RAIL_UPDATE, ID_CHECK_UPDATE, ID_UPD_CLOSE, ID_UPD_GROUP, ID_UPD_VER, ID_UPD_ALL, ID_UPD_SITE, ID_UPD_HELP,
           ID_UPD_WIDE, ID_UPD_CARD, ID_UPD_SKIP, ID_UPD_NOW, ID_UPD_MORE, ID_TOAST_OPEN, ID_TOAST_CLOSE, ID_CENTER_CHECK, ID_PROFILE,
           ID_SHEET_FIELD, ID_SHEET_CANCEL, ID_SHEET_OK, ID_NAV_MOUSE, ID_MOUSE_HAND, ID_MOUSE_PAD,
-          ID_NAV_PAD, ID_PAD_HAND, ID_PAD_ROW, ID_PAD_LISTEN, ID_PAD_STICK, ID_PAD_DZ, ID_PAD_TAB, ID_PAD_MAP, ID_PAD_UNMAP, ID_ONE_CONTROLLER, ID_NAV_GYRO, ID_GYRO_HAND, ID_MIRROR, ID_TILT, ID_TILT_AUTO, ID_TILT_DEAD, ID_TILT_FULL,
-          ID_TILT_LEARN, ID_TILT_LIMIT };
+          ID_NAV_PAD, ID_PAD_HAND, ID_PAD_ROW, ID_PAD_LISTEN, ID_PAD_STICK, ID_PAD_DZ, ID_PAD_TAB, ID_PAD_MAP, ID_PAD_UNMAP, ID_ONE_CONTROLLER, ID_NAV_GYRO, ID_GYRO_HAND, ID_GYRO_PAD, ID_MIRROR, ID_TILT, ID_TILT_AUTO, ID_TILT_DEAD, ID_TILT_FULL,
+          ID_TILT_LEARN, ID_TILT_LIMIT,
+          ID_NAV_RULES, ID_RULE_ROW, ID_RULE_ON, ID_RULE_NEW, ID_RULE_SCROLL, ID_RULE_NAME, ID_RULE_DELETE, ID_RULE_MODE, ID_RULE_AFTER,
+          ID_RULE_HIDE, ID_RULE_WHEN, ID_RULE_WHEN_DEL, ID_RULE_WHEN_ADD, ID_RULE_TO, ID_RULE_OP, ID_RULE_FROM, ID_RULE_DO_DEL, ID_RULE_DO_ADD, ID_PICK, ID_PICK_LISTEN };
 struct Region { D2D1_RECT_F r; Id id; int hand; };
 std::vector<Region> g_regions;     // rebuilt every frame, in focus order
 Id g_focus = ID_NAV_STATUS;
@@ -230,12 +232,15 @@ struct TextField {
 
 // ---- sheets --------------------------------------------------------------------------------
 // A small dialog over the dimmed panel, drawn like the rest of it (panel_profiles.h):
-// the name of a new profile, or the question before a profile is deleted. While a
+// the name of a new profile or of a rule, or the question before one is deleted. While a
 // sheet is open it is the only thing that takes clicks, keys and focus.
-enum SheetKind { SHEET_NONE, SHEET_NAME, SHEET_DELETE };
+enum SheetKind { SHEET_NONE, SHEET_NAME, SHEET_DELETE, SHEET_PICK };   // a pick is in panel_rules.h
 struct Sheet {
     SheetKind kind = SHEET_NONE;
-    std::string target;          // the profile a delete sheet asks about
+    bool rule = false;           // it is about a rule, not a profile
+    Id back = ID_PROFILE;        // the button that opened it, focused again after it
+    int back_hand = 0;
+    std::string target;          // the profile or rule a delete sheet asks about, the rule a name sheet names
     TextField field;             // the name sheet's field
     bool tried = false;          // Save was pressed with a name that cannot be used
     bool drag = false;           // the mouse is selecting in the field
@@ -253,6 +258,8 @@ bool caret_on(uint64_t now) {
     return b == 0 || b == INFINITE || ((now - g_sheet.blink) / b) % 2 == 0;
 }
 
+void sheet_open_rule_name(const std::string& name);
+void sheet_open_rule_delete(const std::string& name);
 void draw_sheet(ID2D1RenderTarget* t);
 void sheet_ok();
 void sheet_close();

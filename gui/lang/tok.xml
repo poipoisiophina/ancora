@@ -201,6 +201,7 @@
   <!-- Controller gyro page (extra page): one-handed play and the tilt stick -->
   <set_mirror>palisa soto li sama palisa teje</set_mirror>
   <tip_mirror>ni li pona tawa palisa teje pakala. o pilin wawa e palisa soto lon insa, o awen, o tawa e ona: musi li lukin e tawa pi palisa teje. o pini e pilin wawa la ona li palisa soto sin. sina awen la palisa soto li tawa ala e sina, li pana ala e pilin tawa musi.</tip_mirror>
+  <gyro_pad>tenpo ni la ilo musi li lawa e palisa ni, la sina ante e sijelo ilo la ala li kama. o suli e ma pi pali ala ona lon lipu {page}, anu o lape e palisa ona lon ni.</gyro_pad>
   <set_tilt>o tawa kepeken sike pi ilo luka</set_tilt>
   <tip_tilt>ni li pana sona tawa palisa pi ken ala tawa. o pana e luka suli sina lon palisa. o sike e ilo luka: teje anu soto. ilo li tawa anpa la sina tawa sinpin. ilo li tawa sewi la sina tawa monsi. o weka e luka suli la sina awen.</tip_tilt>
   <set_tilt_full>wawa ale</set_tilt_full>
@@ -285,4 +286,42 @@
   <set_one_controller>o musi kepeken ilo luka wan</set_one_controller>
   <tip_one_controller>ilo luka wan li pini la luka ona li sama luka ante lon poka ante. ni la ilo musi li ken pali e ona. ni li lon luka pi ilo musi. ilo luka wan o open.</tip_one_controller>
   <sub_one_controller>ilo luka li pini. luka ona li sama luka ante. ilo musi li pali e ona.</sub_one_controller>
+
+  <!-- rules page (extra page): a button that presses another or moves a stick, in every game;
+       {name} is a rule or a button, {n} a number of seconds, {what} is what_anchoring, {page} a page.
+       The rule_ex_ strings are examples and the name a new rule gets: at most 32 characters -->
+  <nav_rules>nasin</nav_rules>
+  <rules_intro>nasin li ante e pali pi nena luka lon musi ale. o open kepeken nasin ni: ona li poka wile sina. o ante e nena ona.</rules_intro>
+  <rules_off>{what} li lape, la nasin li pali ala. o open e ona lon sewi pi lipu {page}.</rules_off>
+  <rule_new>nasin sin</rule_new>
+  <rule_ex_hold>luka wan li awen e nena</rule_ex_hold>
+  <rule_ex_button>nena wan li luka e nena ante</rule_ex_button>
+  <rule_ex_walk>tawa pi awen ala palisa</rule_ex_walk>
+  <rule_ex_swap>ante e palisa tu</rule_ex_swap>
+  <rule_rename>nimi nasin</rule_rename>
+  <rule_delete_ask>o weka e nasin {name} anu seme?</rule_delete_ask>
+  <rule_broken>nasin ni li pakala, la ona li pali ala. o pona e ona lon lipu nasin, anu o weka e ona.</rule_broken>
+  <rule_state_off>lape. o pona e ona lon anpa, la o open e ona lon sewi.</rule_state_off>
+  <rule_state_on>open. ona li pali lon tenpo ni, lon musi ale, lon lipu SteamVR kin.</rule_state_on>
+  <rule_state_wait>open. SteamVR li open la ona li pali.</rule_state_wait>
+  <rule_trigger>nasin ni li ken pini e nena palisa luka, lon lipu SteamVR kin. sina ken ala luka lon VR la o lape e ona lon ni kepeken ilo luka.</rule_trigger>
+  <rule_no_pad>nasin ni li kepeken ilo musi, taso ilo li lon ala. o anu e ona lon lipu {page}.</rule_no_pad>
+  <rule_when>seme li open e ona</rule_when>
+  <rule_hold>sina awen luka la ona li pali</rule_hold>
+  <rule_toggle>luka li open, luka sin li pini</rule_toggle>
+  <rule_tap>luka lili la ona li pali</rule_tap>
+  <rule_long>sina awen luka la ona li pali, {n} s la</rule_long>
+  <rule_always>ona li pali lon tenpo ale</rule_always>
+  <rule_after>o awen luka lon</rule_after>
+  <rule_within>o pini luka lon</rule_within>
+  <value_s>{n} s</value_s>
+  <rule_hide>musi o sona ala e luka ni</rule_hide>
+  <rule_add>o sin</rule_add>
+  <rule_pick>o anu e nena anu palisa</rule_pick>
+  <rule_listen>o lukin e luka</rule_listen>
+  <rule_pressed>luka</rule_pressed>
+  <rule_released>luka ala</rule_released>
+  <rule_reversed>{name}, ante nasin</rule_reversed>
+  <rule_instead>ni taso</rule_instead>
+  <rule_also>ni en luka sina</rule_also>
 </language>

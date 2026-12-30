@@ -53,7 +53,7 @@ inline bool read_file(const std::wstring& path, std::string& out) {
     BOOL ok = out.empty() || ReadFile(h, out.data(), (DWORD)out.size(), &rd, nullptr);
     CloseHandle(h);
     out.resize(rd);
-    return ok != FALSE;
+    return ok && rd == (DWORD)size.QuadPart;
 }
 
 // temp file in the same folder, then an atomic replace
@@ -94,14 +94,22 @@ struct IniLock {
     IniLock& operator=(const IniLock&) = delete;
 };
 
+inline bool file_missing(const std::wstring& path) {
+    if (GetFileAttributesW(path.c_str()) != INVALID_FILE_ATTRIBUTES) return false;
+    DWORD e = GetLastError();
+    return e == ERROR_FILE_NOT_FOUND || e == ERROR_PATH_NOT_FOUND;
+}
+
 // read, edit, write as one step. edit gets the current text ("" when the file is
-// missing) and returns the new text; returning the same text writes nothing.
+// missing) and returns the new text; returning the same text writes nothing. False, and
+// nothing written, when the file is there but cannot be read: written from "", it would
+// lose every other setting.
 template <class F>
 bool update(const std::wstring& path, F edit) {
     IniLock lock;
     if (!lock.ok()) return false;   // never write without the lock: the other side may be mid change
     std::string text;
-    read_file(path, text);
+    if (!read_file(path, text) && !file_missing(path)) return false;
     std::string next = edit(text);
     if (next == text) return true;
     return write_file(path, next);

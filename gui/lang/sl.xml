@@ -199,6 +199,7 @@
   <!-- Controller gyro page (extra page): one-handed play and the tilt stick -->
   <set_mirror>Leva palica namesto desne</set_mirror>
   <tip_mirror>Za pokvarjeno desno palico. Pritisni levo palico navznoter, drži jo in premikaj: igra vidi premikanje desne palice. Spusti pritisk in spet je leva palica. Dokler jo držiš, te leva palica ne premika, igra pa pritiska ne vidi.</tip_mirror>
+  <gyro_pad>To palico zdaj upravlja igralni plošček, zato nagibanje ne naredi nič. Povečajte njegovo mrtvo cono na strani {page} ali tam izklopite njegovo palico.</gyro_pad>
   <set_tilt>Upravljanje z nagibom krmilnika</set_tilt>
   <tip_tilt>Preizkus za zataknjeno palico. Položi palec na palico in nagni krmilnik: zasukaj ga v desno ali levo, nagni ga navzdol za naprej, navzgor za nazaj. Dvigni palec, da se ustaviš.</tip_tilt>
   <set_tilt_full>Polni odklon</set_tilt_full>
@@ -283,4 +284,42 @@
   <set_one_controller>Igraj z enim krmilnikom</set_one_controller>
   <tip_one_controller>Ko je en krmilnik izklopljen, njegova roka zrcali drugo, da jo lahko upravlja igralni plošček. Velja za roko z izbranim ploščkom. Vsaj en krmilnik mora biti vklopljen.</tip_one_controller>
   <sub_one_controller>Krmilnik je izklopljen. Njegova roka zrcali drugo, upravlja jo plošček.</sub_one_controller>
+
+  <!-- rules page (extra page): a button that presses another or moves a stick, in every game;
+       {name} is a rule or a button, {n} a number of seconds, {what} is what_anchoring, {page} a page.
+       The rule_ex_ strings are examples and the name a new rule gets: at most 32 characters -->
+  <nav_rules>Pravila</nav_rules>
+  <rules_intro>Pravilo povzroči, da gumb naredi nekaj drugega, v vsaki igri. Začnite s primerom, ki je najbližje želenemu, nato zamenjajte njegove gumbe.</rules_intro>
+  <rules_off>{what} je izklopljeno, zato pravila ne naredijo nič. Vklopite ga na vrhu strani {page}.</rules_off>
+  <rule_new>Novo pravilo</rule_new>
+  <rule_ex_hold>En pritisk drži gumb</rule_ex_hold>
+  <rule_ex_button>En gumb pritisne drugega</rule_ex_button>
+  <rule_ex_walk>Hoja brez držanja palice</rule_ex_walk>
+  <rule_ex_swap>Zamenjaj obe palici</rule_ex_swap>
+  <rule_rename>Ime pravila</rule_rename>
+  <rule_delete_ask>Izbrišem pravilo {name}?</rule_delete_ask>
+  <rule_broken>V tem pravilu je napaka, zato ne naredi nič. Popravite ga v konfiguraciji ali ga izbrišite.</rule_broken>
+  <rule_state_off>Izklopljeno. Nastavite ga spodaj, nato ga vklopite s stikalom zgoraj.</rule_state_off>
+  <rule_state_on>Vklopljeno. Deluje zdaj, v vsaki igri in v meniju SteamVR.</rule_state_on>
+  <rule_state_wait>Vklopljeno. Delovalo bo, ko se zažene SteamVR.</rule_state_wait>
+  <rule_trigger>To pravilo lahko blokira sprožilec, tudi v meniju SteamVR. Če v VR ne morete več klikati, ga izklopite tukaj z miško.</rule_trigger>
+  <rule_no_pad>To pravilo uporablja igralni plošček, a noben ni izbran. Izberite ga na strani {page}.</rule_no_pad>
+  <rule_when>Kaj ga sproži</rule_when>
+  <rule_hold>Deluje, dokler držite</rule_hold>
+  <rule_toggle>Pritisk zažene, nov pritisk ustavi</rule_toggle>
+  <rule_tap>Deluje po kratkem pritisku</rule_tap>
+  <rule_long>Deluje, dokler držite, po {n} s</rule_long>
+  <rule_always>Deluje vedno, brez gumba</rule_always>
+  <rule_after>Držite</rule_after>
+  <rule_within>Spustite v</rule_within>
+  <value_s>{n} s</value_s>
+  <rule_hide>Skrij ta pritisk pred igro</rule_hide>
+  <rule_add>Dodaj</rule_add>
+  <rule_pick>Izberite gumb ali palico</rule_pick>
+  <rule_listen>Zaznaj pritisk</rule_listen>
+  <rule_pressed>Pritisnjen</rule_pressed>
+  <rule_released>Ni pritisnjen</rule_released>
+  <rule_reversed>{name}, obrnjeno</rule_reversed>
+  <rule_instead>samo to</rule_instead>
+  <rule_also>poleg vašega</rule_also>
 </language>

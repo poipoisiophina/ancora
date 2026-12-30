@@ -65,6 +65,7 @@ void show_panel() {
 void hide_panel() {
     sheet_close();   // closing the window cancels an open sheet
     mouse_end();     // and lets go of the mouse stick's knob
+    pick_listen_stop();
     pad_page_close();   // and of the pads the Gamepad page reads
     ShowWindow(g.hwnd, SW_HIDE);
     KillTimer(g.hwnd, kTimerFrame);   // no drawing while hidden
@@ -203,12 +204,13 @@ LRESULT CALLBACK wndproc(HWND h, UINT m, WPARAM wp, LPARAM lp) {
         return 0;
     }
     case WM_MOUSEWHEEL: {
-        if (!g_upd.open || g_sheet.kind) return 0;
+        if (g_sheet.kind || (!g_upd.open && g.page != PAGE_RULES)) return 0;
         POINT pt = {GET_X_LPARAM(lp), GET_Y_LPARAM(lp)};
         ScreenToClient(h, &pt);
         float x = pt.x / ui_scale(), y = pt.y / ui_scale(), step = GET_WHEEL_DELTA_WPARAM(wp) / 120.0f;
         if (g.rtl) x = kW - x;
-        if (inside(g_upd.tree_view, x, y))
+        if (!g_upd.open) rules_wheel(x, y, step);
+        else if (inside(g_upd.tree_view, x, y))
             g_upd.tree_scroll = std::fmax(0.0f, std::fmin(g_upd.tree_max, g_upd.tree_scroll - step * 54));
         else
             g_upd.scroll = std::fmax(0.0f, std::fmin(g_upd.notes_max, g_upd.scroll - step * 72));
@@ -232,6 +234,7 @@ LRESULT CALLBACK wndproc(HWND h, UINT m, WPARAM wp, LPARAM lp) {
         float x = GET_X_LPARAM(lp) / ui_scale(), y = GET_Y_LPARAM(lp) / ui_scale();
         float sx = x;   // unmirrored, for the name field's text and the mouse stick's pad
         if (g.rtl) x = kW - x;
+        if (pick_eats_click(GetTickCount64())) return 0;
         const Region* r = hit_at(x, y);
         trace("down %.0f,%.0f id=%d hand=%d", x, y, r ? (int)r->id : 0, r ? r->hand : -1);
         g_tip_dismissed = true;

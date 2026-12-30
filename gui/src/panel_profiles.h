@@ -15,6 +15,7 @@ void profile_refresh() {
     g.profiles = ancfg::profile_names(text);
     g.profile = ancfg::profile_active(text);
     g.profile_changed = !g.profile.empty() && !ancfg::profile_matches(text, g.profile);
+    rules_refresh(text);
 }
 
 // a menu item that shows & as itself
@@ -95,13 +96,33 @@ void sheet_open_delete(const std::string& name) {
     g_focus_hand = 0;
 }
 
+// the same sheets for a rule (panel_rules.h): another name, or the question before it goes
+void sheet_open_rule_name(const std::string& name) {
+    Id back = g_focus;
+    sheet_open_name();
+    g_sheet.rule = true;
+    g_sheet.back = back;
+    g_sheet.target = name;
+    g_sheet.field.set(widen(name));
+    g_sheet.field.select_all();
+}
+
+void sheet_open_rule_delete(const std::string& name) {
+    Id back = g_focus;
+    sheet_open_delete(name);
+    g_sheet.rule = true;
+    g_sheet.back = back;
+}
+
 void sheet_close() {
     if (!g_sheet.kind) return;
     if (g_sheet.drag) ReleaseCapture();
+    Id back = g_sheet.back;
+    int back_hand = g_sheet.back_hand;
     g_sheet = Sheet{};
     ime_allow(false);
-    g_focus = ID_PROFILE;   // back on the button that opened it
-    g_focus_hand = 0;
+    g_focus = back;   // on the button that opened it
+    g_focus_hand = back_hand;
 }
 
 // the typed name as it is saved: without spaces at either end
@@ -111,8 +132,10 @@ std::string sheet_name() { return ancfg::trim(ancfg::utf8(g_sheet.field.text)); 
 void sheet_ok() {
     if (g_sheet.kind == SHEET_DELETE) {
         std::string n = g_sheet.target;
+        bool rule = g_sheet.rule;
         sheet_close();
-        profile_delete(n);
+        if (rule) rule_remove(n);
+        else profile_delete(n);
     } else if (g_sheet.kind == SHEET_NAME) {
         std::string n = sheet_name();
         if (!ancfg::profile_name_ok(n)) {
@@ -120,15 +143,20 @@ void sheet_ok() {
             g_focus = ID_SHEET_FIELD;
             return;
         }
+        std::string old = g_sheet.target;
+        bool rule = g_sheet.rule;
         sheet_close();
-        profile_save(n);
+        if (rule) rule_rename(old, n);
+        else profile_save(n);
     }
 }
 
 // a key while a sheet is open; false leaves it to the panel (Tab, the arrows between buttons)
 bool sheet_key(WPARAM k) {
     if (!g_sheet.kind) return false;
+    if (k == VK_ESCAPE && g_listen.pick.on) { pick_listen_stop(); return true; }
     if (k == VK_ESCAPE) { sheet_close(); return true; }
+    if (k == VK_RETURN && (g_focus == ID_PICK || g_focus == ID_PICK_LISTEN)) return false;   // taken like a click
     if (k == VK_RETURN) {
         if (g_focus == ID_SHEET_OK || (g_focus == ID_SHEET_FIELD && g_sheet.kind == SHEET_NAME)) sheet_ok();
         else sheet_close();
@@ -275,12 +303,14 @@ void draw_sheet(ID2D1RenderTarget* t) {
     g_tips.clear();
     g.br->SetColor(rgb(0x000000, 0.62f));
     t->FillRectangle(D2D1::RectF(0, 0, kW, kH), g.br);
+    if (g_sheet.kind == SHEET_PICK) { draw_pick(t); return; }
     bool naming = g_sheet.kind == SHEET_NAME;
     std::wstring who = widen(g_sheet.target);
-    std::wstring title = naming ? tr(S_profile_name_title) : sub(tr(S_profile_delete), {{L"name", who}});
-    std::wstring body = naming ? tr(S_profile_name_prompt) : sub(tr(S_profile_delete_ask), {{L"name", who}});
+    const bool rule = g_sheet.rule;
+    std::wstring title = naming ? tr(rule ? S_rule_rename : S_profile_name_title) : sub(tr(S_profile_delete), {{L"name", who}});
+    std::wstring body = naming ? (rule ? std::wstring() : tr(S_profile_name_prompt)) : sub(tr(rule ? S_rule_delete_ask : S_profile_delete_ask), {{L"name", who}});
     const float w = naming ? 640.0f : 560.0f, pad = 28, iw = w - 2 * pad, bh = 46;
-    float body_h = para_h(body, g.f_body, iw);
+    float body_h = body.empty() ? -16.0f : para_h(body, g.f_body, iw);   // none: the field right under the title
     float h = 24 + 44 + 16 + body_h + (naming ? 18 + 48 + 8 + 18 : 0.0f) + 26 + bh + 24;
     float x0 = (kW - w) / 2, y0 = std::fmax(16.0f, (kH - h) / 2);
     D2D1_RECT_F d = {x0, y0, x0 + w, y0 + h};
@@ -291,7 +321,8 @@ void draw_sheet(ID2D1RenderTarget* t) {
     float y = y0 + 24;
     D2D1_RECT_F ic = {x0 + pad, y, x0 + pad + 44, y + 44};
     fill_round(t, ic, 12, 0x0B0F14);
-    if (naming) cards_icon(t, ic.left + 22, ic.top + 22, 1.3f, kOut);
+    if (naming && rule) pencil_icon(t, ic.left + 22, ic.top + 22, 1.3f, kOut);
+    else if (naming) cards_icon(t, ic.left + 22, ic.top + 22, 1.3f, kOut);
     else bin_icon(t, ic.left + 22, ic.top + 22, 1.15f, kRaw);
     text(t, title, g.f_logo, ic.right + 16, y + 7, kText, iw - 60);
     y += 44 + 16;
@@ -316,7 +347,7 @@ void draw_sheet(ID2D1RenderTarget* t) {
     if (naming) {
         act = tr(S_btn_save);
         for (auto& p : g.profiles)
-            if (ancfg::same_name(p, name)) act = sub(tr(S_profile_save), {{L"name", widen(p)}});
+            if (!rule && ancfg::same_name(p, name)) act = sub(tr(S_profile_save), {{L"name", widen(p)}});
     }
     std::wstring cancel = tr(S_btn_cancel);
     float cw = std::fmin(std::fmax(120.0f, measure(cancel, g.f_h2) + 44), iw / 2 - 5);

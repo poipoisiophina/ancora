@@ -199,6 +199,7 @@
   <!-- Controller gyro page (extra page): one-handed play and the tilt stick -->
   <set_mirror>Vasak kang parema asemel</set_mirror>
   <tip_mirror>Katkise parema juhtkangi jaoks. Vajuta vasak kang sisse, hoia all ja liiguta: mäng näeb parema kangi liikumist. Lase vajutus lahti ja see on jälle vasak kang. Hoidmise ajal vasak kang sind ei liiguta ja mäng vajutust ei näe.</tip_mirror>
+  <gyro_pad>Seda kangi juhib praegu mängupult, seega kallutamine ei tee midagi. Suurenda selle surnud tsooni lehel {page} või lülita selle kang seal välja.</gyro_pad>
   <set_tilt>Juhtimine puldi kallutamisega</set_tilt>
   <tip_tilt>Katse kinni jäänud juhtkangi jaoks. Aseta pöial kangile ja kalluta pulti: pööra seda paremale või vasakule, kalluta alla, et liikuda edasi, ja üles, et liikuda tagasi. Peatumiseks tõsta pöial.</tip_tilt>
   <set_tilt_full>Täistõuge</set_tilt_full>
@@ -283,4 +284,42 @@
   <set_one_controller>Mängi ühe kontrolleriga</set_one_controller>
   <tip_one_controller>Kui üks kontroller on väljas, peegeldab selle käsi teist, et mängupult saaks seda juhtida. Kehtib käele, millel on mängupult valitud. Vähemalt üks kontroller peab olema sees.</tip_one_controller>
   <sub_one_controller>Kontroller on väljas. Selle käsi peegeldab teist, seda juhib mängupult.</sub_one_controller>
+
+  <!-- rules page (extra page): a button that presses another or moves a stick, in every game;
+       {name} is a rule or a button, {n} a number of seconds, {what} is what_anchoring, {page} a page.
+       The rule_ex_ strings are examples and the name a new rule gets: at most 32 characters -->
+  <nav_rules>Reeglid</nav_rules>
+  <rules_intro>Reegel paneb nupu tegema midagi muud, igas mängus. Alusta näitest, mis on soovitule kõige lähemal, ja muuda siis selle nuppe.</rules_intro>
+  <rules_off>{what} on väljas, seega reeglid ei tee midagi. Lülita see sisse lehe {page} ülaosas.</rules_off>
+  <rule_new>Uus reegel</rule_new>
+  <rule_ex_hold>Üks vajutus hoiab nuppu all</rule_ex_hold>
+  <rule_ex_button>Üks nupp vajutab teist</rule_ex_button>
+  <rule_ex_walk>Kõndimine kangi hoidmata</rule_ex_walk>
+  <rule_ex_swap>Vaheta kaks juhtkangi</rule_ex_swap>
+  <rule_rename>Reegli nimi</rule_rename>
+  <rule_delete_ask>Kas kustutada reegel {name}?</rule_delete_ask>
+  <rule_broken>Selles reeglis on viga, seega see ei tee midagi. Paranda see seadete failis või kustuta.</rule_broken>
+  <rule_state_off>Väljas. Seadista see allpool ja lülita siis üleval sisse.</rule_state_off>
+  <rule_state_on>Sees. See töötab nüüd, igas mängus ja SteamVR-i menüüs.</rule_state_on>
+  <rule_state_wait>Sees. See töötab kohe, kui SteamVR käivitub.</rule_state_wait>
+  <rule_trigger>See reegel võib päästiku blokeerida, ka SteamVR-i menüüs. Kui sa ei saa VR-is enam klõpsata, lülita see siin hiirega välja.</rule_trigger>
+  <rule_no_pad>See reegel kasutab mängupulti, kuid ühtki pole valitud. Vali see lehel {page}.</rule_no_pad>
+  <rule_when>Mis selle käivitab</rule_when>
+  <rule_hold>Töötab, kuni hoiad all</rule_hold>
+  <rule_toggle>Vajuta alustamiseks, uuesti lõpetamiseks</rule_toggle>
+  <rule_tap>Töötab pärast lühikest vajutust</rule_tap>
+  <rule_long>Töötab, kuni hoiad all, {n} s järel</rule_long>
+  <rule_always>Töötab alati, ilma nuputa</rule_always>
+  <rule_after>Hoia all</rule_after>
+  <rule_within>Lase lahti</rule_within>
+  <value_s>{n} s</value_s>
+  <rule_hide>Peida see vajutus mängu eest</rule_hide>
+  <rule_add>Lisa</rule_add>
+  <rule_pick>Vali nupp või kang</rule_pick>
+  <rule_listen>Tuvasta nupuvajutus</rule_listen>
+  <rule_pressed>Vajutatud</rule_pressed>
+  <rule_released>Vajutamata</rule_released>
+  <rule_reversed>{name}, tagurpidi</rule_reversed>
+  <rule_instead>ainult see</rule_instead>
+  <rule_also>lisaks sinu omale</rule_also>
 </language>

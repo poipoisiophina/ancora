@@ -199,6 +199,7 @@
   <!-- Controller gyro page (extra page): one-handed play and the tilt stick -->
   <set_mirror>左スティックを右スティックとして使う</set_mirror>
   <tip_mirror>右スティックが壊れているとき用です。左スティックを押し込んだまま動かすと、ゲームには右スティックの動きとして伝わります。押し込みをやめると左スティックに戻ります。押し込んでいる間は左スティックで移動できず、押し込み自体もゲームには伝わりません。</tip_mirror>
+  <gyro_pad>今はゲームパッドがこのスティックを動かしているため、傾けても何も起きません。{page}ページでデッドゾーンを大きくするか、ゲームパッドのスティックをオフにしてください。</gyro_pad>
   <set_tilt>コントローラーを傾けて操作</set_tilt>
   <tip_tilt>動かなくなったスティック向けのテスト機能です。スティックに親指を置いてコントローラーを傾けます。左右にひねると左右、先を下げると前、上げると後ろです。親指を離すと止まります。</tip_tilt>
   <set_tilt_full>最大入力</set_tilt_full>
@@ -283,4 +284,42 @@
   <set_one_controller>片方のコントローラーで遊ぶ</set_one_controller>
   <tip_one_controller>片方のコントローラーがオフの間、その手はもう一方の手を左右反転して動き、パッドで操作できます。パッドを選んだ手で使えます。少なくとも片方のコントローラーはオンにしてください。</tip_one_controller>
   <sub_one_controller>コントローラーはオフです。その手はもう一方を左右反転し、パッドで操作します。</sub_one_controller>
+
+  <!-- rules page (extra page): a button that presses another or moves a stick, in every game;
+       {name} is a rule or a button, {n} a number of seconds, {what} is what_anchoring, {page} a page.
+       The rule_ex_ strings are examples and the name a new rule gets: at most 32 characters -->
+  <nav_rules>ルール</nav_rules>
+  <rules_intro>ルールを使うと、どのゲームでもボタンに別の動作をさせられます。やりたいことに一番近い例から始めて、ボタンを変えてください。</rules_intro>
+  <rules_off>{what}がオフなので、ルールは何もしません。{page}ページの上部でオンにしてください。</rules_off>
+  <rule_new>新しいルール</rule_new>
+  <rule_ex_hold>1回押すと押したままになる</rule_ex_hold>
+  <rule_ex_button>ボタンで別のボタンを押す</rule_ex_button>
+  <rule_ex_walk>スティックを倒さずに歩く</rule_ex_walk>
+  <rule_ex_swap>左右のスティックを入れ替える</rule_ex_swap>
+  <rule_rename>ルールの名前</rule_rename>
+  <rule_delete_ask>ルール {name} を削除しますか?</rule_delete_ask>
+  <rule_broken>このルールには間違いがあるため、何もしません。設定ファイルで直すか、削除してください。</rule_broken>
+  <rule_state_off>オフ。下で設定してから、上のスイッチでオンにしてください。</rule_state_off>
+  <rule_state_on>オン。今すぐ、すべてのゲームとSteamVRメニューで働きます。</rule_state_on>
+  <rule_state_wait>オン。SteamVRが起動すると働きます。</rule_state_wait>
+  <rule_trigger>このルールはトリガーを効かなくすることがあります。SteamVRメニューでも同じです。VRでクリックできなくなったら、ここでマウスを使ってオフにしてください。</rule_trigger>
+  <rule_no_pad>このルールはゲームパッドを使いますが、選ばれていません。{page}ページで選んでください。</rule_no_pad>
+  <rule_when>開始のしかた</rule_when>
+  <rule_hold>押している間だけ働く</rule_hold>
+  <rule_toggle>押すと開始、もう一度押すと停止</rule_toggle>
+  <rule_tap>短く押したあとに働く</rule_tap>
+  <rule_long>{n}秒押し続けると、離すまで働く</rule_long>
+  <rule_always>ボタンなしで常に働く</rule_always>
+  <rule_after>押し続ける時間</rule_after>
+  <rule_within>離すまでの時間</rule_within>
+  <value_s>{n}秒</value_s>
+  <rule_hide>この操作をゲームに伝えない</rule_hide>
+  <rule_add>追加</rule_add>
+  <rule_pick>ボタンかスティックを選ぶ</rule_pick>
+  <rule_listen>押したボタンを検出</rule_listen>
+  <rule_pressed>押す</rule_pressed>
+  <rule_released>押さない</rule_released>
+  <rule_reversed>{name}（反転）</rule_reversed>
+  <rule_instead>これだけ</rule_instead>
+  <rule_also>自分の操作に追加</rule_also>
 </language>

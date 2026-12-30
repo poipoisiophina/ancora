@@ -99,8 +99,8 @@ Want other settings for another game? The **profile button** in the left rail
 (above the language) saves the settings of both sticks under a name:
 **Save as new profile...**, then pick a profile from the same menu to switch.
 The button says **(changed)** when the settings differ from the profile in use.
-A profile keeps the switches, smoothing, deadzone, curve and edge stretch
-options. What the Tune page measured (centers and edges) belongs to the stick
+A profile keeps the switches, smoothing, deadzone, curve, edge stretch
+options and gamepad buttons. What the Tune page measured (centers and edges) belongs to the stick
 and stays as it is when you switch.
 
 From a shortcut or a script: `ancora.exe --profile-load "Racing"`
@@ -267,13 +267,15 @@ calculations per stick update. The panel uses a few MB of memory and draws
 nothing while it is hidden in the tray.
 
 **Does it change my buttons or other controller settings?**
-No. Only the thumbstick, and only when needed. Buttons, triggers, grip,
-haptics and your SteamVR bindings are untouched.
+No. Only the thumbstick, and only when needed. Buttons, triggers and grip change
+only if you pick gamepad buttons for them on the Gamepad page. Haptics and your
+SteamVR bindings are untouched.
 
 **Where are my settings?**
 In `%LOCALAPPDATA%\ancora\ancora.ini`, your profiles too. The panel edits it for
-you; you only need to open it for the two edge settings that are not on the panel
-yet (see "Stick does not reach full in some directions?"). Next to it,
+you; you only need to open it for the few settings that are not on the panel yet,
+such as the two edge settings (see "Stick does not reach full in some
+directions?"). Each one is explained in the file. Next to it,
 `ancora.learn` keeps what ancora learned about each stick during play, so that
 carries on in the next session.
 

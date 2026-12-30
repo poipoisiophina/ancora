@@ -9,7 +9,7 @@
 # SteamVR must be closed. The repo and its build outputs are left alone.
 # For an installer built with package.bat, use Windows Settings > Apps instead.
 # Usage: powershell -ExecutionPolicy Bypass -File uninstall.ps1 [-KeepConfig]
-#   -KeepConfig   keep %LOCALAPPDATA%\ancora\ancora.ini for a later reinstall
+#   -KeepConfig   keep %LOCALAPPDATA%\ancora\ancora.ini and ancora.learn for a later reinstall
 
 param([switch]$KeepConfig)
 $ErrorActionPreference = 'Stop'
@@ -30,8 +30,8 @@ Write-Host '== installed files'
 Get-Process ancora -ErrorAction SilentlyContinue | Stop-Process -Force   # a running panel locks its files
 if (Test-Path $root) {
     if ($KeepConfig) {
-        Get-ChildItem $root -Exclude 'ancora.ini' | Remove-Item -Recurse -Force
-        Write-Host "removed ancora files, kept $(Join-Path $root 'ancora.ini')"
+        Get-ChildItem $root -Exclude 'ancora.ini', 'ancora.learn' | Remove-Item -Recurse -Force
+        Write-Host "removed ancora files, kept ancora.ini and ancora.learn in $root"
     } else {
         Remove-Item $root -Recurse -Force
         Write-Host "removed $root"

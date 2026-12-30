@@ -199,6 +199,7 @@
   <!-- Controller gyro page (extra page): one-handed play and the tilt stick -->
   <set_mirror>Maide clé in áit an mhaide dheis</set_mirror>
   <tip_mirror>Do mhaide deas atá briste. Brúigh an maide clé isteach, coinnigh é agus bog é: feiceann an cluiche an maide deas ag bogadh. Scaoil an brú agus is é an maide clé arís é. Fad is atá tú á choinneáil, ní bhogann an maide clé thú agus ní fheiceann an cluiche an brú.</tip_mirror>
+  <gyro_pad>Tá an ceap stiúrtha ag rialú an bhata seo anois, mar sin ní dhéanann claonadh faic. Méadaigh a chrios marbh ar an leathanach {page}, nó múch a bhata ansin.</gyro_pad>
   <set_tilt>Stiúir tríd an rialaitheoir a chlaonadh</set_tilt>
   <tip_tilt>Tástáil do mhaide atá i bhfostú. Leag d'ordóg ar an maide agus claon an rialaitheoir: cas ar dheis nó ar clé é, claon síos é le dul ar aghaidh, suas le dul siar. Tóg d'ordóg le stopadh.</tip_tilt>
   <set_tilt_full>Brú iomlán</set_tilt_full>
@@ -283,4 +284,42 @@
   <set_one_controller>Imir le rialtóir amháin</set_one_controller>
   <tip_one_controller>Nuair atá rialtóir amháin múchta, déanann a lámh scáthánú ar an lámh eile ionas gur féidir leis an gceap stiúrtha í a rialú. Baineann sé le lámh a bhfuil ceap roghnaithe di. Caithfidh rialtóir amháin ar a laghad a bheith ar siúl.</tip_one_controller>
   <sub_one_controller>Tá an rialtóir múchta. Déanann a lámh scáthánú ar an lámh eile, rialaíonn an ceap í.</sub_one_controller>
+
+  <!-- rules page (extra page): a button that presses another or moves a stick, in every game;
+       {name} is a rule or a button, {n} a number of seconds, {what} is what_anchoring, {page} a page.
+       The rule_ex_ strings are examples and the name a new rule gets: at most 32 characters -->
+  <nav_rules>Rialacha</nav_rules>
+  <rules_intro>Cuireann riail ar chnaipe rud eile a dhéanamh, i ngach cluiche. Tosaigh leis an sampla is gaire don rud atá uait, ansin athraigh a chnaipí.</rules_intro>
+  <rules_off>Tá {what} múchta, mar sin ní dhéanann rialacha faic. Cas air é ag barr an leathanaigh {page}.</rules_off>
+  <rule_new>Riail nua</rule_new>
+  <rule_ex_hold>Brú amháin a choinníonn cnaipe</rule_ex_hold>
+  <rule_ex_button>Brúnn cnaipe amháin ceann eile</rule_ex_button>
+  <rule_ex_walk>Siúl gan an bata a choinneáil</rule_ex_walk>
+  <rule_ex_swap>Malartaigh an dá bhata</rule_ex_swap>
+  <rule_rename>Ainm na rialach</rule_rename>
+  <rule_delete_ask>An scriosfaidh tú an riail {name}?</rule_delete_ask>
+  <rule_broken>Tá botún sa riail seo, mar sin ní dhéanann sí faic. Ceartaigh sa chumraíocht í nó scrios í.</rule_broken>
+  <rule_state_off>Múchta. Socraigh thíos í, ansin cas air í leis an lasc thuas.</rule_state_off>
+  <rule_state_on>Ar siúl. Oibríonn sí anois, i ngach cluiche agus i roghchlár SteamVR.</rule_state_on>
+  <rule_state_wait>Ar siúl. Oibreoidh sí a luaithe a rithfidh SteamVR.</rule_state_wait>
+  <rule_trigger>Is féidir leis an riail seo truicear a bhac, i roghchlár SteamVR freisin. Mura féidir leat cliceáil in VR, múch anseo í le do luch.</rule_trigger>
+  <rule_no_pad>Úsáideann an riail seo an ceap stiúrtha, ach níl ceann roghnaithe. Roghnaigh ceann ar an leathanach {page}.</rule_no_pad>
+  <rule_when>Cad a thosaíonn í</rule_when>
+  <rule_hold>Oibríonn fad a choinníonn tú é</rule_hold>
+  <rule_toggle>Brúigh chun tosú, arís chun stopadh</rule_toggle>
+  <rule_tap>Oibríonn tar éis brú gearr</rule_tap>
+  <rule_long>Oibríonn fad a choinníonn tú é, tar éis {n} s</rule_long>
+  <rule_always>Oibríonn i gcónaí, gan chnaipe</rule_always>
+  <rule_after>Coinnigh ar feadh</rule_after>
+  <rule_within>Scaoil laistigh de</rule_within>
+  <value_s>{n} s</value_s>
+  <rule_hide>Ceil an brú seo ar an gcluiche</rule_hide>
+  <rule_add>Cuir leis</rule_add>
+  <rule_pick>Roghnaigh cnaipe nó bata</rule_pick>
+  <rule_listen>Braith brú cnaipe</rule_listen>
+  <rule_pressed>Brúite</rule_pressed>
+  <rule_released>Gan bhrú</rule_released>
+  <rule_reversed>{name}, droim ar ais</rule_reversed>
+  <rule_instead>é seo amháin</rule_instead>
+  <rule_also>le do cheannsa</rule_also>
 </language>

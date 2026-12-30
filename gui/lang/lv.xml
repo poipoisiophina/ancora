@@ -199,6 +199,7 @@
   <!-- Controller gyro page (extra page): one-handed play and the tilt stick -->
   <set_mirror>Kreisā svira labās vietā</set_mirror>
   <tip_mirror>Salauztai labajai svirai. Iespied kreiso sviru, turi un kustini to: spēle redz labās sviras kustību. Atlaid spiedienu, un tā atkal ir kreisā svira. Kamēr to turi, kreisā svira tevi nepārvieto un spēle spiedienu neredz.</tip_mirror>
+  <gyro_pad>Šo sviru tagad vada spēļu pults, tāpēc sasvēršana neko nedara. Palieliniet tās nejutības zonu lapā {page} vai izslēdziet tur tās sviru.</gyro_pad>
   <set_tilt>Vadība, sasverot kontrolieri</set_tilt>
   <tip_tilt>Tests iestrēgušai svirai. Uzliec īkšķi uz sviras un sasver kontrolieri: pagriez to pa labi vai pa kreisi, noliec uz leju, lai ietu uz priekšu, uz augšu, lai atpakaļ. Pacel īkšķi, lai apstātos.</tip_tilt>
   <set_tilt_full>Pilns spiediens</set_tilt_full>
@@ -283,4 +284,42 @@
   <set_one_controller>Spēlēt ar vienu kontrolieri</set_one_controller>
   <tip_one_controller>Kamēr viens kontrolieris ir izslēgts, tā roka spoguļo otru, lai spēļu pults to varētu vadīt. Attiecas uz roku, kurai izvēlēta pults. Vismaz vienam kontrolierim jābūt ieslēgtam.</tip_one_controller>
   <sub_one_controller>Kontrolieris ir izslēgts. Tā roka spoguļo otru, to vada spēļu pults.</sub_one_controller>
+
+  <!-- rules page (extra page): a button that presses another or moves a stick, in every game;
+       {name} is a rule or a button, {n} a number of seconds, {what} is what_anchoring, {page} a page.
+       The rule_ex_ strings are examples and the name a new rule gets: at most 32 characters -->
+  <nav_rules>Noteikumi</nav_rules>
+  <rules_intro>Noteikums liek pogai darīt ko citu, katrā spēlē. Sāciet ar piemēru, kas ir vistuvāk vēlamajam, un nomainiet tā pogas.</rules_intro>
+  <rules_off>{what} ir izslēgta, tāpēc noteikumi neko nedara. Ieslēdziet to lapas {page} augšā.</rules_off>
+  <rule_new>Jauns noteikums</rule_new>
+  <rule_ex_hold>Viens spiediens tur pogu</rule_ex_hold>
+  <rule_ex_button>Viena poga nospiež citu</rule_ex_button>
+  <rule_ex_walk>Iešana, neturot sviru</rule_ex_walk>
+  <rule_ex_swap>Apmainīt abas sviras</rule_ex_swap>
+  <rule_rename>Noteikuma nosaukums</rule_rename>
+  <rule_delete_ask>Vai dzēst noteikumu {name}?</rule_delete_ask>
+  <rule_broken>Šajā noteikumā ir kļūda, tāpēc tas neko nedara. Izlabojiet to konfigurācijā vai izdzēsiet.</rule_broken>
+  <rule_state_off>Izslēgts. Iestatiet to zemāk un tad ieslēdziet ar slēdzi augšā.</rule_state_off>
+  <rule_state_on>Ieslēgts. Tas darbojas tagad, katrā spēlē un SteamVR izvēlnē.</rule_state_on>
+  <rule_state_wait>Ieslēgts. Tas darbosies, tiklīdz būs palaists SteamVR.</rule_state_wait>
+  <rule_trigger>Šis noteikums var bloķēt mēlīti, arī SteamVR izvēlnē. Ja VR vairs nevarat klikšķināt, izslēdziet to šeit ar peli.</rule_trigger>
+  <rule_no_pad>Šis noteikums izmanto spēļu pulti, bet neviens nav izvēlēts. Izvēlieties to lapā {page}.</rule_no_pad>
+  <rule_when>Kas to palaiž</rule_when>
+  <rule_hold>Darbojas, kamēr turat</rule_hold>
+  <rule_toggle>Nospiediet, lai sāktu, vēlreiz, lai beigtu</rule_toggle>
+  <rule_tap>Darbojas pēc īsa spiediena</rule_tap>
+  <rule_long>Darbojas, kamēr turat, pēc {n} s</rule_long>
+  <rule_always>Darbojas vienmēr, bez pogas</rule_always>
+  <rule_after>Turiet</rule_after>
+  <rule_within>Atlaidiet līdz</rule_within>
+  <value_s>{n} s</value_s>
+  <rule_hide>Slēpt šo spiedienu no spēles</rule_hide>
+  <rule_add>Pievienot</rule_add>
+  <rule_pick>Izvēlieties pogu vai sviru</rule_pick>
+  <rule_listen>Noteikt spiedienu</rule_listen>
+  <rule_pressed>Nospiesta</rule_pressed>
+  <rule_released>Nav nospiesta</rule_released>
+  <rule_reversed>{name}, apgriezti</rule_reversed>
+  <rule_instead>tikai šis</rule_instead>
+  <rule_also>papildus jūsējam</rule_also>
 </language>

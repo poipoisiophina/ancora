@@ -25,6 +25,8 @@ void test_lang() {
                 why += std::string(" placeholders ") + kStrKey[k];
         }
         for (auto& x : l.unknown) why += " unknown " + u8(x);
+        for (const RuleExample& e : kRuleExamples)   // a new rule gets its example's text as its name
+            if (!ancfg::profile_name_ok(u8(l.s[e.name]))) why += std::string(" no rule name ") + kStrKey[e.name];
         std::string what = "language " + code + " (" + u8(li.name) + (li.rtl ? ", rtl" : "") + ") complete" + why;
         check(why.empty(), what.c_str());
     }

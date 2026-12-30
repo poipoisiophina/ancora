@@ -199,6 +199,7 @@
   <!-- Controller gyro page (extra page): one-handed play and the tilt stick -->
   <set_mirror>Лівий стік замість правого</set_mirror>
   <tip_mirror>Для зламаного правого стіка. Натисни на лівий стік, утримуй і рухай його: гра бачить рух правого стіка. Відпусти натискання, і він знову лівий. Поки ти його утримуєш, лівий стік тебе не переміщує, а гра не бачить натискання.</tip_mirror>
+  <gyro_pad>Зараз цим стіком керує геймпад, тож нахил нічого не робить. Збільште його мертву зону на сторінці «{page}» або вимкніть там його стік.</gyro_pad>
   <set_tilt>Керування нахилом контролера</set_tilt>
   <tip_tilt>Тест для заклиненого стіка. Поклади палець на стік і нахиляй контролер: поверни праворуч або ліворуч, нахили вниз, щоб іти вперед, вгору, щоб іти назад. Прибери палець, щоб зупинитися.</tip_tilt>
   <set_tilt_full>Повний нахил</set_tilt_full>
@@ -283,4 +284,42 @@
   <set_one_controller>Грати з одним контролером</set_one_controller>
   <tip_one_controller>Поки один контролер вимкнений, його рука дзеркально повторює іншу, щоб нею міг керувати геймпад. Діє для руки з вибраним геймпадом. Принаймні один контролер має бути увімкнений.</tip_one_controller>
   <sub_one_controller>Контролер вимкнений. Його рука дзеркально повторює іншу, нею керує геймпад.</sub_one_controller>
+
+  <!-- rules page (extra page): a button that presses another or moves a stick, in every game;
+       {name} is a rule or a button, {n} a number of seconds, {what} is what_anchoring, {page} a page.
+       The rule_ex_ strings are examples and the name a new rule gets: at most 32 characters -->
+  <nav_rules>Правила</nav_rules>
+  <rules_intro>Правило змушує кнопку робити щось інше, у будь-якій грі. Почніть із найближчого прикладу й замініть його кнопки.</rules_intro>
+  <rules_off>{what} вимкнено, тож правила нічого не роблять. Увімкніть угорі сторінки «{page}».</rules_off>
+  <rule_new>Нове правило</rule_new>
+  <rule_ex_hold>Натиснути раз і утримувати</rule_ex_hold>
+  <rule_ex_button>Одна кнопка натискає іншу</rule_ex_button>
+  <rule_ex_walk>Іти, не утримуючи стік</rule_ex_walk>
+  <rule_ex_swap>Поміняти стіки місцями</rule_ex_swap>
+  <rule_rename>Назва правила</rule_rename>
+  <rule_delete_ask>Видалити правило {name}?</rule_delete_ask>
+  <rule_broken>У цьому правилі помилка, тож воно нічого не робить. Виправте його в конфігурації або видаліть.</rule_broken>
+  <rule_state_off>Вимкнено. Налаштуйте його нижче, а потім увімкніть перемикачем угорі.</rule_state_off>
+  <rule_state_on>Увімкнено. Працює зараз, у будь-якій грі та в меню SteamVR.</rule_state_on>
+  <rule_state_wait>Увімкнено. Запрацює, щойно запуститься SteamVR.</rule_state_wait>
+  <rule_trigger>Це правило може заблокувати гачок, також у меню SteamVR. Якщо у VR більше не вдається натискати, вимкніть його тут мишею.</rule_trigger>
+  <rule_no_pad>Це правило використовує геймпад, але його не вибрано. Виберіть його на сторінці «{page}».</rule_no_pad>
+  <rule_when>Що його запускає</rule_when>
+  <rule_hold>Працює, поки утримуєте</rule_hold>
+  <rule_toggle>Натиснути для старту, ще раз для зупинки</rule_toggle>
+  <rule_tap>Працює після короткого натискання</rule_tap>
+  <rule_long>Працює, поки утримуєте, через {n} с</rule_long>
+  <rule_always>Працює завжди, без кнопки</rule_always>
+  <rule_after>Утримувати</rule_after>
+  <rule_within>Відпустити за</rule_within>
+  <value_s>{n} с</value_s>
+  <rule_hide>Приховати це натискання від гри</rule_hide>
+  <rule_add>Додати</rule_add>
+  <rule_pick>Виберіть кнопку або стік</rule_pick>
+  <rule_listen>Визначити натискання</rule_listen>
+  <rule_pressed>Натиснуто</rule_pressed>
+  <rule_released>Не натиснуто</rule_released>
+  <rule_reversed>{name}, навпаки</rule_reversed>
+  <rule_instead>лише це</rule_instead>
+  <rule_also>разом із вашим</rule_also>
 </language>

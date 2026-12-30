@@ -199,6 +199,7 @@
   <!-- Controller gyro page (extra page): one-handed play and the tilt stick -->
   <set_mirror>Använd vänster spak som höger</set_mirror>
   <tip_mirror>För en höger spak som är trasig. Tryck in vänster spak, håll den intryckt och rör den: spelet ser höger spak röra sig. Släpp trycket så är det vänster spak igen. Medan du håller den flyttar vänster spak dig inte, och spelet ser inte trycket.</tip_mirror>
+  <gyro_pad>Gamepaden styr den här spaken nu, så lutning gör ingenting. Öka dess dödzon på sidan {page}, eller stäng av dess spak där.</gyro_pad>
   <set_tilt>Styr genom att luta handkontrollen</set_tilt>
   <tip_tilt>Ett test för en spak som har fastnat. Vila tummen på spaken och luta handkontrollen: vrid den åt höger eller vänster, luta den nedåt för framåt och uppåt för bakåt. Lyft tummen för att stanna.</tip_tilt>
   <set_tilt_full>Fullt utslag</set_tilt_full>
@@ -283,4 +284,42 @@
   <set_one_controller>Spela med en handkontroll</set_one_controller>
   <tip_one_controller>När en handkontroll är av speglar dess hand den andra, så att gamepaden kan styra den. Gäller en hand med en vald gamepad. Minst en handkontroll måste vara på.</tip_one_controller>
   <sub_one_controller>Handkontrollen är av. Dess hand speglar den andra, gamepaden styr den.</sub_one_controller>
+
+  <!-- rules page (extra page): a button that presses another or moves a stick, in every game;
+       {name} is a rule or a button, {n} a number of seconds, {what} is what_anchoring, {page} a page.
+       The rule_ex_ strings are examples and the name a new rule gets: at most 32 characters -->
+  <nav_rules>Regler</nav_rules>
+  <rules_intro>En regel får en knapp att göra något annat, i alla spel. Börja med exemplet som ligger närmast det du vill ha och byt sedan knapparna.</rules_intro>
+  <rules_off>{what} är av, så regler gör ingenting. Slå på det överst på sidan {page}.</rules_off>
+  <rule_new>Ny regel</rule_new>
+  <rule_ex_hold>Ett tryck håller en knapp nere</rule_ex_hold>
+  <rule_ex_button>En knapp trycker på en annan</rule_ex_button>
+  <rule_ex_walk>Gå utan att hålla spaken</rule_ex_walk>
+  <rule_ex_swap>Byt plats på spakarna</rule_ex_swap>
+  <rule_rename>Regelns namn</rule_rename>
+  <rule_delete_ask>Ta bort regeln {name}?</rule_delete_ask>
+  <rule_broken>Regeln har ett fel, så den gör ingenting. Rätta den i konfigurationen eller ta bort den.</rule_broken>
+  <rule_state_off>Av. Ställ in den nedan och slå sedan på den med reglaget ovan.</rule_state_off>
+  <rule_state_on>På. Den fungerar nu, i alla spel och i SteamVR-menyn.</rule_state_on>
+  <rule_state_wait>På. Den fungerar så snart SteamVR körs.</rule_state_wait>
+  <rule_trigger>Regeln kan blockera en avtryckare, även i SteamVR-menyn. Om du inte längre kan klicka i VR, stäng av den här med musen.</rule_trigger>
+  <rule_no_pad>Regeln använder gamepaden, men ingen är vald. Välj en på sidan {page}.</rule_no_pad>
+  <rule_when>Vad som startar den</rule_when>
+  <rule_hold>Fungerar medan du håller</rule_hold>
+  <rule_toggle>Tryck för att starta, igen för att stoppa</rule_toggle>
+  <rule_tap>Fungerar efter ett kort tryck</rule_tap>
+  <rule_long>Fungerar medan du håller, efter {n} s</rule_long>
+  <rule_always>Fungerar alltid, utan knapp</rule_always>
+  <rule_after>Håll i</rule_after>
+  <rule_within>Släpp inom</rule_within>
+  <value_s>{n} s</value_s>
+  <rule_hide>Dölj trycket för spelet</rule_hide>
+  <rule_add>Lägg till</rule_add>
+  <rule_pick>Välj en knapp eller spak</rule_pick>
+  <rule_listen>Känn av ett tryck</rule_listen>
+  <rule_pressed>Nedtryckt</rule_pressed>
+  <rule_released>Inte nedtryckt</rule_released>
+  <rule_reversed>{name}, omvänt</rule_reversed>
+  <rule_instead>bara detta</rule_instead>
+  <rule_also>utöver ditt eget</rule_also>
 </language>

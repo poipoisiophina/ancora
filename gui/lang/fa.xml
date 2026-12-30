@@ -199,6 +199,7 @@
   <!-- Controller gyro page (extra page): one-handed play and the tilt stick -->
   <set_mirror>استیک چپ به جای استیک راست</set_mirror>
   <tip_mirror>برای استیک راستی که خراب است. استیک چپ را به داخل فشار دهید، نگه دارید و حرکت دهید: بازی حرکت استیک راست را می‌بیند. فشار را رها کنید تا دوباره استیک چپ شود. تا وقتی نگهش داشته‌اید، استیک چپ شما را حرکت نمی‌دهد و بازی فشار را نمی‌بیند.</tip_mirror>
+  <gyro_pad>اکنون گیم‌پد این استیک را کنترل می‌کند، پس کج کردن اثری ندارد. ناحیهٔ مردهٔ آن را در صفحهٔ {page} بیشتر کنید یا استیکش را همان‌جا خاموش کنید.</gyro_pad>
   <set_tilt>هدایت با کج کردن دسته</set_tilt>
   <tip_tilt>آزمایشی برای استیکی که گیر کرده است. شستتان را روی استیک بگذارید و دسته را کج کنید: به راست یا چپ بچرخانید، برای جلو رو به پایین و برای عقب رو به بالا کج کنید. برای توقف شستتان را بردارید.</tip_tilt>
   <set_tilt_full>فشار کامل</set_tilt_full>
@@ -283,4 +284,42 @@
   <set_one_controller>بازی با یک دسته</set_one_controller>
   <tip_one_controller>وقتی یک دسته خاموش است، دست آن قرینهٔ دست دیگر حرکت می‌کند تا گیم‌پد بتواند آن را کنترل کند. برای دستی است که گیم‌پد برایش انتخاب شده. دست‌کم یک دسته باید روشن باشد.</tip_one_controller>
   <sub_one_controller>دسته خاموش است. دست آن قرینهٔ دست دیگر است و گیم‌پد آن را کنترل می‌کند.</sub_one_controller>
+
+  <!-- rules page (extra page): a button that presses another or moves a stick, in every game;
+       {name} is a rule or a button, {n} a number of seconds, {what} is what_anchoring, {page} a page.
+       The rule_ex_ strings are examples and the name a new rule gets: at most 32 characters -->
+  <nav_rules>قاعده‌ها</nav_rules>
+  <rules_intro>قاعده کاری می‌کند که یک دکمه در همهٔ بازی‌ها کار دیگری انجام دهد. با نزدیک‌ترین نمونه به خواستهٔ خود شروع کنید و دکمه‌هایش را عوض کنید.</rules_intro>
+  <rules_off>{what} خاموش است، پس قاعده‌ها کاری نمی‌کنند. آن را بالای صفحه {page} روشن کنید.</rules_off>
+  <rule_new>قاعدهٔ تازه</rule_new>
+  <rule_ex_hold>یک فشار دکمه را نگه می‌دارد</rule_ex_hold>
+  <rule_ex_button>یک دکمه دکمهٔ دیگری را می‌زند</rule_ex_button>
+  <rule_ex_walk>راه رفتن بدون نگه‌داشتن استیک</rule_ex_walk>
+  <rule_ex_swap>جابه‌جایی دو استیک</rule_ex_swap>
+  <rule_rename>نام قاعده</rule_rename>
+  <rule_delete_ask>قاعدهٔ {name} حذف شود؟</rule_delete_ask>
+  <rule_broken>این قاعده اشتباهی دارد، پس کاری نمی‌کند. آن را در فایل پیکربندی درست کنید یا حذفش کنید.</rule_broken>
+  <rule_state_off>خاموش. آن را در پایین تنظیم کنید، سپس با کلید بالا روشنش کنید.</rule_state_off>
+  <rule_state_on>روشن. اکنون در همهٔ بازی‌ها و در منوی SteamVR کار می‌کند.</rule_state_on>
+  <rule_state_wait>روشن. همین که SteamVR اجرا شود کار می‌کند.</rule_state_wait>
+  <rule_trigger>این قاعده می‌تواند ماشه را از کار بیندازد، حتی در منوی SteamVR. اگر دیگر نمی‌توانید در VR کلیک کنید، همین‌جا با ماوس خاموشش کنید.</rule_trigger>
+  <rule_no_pad>این قاعده از گیم‌پد استفاده می‌کند، اما گیم‌پدی انتخاب نشده است. در صفحهٔ {page} یکی انتخاب کنید.</rule_no_pad>
+  <rule_when>چه چیزی آن را آغاز می‌کند</rule_when>
+  <rule_hold>تا وقتی نگه دارید کار می‌کند</rule_hold>
+  <rule_toggle>یک فشار شروع، فشار دوباره پایان</rule_toggle>
+  <rule_tap>پس از یک فشار کوتاه کار می‌کند</rule_tap>
+  <rule_long>تا وقتی نگه دارید، پس از {n} ثانیه</rule_long>
+  <rule_always>همیشه کار می‌کند، بدون دکمه</rule_always>
+  <rule_after>مدت نگه‌داشتن</rule_after>
+  <rule_within>رها کردن تا</rule_within>
+  <value_s>{n} ثانیه</value_s>
+  <rule_hide>این فشار از بازی پنهان بماند</rule_hide>
+  <rule_add>افزودن</rule_add>
+  <rule_pick>یک دکمه یا استیک انتخاب کنید</rule_pick>
+  <rule_listen>تشخیص فشار دکمه</rule_listen>
+  <rule_pressed>فشرده</rule_pressed>
+  <rule_released>فشرده‌نشده</rule_released>
+  <rule_reversed>{name}، وارونه</rule_reversed>
+  <rule_instead>فقط این</rule_instead>
+  <rule_also>افزوده به حرکت شما</rule_also>
 </language>

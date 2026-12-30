@@ -10,24 +10,29 @@ void ensure_file() {
     if (GetFileAttributesW(g_ini.c_str()) == INVALID_FILE_ATTRIBUTES) write_config_file(g_ini, g.cfg);
 }
 
-// the settings as the file has them now, also the profile state
+// the settings as the file has them now, also the profile state. While another program
+// locks the file the ones shown stay, and the slow refresh tries again
 void reread_config() {
-    g.cfg = read_config(g_ini);
-    g.ini_time = file_time(g_ini);
+    FILETIME ft = file_time(g_ini);   // before the read, so a change during it is read again
+    bool read = false;
+    Config c = read_config(g_ini, &read);
+    g.ini_time = FILETIME{};
+    if (!read && !ancfg::file_missing(g_ini)) return;
+    g.cfg = c;
+    g.ini_time = ft;
     ++g_cfg_gen;
     profile_refresh();
 }
 
-// after a write: ok, a "saved" note (say) and the file time, so the slow refresh does
-// not read the file back; not ok, a "not saved" note and the settings the file holds,
-// so the panel never shows a setting the driver does not use. Returns ok.
+// after a write: ok, a "saved" note (say); not ok, a "not saved" note and the settings the
+// file holds, so the panel never shows a setting the driver does not use. The slow refresh
+// reads the file back, which also shows what the driver wrote meanwhile. Returns ok.
 bool committed(bool ok, const std::wstring& what, bool say) {
     if (!ok) {
         reread_config();
         note(tr(S_note_not_saved));
         return false;
     }
-    g.ini_time = file_time(g_ini);
     profile_refresh();
     if (say) note(sub(tr(S_note_saved), {{L"what", what}}));
     return true;
@@ -114,7 +119,7 @@ void commit_tilt(int hand, const char* suffix, int v, Str what) {
 
 // ---- sliders: by their region id; hand is 0 for the gamepad deadzone ----------------------------
 bool is_slider(Id id) { return id == ID_SLIDER || id == ID_AVERAGE || id == ID_CURVE || id == ID_PAD_DZ || id == ID_TILT_DEAD || id == ID_TILT_FULL ||
-                         id == ID_TILT_LIMIT; }
+                         id == ID_TILT_LIMIT || id == ID_RULE_AFTER; }
 
 // the slider's knob at fraction (0..1) of its track
 void slider_set(Id id, int hand, float fraction) {
@@ -124,6 +129,7 @@ void slider_set(Id id, int hand, float fraction) {
     else if (id == ID_TILT_DEAD) set_tilt_dead(hand, fraction * kGyroDeadMax);
     else if (id == ID_TILT_FULL) set_tilt_full(hand, kGyroFullMin + fraction * (kGyroFullMax - kGyroFullMin));
     else if (id == ID_TILT_LIMIT) set_tilt_limit(hand, kStuckLimitMin + fraction * (kStuckLimitMax - kStuckLimitMin));
+    else if (id == ID_RULE_AFTER) rule_set_after(kRuleSliderMin + fraction * (kRuleSliderMax - kRuleSliderMin));
     else set_deadzone(hand, fraction * 0.95f);
 }
 
@@ -136,6 +142,7 @@ void slider_step(Id id, int hand, bool more) {
     else if (id == ID_TILT_DEAD) set_tilt_dead(hand, g.cfg.tilt[hand].dead + d);
     else if (id == ID_TILT_FULL) set_tilt_full(hand, g.cfg.tilt[hand].full + d);
     else if (id == ID_TILT_LIMIT) set_tilt_limit(hand, tilt_limit_shown(hand, GetTickCount64()) + 0.05f * d);
+    else if (id == ID_RULE_AFTER) rule_set_after((rule_chosen() ? rule_chosen()->after_ms : kRuleAfterMs) + 100 * d);
     else set_deadzone(hand, g.cfg.hand[hand].deadzone + 0.05f * d);
 }
 
@@ -146,6 +153,7 @@ void slider_commit(Id id, int hand) {
     else if (id == ID_TILT_DEAD) commit_tilt(hand, "_tilt_dead", g.cfg.tilt[hand].dead, S_set_deadzone);
     else if (id == ID_TILT_FULL) commit_tilt(hand, "_tilt_full", g.cfg.tilt[hand].full, S_set_tilt_full);
     else if (id == ID_TILT_LIMIT) commit_tilt_limit(hand);
+    else if (id == ID_RULE_AFTER) rule_commit_after();
     else commit_deadzone(hand);
 }
 
@@ -193,6 +201,9 @@ void copy_diagnostics() {
     std::wstring d = std::wstring(L"ancora ") + ANCORA_VERSION + L" diagnostics\r\nconfig: " + g_ini + L"\r\nlog: " + g.log_path + L"\r\n";
     d += g.steamvr ? L"SteamVR running\r\n" : L"SteamVR off\r\n";
     d += g.registered ? L"driver registered\r\n" : L"driver not registered\r\n";
+    if (g_live.version && g_live.version != ANCORA_STATE_VERSION)
+        d += L"driver and panel are from different versions: state " + std::to_wstring(g_live.version) + L", the panel reads " +
+             std::to_wstring(ANCORA_STATE_VERSION) + L"\r\n";
     d += L"language " + g.lang.info.code + L" (setting " + lang_setting(g.cfg) + L"), " +
          std::to_wstring(g.lang.missing()) + L" strings missing" + (g.lang.error.empty() ? std::wstring() : L", " + g.lang.error) + L"\r\n";
     if (!g.profile.empty()) d += L"profile " + widen(g.profile) + (g.profile_changed ? L" (changed)\r\n" : L"\r\n");
@@ -249,7 +260,9 @@ void activate(Id id, int hand) {
     case ID_MOUSE_HAND: if (!g_knob.held) g_knob.hand = hand; break;
     case ID_NAV_PAD:    set_page(PAGE_PAD); break;
     case ID_NAV_GYRO:   set_page(PAGE_GYRO); break;
+    case ID_NAV_RULES:  set_page(PAGE_RULES); break;
     case ID_GYRO_HAND:  g_gyro_hand = hand; break;
+    case ID_GYRO_PAD:   set_page(PAGE_PAD); g_padp.hand = g_gyro_hand; g_padp.tab = 0; break;
     case ID_PAD_HAND:   // a pick by press belongs to the hand it started for
         g_padp.hand = hand;
         pad_pick_stop();
@@ -403,7 +416,7 @@ void activate(Id id, int hand) {
         if (g.log_path.empty()) note(tr(S_note_no_log));
         else ShellExecuteW(g.hwnd, L"open", L"notepad.exe", g.log_path.c_str(), nullptr, SW_SHOW);
         break;
-    default: break;
+    default: rule_action(id, hand); break;
     }
 }
 

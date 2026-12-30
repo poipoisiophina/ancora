@@ -155,7 +155,7 @@
   <btn_rest_right>Usar ponto de repouso direito</btn_rest_right>
   <rest_collecting>A aprender onde repousa: {n} de {total} largadas.</rest_collecting>
   <rest_ok>Repousa no centro, verificado em {n} largadas.</rest_ok>
-  <rest_unsettled>Repousa perto de {x}, {y}, com variação de {spread}: ainda demasiado disperso para usar como centro.</rest_unsettled>
+  <rest_unsettled>Repousa perto de {x}, {y}, variação de {spread}: ainda demasiado disperso para ser o centro.</rest_unsettled>
   <what_left_edge>Extensão da borda esquerda</what_left_edge>
   <what_right_edge>Extensão da borda direita</what_right_edge>
   <what_language>Idioma</what_language>
@@ -199,6 +199,7 @@
   <!-- Controller gyro page (extra page): one-handed play and the tilt stick -->
   <set_mirror>Analógico esquerdo como direito</set_mirror>
   <tip_mirror>Para um analógico direito avariado. Carrega no analógico esquerdo para dentro, mantém-no premido e move-o: o jogo vê o analógico direito a mexer. Solta e volta a ser o esquerdo. Enquanto o manténs premido, o analógico esquerdo não te move e o jogo não vê o clique.</tip_mirror>
+  <gyro_pad>O gamepad controla este manípulo agora, por isso inclinar não faz nada. Aumente a zona morta dele na página {page} ou desligue lá o manípulo dele.</gyro_pad>
   <set_tilt>Controlar inclinando o comando</set_tilt>
   <tip_tilt>Um teste para um analógico preso. Apoia o polegar no analógico e inclina o comando: roda-o para a direita ou esquerda, inclina-o para baixo para avançar e para cima para recuar. Levanta o polegar para parar.</tip_tilt>
   <set_tilt_full>Curso total</set_tilt_full>
@@ -283,4 +284,42 @@
   <set_one_controller>Jogar com um só comando</set_one_controller>
   <tip_one_controller>Enquanto um comando está desligado, a mão dele espelha a outra para o gamepad a poder usar. Vale para uma mão com gamepad escolhido. Pelo menos um comando tem de estar ligado.</tip_one_controller>
   <sub_one_controller>O comando está desligado. A mão dele espelha a outra, o gamepad usa-a.</sub_one_controller>
+
+  <!-- rules page (extra page): a button that presses another or moves a stick, in every game;
+       {name} is a rule or a button, {n} a number of seconds, {what} is what_anchoring, {page} a page.
+       The rule_ex_ strings are examples and the name a new rule gets: at most 32 characters -->
+  <nav_rules>Regras</nav_rules>
+  <rules_intro>Uma regra faz um botão fazer outra coisa, em todos os jogos. Comece pelo exemplo mais próximo do que quer e troque os botões.</rules_intro>
+  <rules_off>{what} está desligado, por isso as regras não fazem nada. Ligue no topo da página {page}.</rules_off>
+  <rule_new>Nova regra</rule_new>
+  <rule_ex_hold>Premir uma vez e manter</rule_ex_hold>
+  <rule_ex_button>Um botão prime outro</rule_ex_button>
+  <rule_ex_walk>Andar sem segurar o manípulo</rule_ex_walk>
+  <rule_ex_swap>Trocar os dois manípulos</rule_ex_swap>
+  <rule_rename>Nome da regra</rule_rename>
+  <rule_delete_ask>Eliminar a regra {name}?</rule_delete_ask>
+  <rule_broken>Esta regra tem um erro, por isso não faz nada. Corrija-a na configuração ou elimine-a.</rule_broken>
+  <rule_state_off>Desligada. Ajuste-a em baixo e ligue-a no interruptor em cima.</rule_state_off>
+  <rule_state_on>Ligada. Funciona agora, em todos os jogos e no menu do SteamVR.</rule_state_on>
+  <rule_state_wait>Ligada. Funcionará assim que o SteamVR iniciar.</rule_state_wait>
+  <rule_trigger>Esta regra pode bloquear um gatilho, também no menu do SteamVR. Se já não conseguir clicar em VR, desligue-a aqui com o rato.</rule_trigger>
+  <rule_no_pad>Esta regra usa o gamepad, mas nenhum está escolhido. Escolha um na página {page}.</rule_no_pad>
+  <rule_when>O que a inicia</rule_when>
+  <rule_hold>Funciona enquanto mantém premido</rule_hold>
+  <rule_toggle>Prima para iniciar, de novo para parar</rule_toggle>
+  <rule_tap>Funciona após um toque curto</rule_tap>
+  <rule_long>Funciona enquanto mantém, após {n} s</rule_long>
+  <rule_always>Funciona sempre, sem botão</rule_always>
+  <rule_after>Manter durante</rule_after>
+  <rule_within>Largar em até</rule_within>
+  <value_s>{n} s</value_s>
+  <rule_hide>Esconder este toque do jogo</rule_hide>
+  <rule_add>Adicionar</rule_add>
+  <rule_pick>Escolha um botão ou manípulo</rule_pick>
+  <rule_listen>Detetar um toque</rule_listen>
+  <rule_pressed>Premido</rule_pressed>
+  <rule_released>Não premido</rule_released>
+  <rule_reversed>{name}, invertido</rule_reversed>
+  <rule_instead>só isto</rule_instead>
+  <rule_also>somado ao seu</rule_also>
 </language>

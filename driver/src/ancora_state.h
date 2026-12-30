@@ -9,7 +9,7 @@
 #define ANCORA_STATE_NAME    "Local\\ancora_state_v1"
 #endif
 #define ANCORA_STATE_MAGIC   0x41434F52u   // "ACOR"
-#define ANCORA_STATE_VERSION 15
+#define ANCORA_STATE_VERSION 16
 #define ANCORA_STATE_BYTES   4096          // section size; the struct must fit
 
 struct AncoraHandState {
@@ -69,6 +69,11 @@ struct AncoraHandState {
     // where the controller's position comes from (TwinState, ancora_logic.cpp): 0 not known,
     // 1 the controller, 2 it is away, 3 it is away and mirrors the other one, 4 that one held still
     uint32_t position;
+    // presses of the controller's own buttons, trigger, grip and stick click, before anything
+    // ancora makes of them, and which one was last (PadControl): the panel's Rules page picks
+    // a button by a press on it
+    uint32_t press_count;
+    uint32_t press_control;
 };
 
 struct AncoraState {

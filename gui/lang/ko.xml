@@ -199,6 +199,7 @@
   <!-- Controller gyro page (extra page): one-handed play and the tilt stick -->
   <set_mirror>왼쪽 스틱을 오른쪽 스틱으로 사용</set_mirror>
   <tip_mirror>오른쪽 스틱이 고장 났을 때 씁니다. 왼쪽 스틱을 눌러 누른 채로 움직이면 게임에서는 오른쪽 스틱이 움직입니다. 누른 것을 놓으면 다시 왼쪽 스틱이 됩니다. 누르고 있는 동안 왼쪽 스틱으로 이동할 수 없고, 누른 것은 게임에 전달되지 않습니다.</tip_mirror>
+  <gyro_pad>지금은 게임패드가 이 스틱을 조종하므로 기울여도 아무 일도 일어나지 않습니다. {page} 페이지에서 데드존을 늘리거나 게임패드 스틱을 끄세요.</gyro_pad>
   <set_tilt>컨트롤러를 기울여 조작</set_tilt>
   <tip_tilt>걸려서 움직이지 않는 스틱을 위한 테스트입니다. 스틱에 엄지를 올리고 컨트롤러를 기울이세요. 좌우로 돌리면 좌우, 앞을 내리면 앞으로, 올리면 뒤로 움직입니다. 엄지를 떼면 멈춥니다.</tip_tilt>
   <set_tilt_full>최대 입력</set_tilt_full>
@@ -283,4 +284,42 @@
   <set_one_controller>컨트롤러 하나로 플레이</set_one_controller>
   <tip_one_controller>한쪽 컨트롤러가 꺼져 있으면 그 손이 다른 손을 좌우로 반사해 움직여 패드로 조작할 수 있습니다. 패드를 고른 손에 적용됩니다. 적어도 한 컨트롤러는 켜져 있어야 합니다.</tip_one_controller>
   <sub_one_controller>컨트롤러가 꺼져 있습니다. 그 손은 다른 손을 반사하고 패드로 조작합니다.</sub_one_controller>
+
+  <!-- rules page (extra page): a button that presses another or moves a stick, in every game;
+       {name} is a rule or a button, {n} a number of seconds, {what} is what_anchoring, {page} a page.
+       The rule_ex_ strings are examples and the name a new rule gets: at most 32 characters -->
+  <nav_rules>규칙</nav_rules>
+  <rules_intro>규칙은 모든 게임에서 버튼이 다른 일을 하게 합니다. 원하는 것과 가장 비슷한 예시로 시작한 다음 버튼을 바꾸세요.</rules_intro>
+  <rules_off>{what}이(가) 꺼져 있어 규칙이 아무것도 하지 않습니다. {page} 페이지 위쪽에서 켜세요.</rules_off>
+  <rule_new>새 규칙</rule_new>
+  <rule_ex_hold>한 번 눌러 계속 누르기</rule_ex_hold>
+  <rule_ex_button>한 버튼으로 다른 버튼 누르기</rule_ex_button>
+  <rule_ex_walk>스틱을 밀지 않고 걷기</rule_ex_walk>
+  <rule_ex_swap>두 스틱 바꾸기</rule_ex_swap>
+  <rule_rename>규칙 이름</rule_rename>
+  <rule_delete_ask>규칙 {name}을(를) 삭제할까요?</rule_delete_ask>
+  <rule_broken>이 규칙에 잘못된 부분이 있어 아무것도 하지 않습니다. 설정 파일에서 고치거나 삭제하세요.</rule_broken>
+  <rule_state_off>꺼짐. 아래에서 설정한 다음 위 스위치로 켜세요.</rule_state_off>
+  <rule_state_on>켜짐. 지금 모든 게임과 SteamVR 메뉴에서 작동합니다.</rule_state_on>
+  <rule_state_wait>켜짐. SteamVR이 실행되면 작동합니다.</rule_state_wait>
+  <rule_trigger>이 규칙은 SteamVR 메뉴에서도 트리거를 막을 수 있습니다. VR에서 더 이상 클릭할 수 없으면 여기서 마우스로 끄세요.</rule_trigger>
+  <rule_no_pad>이 규칙은 게임패드를 사용하지만 선택된 것이 없습니다. {page} 페이지에서 선택하세요.</rule_no_pad>
+  <rule_when>시작 방법</rule_when>
+  <rule_hold>누르고 있는 동안 작동</rule_hold>
+  <rule_toggle>누르면 시작, 다시 누르면 중지</rule_toggle>
+  <rule_tap>짧게 누른 뒤 작동</rule_tap>
+  <rule_long>{n}초 뒤부터 누르고 있는 동안 작동</rule_long>
+  <rule_always>버튼 없이 항상 작동</rule_always>
+  <rule_after>누르는 시간</rule_after>
+  <rule_within>떼기까지의 시간</rule_within>
+  <value_s>{n}초</value_s>
+  <rule_hide>이 누름을 게임에 숨기기</rule_hide>
+  <rule_add>추가</rule_add>
+  <rule_pick>버튼이나 스틱 선택</rule_pick>
+  <rule_listen>누른 버튼 감지</rule_listen>
+  <rule_pressed>누름</rule_pressed>
+  <rule_released>누르지 않음</rule_released>
+  <rule_reversed>{name}, 반대로</rule_reversed>
+  <rule_instead>이것만</rule_instead>
+  <rule_also>내 조작에 더하기</rule_also>
 </language>

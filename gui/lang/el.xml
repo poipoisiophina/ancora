@@ -199,6 +199,7 @@
   <!-- Controller gyro page (extra page): one-handed play and the tilt stick -->
   <set_mirror>Αριστερός μοχλός αντί για δεξιό</set_mirror>
   <tip_mirror>Για δεξιό μοχλό που έχει χαλάσει. Πάτησε μέσα τον αριστερό μοχλό, κράτησέ τον και κούνησέ τον: το παιχνίδι βλέπει να κινείται ο δεξιός. Άφησε το πάτημα και είναι ξανά ο αριστερός. Όσο τον κρατάς, δεν σε μετακινεί και το παιχνίδι δεν βλέπει το πάτημα.</tip_mirror>
+  <gyro_pad>Το gamepad ελέγχει τώρα αυτόν τον μοχλό, οπότε η κλίση δεν κάνει τίποτα. Αυξήστε τη νεκρή ζώνη του στη σελίδα {page} ή απενεργοποιήστε εκεί τον μοχλό του.</gyro_pad>
   <set_tilt>Έλεγχος με κλίση του χειριστηρίου</set_tilt>
   <tip_tilt>Δοκιμή για μοχλό που έχει κολλήσει. Ακούμπησε τον αντίχειρα στον μοχλό και γείρε το χειριστήριο: στρίψε το δεξιά ή αριστερά, γείρε το κάτω για μπροστά και πάνω για πίσω. Σήκωσε τον αντίχειρα για να σταματήσεις.</tip_tilt>
   <set_tilt_full>Πλήρης ώθηση</set_tilt_full>
@@ -283,4 +284,42 @@
   <set_one_controller>Παιχνίδι με ένα χειριστήριο</set_one_controller>
   <tip_one_controller>Όσο ένα χειριστήριο είναι κλειστό, το χέρι του καθρεφτίζει το άλλο, ώστε να το παίζει το gamepad. Ισχύει για χέρι με επιλεγμένο gamepad. Τουλάχιστον ένα χειριστήριο πρέπει να είναι ανοιχτό.</tip_one_controller>
   <sub_one_controller>Το χειριστήριο είναι κλειστό. Το χέρι του καθρεφτίζει το άλλο και το παίζει το gamepad.</sub_one_controller>
+
+  <!-- rules page (extra page): a button that presses another or moves a stick, in every game;
+       {name} is a rule or a button, {n} a number of seconds, {what} is what_anchoring, {page} a page.
+       The rule_ex_ strings are examples and the name a new rule gets: at most 32 characters -->
+  <nav_rules>Κανόνες</nav_rules>
+  <rules_intro>Ένας κανόνας κάνει ένα κουμπί να κάνει κάτι άλλο, σε κάθε παιχνίδι. Ξεκινήστε από το πιο κοντινό παράδειγμα και αλλάξτε τα κουμπιά του.</rules_intro>
+  <rules_off>{what}: ανενεργό, οπότε οι κανόνες δεν κάνουν τίποτα. Ενεργοποιήστε το στο πάνω μέρος της σελίδας {page}.</rules_off>
+  <rule_new>Νέος κανόνας</rule_new>
+  <rule_ex_hold>Ένα πάτημα κρατά το κουμπί</rule_ex_hold>
+  <rule_ex_button>Ένα κουμπί πατά ένα άλλο</rule_ex_button>
+  <rule_ex_walk>Βάδισμα χωρίς κράτημα μοχλού</rule_ex_walk>
+  <rule_ex_swap>Εναλλαγή των δύο μοχλών</rule_ex_swap>
+  <rule_rename>Όνομα του κανόνα</rule_rename>
+  <rule_delete_ask>Να διαγραφεί ο κανόνας {name};</rule_delete_ask>
+  <rule_broken>Αυτός ο κανόνας έχει λάθος, οπότε δεν κάνει τίποτα. Διορθώστε τον στις ρυθμίσεις ή διαγράψτε τον.</rule_broken>
+  <rule_state_off>Ανενεργός. Ρυθμίστε τον παρακάτω και ενεργοποιήστε τον με τον διακόπτη πάνω.</rule_state_off>
+  <rule_state_on>Ενεργός. Λειτουργεί τώρα, σε κάθε παιχνίδι και στο μενού του SteamVR.</rule_state_on>
+  <rule_state_wait>Ενεργός. Θα λειτουργήσει μόλις ξεκινήσει το SteamVR.</rule_state_wait>
+  <rule_trigger>Ο κανόνας μπορεί να μπλοκάρει μια σκανδάλη, και στο μενού του SteamVR. Αν δεν μπορείτε πια να κάνετε κλικ στο VR, κλείστε τον εδώ με το ποντίκι.</rule_trigger>
+  <rule_no_pad>Ο κανόνας χρησιμοποιεί το gamepad, αλλά δεν έχει επιλεγεί κανένα. Επιλέξτε ένα στη σελίδα {page}.</rule_no_pad>
+  <rule_when>Τι τον ξεκινά</rule_when>
+  <rule_hold>Λειτουργεί όσο κρατάτε</rule_hold>
+  <rule_toggle>Πάτημα για έναρξη, ξανά για λήξη</rule_toggle>
+  <rule_tap>Λειτουργεί μετά από σύντομο πάτημα</rule_tap>
+  <rule_long>Λειτουργεί όσο κρατάτε, μετά από {n} s</rule_long>
+  <rule_always>Λειτουργεί πάντα, χωρίς κουμπί</rule_always>
+  <rule_after>Κράτημα για</rule_after>
+  <rule_within>Άφημα σε</rule_within>
+  <value_s>{n} s</value_s>
+  <rule_hide>Απόκρυψη του πατήματος από το παιχνίδι</rule_hide>
+  <rule_add>Προσθήκη</rule_add>
+  <rule_pick>Επιλέξτε κουμπί ή μοχλό</rule_pick>
+  <rule_listen>Ανίχνευση πατήματος</rule_listen>
+  <rule_pressed>Πατημένο</rule_pressed>
+  <rule_released>Όχι πατημένο</rule_released>
+  <rule_reversed>{name}, αντίστροφα</rule_reversed>
+  <rule_instead>μόνο αυτό</rule_instead>
+  <rule_also>μαζί με το δικό σας</rule_also>
 </language>

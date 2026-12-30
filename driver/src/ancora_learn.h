@@ -45,6 +45,9 @@ const double kEdgeSaveMs = 5000;        // learned reach is saved this long afte
 // thumb, so edge learning leaves them out: those within kRestSkip of the rest point,
 // sideways, when that lies far enough out to count as a push at all.
 const float kRestSkip = 0.10f;
+const float kRestSkipMost = 0.7071f;    // sine of 45 degrees: from a center near the rim that is
+                                        // most of the travel, and the rest still has to learn
+const double kSkipRestMs = 300.0;       // left out for this long: resting there, not a push passing by
 
 struct RestSkip {
     bool  on = false;
@@ -69,7 +72,7 @@ inline RestSkip rest_skip(const RestWatch& rest, const CenterOffset& c) {
     float m = std::sqrt(mx * mx + my * my);
     if (m <= kEdgeCountFrom) return s;
     float dx = x - (c.on ? c.x : 0.0f), dy = y - (c.on ? c.y : 0.0f);
-    float w = std::fmin(1.0f, kRestSkip / std::sqrt(dx * dx + dy * dy));
+    float w = std::fmin(kRestSkipMost, kRestSkip / std::sqrt(dx * dx + dy * dy));
     s.on = true;
     s.ux = mx / m;
     s.uy = my / m;
@@ -84,10 +87,23 @@ struct EdgeLearnState {
     bool dirty = false;                 // learned reach not saved yet
     double last_ms = 0;                 // last change, ms
     std::string text;                   // <hand>_edge as last read from the ini
+    double skipped = -1;                // since when readings are left out, -1 = they count
+    bool counted = false;               // the push that touched a left out direction ended there
 
     // a whole pair at time now (ms); typical: learn the typical push, not the
-    // furthest (ancora_edge.h); returns true when it changed the reach or the best
-    bool on_pair(EdgeReach& e, float x, float y, double now, bool typical = false) {
+    // furthest (ancora_edge.h); left_out: it lies where drift goes (RestSkip, the blocked
+    // strip), which ends the push. Held at the border of that, one push would count again
+    // each time it comes out, so it counts once until the stick was back in, or rested
+    // there. Returns true when it changed the reach or the best
+    bool on_pair(EdgeReach& e, float x, float y, double now, bool typical = false, bool left_out = false) {
+        if (left_out) {
+            if (skipped < 0) skipped = now;
+        } else {
+            if (skipped >= 0) counted = now - skipped < kSkipRestMs;
+            skipped = -1;
+            if (std::sqrt(x * x + y * y) <= kEdgeCountFrom) counted = false;
+        }
+        if (left_out || counted) x = y = 0;
         if (!learner.feed(e, best, x, y, now, typical)) return false;
         dirty = true;
         last_ms = now;

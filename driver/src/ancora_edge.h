@@ -308,9 +308,10 @@ inline EdgeReach edge_parse(const char* s) {
     for (;;) {
         char* end = nullptr;
         double d = std::strtod(p, &end);
-        if (end == p || !(d >= kEdgeMinReach || d == 0.0) || d > 1.5 || count == kEdgeSectors) return EdgeReach{};
+        // edge_format rounds to 3 digits, and 0.300 reads as a little less than the float 0.3f
+        if (end == p || !(d >= kEdgeMinReach - 0.0005 || d == 0.0) || d > 1.5 || count == kEdgeSectors) return EdgeReach{};
         zeros += d == 0.0;
-        v[count++] = d > 1.0 ? 1.0f : (float)d;
+        v[count++] = d > 1.0 ? 1.0f : d > 0.0 && d < kEdgeMinReach ? kEdgeMinReach : (float)d;
         p = end;
         while (*p == ' ') ++p;
         if (!*p) break;

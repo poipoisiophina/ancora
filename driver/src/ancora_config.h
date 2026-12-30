@@ -4,9 +4,10 @@
 // API, so the logic dll, the panel and test\ancora_test.cpp all use the same code.
 // File I/O (with a lock and an atomic swap) is in ancora_ini_io.h.
 // Format: an [ancora] section with the settings in use, then any number of
-// [profile <name>] sections the panel saved; key=value lines, ';' comments. Keys
+// [profile <name>] sections the panel saved and [rule <name>] sections
+// (ancora_rules.h); key=value lines, ';' comments. Keys
 // are matched without regard to case, the first match wins, values are trimmed.
-// The driver reads [ancora] only.
+// The driver reads [ancora] and the rules only.
 
 #pragma once
 #include <cstdio>
@@ -329,6 +330,22 @@ inline std::string format(const Config& c) {
     s += "; as [profile <name>] sections, each with the per hand keys above except the\r\n";
     s += "; measured ones (center, deadzone shape, edge, edge base), touch_trust and blocked, which stay\r\n";
     s += "; with the stick, and the gamepad and its stick (pad, pad_device)\r\n";
+    s += "; Rules, up to 32, also follow this section: buttons that press others or move a stick,\r\n";
+    s += "; in every game. Works only while the extra pages are shown (extras=1). For example,\r\n";
+    s += "; B on the right keeps the left grip held until it is pressed again, and games do not get B:\r\n";
+    s += ";   [rule Grip lock]\r\n";
+    s += ";   on=1\r\n";
+    s += ";   when=right.b\r\n";
+    s += ";   mode=toggle\r\n";
+    s += ";   do=left.grip=1\r\n";
+    s += ";   hide=1\r\n";
+    s += "; when: what has to be held, joined with +. mode: hold, toggle, tap (let go within after_ms),\r\n";
+    s += "; long (held for after_ms, 400 if left out) or always (without when). do: = replaces what games get, += adds\r\n";
+    s += "; to it, with a number (0..1, a stick -1..1) or another button or stick, - turns it around.\r\n";
+    s += "; hide=1: games do not get the buttons in when. The panel's Rules page writes all of this.\r\n";
+    s += "; Names: left. or right. and x, y, menu (left), a, b (right), trigger, grip, stick (its\r\n";
+    s += "; click), stick.x, stick.y; to read only, pad. and a gamepad button as above, or lx, ly,\r\n";
+    s += "; rx, ry, of the gamepad picked. A rule with a mistake is left out, SteamVR's log says why\r\n";
     s += "profile=" + c.profile + "\r\n";
     return s;
 }

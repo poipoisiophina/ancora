@@ -199,6 +199,7 @@
   <!-- Controller gyro page (extra page): one-handed play and the tilt stick -->
   <set_mirror>סטיק שמאלי במקום ימני</set_mirror>
   <tip_mirror>עבור סטיק ימני מקולקל. לחצו את הסטיק השמאלי פנימה, החזיקו והזיזו אותו: המשחק רואה את הסטיק הימני זז. שחררו את הלחיצה והוא שוב הסטיק השמאלי. בזמן ההחזקה הסטיק השמאלי לא מזיז אתכם והמשחק לא רואה את הלחיצה.</tip_mirror>
+  <gyro_pad>הגיימפד שולט עכשיו בסטיק הזה, ולכן להטיה אין השפעה. הגדילו את האזור המת שלו בעמוד {page}, או כבו שם את הסטיק שלו.</gyro_pad>
   <set_tilt>ניווט בהטיית הבקר</set_tilt>
   <tip_tilt>ניסוי עבור סטיק תקוע. הניחו את האגודל על הסטיק והטו את הבקר: סובבו אותו ימינה או שמאלה, הטו אותו למטה כדי להתקדם ולמעלה כדי לחזור אחורה. הרימו את האגודל כדי לעצור.</tip_tilt>
   <set_tilt_full>דחיפה מלאה</set_tilt_full>
@@ -283,4 +284,42 @@
   <set_one_controller>משחק עם בקר אחד</set_one_controller>
   <tip_one_controller>כשבקר אחד כבוי, היד שלו משקפת את היד השנייה כדי שהגיימפד יוכל להפעיל אותה. חל על יד שנבחר לה גיימפד. לפחות בקר אחד צריך להיות דלוק.</tip_one_controller>
   <sub_one_controller>הבקר כבוי. היד שלו משקפת את השנייה והגיימפד מפעיל אותה.</sub_one_controller>
+
+  <!-- rules page (extra page): a button that presses another or moves a stick, in every game;
+       {name} is a rule or a button, {n} a number of seconds, {what} is what_anchoring, {page} a page.
+       The rule_ex_ strings are examples and the name a new rule gets: at most 32 characters -->
+  <nav_rules>כללים</nav_rules>
+  <rules_intro>כלל גורם לכפתור לעשות משהו אחר, בכל משחק. התחילו מהדוגמה הקרובה ביותר למה שאתם רוצים, ואז שנו את הכפתורים שלה.</rules_intro>
+  <rules_off>{what} כבוי, ולכן הכללים לא עושים דבר. הפעילו אותו בראש עמוד {page}.</rules_off>
+  <rule_new>כלל חדש</rule_new>
+  <rule_ex_hold>לחיצה אחת מחזיקה כפתור</rule_ex_hold>
+  <rule_ex_button>כפתור אחד לוחץ על אחר</rule_ex_button>
+  <rule_ex_walk>הליכה בלי להחזיק את הסטיק</rule_ex_walk>
+  <rule_ex_swap>החלפה בין שני הסטיקים</rule_ex_swap>
+  <rule_rename>שם הכלל</rule_rename>
+  <rule_delete_ask>למחוק את הכלל {name}?</rule_delete_ask>
+  <rule_broken>יש טעות בכלל הזה, ולכן הוא לא עושה דבר. תקנו אותו בקובץ התצורה או מחקו אותו.</rule_broken>
+  <rule_state_off>כבוי. הגדירו אותו למטה, ואז הפעילו אותו במתג שלמעלה.</rule_state_off>
+  <rule_state_on>פועל. הוא עובד עכשיו, בכל משחק ובתפריט של SteamVR.</rule_state_on>
+  <rule_state_wait>פועל. הוא יעבוד ברגע ש-SteamVR יפעל.</rule_state_wait>
+  <rule_trigger>הכלל הזה עלול לחסום הדק, גם בתפריט של SteamVR. אם אי אפשר יותר ללחוץ ב-VR, כבו אותו כאן עם העכבר.</rule_trigger>
+  <rule_no_pad>הכלל הזה משתמש בגיימפד, אבל לא נבחר אף אחד. בחרו אחד בעמוד {page}.</rule_no_pad>
+  <rule_when>מה מפעיל אותו</rule_when>
+  <rule_hold>עובד כל עוד מחזיקים</rule_hold>
+  <rule_toggle>לחיצה מתחילה, לחיצה נוספת עוצרת</rule_toggle>
+  <rule_tap>עובד אחרי לחיצה קצרה</rule_tap>
+  <rule_long>עובד כל עוד מחזיקים, אחרי {n} שנ'</rule_long>
+  <rule_always>עובד תמיד, בלי כפתור</rule_always>
+  <rule_after>להחזיק במשך</rule_after>
+  <rule_within>לשחרר תוך</rule_within>
+  <value_s>{n} שנ'</value_s>
+  <rule_hide>להסתיר את הלחיצה הזו מהמשחק</rule_hide>
+  <rule_add>הוספה</rule_add>
+  <rule_pick>בחרו כפתור או סטיק</rule_pick>
+  <rule_listen>זיהוי לחיצה</rule_listen>
+  <rule_pressed>לחוץ</rule_pressed>
+  <rule_released>לא לחוץ</rule_released>
+  <rule_reversed>{name}, הפוך</rule_reversed>
+  <rule_instead>רק זה</rule_instead>
+  <rule_also>בנוסף לשלכם</rule_also>
 </language>

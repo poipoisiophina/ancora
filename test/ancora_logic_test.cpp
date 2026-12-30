@@ -21,6 +21,7 @@
 
 #include <cstdarg>
 #include <map>
+#include <memory>
 #include <vector>
 
 namespace {
@@ -88,9 +89,10 @@ void f_bool(void*, uint64_t h, bool v, double) {
 // every controller's pose: rolled right by g_roll degrees; not valid while g_pose_ok is off
 double g_roll = 0;
 bool g_pose_ok = true;
+uint64_t g_pose_gone = 0;   // this controller alone has none
 
 bool f_pose(uint64_t c, float m[12]) {
-    if (!g_pose_ok || !c) return false;
+    if (!g_pose_ok || !c || c == g_pose_gone) return false;
     float a = (float)(-g_roll / 57.29577951308232), co = std::cos(a), si = std::sin(a);
     const float r[12] = {co, -si, 0, 0, si, co, 0, 0, 0, 0, 1, 0};
     std::memcpy(m, r, sizeof r);
@@ -101,9 +103,11 @@ bool f_pose(uint64_t c, float m[12]) {
 int32_t f_device(uint64_t c) { return (int32_t)c; }
 std::map<uint32_t, DriverPose_t> g_sent_pose;
 std::map<uint32_t, int> g_pose_sends;
+std::map<uint32_t, uint32_t> g_pose_via;
 
-void f_send_pose(uint32_t device, uint32_t, const void* pose) {
+void f_send_pose(uint32_t device, uint32_t via, const void* pose) {
     std::lock_guard<std::mutex> lk(g_fake_mu);
+    g_pose_via[device] = via;
     g_sent_pose[device] = *(const DriverPose_t*)pose;
     ++g_pose_sends[device];
 }
@@ -1284,7 +1288,367 @@ void test_one_controller() {
     check(again && !sent(1).deviceIsConnected, "one controller: shutdown ends it");
 }
 
+void test_twins_clock() {
+    // the clock is passed in: a caller can have read it before another thread stored a later pose
+    auto good = [](bool on) {
+        DriverPose_t p{};
+        p.qRotation.w = p.qWorldFromDriverRotation.w = p.qDriverFromHeadRotation.w = 1;
+        p.poseIsValid = p.deviceIsConnected = on;
+        return p;
+    };
+    auto sent = [](uint32_t d) { std::lock_guard<std::mutex> lk(g_fake_mu); return g_sent_pose[d]; };
+    auto sends = [](uint32_t d) { std::lock_guard<std::mutex> lk(g_fake_mu); return g_pose_sends[d]; };
+    const uint64_t T = 1000000;
+    Twins t;
+    t.follow(0, 21, true, T);
+    t.follow(1, 22, false, T);
+    t.on_pose(0, good(true), T);
+    t.on_pose(21, good(true), T + 16);
+    t.on_pose(22, good(true), T);
+    check(sends(21) == 0, "one controller: a pose with an older clock does not mirror a controller that is there");
+    t.on_pose(22, good(true), T + 2000);
+    check(sends(21) == 1 && t.state(0, T + 2000) == TWIN_MIRRORED, "one controller: away, it is mirrored");
+    t.toggle_hold(0);
+    t.on_pose(22, good(true), T + 2016);
+    t.follow(0, 21, true, T + 2000);
+    check(t.state(0, T + 2016) == TWIN_HELD, "one controller: a frame with an older clock does not end the hold");
+    t.on_pose(21, good(false), T + 2020);
+    t.stop();
+    check(!sent(21).deviceIsConnected, "one controller: stopped, it is ended");
+    // the right hand, whose controller never reported a pose
+    Twins r;
+    r.follow(0, 31, false, T);
+    r.follow(1, 32, true, T);
+    r.on_pose(0, good(true), T);
+    r.on_pose(31, good(true), T + 2000);
+    bool on = sent(32).deviceIsConnected;
+    r.follow(0, -1, false, T + 2000);
+    r.follow(1, -1, false, T + 2000);
+    { std::lock_guard<std::mutex> lk(g_fake_mu); check(on && !g_sent_pose[32].deviceIsConnected && g_pose_via[32] == 31,
+          "one controller: a right hand that never had a pose is ended through the left one's driver"); }
+    // after a reload: known to be gone, mirrored with the first pose of the other one
+    Twins g;
+    g.follow(0, 41, true, T, true);
+    g.follow(1, 42, false, T);
+    g.on_pose(0, good(true), T);
+    g.on_pose(42, good(true), T);
+    check(g.state(0, T) == TWIN_MIRRORED, "one controller: still away after a reload, it is mirrored again at once");
+    t.stop(); r.stop(); g.stop();
+}
+
+void test_rest_samples() {
+    // a hand of its own, so the times are passed in
+    Settings set;
+    set.enable = true;
+    auto hand = [&](uint64_t h) {
+        auto hd = std::make_unique<Hand>();
+        hd->name = "left";
+        hd->set = &set;
+        hd->cfg.edge.on = false;
+        hd->add(Stick::X, 1, h, kIface);
+        hd->add(Stick::Y, 1, h + 1, kIface);
+        hd->add(Stick::TOUCH, 1, h + 2, kIface);
+        return hd;
+    };
+    // drifts to its rim after the let-go and jitters there, so the gate's fallback opens
+    for (int learned = 0; learned < 2; ++learned) {
+        auto hd = hand(910 + learned * 10);
+        hd->cfg.blocked.learned = learned != 0;
+        set.center_check = true;
+        Stick& s = hd->stick[hd->primary];
+        double t = 0;
+        s.gate.on_touch(true, t);
+        s.gate.on_touch(false, t);
+        for (int k = 0; k < 300; ++k, t += 10) {
+            float x = 0.95f + (k % 2 ? 0.006f : 0.0f);
+            s.raw_x = x;
+            s.pair.update(true, x);
+            s.pair.update(false, 0);
+            s.gate.on_stick(x, t, x, 0);
+            hd->frame(t);
+        }
+        check(hd->rest.count == learned, learned ? "blocked auto: a stick that drifts to its rim gives a let-go"
+                                                  : "blocked auto: without it the fallback counts as a thumb, as before", "%d", hd->rest.count);
+    }
+    // goes away while it is pushed
+    auto hd = hand(930);
+    Stick& s = hd->stick[hd->primary];
+    s.touch = true;
+    s.gate.on_touch(true, 0);
+    s.raw_x = 0.9f;
+    s.pair.update(true, 0.9f);
+    s.pair.update(false, 0);
+    hd->frame(5);
+    hd->let_go(10);
+    for (double t = 20; t < 4000; t += 10) hd->frame(t);
+    check(hd->rest.count == 0, "one controller: a stick pushed when its controller went away gives no let-go");
+}
+
 } // namespace
+
+void test_rules() {
+    // left controller 1 and right controller 2, a gamepad picked for the left one
+    const uint64_t XC = 61, XT = 62, TV = 63, GV = 64, TC = 67, RX = 21, RY = 22, RT = 23, RC = 24, AC = 71, AT = 72, BC = 73, BT = 74;
+    auto button = [](uint64_t h, bool on) { bool v = on; kLogic.on_bool(kIface, h, &v, 0); return v; };   // what games get
+    auto rules = [&](const std::string& r) {
+        // waits until they are in use: the worker reads the file
+        std::string t = read_ini();
+        size_t at = t.find("\n[rule ");   // not the example in the comments
+        if (at != std::string::npos) t.erase(at + 1);
+        write_ini(t + r);
+        std::vector<std::string> wrong;
+        std::string want;
+        for (const Rule& x : rules_parse(r, wrong)) want += x.name + x.text;
+        return wait_for([&] {
+            std::lock_guard<std::mutex> lk(g_mu);
+            std::string now;
+            for (const Rule& x : g_rules.rules()) now += x.name + x.text;
+            return now == want;
+        });
+    };
+    auto rest = [&] {   // both controllers on, nothing held
+        for (uint64_t h : {XC, XT, TC, AC, AT, BC, BT, RC, LC}) button(h, false);
+        for (uint64_t h : {TV, GV, LX, LY, RX, RY}) axis(h, 0.0f);
+        kLogic.on_frame();
+    };
+    std::string t = read_ini();
+    const char* const keys[][2] = {{"extras", "1"}, {"left_pad", "off"}, {"left_pad_device", "xinput:0"}, {"left_pad_buttons", ""}, {"right_pad_device", ""},
+                                   {"one_controller", "0"}, {"mirror_right_on_left_click", "0"}, {"left_touch_gate", "1"}, {"right_touch_gate", "1"},
+                                   {"left_deadzone", "0"}, {"right_deadzone", "0"}, {"left_center", ""}, {"right_center", ""}, {"left_edge", ""}, {"right_edge", ""},
+                                   {"left_tilt", "0"}, {"right_tilt", "0"}, {"left_average_ms", "0"}, {"right_average_ms", "0"}, {"left_curve", "0"}, {"left_blocked", ""}};
+    for (auto& kv : keys) t = ancfg::set(t, kv[0], kv[1]);
+    write_ini(t);
+    g_fake_pads.set(pad_list(0, 0, 0, 0));
+    instance(8);
+    for (uint64_t c : {1, 2}) {
+        kLogic.on_create(ANCORA_SCALAR, c, "/input/joystick/x", c * 10 + 1, kIface);
+        kLogic.on_create(ANCORA_SCALAR, c, "/input/joystick/y", c * 10 + 2, kIface);
+        kLogic.on_create(ANCORA_BOOL, c, "/input/joystick/touch", c * 10 + 3, kIface);
+        kLogic.on_create(ANCORA_BOOL, c, "/input/joystick/click", c * 10 + 4, kIface);
+    }
+    kLogic.on_create(ANCORA_BOOL, 1, "/input/x/click", XC, kIface);
+    kLogic.on_create(ANCORA_BOOL, 1, "/input/x/touch", XT, kIface);
+    kLogic.on_create(ANCORA_BOOL, 1, "/input/trigger/click", TC, kIface);
+    kLogic.on_create(ANCORA_SCALAR, 1, "/input/trigger/value", TV, kIface);
+    kLogic.on_create(ANCORA_SCALAR, 1, "/input/grip/value", GV, kIface);
+    kLogic.on_create(ANCORA_BOOL, 2, "/input/a/click", AC, kIface);
+    kLogic.on_create(ANCORA_BOOL, 2, "/input/a/touch", AT, kIface);
+    kLogic.on_create(ANCORA_BOOL, 2, "/input/b/click", BC, kIface);
+    kLogic.on_create(ANCORA_BOOL, 2, "/input/b/touch", BT, kIface);
+    float g = 0.2f;
+    check(kLogic.on_scalar(kIface, GV, &g, 0) == -1 && g_pad_source == &g_fake_pads && g_fake_pads.closes() >= 0,
+          "rules: with none the grip is left to the loader");
+
+    check(rules("[rule lock]\r\nwhen=right.b\r\nmode=toggle\r\ndo=left.grip=1, right.b=0, left.x=1\r\n") && logged("rules: lock"), "rules: read from ancora.ini while it runs");
+    rest();
+    button(BT, true);
+    bool b = button(BC, true);
+    check(!b && last(GV) == 1.0f && last_bool(XC) == 1 && last_bool(XT) == 1, "rules: B holds the left grip and X at once, and games do not get B",
+          "b %d grip %.2f x %d touch %d", b, last(GV), last_bool(XC), last_bool(XT));
+    button(BC, false);
+    axis(GV, 0.1f);
+    check(last(GV) == 1.0f && button(XC, false), "rules: the grip's own reports do not end it");
+    // edge learning and the panel write ancora.ini during play
+    write_ini(ancfg::set(read_ini(), "left_deadzone", "0.10"));
+    bool seen = wait_for([] { std::lock_guard<std::mutex> lk(g_mu); return g_hand[0].cfg.deadzone == 0.10f; });
+    axis(GV, 0.1f);
+    check(seen && last(GV) == 1.0f, "rules: another setting changed, the toggle is still on");
+    button(BC, true);
+    button(BC, false);
+    check(last(GV) == 0.1f && last_bool(XC) == 0 && last_bool(XT) == 0, "rules: B again, the grip is the controller's own", "%.2f", last(GV));
+    // the right controller switched off with the toggle on
+    button(BC, true);
+    button(BC, false);
+    bool on = last(GV) == 1.0f;
+    g_pose_gone = 2;
+    Sleep(300);
+    axis(LX, 0.0f);
+    kLogic.on_frame();
+    bool kept = last(GV) == 1.0f;
+    check(on && kept && wait_for([&] { axis(LX, 0.0f); return last(GV) == 0.1f; }), "rules: a controller that goes away lets go of what its rule held, a short drop out does not");
+    g_pose_gone = 0;
+    kLogic.on_frame();
+    kLogic.on_frame();
+    check(last(GV) == 0.1f, "rules: and it stays let go when the controller is back");
+    // lies still on the table: a pose, but no reports from a driver that only sends changes
+    button(BC, true);
+    button(BC, false);
+    { std::lock_guard<std::mutex> lk(g_mu); for (Stick& s : g_hand[1].stick) if (s.container == 2) s.last_ms = 0; }
+    Sleep(50);
+    for (int k = 0; k < 170; ++k) { Sleep(10); kLogic.on_frame(); }
+    check(last(GV) == 1.0f, "rules: a controller lying still keeps its toggle");
+    write_ini(ancfg::set(read_ini(), "extras", "0"));
+    check(wait_for([&] { return last(GV) == 0.1f; }) && button(BC, true), "rules: extra pages hidden, all of it is let go and B is B again");
+    button(BC, false);
+    write_ini(ancfg::set(read_ini(), "extras", "1"));
+
+    // hidden from games: also the press that ends it
+    check(rules("[rule lock]\r\nwhen=right.b\r\nmode=toggle\r\ndo=left.grip=1\r\nhide=1\r\n"), "rules: hide is read");
+    rest();
+    bool first = button(BC, true), held = last(GV) == 1.0f;
+    button(BC, false);
+    bool second = button(BC, true), ended = last(GV) != 1.0f;
+    button(BC, false);
+    check(!first && held && !second && ended, "rules: games get neither the press that starts a hidden toggle nor the one that ends it", "%d %d %d %d", first, held,
+          second, ended);
+
+    // the panel sees each press of a controller's own buttons at once, whatever rules make of it
+    rest();
+    auto presses = [](int i) { std::lock_guard<std::mutex> lk(g_mu); return g_state.get()->hand[i].press_count; };
+    auto last_press = [](int i) { std::lock_guard<std::mutex> lk(g_mu); return (int)g_state.get()->hand[i].press_control; };
+    uint32_t l0 = presses(0), r0 = presses(1);
+    button(BT, true);
+    bool none = presses(1) == r0;
+    button(BC, true);
+    button(BC, true);
+    bool one = presses(1) == r0 + 1 && last_press(1) == PC_UPPER && presses(0) == l0;
+    button(BC, false);
+    button(BT, false);
+    check(none && one && presses(1) == r0 + 1, "presses: B counts once, its touch and a hidden button's rule do not matter");
+    axis(TV, 0.3f);
+    none = presses(0) == l0;
+    button(TC, true);
+    axis(TV, 0.9f);
+    axis(TV, 0.45f);
+    axis(TV, 0.9f);
+    one = presses(0) == l0 + 1 && last_press(0) == PC_TRIGGER;
+    button(TC, false);
+    axis(TV, 0.0f);
+    axis(GV, 0.8f);
+    check(none && one && presses(0) == l0 + 2 && last_press(0) == PC_GRIP, "presses: a trigger's click and value are one press, half way counts for a grip");
+    axis(GV, 0.0f);
+    button(LC, true);
+    button(LC, false);
+    check(presses(0) == l0 + 3 && last_press(0) == PC_STICK, "presses: a click of the stick counts too");
+
+    // ---- sticks
+    check(rules("[rule swap]\r\nmode=always\r\ndo=left.stick.x=right.stick.x, left.stick.y=right.stick.y, right.stick.x=left.stick.x, right.stick.y=left.stick.y\r\n"),
+          "rules: a stick swap is read");
+    write_ini(ancfg::set(read_ini(), "left_deadzone", "0"));
+    wait_for([] { std::lock_guard<std::mutex> lk(g_mu); return g_hand[0].cfg.deadzone == 0; });
+    rest();
+    axis(LX, 0.4f);
+    check(last(RX) == 0.0f, "rules: a drifting stick the gate holds at 0 does not get into the other one");
+    touch(true);
+    check(last(RX) == 0.4f && last(LX) == 0.0f, "rules: thumb on, the left stick moves the right one", "%.2f %.2f", last(RX), last(LX));
+    button(RT, true);
+    axis(RY, -0.7f);
+    AncoraHandState l = panel(0), r = panel(1);
+    check(last(LY) == -0.7f && last(RY) == 0.0f && l.out_y == -0.7f && r.out_x == 0.4f && !l.gated && !r.gated, "rules: and the other way round, as the panel shows",
+          "%.2f %.2f %.2f %.2f", last(LY), last(RY), l.out_y, r.out_x);
+    rules("[rule walk]\r\nwhen=left.stick\r\nmode=toggle\r\ndo=left.stick.y=1, left.stick=0\r\n");
+    rest();
+    check(last(RX) == 0.0f && last(LY) == 0.0f, "rules: taken out, the sticks are their own");
+    bool c = click(true);
+    check(!c && last(LY) == 1.0f && !click(false) && last(LY) == 1.0f, "rules: a click keeps the stick forward, and games do not get the click");
+    touch(false);
+    click(true);
+    click(false);
+    check(wait_for([] { return last(LY) == 0.0f; }), "rules: until the next one");
+    button(RT, false);
+
+    // one-handed play uses the click first: games do not get it, so no rule does
+    write_ini(ancfg::set(read_ini(), "mirror_right_on_left_click", "1"));
+    wait_for([] { std::lock_guard<std::mutex> lk(g_mu); return g_set.mirror_right_on_left_click; });
+    touch(true);
+    axis(LX, 0.5f);
+    c = click(true);
+    check(!c && last(RX) == 0.5f && last(LX) == 0.0f && last(LY) == 0.0f, "rules: one-handed play keeps working beside them");
+    rules("[rule press]\r\nmode=always\r\ndo=left.stick=1\r\n");
+    kLogic.on_frame();
+    kLogic.on_frame();
+    check(last_bool(LC) == 1 && button(LC, true), "rules: a click they press stays, also while one-handed play keeps the player's own from games");
+    click(false);
+    touch(false);
+    write_ini(ancfg::set(read_ini(), "mirror_right_on_left_click", "0"));
+    wait_for([] { std::lock_guard<std::mutex> lk(g_mu); return !g_set.mirror_right_on_left_click; });
+
+    // ---- the gamepad, with neither its stick nor its buttons mapped on the Gamepad page
+    check(rules("[rule pad]\r\nmode=always\r\ndo=left.trigger+=pad.l2, right.stick.x+=pad.rx\r\n[rule a]\r\nwhen=pad.south\r\ndo=right.a=1\r\n"), "rules: for the gamepad are read");
+    rest();
+    auto pad = [](uint64_t buttons, float lt, float rx) {
+        PadList p = pad_list(0, 0, rx, 0);
+        p.read[0].buttons = buttons;
+        p.read[0].lt = lt;
+        g_fake_pads.set(p);
+    };
+    wait_for([] { std::lock_guard<std::mutex> lk(g_mu); return g_rules_pad.connected; });
+    axis(TV, 0.2f);
+    pad(pad_bit(PB_SOUTH), 0.7f, 0.1f);
+    check(wait_for([&] { return last(TV) == 0.7f && last_bool(TC) == 1 && last_bool(AC) == 1 && last_bool(AT) == 1; }) && last(RX) == 0.0f,
+          "rules: the pad presses A and pulls the trigger, its stick inside the deadzone does nothing");
+    pad(0, 0, 1.0f);
+    check(wait_for([&] { return last(TV) == 0.2f && last_bool(AC) == 0 && last(RX) == 1.0f; }), "rules: let go, and the pad's stick moves the right one");
+    pad(pad_bit(PB_SOUTH), 0.7f, 1.0f);
+    wait_for([&] { return last_bool(AC) == 1; });
+    g_fake_pads.set(PadList{});
+    check(wait_for([&] { return last(TV) == 0.2f && last_bool(AC) == 0 && last(RX) == 0.0f; }), "rules: a pad that goes away lets go of everything");
+    pad(pad_bit(PB_SOUTH), 0, 0);
+    check(!wait_for([&] { return last_bool(AC) == 1; }, 1500), "rules: the press that wakes it does not count");
+    pad(0, 0, 0);
+
+    // one controller: the gamepad plays a hand through rules alone, if it is picked for that hand
+    auto wanted = [](bool l, bool r) {
+        std::lock_guard<std::mutex> lk(g_mu);
+        return g_set.one_controller && g_hand[0].twin_wanted() == l && g_hand[1].twin_wanted() == r;
+    };
+    write_ini(ancfg::set(read_ini(), "one_controller", "1"));
+    check(wait_for([&] { return wanted(true, false); }, 1000), "rules: one controller, the hand the gamepad plays by rules can be mirrored");
+    rules("[rule a]\r\nwhen=pad.south\r\ndo=right.a=1\r\n[rule b]\r\nwhen=left.x\r\ndo=left.y=1\r\n");
+    check(wait_for([&] { return wanted(false, false); }, 1000), "rules: one controller, one it does not play is not");
+    write_ini(ancfg::set(read_ini(), "one_controller", "0"));
+
+    // ---- mistakes
+    rules("[rule good]\r\nwhen=left.x\r\ndo=right.a=1\r\n[rule bad]\r\nwhen=left.q\r\ndo=right.a=1\r\n");
+    check(logged("rules: good") && logged("rule bad left out: nothing is called \"left.q\""), "rules: SteamVR's log says which one is left out and why");
+    rest();
+    button(XC, true);
+    check(last_bool(AC) == 1, "rules: the others work");
+    // a new logic dll while X is held: the driver reports it again right after
+    kLogic.quiesce();
+    kLogic.shutdown();
+    check(last_bool(AC) == 0, "rules: shutdown lets go of everything");
+    instance(9);
+    for (int k = 0; k < 3; ++k) kLogic.on_frame();
+    kLogic.on_create(ANCORA_BOOL, 1, "/input/x/click", XC, kIface);
+    kLogic.on_create(ANCORA_BOOL, 2, "/input/a/click", AC, kIface);
+    axis(LX, 0.0f);
+    axis(RX, 0.0f);
+    for (int k = 0; k < 3; ++k) kLogic.on_frame();
+    button(XC, true);
+    check(last_bool(AC) != 1, "rules: a button held while ancora is replaced does not count");
+    button(XC, false);
+    button(XC, true);
+    check(last_bool(AC) == 1, "rules: until it is pressed again");
+    button(XC, false);
+
+    // ---- threads: two buttons, a stick, the pad and frames at once; in the end games have
+    // what the last inputs give: the right stick at 0.19,1, back on its rim
+    check(rules("[rule x]\r\nwhen=left.x\r\ndo=right.a=1, right.stick.y=1\r\n[rule b]\r\nwhen=right.b\r\ndo=left.x=1, left.stick.x=right.stick.x\r\n[rule p]\r\nwhen=pad.south\r\ndo=left.grip=1\r\n"),
+          "rules: threads, the rules are read");
+    rest();
+    touch(true);
+    button(RT, true);
+    std::atomic<bool> stop{false};
+    // as the loader does: what comes back is sent once the logic has let go of its lock
+    auto drive = [&](uint64_t h, int n) { for (int k = 0; k < n; ++k) { bool v = k % 2 == 0; kLogic.on_bool(kIface, h, &v, 0); f_bool(kIface, h, v, 0); } };
+    std::thread frames([&] { while (!stop) { kLogic.on_frame(); Sleep(1); } });
+    std::thread pads([&] { for (int k = 0; !stop; ++k) { pad(k % 2 ? pad_bit(PB_SOUTH) : 0, 0, 0); Sleep(3); } });
+    std::thread t1([&] { drive(XC, 20001); }), t2([&] { drive(BC, 20001); }), t3([&] { for (int k = 0; k < 20000; ++k) axis(RX, (k % 90) / 100.0f); });
+    t1.join(); t2.join(); t3.join();
+    stop = true;
+    frames.join(); pads.join();
+    pad(0, 0, 0);
+    axis(GV, 0.1f);
+    check(wait_for([&] { return last(GV) == 0.1f && last_bool(AC) == 1 && last_bool(XC) == 1 && std::fabs(last(RY) - 0.9824f) < 1e-3f && std::fabs(last(RX) - 0.1867f) < 1e-3f && std::fabs(last(LX) - 0.19f) < 1e-6f; }),
+          "rules: threads, no input is lost and nothing hangs", "grip %.2f a %d x %d ry %.2f lx %.3f", last(GV), last_bool(AC), last_bool(XC), last(RY), last(LX));
+    drive(XC, 2);
+    drive(BC, 2);
+    check(wait_for([&] { return last_bool(AC) == 0 && last_bool(XC) == 0 && last(RY) == 0.0f && last(LX) == 0.0f; }), "rules: threads, all let go again");
+    rest();
+    kLogic.quiesce();
+    kLogic.shutdown();
+}
 
 int main() {
     wchar_t tmp[MAX_PATH];
@@ -1318,6 +1682,9 @@ int main() {
     test_devices();
     test_pad_buttons();
     test_one_controller();
+    test_twins_clock();
+    test_rest_samples();
+    test_rules();
     DeleteFileW(g_ini_path.c_str());
     DeleteFileW((g_dir + L"\\ancora.learn").c_str());
     RemoveDirectoryW(g_dir.c_str());

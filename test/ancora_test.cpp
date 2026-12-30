@@ -3,7 +3,8 @@
 // edge stretch, edge measuring, edge learning during play, whole x/y pairs, the
 // learned edge bookkeeping, the moving average, the output order, the thumb gate
 // and ancora.ini (also that the shipped file is the default one), the mouse stick's
-// block and hold (ancora_mouse.h) and the gamepad stick (ancora_pad.h). Plain console program, no
+// block and hold (ancora_mouse.h), the gamepad stick (ancora_pad.h) and the user's rules
+// (ancora_rules.h). Plain console program, no
 // SteamVR, no Windows API. build_driver.bat builds and runs it from the repo root
 // before it deploys the logic dll, so a failing test stops the build.
 //   ancora_test.exe        run every test, exit code 0 = all pass
@@ -29,6 +30,7 @@
 #include "../driver/src/ancora_twin.h"
 #include "../driver/src/ancora_mouse.h"
 #include "../driver/src/ancora_pad.h"
+#include "../driver/src/ancora_rules.h"
 #include "../driver/src/ancora_tilt.h"
 #include <fstream>
 #include <sstream>
@@ -1286,6 +1288,74 @@ void test_far_center() {
     check(ox == 0 && oy == 0 && dx == 0 && dy == 0, "far center: where it rests and drifts to still reads 0,0");
 }
 
+void test_worn_edges() {
+    // a reach right at the least one is kept, whatever its text rounds to
+    EdgeReach e;
+    e.on = true;
+    for (float& r : e.r) r = 0.9f;
+    e.r[5] = 0.3003f;
+    EdgeReach back = edge_parse(edge_format(e).c_str());
+    check(back.on && back.r[5] >= kEdgeMinReach && !edge_parse("0.29,0.9").on, "worn edge: a direction with 0.300 of reach does not switch the stretch off");
+    // from a center near the rim most directions still learn
+    RestWatch w;
+    for (int k = 0; k < kRestMinSamples; ++k) w.sx[k] = 0.89f;
+    w.count = kRestMinSamples;
+    RestSkip s = rest_skip(w, center_clamped(0.80f, 0.0f));
+    int n = 0;
+    for (int k = 0; k < kEdgeSectors; ++k) n += s.has_dir(k);
+    check(s.on && s.has_dir(0) && n <= 17, "worn edge: near the rim at most a quarter of the directions is left out", "%d", n);
+    // pushes held at the border of the left out directions, in and out every 30 ms
+    auto run = [](int pushes) {
+        EdgeLearnState st;
+        EdgeReach r;
+        r.on = st.best.on = true;
+        for (int k = 0; k < kEdgeSectors; ++k) r.r[k] = st.best.r[k] = 0.95f;
+        double t = 0;
+        for (int p = 0; p < pushes; ++p) {
+            for (int k = 0; k < 300; ++k, t += 10) st.on_pair(r, 0.60f, 0, t, true, k % 6 >= 3);
+            for (int k = 0; k < 20; ++k, t += 10) st.on_pair(r, 0, 0, t, true);
+        }
+        return st.learner.typ_n[0];
+    };
+    check(run(1) <= 1 && run(4) <= 4, "worn edge: a push held at the border counts once", "%d and %d", run(1), run(4));
+    // resting there first, a push out of it counts
+    EdgeLearnState st;
+    EdgeReach r;
+    r.on = st.best.on = true;
+    for (int k = 0; k < kEdgeSectors; ++k) r.r[k] = st.best.r[k] = 0.95f;
+    double t = 0;
+    for (int k = 0; k < 50; ++k, t += 10) st.on_pair(r, 0, 0.6f, t, true, true);
+    for (int k = 0; k < 50; ++k, t += 10) st.on_pair(r, 0.9f, 0, t, true);
+    st.on_pair(r, 0, 0, t, true);
+    check(st.learner.typ_n[0] == 1, "worn edge: a push that starts from where the stick rests counts");
+    // one reading that is no number
+    static StickAverage av;
+    av.reset();
+    av.add(0.5f, 0.5f, 0, 50);
+    av.add(NAN, 0.5f, 10, 50);
+    av.add(0.5f, 0.5f, 20, 50);
+    check(av.avg_x() == 0.5f && av.avg_y() == 0.5f, "average: a reading that is no number is left out");
+}
+
+void test_drift_line_odd() {
+    // one odd let-go neither makes a line nor takes one away
+    float x[20], y[20];
+    for (int i = 0; i < 20; ++i) { x[i] = 0.01f * (i % 3); y[i] = 0.01f * (i % 2); }
+    x[7] = 0; y[7] = 0.7f;
+    check(!drift_line(x, y, 20, CenterOffset{}).on, "drift line: one let-go caught far out is none");
+    const float dx[] = {0.929f, 0.750f, 0.658f, 0.786f, 0.605f, 0.872f, 0.702f, 0.619f, 0.728f, 0.685f, 0.573f, 0.884f, 0.890f};
+    const float dy[] = {-0.362f, -0.292f, -0.292f, -0.324f, -0.248f, -0.375f, -0.266f, -0.240f, -0.332f, -0.327f, -0.268f, -0.409f, -0.305f};
+    CenterOffset c = center_clamped(0.728f, -0.289f);
+    const float odd[][2] = {{0.80f, -0.12f}, {0.30f, -0.50f}};
+    for (auto& o : odd) {
+        for (int i = 0; i < 13; ++i) { x[i] = dx[i]; y[i] = dy[i]; }
+        x[13] = o[0]; y[13] = o[1];
+        BlockedStrip b = drift_line(x, y, 14, c);
+        check(b.on && blocked_has(b, c, 0.929f, -0.362f) && !blocked_has(b, c, 0.0f, -0.289f), "drift line: stays with one odd let-go beside it",
+              "on %d half %.3f", b.on, b.half);
+    }
+}
+
 void test_drift_line() {
     // the let-gos of a worn right stick: its line is found from them alone
     const float xs[] = {0.929f, 0.750f, 0.658f, 0.786f, 0.605f, 0.872f, 0.702f, 0.619f, 0.728f, 0.685f, 0.573f, 0.884f, 0.890f};
@@ -1888,6 +1958,19 @@ void test_pad() {
     q.rt = 0.3f;
     check(pr.step(m, &q) == (1u << PC_GRIP | 1u << PC_TRIGGER) && pr.down[PC_GRIP] && pr.value[PC_GRIP] == 1 && !pr.down[PC_TRIGGER] &&
               pr.value[PC_TRIGGER] == 0.3f, "buttons: let go and pressed again it does, a pad trigger gives how far it is pulled");
+    {
+        // a worn pad trigger that rests a little pulled
+        PadPresses wp;
+        PadReading wr;
+        wr.connected = true;
+        wr.rt = 30 / 255.0f;
+        wp.step(m, &wr);
+        bool idle = wp.value[PC_TRIGGER] == 0;
+        wr.rt = 1.0f;
+        wr.buttons = pad_bit(PB_R2);
+        wp.step(m, &wr);
+        check(idle && wp.down[PC_TRIGGER] && wp.value[PC_TRIGGER] == 1.0f, "buttons: a pad trigger that rests a little in reads 0 and still works");
+    }
     check(pr.step(m, nullptr) && !pr.down[PC_GRIP] && pr.value[PC_TRIGGER] == 0 && !pr.step(m, &q), "buttons: a pad that goes away lets go of everything");
     PadButtonPick bp;
     q.buttons = pad_bit(PB_SOUTH);
@@ -2036,6 +2119,359 @@ void test_twin() {
           "one controller: the setting is written and read, off by default");
 }
 
+// one rule's section with these keys; mode and when may be left out ("")
+std::string rule_text(const std::string& name, const char* when, const char* mode, const char* what) {
+    std::string s = "[rule " + name + "]\r\n";
+    if (*when) s += std::string("when=") + when + "\r\n";
+    if (*mode) s += std::string("mode=") + mode + "\r\n";
+    return s + "do=" + what + "\r\n";
+}
+
+// a player: rules, inputs and a clock
+struct RulePlay {
+    RuleEngine e;
+    RuleInputs in;
+    RuleOutputs out;
+    double now = 0;
+    std::vector<std::string> wrong;
+    RulePlay(const std::string& text) {
+        load(text);
+        in.hand[0].there = in.hand[1].there = in.pad.connected = true;
+        step();
+    }
+    void load(const std::string& text) { wrong.clear(); e.load(rules_parse("[ancora]\r\n" + text, wrong)); }
+    void step(double ms = 10) { now += ms; out = e.step(in, now); }
+    float& of(int hand, int c) { return in.hand[hand].v[c]; }
+    // what games get
+    float get(int hand, int c) const { return out.hand[hand].set[c] ? out.hand[hand].v[c] : in.hand[hand].v[c]; }
+    bool untouched() const {
+        for (auto& h : out.hand) for (bool s : h.set) if (s) return false;
+        return true;
+    }
+};
+
+void test_rules_text() {
+    std::vector<std::string> wrong;
+    auto why = [&](const std::string& section) {
+        wrong.clear();
+        size_t n = rules_parse(section, wrong).size();
+        return n || wrong.size() != 1 ? std::string("accepted") : wrong[0];
+    };
+    std::vector<Rule> r = rules_parse("[ancora]\nenable=1\nleft=1\n[RULE Grip Lock]\nON=1\nWhen = Right.B + left.GRIP\nMODE=Toggle\n"
+                                      "do= left.grip = 1 ,right.b=0, right.stick.x+=-pad.lx\n[profile A]\nleft=0\n[rule two]\non=0\nmode=always\ndo=left.trigger=pad.r2", wrong);
+    check(wrong.empty() && r.size() == 2 && r[0].name == "Grip Lock" && r[0].on && r[0].mode == RULE_TOGGLE && r[0].when.size() == 2 && r[0].sets.size() == 3,
+          "rules: read from their sections, in any case and spacing, beside [ancora] and profiles");
+    check(r.size() == 2 && r[0].sets[2].add && r[0].sets[2].id == RC_X && r[0].sets[2].from.device == RD_PAD && r[0].sets[2].from.k == -1 && !r[1].on &&
+              r[1].mode == RULE_ALWAYS, "rules: += , a turned around stick, off and always are read");
+    // each of these leaves the whole rule out and says why
+    const char* const bad[][2] = {
+        {"when=left.q\ndo=left.x=1", "left.q"},          {"when=left.a\ndo=left.x=1", "left.a"},
+        {"when=right.menu\ndo=left.x=1", "right.menu"},  {"when=left.x\ndo=pad.south=1", "only be read"},
+        {"when=left.x\ndo=left.y=2", "out of range"},    {"when=left.x\ndo=left.y=-1", "out of range"},
+        {"when=left.x\ndo=left.y", "has no ="},          {"when=left.x\ndo=left.y=1,", "has no ="},
+        {"when=left.x\ndo=left.y=1x", "1x"},             {"when=left.x\ndo=left.y=", "nothing is called \"\""},
+        {"when=left.x", "do is missing"},                {"do=left.x=1", "when is missing"},
+        {"when=left.x\nmode=turbo\ndo=left.y=1", "turbo"}, {"when=left.x\nmode=always\ndo=left.y=1", "takes no when"},
+        {"when=left.x\nmod=toggle\ndo=left.y=1", "\"mod\""}, {"on=yes\nwhen=left.x\ndo=left.y=1", "0 or 1"},
+        {"when=-left.x\ndo=left.y=1", "- side"},         {"when=left.x+\ndo=left.y=1", "nothing is called \"\""},
+        {"when=left.hold\ndo=left.y=1", "left.hold"},    {"when=left.x\ndo=left.stick.x=nan", "nan"},
+        {"when=pad.b33\ndo=left.y=1", "pad.b33"},        {"when=left.x\ndo=left.stick.y=1.1", "out of range"},
+        {"when=left.x\nhide=yes\ndo=left.y=1", "hide is 0 or 1"}, {"mode=always\nhide=1\ndo=left.y=1", "no buttons to hide"},
+        {"when=left.x\nmode=long\nafter_ms=49\ndo=left.y=1", "after_ms is"}, {"when=left.x\nmode=long\nafter_ms=0.4\ndo=left.y=1", "after_ms is"},
+        {"when=left.x\nmode=long\nafter_ms=\ndo=left.y=1", "after_ms is"}, {"when=left.x\nmode=long\nafter_ms=10001\ndo=left.y=1", "after_ms is"}};
+    bool ok = true;
+    std::string got;
+    for (auto& b : bad) {
+        std::string w = why(std::string("[rule t]\n") + b[0]);
+        if (w.find("rule t left out: ") != 0 || w.find(b[1]) == std::string::npos) { ok = false; got += std::string(b[0]) + " -> " + w + "; "; }
+    }
+    check(ok, "rules: one with a mistake is left out whole, with the reason", "%s", got.c_str());
+    check(why("[rule ]\nwhen=left.x\ndo=left.y=1").find("name") != std::string::npos, "rules: one without a name is left out");
+    std::string many;
+    for (int k = 0; k < 33; ++k) many += rule_text("r" + std::to_string(k), "left.x", "", "left.y=1");
+    wrong.clear();
+    check(rules_parse(many, wrong).size() == 32 && wrong.size() == 1, "rules: 32 at most, the rest is said");
+    wrong.clear();
+    r = rules_parse(rule_text("One", "left.x", "", "left.y=1") + rule_text("one", "left.y", "", "left.x=1"), wrong);
+    check(r.size() == 1 && r[0].when[0].id == PC_LOWER && wrong.size() == 1, "rules: of two with one name the first counts");
+    std::string names;
+    for (int i = 0; i < 2; ++i)
+        for (const char* n : {"x", "y", "a", "b", "menu", "trigger", "grip", "stick", "stick.x", "stick.y"}) {
+            int d, id;
+            if (rule_control_parse(std::string(i ? "right." : "left.") + n, d, id)) names += std::string(i ? "R" : "L") + n + " ";
+        }
+    check(names == "Lx Ly Lmenu Ltrigger Lgrip Lstick Lstick.x Lstick.y Ra Rb Rtrigger Rgrip Rstick Rstick.x Rstick.y ", "rules: the names of each controller",
+          "%s", names.c_str());
+    // the example ancora.ini shows works as it is
+    std::string def = ancfg::format(ancfg::Config{}), example;
+    size_t at = def.find(";   [rule ");
+    while (at != std::string::npos && def.compare(at, 4, ";   ") == 0) {
+        size_t e = def.find("\r\n", at);
+        example += def.substr(at + 4, e - at - 4) + "\r\n";
+        at = e + 2;
+    }
+    wrong.clear();
+    r = rules_parse(def + example, wrong);
+    check(r.size() == 1 && wrong.empty() && r[0].mode == RULE_TOGGLE && rules_parse(def, wrong).empty(), "rules: the example in ancora.ini works, and is only an example there");
+    // the panel's changes to the file leave the rules alone
+    std::string with = ancfg::profile_save(def + example, "Mine");
+    with = ancfg::profile_load(ancfg::set(ancfg::add_missing(with), "left", "0"), "Mine");
+    wrong.clear();
+    r = rules_parse(ancfg::profile_delete(with, "Mine"), wrong);
+    check(r.size() == 1 && r[0].name == "Grip lock" && r[0].sets.size() == 1 && r[0].hide && wrong.empty(), "rules: saving, loading and deleting a profile keeps them");
+}
+
+// what the panel's Rules page does to ancora.ini
+void test_rules_write() {
+    auto same = [](const Rule& a, const Rule& b) { return a.name == b.name && a.on == b.on && rule_values(a) == rule_values(b); };
+    std::vector<std::string> wrong;
+    // every control, value and mode comes back as it was written
+    bool ok = true;
+    std::string got;
+    for (int m = 0; m < RULE_MODES; ++m) {
+        std::vector<RuleTerm> all;
+        for (int i = 0; i < 2; ++i) for (int c = 0; c < RC_COUNT; ++c) if (c >= RC_X || (c != PC_HOLD && c < pad_controls(i))) all.push_back({i, c, 1});
+        for (int c = PB_NONE + 1; c < PB_END; ++c) { int d, id; if (rule_control_parse(rule_control_name(RD_PAD, c), d, id)) all.push_back({RD_PAD, c, 1}); }
+        for (int c = RP_LX; c <= RP_RY; ++c) all.push_back({RD_PAD, c, -1});
+        for (const RuleTerm& from : all) for (float k : {0.0f, 0.5f, 1.0f, 0.3333f}) {
+            Rule r;
+            r.name = "All of it"; r.mode = m; r.on = m % 2 == 0; r.hide = m != RULE_ALWAYS;
+            if (m != RULE_ALWAYS) r.when = {from, {1, PC_GRIP, 1}};
+            RuleSet a, b;
+            a.hand = 1; a.id = RC_Y; a.add = true; a.from = from;
+            b.id = PC_TRIGGER; b.from.k = k;
+            r.sets = {a, b};
+            std::vector<Rule> back = rules_read(rule_append("[ancora]\r\nleft=1", r));
+            if (back.size() != 1 || !back[0].wrong.empty() || !same(back[0], r) || std::fabs(back[0].sets[1].from.k - k) > 1e-6f) { ok = false; got = rule_term_format(from); }
+        }
+    }
+    check(ok, "rules: every control, number and mode is read back as it was written", "%s", got.c_str());
+    const std::string a = "[ancora]\r\nleft=1\r\n\r\n[rule One]\r\n; mine\r\nWhen = left.x\r\ndo=left.y=1\r\non=1\r\non=0\r\n; about two\r\n[rule Two]\r\nwhen=left.y\r\ndo=left.x=1\r\n[profile P]\r\nleft=0\r\n";
+    std::vector<Rule> l = rules_read(a);
+    Rule r = l[0];
+    r.name = "Uno"; r.on = true; r.mode = RULE_TAP;
+    std::string b = rule_put(a, 0, r);
+    std::vector<Rule> n = rules_read(b);
+    check(n.size() == 2 && same(n[0], r) && same(n[1], l[1]) && b.find("; mine\r\n") != std::string::npos && b.find("; about two\r\n[rule Two]") != std::string::npos &&
+              b.find("on=1") == b.rfind("on=1") && b.find("[profile P]\r\nleft=0") != std::string::npos,
+          "rules: one changed keeps its comments, the other rules and the profiles", "%s", b.c_str());
+    check(rule_put(b, 0, r) == b && rule_put(a, 2, r) == a && rule_delete(a, 2) == a, "rules: written again nothing changes, one that is not there neither");
+    b = rule_delete(a, 0);
+    n = rules_read(b);
+    check(n.size() == 1 && same(n[0], l[1]) && b.find("; about two\r\n[rule Two]") != std::string::npos && b.find("[ancora]\r\nleft=1\r\n") == 0 && b.find("mine") == std::string::npos,
+          "rules: one deleted, the comment above the next one stays", "%s", b.c_str());
+    const std::string unix = "[ancora]\nleft=1\n[rule One]\nwhen=left.x\ndo=left.y=1";
+    b = rule_append(rule_put(unix, 0, r), l[1]);
+    check(b.find('\r') == std::string::npos && rules_parse(b, wrong).size() == 2 && wrong.empty(), "rules: a file with \\n line ends keeps them", "%s", b.c_str());
+}
+
+// after_ms: how long a long press is, and how short a tap
+void test_rules_after() {
+    // when A is first pressed after X went down for held ms, and whether it is after X is let go
+    auto play = [](const char* mode, const std::string& after, int held, bool& late) {
+        RulePlay p(rule_text("t", "left.x", mode, "right.a=1") + after);
+        int first = -1;
+        for (int t = 0; t < held + 200; t += 10) { p.of(0, PC_LOWER) = (float)(t < held); p.step(); if (first < 0 && p.get(1, PC_LOWER) == 1) { first = t; late = t >= held; } }
+        return first;
+    };
+    bool l = true, t = false;
+    check(play("long", "", 2000, l) == 400 && !l, "rules: without after_ms a long press takes 0.4 s");
+    check(play("long", "after_ms=1500\r\n", 2000, l) == 1500 && !l && play("long", "after_ms=1500\r\n", 1400, l) == -1 && play("long", "after_ms=100\r\n", 200, l) == 100,
+          "rules: after_ms says how long a long press takes");
+    check(play("tap", "after_ms=1500\r\n", 1400, t) == 1400 && t && play("tap", "after_ms=1500\r\n", 1600, t) == -1 && play("tap", "after_ms=100\r\n", 200, t) == -1,
+          "rules: after_ms says until when a press is a tap");
+    // the time stays in the file while another mode does not use it
+    std::string a = "[rule t]\r\nwhen=left.x\r\nmode=long\r\nafter_ms=700\r\ndo=left.y=1\r\n";
+    Rule r = rules_read(a)[0];
+    r.mode = RULE_HOLD;
+    a = rule_put(a, 0, r);
+    r = rules_read(a)[0];
+    bool kept = r.mode == RULE_HOLD && r.after_ms == 700;
+    r.mode = RULE_TAP;
+    r = rules_read(rule_put(a, 0, r))[0];
+    check(kept && r.mode == RULE_TAP && r.after_ms == 700, "rules: a mode without a time keeps the time for later", "%s", a.c_str());
+}
+
+// hide=1: games do not get the buttons that start a rule
+void test_rules_hide() {
+    const std::string hide = "hide=1\r\n";
+    {
+        RulePlay p(rule_text("lock", "right.b", "toggle", "left.grip=1") + hide);
+        bool seen = false;
+        float grip[4];
+        for (int k = 0; k < 4; ++k) { p.of(1, PC_UPPER) = (float)(k % 2 == 0); p.step(); seen |= p.get(1, PC_UPPER) != 0; grip[k] = p.get(0, PC_GRIP); }
+        check(!seen && grip[0] == 1 && grip[1] == 1 && grip[2] == 0 && grip[3] == 0, "rules: hide keeps both presses of a toggle from games");
+        p.in.hand[0].there = false;
+        p.of(1, PC_UPPER) = 1; p.step();
+        check(p.get(1, PC_UPPER) == 1, "rules: with the other controller off the rule does nothing, so B is B");
+    }
+    for (const char* mode : {"tap", "long"}) {
+        RulePlay p(rule_text("t", "left.x", mode, "right.a=1") + hide);
+        bool seen = false, a = false;
+        for (int k = 0; k < 60; ++k) { p.of(0, PC_LOWER) = (float)(k < 5 || (k > 9 && k < 58)); p.step(); seen |= p.get(0, PC_LOWER) != 0; a |= p.get(1, PC_LOWER) == 1; }
+        check(!seen && a, "rules: hide with a short and a long press", "%s", mode);
+    }
+    {
+        RulePlay p(rule_text("chord", "left.grip+left.x", "", "right.a=1") + hide);
+        p.of(0, PC_GRIP) = 1; p.step();
+        bool own = p.get(0, PC_GRIP) == 1;
+        p.of(0, PC_LOWER) = 1; p.step();
+        bool both = p.get(0, PC_GRIP) == 0 && p.get(0, PC_LOWER) == 0 && p.get(1, PC_LOWER) == 1;
+        p.of(0, PC_GRIP) = 0; p.step();
+        bool tail = p.get(0, PC_LOWER) == 0 && p.get(1, PC_LOWER) == 0;
+        p.of(0, PC_LOWER) = 0; p.step();
+        p.of(0, PC_LOWER) = 1; p.step();
+        check(own && both && tail && p.get(0, PC_LOWER) == 1, "rules: of two buttons each works alone, held together both are hidden until both are let go");
+    }
+    {
+        RulePlay p(rule_text("a", "left.x", "", "left.x=1") + hide + rule_text("b", "left.y", "", "right.a=1") + hide + rule_text("c", "left.y", "", "left.y=0.5"));
+        p.of(0, PC_LOWER) = p.of(0, PC_UPPER) = 1; p.step();
+        check(p.get(0, PC_LOWER) == 1 && p.get(0, PC_UPPER) == 0.5f, "rules: what a rule presses counts more than hide");
+    }
+    {
+        RulePlay p(rule_text("s", "left.stick.y+pad.south", "", "right.a=1") + hide + rule_text("o", "left.x", "", "right.b=1") + hide + "on=0\r\n");
+        p.of(0, RC_Y) = 1; p.of(0, PC_LOWER) = 1; p.in.pad.buttons = pad_bit(PB_SOUTH); p.step();
+        check(p.get(1, PC_LOWER) == 1 && p.get(0, RC_Y) == 1 && p.get(0, PC_LOWER) == 1, "rules: a stick is never hidden, and a rule that is off hides nothing");
+    }
+}
+
+void test_rules() {
+    {
+        RulePlay p(rule_text("chord", "left.grip+left.x", "", "right.a=1, left.x=0"));
+        p.of(0, PC_LOWER) = 1; p.step();
+        check(p.untouched(), "rules: half of a chord does nothing");
+        p.of(0, PC_GRIP) = 0.6f; p.step();
+        check(p.get(1, PC_LOWER) == 1 && p.get(0, PC_LOWER) == 0 && p.get(0, PC_GRIP) == 0.6f, "rules: held, it presses A and keeps X from games");
+        p.of(0, PC_GRIP) = 0.45f; p.step();
+        check(p.get(1, PC_LOWER) == 1, "rules: a grip that wavers around half stays held");
+        p.of(0, PC_GRIP) = 0.3f; p.step();
+        check(p.untouched(), "rules: let go, everything is as before");
+        p.of(0, PC_GRIP) = 0.45f; p.step();
+        check(p.untouched(), "rules: and it takes half to hold it again");
+    }
+    {
+        RulePlay p(rule_text("lock", "right.b", "toggle", "left.grip=1, right.b=0"));
+        p.of(1, PC_UPPER) = 1; p.step();
+        bool first = p.get(0, PC_GRIP) == 1 && p.get(1, PC_UPPER) == 0;
+        p.of(1, PC_UPPER) = 0; p.step(5000);
+        bool stays = p.get(0, PC_GRIP) == 1;
+        p.load(rule_text("other", "left.x", "", "left.y=1") + rule_text("lock", "right.b", "toggle", "left.grip=1, right.b=0")); p.step();
+        check(first && stays && p.get(0, PC_GRIP) == 1, "rules: a toggle stays on after its button, and when ancora.ini is read again");
+        p.of(1, PC_UPPER) = 1; p.step();
+        check(p.get(0, PC_GRIP) == 0, "rules: pressed again, it is off");
+        p.of(1, PC_UPPER) = 0; p.step();
+        p.of(1, PC_UPPER) = 1; p.step();
+        p.load(rule_text("lock", "right.b", "toggle", "left.trigger=1")); p.step();
+        check(p.untouched(), "rules: a changed rule starts over, its button held does not count");
+        p.of(1, PC_UPPER) = 0; p.step();
+        p.of(1, PC_UPPER) = 1; p.step();
+        check(p.get(0, PC_TRIGGER) == 1, "rules: until it was let go");
+        p.in.hand[0].there = false; p.step();
+        p.in.hand[0].there = true; p.step();
+        check(p.untouched(), "rules: a controller that goes away ends the toggle for good");
+    }
+    {
+        RulePlay p(rule_text("tap", "left.x", "tap", "right.a=1") + rule_text("long", "left.x", "long", "right.b=1") + rule_text("hide", "left.x", "", "left.x=0"));
+        p.of(0, PC_LOWER) = 1; p.step(); p.step(200);
+        bool quiet = !p.get(1, PC_LOWER) && !p.get(1, PC_UPPER) && !p.get(0, PC_LOWER);
+        p.of(0, PC_LOWER) = 0; p.step();
+        bool a = p.get(1, PC_LOWER) == 1 && !p.get(1, PC_UPPER);
+        p.step(50);
+        bool still = p.get(1, PC_LOWER) == 1;
+        p.step(20);
+        check(quiet && a && still && p.untouched(), "rules: a tap presses A for a moment once the button is let go");
+        p.of(0, PC_LOWER) = 1; p.step(); p.step(399);
+        bool before = p.get(1, PC_UPPER) == 1;
+        p.step(1);
+        bool b = p.get(1, PC_UPPER) == 1;
+        p.step(3000);
+        b = b && p.get(1, PC_UPPER) == 1;
+        p.of(0, PC_LOWER) = 0; p.step();
+        check(!before && b && p.untouched(), "rules: held for 0.4 s the same button presses B instead, and no A after it");
+    }
+    {
+        RulePlay p(rule_text("swap", "", "always", "left.stick.x=right.stick.x, left.stick.y=right.stick.y, right.stick.x=left.stick.x, right.stick.y=left.stick.y"));
+        p.of(0, RC_X) = 0.3f; p.of(0, RC_Y) = -0.8f; p.of(1, RC_X) = -0.5f; p.of(1, RC_Y) = 0.1f;
+        p.step(); p.step();
+        check(p.get(0, RC_X) == -0.5f && p.get(0, RC_Y) == 0.1f && p.get(1, RC_X) == 0.3f && p.get(1, RC_Y) == -0.8f, "rules: two sticks swap, and do not feed each other");
+        p.in.hand[1].there = false; p.step();
+        check(p.untouched(), "rules: with one of them away the other keeps its own stick");
+    }
+    {
+        RulePlay p(rule_text("walk", "left.stick", "toggle", "left.stick.y=1"));
+        p.of(0, PC_STICK) = 1; p.step();
+        p.of(0, PC_STICK) = 0; p.of(0, RC_X) = 1; p.step();
+        check(near(p.get(0, RC_X), 0.70711, 1e-4) && near(p.get(0, RC_Y), 0.70711, 1e-4), "rules: a held stick goes no further than its rim", "%.3f %.3f",
+              p.get(0, RC_X), p.get(0, RC_Y));
+    }
+    {
+        RulePlay p(rule_text("pad", "", "always", "left.trigger+=pad.l2, right.trigger=pad.r2, right.stick.x+=pad.rx, right.stick.y=-right.stick.y, left.x+=pad.south"));
+        p.in.pad.lt = 0.3f; p.in.pad.rt = 0.05f; p.in.pad.rx = 0.5f; p.in.pad.buttons = pad_bit(PB_SOUTH);
+        p.of(0, PC_TRIGGER) = 0.2f; p.of(1, PC_TRIGGER) = 0.9f; p.of(1, RC_X) = 0.25f; p.of(1, RC_Y) = 0.5f;
+        p.step();
+        check(near(p.get(0, PC_TRIGGER), 0.3, 1e-6) && p.get(0, PC_LOWER) == 1, "rules: += presses as far as the one pulled further");
+        check(p.get(1, PC_TRIGGER) == 0, "rules: = leaves the controller's own out, and a pad trigger at rest reads 0");
+        check(near(p.get(1, RC_X), 0.75, 1e-6) && p.get(1, RC_Y) == -0.5f, "rules: sticks add up, and turn around");
+        p.of(0, PC_TRIGGER) = 0.8f; p.step();
+        check(near(p.get(0, PC_TRIGGER), 0.8, 1e-6), "rules: and the other way round");
+        p.in.pad = PadReading{}; p.step();
+        check(!p.out.hand[0].set[PC_TRIGGER] && !p.out.hand[0].set[PC_LOWER] && !p.out.hand[1].set[PC_TRIGGER] && !p.out.hand[1].set[RC_X] && p.get(1, RC_Y) == -0.5f,
+              "rules: the pad away, only what does not need it goes on");
+    }
+    {
+        // each would press the other's button
+        RulePlay p(rule_text("1", "left.x", "", "left.y=1") + rule_text("2", "left.y", "", "left.x=1, right.a=1") + rule_text("3", "left.x", "", "left.y=0.3"));
+        p.of(0, PC_LOWER) = 1; p.step(); p.step(); p.step();
+        check(near(p.get(0, PC_UPPER), 0.3, 1e-6) && p.get(1, PC_LOWER) == 0, "rules: they do not start each other, and the later one counts");
+        p.of(0, PC_LOWER) = 0; p.step();
+        check(p.untouched(), "rules: and nothing stays pressed");
+    }
+    {
+        RulePlay p(rule_text("off", "left.x", "", "left.y=1") + "on=0\r\n" + rule_text("back", "-left.stick.y", "", "right.a=1"));
+        p.of(0, PC_LOWER) = 1; p.step();
+        bool off = p.untouched() && p.e.rules().size() == 2;
+        p.of(0, RC_Y) = 0.9f; p.step();
+        off = off && p.untouched();
+        p.of(0, RC_Y) = -0.9f; p.step();
+        check(off && p.get(1, PC_LOWER) == 1, "rules: one that is off does nothing, and a stick direction can be held");
+    }
+    {
+        // ancora loaded while X is held: its first report has not come yet
+        RulePlay p("");
+        p.load(rule_text("x", "left.x", "toggle", "right.a=1"));
+        p.in.hand[0].unknown = 1u << PC_LOWER; p.step(); p.step();
+        p.in.hand[0].unknown = 0; p.of(0, PC_LOWER) = 1; p.step();
+        bool quiet = p.untouched();
+        p.of(0, PC_LOWER) = 0; p.step();
+        p.of(0, PC_LOWER) = 1; p.step();
+        check(quiet && p.get(1, PC_LOWER) == 1, "rules: a button held since before ancora loaded counts once it was let go");
+    }
+    {
+        // anything a stick or trigger can report, in any mode, stays in range
+        std::string t;
+        for (int m = 0; m < RULE_MODES; ++m)
+            t += rule_text("f" + std::to_string(m), m == RULE_ALWAYS ? "" : "left.trigger+-right.stick.y", kRuleModeKey[m],
+                           "left.stick.x+=right.stick.x, left.stick.y=-left.trigger, right.grip+=right.stick.y, left.x=pad.ly, right.stick.y+=right.stick.y");
+        RulePlay p(t);
+        unsigned seed = 1;
+        auto rnd = [&] { seed = seed * 1103515245u + 12345u; return ((seed >> 16) & 0x7FFF) / 32767.0f; };
+        bool ok = p.wrong.empty() && p.e.rules().size() == 5;
+        const float odd[4] = {std::numeric_limits<float>::quiet_NaN(), std::numeric_limits<float>::infinity(), -5, 5};
+        for (int k = 0; k < 200000 && ok; ++k) {
+            for (auto& h : p.in.hand)
+                for (int c = 0; c < RC_COUNT; ++c) h.v[c] = rnd() < 0.02f ? odd[(int)(rnd() * 3.99f)] : c >= RC_X ? rnd() * 2 - 1 : rnd();
+            p.in.pad.ly = rnd() * 2 - 1;
+            p.in.hand[1].there = rnd() > 0.01f;
+            p.in.pad.connected = rnd() > 0.01f;
+            p.step(rnd() * 100);
+            for (auto& h : p.out.hand)
+                for (int c = 0; c < RC_COUNT; ++c)
+                    if (h.set[c] && !(h.v[c] >= (c >= RC_X ? -1.0f : 0.0f) && h.v[c] <= 1.0f)) ok = false;
+        }
+        check(ok, "rules: what they send is always in range, whatever the inputs report");
+    }
+}
+
 int main(int argc, char** argv) {
     // the exe is built to driver\obj, two folders below the repo root
     if (argc > 0 && argv[0]) {
@@ -2063,6 +2499,8 @@ int main(int argc, char** argv) {
     test_rest_skip();
     test_far_center();
     test_drift_line();
+    test_drift_line_odd();
+    test_worn_edges();
     test_blocked();
     test_touch_trust();
     test_profiles();
@@ -2073,6 +2511,11 @@ int main(int argc, char** argv) {
     test_tilt();
     test_pad();
     test_pad_config();
+    test_rules_text();
+    test_rules_write();
+    test_rules_hide();
+    test_rules_after();
+    test_rules();
     std::printf("%d test(s), %d failure(s)\n", g_count, g_fails);
     return g_fails ? 1 : 0;
 }

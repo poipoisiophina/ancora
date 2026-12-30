@@ -199,6 +199,7 @@
   <!-- Controller gyro page (extra page): one-handed play and the tilt stick -->
   <set_mirror>Ľavá páčka namiesto pravej</set_mirror>
   <tip_mirror>Pre pokazenú pravú páčku. Stlač ľavú páčku, drž ju a hýb ňou: hra vidí pohyb pravej páčky. Po uvoľnení stlačenia je to opäť ľavá páčka. Kým ju držíš, ľavá páčka tebou nehýbe a hra stlačenie nevidí.</tip_mirror>
+  <gyro_pad>Túto páčku teraz ovláda gamepad, takže nakláňanie nič nerobí. Zväčšite jeho mŕtvu zónu na stránke {page} alebo tam jeho páčku vypnite.</gyro_pad>
   <set_tilt>Ovládanie náklonom ovládača</set_tilt>
   <tip_tilt>Test pre zaseknutú páčku. Polož palec na páčku a nakláňaj ovládač: otoč ho doprava alebo doľava, skloň ho nadol pre pohyb vpred, nahor pre pohyb vzad. Zdvihnutím palca zastavíš.</tip_tilt>
   <set_tilt_full>Plné vychýlenie</set_tilt_full>
@@ -283,4 +284,42 @@
   <set_one_controller>Hrať s jedným ovládačom</set_one_controller>
   <tip_one_controller>Keď je jeden ovládač vypnutý, jeho ruka zrkadlí druhú, aby ju mohol ovládať gamepad. Platí pre ruku s vybraným gamepadom. Aspoň jeden ovládač musí byť zapnutý.</tip_one_controller>
   <sub_one_controller>Ovládač je vypnutý. Jeho ruka zrkadlí druhú, ovláda ju gamepad.</sub_one_controller>
+
+  <!-- rules page (extra page): a button that presses another or moves a stick, in every game;
+       {name} is a rule or a button, {n} a number of seconds, {what} is what_anchoring, {page} a page.
+       The rule_ex_ strings are examples and the name a new rule gets: at most 32 characters -->
+  <nav_rules>Pravidlá</nav_rules>
+  <rules_intro>Pravidlo spôsobí, že tlačidlo robí niečo iné, v každej hre. Začnite príkladom, ktorý je najbližšie tomu, čo chcete, a zmeňte jeho tlačidlá.</rules_intro>
+  <rules_off>{what} je vypnuté, takže pravidlá nič nerobia. Zapnite ho hore na stránke {page}.</rules_off>
+  <rule_new>Nové pravidlo</rule_new>
+  <rule_ex_hold>Jedno stlačenie podrží tlačidlo</rule_ex_hold>
+  <rule_ex_button>Jedno tlačidlo stlačí iné</rule_ex_button>
+  <rule_ex_walk>Chôdza bez držania páčky</rule_ex_walk>
+  <rule_ex_swap>Vymeniť obe páčky</rule_ex_swap>
+  <rule_rename>Názov pravidla</rule_rename>
+  <rule_delete_ask>Zmazať pravidlo {name}?</rule_delete_ask>
+  <rule_broken>V tomto pravidle je chyba, takže nič nerobí. Opravte ho v konfigurácii alebo ho zmažte.</rule_broken>
+  <rule_state_off>Vypnuté. Nastavte ho nižšie a potom ho zapnite prepínačom hore.</rule_state_off>
+  <rule_state_on>Zapnuté. Funguje teraz, v každej hre aj v ponuke SteamVR.</rule_state_on>
+  <rule_state_wait>Zapnuté. Bude fungovať, hneď ako pobeží SteamVR.</rule_state_wait>
+  <rule_trigger>Toto pravidlo môže zablokovať spúšť, aj v ponuke SteamVR. Ak už vo VR nemôžete klikať, vypnite ho tu myšou.</rule_trigger>
+  <rule_no_pad>Toto pravidlo používa gamepad, ale žiadny nie je vybraný. Vyberte ho na stránke {page}.</rule_no_pad>
+  <rule_when>Čo ho spustí</rule_when>
+  <rule_hold>Funguje, kým držíte</rule_hold>
+  <rule_toggle>Stlačenie spustí, ďalšie zastaví</rule_toggle>
+  <rule_tap>Funguje po krátkom stlačení</rule_tap>
+  <rule_long>Funguje, kým držíte, po {n} s</rule_long>
+  <rule_always>Funguje vždy, bez tlačidla</rule_always>
+  <rule_after>Držať</rule_after>
+  <rule_within>Pustiť do</rule_within>
+  <value_s>{n} s</value_s>
+  <rule_hide>Skryť toto stlačenie pred hrou</rule_hide>
+  <rule_add>Pridať</rule_add>
+  <rule_pick>Vyberte tlačidlo alebo páčku</rule_pick>
+  <rule_listen>Rozpoznať stlačenie</rule_listen>
+  <rule_pressed>Stlačené</rule_pressed>
+  <rule_released>Nestlačené</rule_released>
+  <rule_reversed>{name}, obrátene</rule_reversed>
+  <rule_instead>len toto</rule_instead>
+  <rule_also>navyše k vášmu</rule_also>
 </language>

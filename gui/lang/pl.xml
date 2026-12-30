@@ -199,6 +199,7 @@
   <!-- Controller gyro page (extra page): one-handed play and the tilt stick -->
   <set_mirror>Lewa gałka zamiast prawej</set_mirror>
   <tip_mirror>Dla zepsutej prawej gałki. Wciśnij lewą gałkę, przytrzymaj i poruszaj nią: gra widzi ruch prawej gałki. Puść wciśnięcie, a znów jest lewą gałką. Gdy ją trzymasz, lewa gałka cię nie przesuwa, a gra nie widzi wciśnięcia.</tip_mirror>
+  <gyro_pad>Tą gałką steruje teraz pad, więc przechylanie nic nie robi. Zwiększ jego martwą strefę na stronie {page} albo wyłącz tam jego gałkę.</gyro_pad>
   <set_tilt>Sterowanie przechyłem kontrolera</set_tilt>
   <tip_tilt>Test dla zaciętej gałki. Połóż kciuk na gałce i przechyl kontroler: obróć go w prawo lub w lewo, pochyl w dół, by iść do przodu, w górę, by iść do tyłu. Unieś kciuk, aby się zatrzymać.</tip_tilt>
   <set_tilt_full>Pełne wychylenie</set_tilt_full>
@@ -283,4 +284,42 @@
   <set_one_controller>Graj jednym kontrolerem</set_one_controller>
   <tip_one_controller>Gdy jeden kontroler jest wyłączony, jego ręka odbija lustrzanie drugą, aby pad mógł nią sterować. Dotyczy ręki z wybranym padem. Co najmniej jeden kontroler musi być włączony.</tip_one_controller>
   <sub_one_controller>Kontroler jest wyłączony. Jego ręka odbija lustrzanie drugą, steruje nią pad.</sub_one_controller>
+
+  <!-- rules page (extra page): a button that presses another or moves a stick, in every game;
+       {name} is a rule or a button, {n} a number of seconds, {what} is what_anchoring, {page} a page.
+       The rule_ex_ strings are examples and the name a new rule gets: at most 32 characters -->
+  <nav_rules>Reguły</nav_rules>
+  <rules_intro>Reguła sprawia, że przycisk robi coś innego, w każdej grze. Zacznij od przykładu najbliższego temu, czego chcesz, i zmień jego przyciski.</rules_intro>
+  <rules_off>{what} jest wyłączone, więc reguły nic nie robią. Włącz je u góry strony {page}.</rules_off>
+  <rule_new>Nowa reguła</rule_new>
+  <rule_ex_hold>Jedno wciśnięcie przytrzymuje</rule_ex_hold>
+  <rule_ex_button>Przycisk wciska inny przycisk</rule_ex_button>
+  <rule_ex_walk>Chodzenie bez trzymania gałki</rule_ex_walk>
+  <rule_ex_swap>Zamień obie gałki</rule_ex_swap>
+  <rule_rename>Nazwa reguły</rule_rename>
+  <rule_delete_ask>Usunąć regułę {name}?</rule_delete_ask>
+  <rule_broken>W tej regule jest błąd, więc nic nie robi. Popraw ją w konfiguracji albo usuń.</rule_broken>
+  <rule_state_off>Wyłączona. Ustaw ją poniżej, a potem włącz przełącznikiem u góry.</rule_state_off>
+  <rule_state_on>Włączona. Działa teraz, w każdej grze i w menu SteamVR.</rule_state_on>
+  <rule_state_wait>Włączona. Zadziała, gdy tylko uruchomi się SteamVR.</rule_state_wait>
+  <rule_trigger>Ta reguła może zablokować spust, także w menu SteamVR. Jeśli nie możesz już klikać w VR, wyłącz ją tutaj myszą.</rule_trigger>
+  <rule_no_pad>Ta reguła używa pada, ale żaden nie jest wybrany. Wybierz go na stronie {page}.</rule_no_pad>
+  <rule_when>Co ją uruchamia</rule_when>
+  <rule_hold>Działa, dopóki trzymasz</rule_hold>
+  <rule_toggle>Naciśnij, by włączyć, znów, by wyłączyć</rule_toggle>
+  <rule_tap>Działa po krótkim naciśnięciu</rule_tap>
+  <rule_long>Działa, dopóki trzymasz, po {n} s</rule_long>
+  <rule_always>Działa zawsze, bez przycisku</rule_always>
+  <rule_after>Trzymaj przez</rule_after>
+  <rule_within>Puść w ciągu</rule_within>
+  <value_s>{n} s</value_s>
+  <rule_hide>Ukryj to naciśnięcie przed grą</rule_hide>
+  <rule_add>Dodaj</rule_add>
+  <rule_pick>Wybierz przycisk lub gałkę</rule_pick>
+  <rule_listen>Wykryj naciśnięcie</rule_listen>
+  <rule_pressed>Wciśnięty</rule_pressed>
+  <rule_released>Niewciśnięty</rule_released>
+  <rule_reversed>{name}, odwrotnie</rule_reversed>
+  <rule_instead>tylko to</rule_instead>
+  <rule_also>oprócz twojego</rule_also>
 </language>

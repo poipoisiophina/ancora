@@ -227,6 +227,7 @@
        angle that gives a full push -->
   <set_mirror>Use left stick as right stick</set_mirror>
   <tip_mirror>For a right stick that is broken. Press the left stick in and hold it, then move it: the game sees the right stick move. Let go of the press and it is the left stick again. While you hold it, the left stick does not move you, and the game does not see the press.</tip_mirror>
+  <gyro_pad>The gamepad controls this stick now, so tilting does nothing. Turn up its deadzone on the {page} page, or switch its stick off there.</gyro_pad>
   <set_tilt>Tilt controller to steer</set_tilt>
   <tip_tilt>A test, for a stick that is stuck. Rest your thumb on the stick and tilt the controller: roll it right or left, tip it down for forward, up for back. Lift your thumb to stop.</tip_tilt>
   <set_tilt_full>Full push</set_tilt_full>
@@ -310,4 +311,42 @@
   <set_one_controller>Play with one controller</set_one_controller>
   <tip_one_controller>While one controller is off, its hand mirrors the other one, so the gamepad can play it. Works for a hand with a gamepad picked. At least one controller has to be on.</tip_one_controller>
   <sub_one_controller>The controller is off. Its hand mirrors the other one, the gamepad plays it.</sub_one_controller>
+
+  <!-- rules page (extra page): a button that presses another or moves a stick, in every game;
+       {name} is a rule or a button, {n} a number of seconds, {what} is what_anchoring, {page} a page.
+       The rule_ex_ strings are examples and the name a new rule gets: at most 32 characters -->
+  <nav_rules>Rules</nav_rules>
+  <rules_intro>A rule makes a button do something else, in every game. Start with the example closest to what you want, then change its buttons.</rules_intro>
+  <rules_off>{what} is off, so rules do nothing. Turn it on at the top of the {page} page.</rules_off>
+  <rule_new>New rule</rule_new>
+  <rule_ex_hold>Press once to hold a button</rule_ex_hold>
+  <rule_ex_button>One button presses another</rule_ex_button>
+  <rule_ex_walk>Walk without holding the stick</rule_ex_walk>
+  <rule_ex_swap>Swap the two sticks</rule_ex_swap>
+  <rule_rename>Name of the rule</rule_rename>
+  <rule_delete_ask>Delete the rule {name}?</rule_delete_ask>
+  <rule_broken>This rule has a mistake, so it does nothing. Correct it in the config file, or delete it.</rule_broken>
+  <rule_state_off>Off. Set it up below, then turn it on with the switch above.</rule_state_off>
+  <rule_state_on>On. It works now, in every game and in the SteamVR menu.</rule_state_on>
+  <rule_state_wait>On. It works as soon as SteamVR runs.</rule_state_wait>
+  <rule_trigger>This rule can block a trigger, also in the SteamVR menu. If you can no longer click in VR, turn the rule off here with your mouse.</rule_trigger>
+  <rule_no_pad>This rule uses the gamepad, but none is picked. Pick one on the {page} page.</rule_no_pad>
+  <rule_when>What starts it</rule_when>
+  <rule_hold>Works while you hold it</rule_hold>
+  <rule_toggle>Press to start, press again to stop</rule_toggle>
+  <rule_tap>Works after a short press</rule_tap>
+  <rule_long>Works while you hold it, after {n} s</rule_long>
+  <rule_always>Always works, without a button</rule_always>
+  <rule_after>Hold it for</rule_after>
+  <rule_within>Let go within</rule_within>
+  <value_s>{n} s</value_s>
+  <rule_hide>Hide this press from the game</rule_hide>
+  <rule_add>Add</rule_add>
+  <rule_pick>Pick a button or stick</rule_pick>
+  <rule_listen>Detect a button press</rule_listen>
+  <rule_pressed>Pressed</rule_pressed>
+  <rule_released>Not pressed</rule_released>
+  <rule_reversed>{name}, reversed</rule_reversed>
+  <rule_instead>only this</rule_instead>
+  <rule_also>added to yours</rule_also>
 </language>

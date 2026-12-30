@@ -30,6 +30,7 @@ enum PadStick { PAD_OFF = 0, PAD_LEFT = 1, PAD_RIGHT = 2 };
 
 const float kPadDeadzoneDefault = 0.15f;
 const float kPadDeadzoneMax = 0.50f;
+const float kPadTriggerRest = 0.12f;    // a trigger pulled less reads 0: worn ones rest a little in
 const int kPadMax = 8;                  // pads listed and selectable
 const int kPadIdLen = 24, kPadNameLen = 64;
 const uint64_t kPadPickMs = 10000;      // how long a pick by press waits for the press
@@ -173,7 +174,8 @@ struct PadPresses {
             } else {
                 d = (r->buttons & pad_bit(b[c])) != 0;
                 v = b[c] == PB_L2 ? r->lt : b[c] == PB_R2 ? r->rt : d ? 1.0f : 0.0f;
-                if (!d && v < 0.1f) armed[c] = true;
+                if (!(v >= kPadTriggerRest)) v = 0;
+                if (!d && v == 0) armed[c] = true;
                 if (!armed[c]) { d = false; v = 0; }
             }
             if (d != down[c] || v != value[c]) changed |= 1u << c;

@@ -199,6 +199,7 @@
   <!-- Controller gyro page (extra page): one-handed play and the tilt stick -->
   <set_mirror>Stick tax-xellug minflok tal-lemin</set_mirror>
   <tip_mirror>Għal stick tal-lemin imkisser. Agħfas l-istick tax-xellug 'il ġewwa, żommu u ċċaqalqu: il-logħba tara l-istick tal-lemin jiċċaqlaq. Erħi l-għafsa u jerġa' jkun l-istick tax-xellug. Sakemm iżżommu, l-istick tax-xellug ma jċaqalqekx u l-logħba ma tarax l-għafsa.</tip_mirror>
+  <gyro_pad>Il-gamepad qed jikkontrolla dan l-istick issa, għalhekk il-mejl ma jagħmel xejn. Żid iż-żona mejta tiegħu fil-paġna {page}, jew itfi l-istick tiegħu hemm.</gyro_pad>
   <set_tilt>Ikkontrolla billi xxaqleb il-kontroller</set_tilt>
   <tip_tilt>Test għal stick li weħel. Poġġi s-saba' l-kbir fuq l-istick u xaqleb il-kontroller: dawru lejn il-lemin jew ix-xellug, xaqilbu 'l isfel biex timxi 'l quddiem, 'il fuq biex tmur lura. Erfa' s-saba' biex tieqaf.</tip_tilt>
   <set_tilt_full>Imbuttatura sħiħa</set_tilt_full>
@@ -283,4 +284,42 @@
   <set_one_controller>Ilgħab b'kontrollur wieħed</set_one_controller>
   <tip_one_controller>Meta kontrollur wieħed ikun mitfi, idu timmirrorja l-oħra biex il-gamepad ikun jista' jħaddimha. Jgħodd għal id li għandha gamepad magħżul. Mill-inqas kontrollur wieħed irid ikun mixgħul.</tip_one_controller>
   <sub_one_controller>Il-kontrollur mitfi. Idu timmirrorja l-oħra, u l-gamepad iħaddimha.</sub_one_controller>
+
+  <!-- rules page (extra page): a button that presses another or moves a stick, in every game;
+       {name} is a rule or a button, {n} a number of seconds, {what} is what_anchoring, {page} a page.
+       The rule_ex_ strings are examples and the name a new rule gets: at most 32 characters -->
+  <nav_rules>Regoli</nav_rules>
+  <rules_intro>Regola ġġiegħel buttuna tagħmel xi ħaġa oħra, f'kull logħba. Ibda bl-eżempju l-eqreb għal dak li trid, imbagħad ibdel il-buttuni tiegħu.</rules_intro>
+  <rules_off>{what} mitfi, għalhekk ir-regoli ma jagħmlu xejn. Ixgħlu fuq nett tal-paġna {page}.</rules_off>
+  <rule_new>Regola ġdida</rule_new>
+  <rule_ex_hold>Għafsa waħda żżomm buttuna</rule_ex_hold>
+  <rule_ex_button>Buttuna tagħfas oħra</rule_ex_button>
+  <rule_ex_walk>Imxi mingħajr ma żżomm l-istick</rule_ex_walk>
+  <rule_ex_swap>Ibdel iż-żewġ sticks</rule_ex_swap>
+  <rule_rename>Isem ir-regola</rule_rename>
+  <rule_delete_ask>Tħassar ir-regola {name}?</rule_delete_ask>
+  <rule_broken>Din ir-regola fiha żball, għalhekk ma tagħmel xejn. Irranġaha fil-konfigurazzjoni jew ħassarha.</rule_broken>
+  <rule_state_off>Mitfija. Issettjaha hawn taħt, imbagħad ixgħelha bis-swiċċ ta' fuq.</rule_state_off>
+  <rule_state_on>Mixgħula. Taħdem issa, f'kull logħba u fil-menu ta' SteamVR.</rule_state_on>
+  <rule_state_wait>Mixgħula. Taħdem hekk kif jibda SteamVR.</rule_state_wait>
+  <rule_trigger>Din ir-regola tista' timblokka grillu, anke fil-menu ta' SteamVR. Jekk ma tistax tikklikkja aktar fil-VR, itfiha hawn bil-maws.</rule_trigger>
+  <rule_no_pad>Din ir-regola tuża l-gamepad, iżda ma ntgħażel ebda wieħed. Agħżel wieħed fil-paġna {page}.</rule_no_pad>
+  <rule_when>X'jibdieha</rule_when>
+  <rule_hold>Taħdem sakemm iżżomm magħfus</rule_hold>
+  <rule_toggle>Agħfas biex tibda, erġa' biex tieqaf</rule_toggle>
+  <rule_tap>Taħdem wara għafsa qasira</rule_tap>
+  <rule_long>Taħdem sakemm iżżomm, wara {n} s</rule_long>
+  <rule_always>Taħdem dejjem, mingħajr buttuna</rule_always>
+  <rule_after>Żomm għal</rule_after>
+  <rule_within>Erħi fi żmien</rule_within>
+  <value_s>{n} s</value_s>
+  <rule_hide>Aħbi din l-għafsa mil-logħba</rule_hide>
+  <rule_add>Żid</rule_add>
+  <rule_pick>Agħżel buttuna jew stick</rule_pick>
+  <rule_listen>Induna għafsa</rule_listen>
+  <rule_pressed>Magħfusa</rule_pressed>
+  <rule_released>Mhux magħfusa</rule_released>
+  <rule_reversed>{name}, bil-maqlub</rule_reversed>
+  <rule_instead>dan biss</rule_instead>
+  <rule_also>miżjud ma' tiegħek</rule_also>
 </language>

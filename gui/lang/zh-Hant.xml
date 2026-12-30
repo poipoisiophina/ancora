@@ -199,6 +199,7 @@
   <!-- Controller gyro page (extra page): one-handed play and the tilt stick -->
   <set_mirror>用左搖桿代替右搖桿</set_mirror>
   <tip_mirror>適用於右搖桿損壞時。按下左搖桿並按住，然後移動它：遊戲看到的是右搖桿在動。鬆開按壓後，它又變回左搖桿。按住期間，左搖桿不會讓你移動，遊戲也看不到這次按壓。</tip_mirror>
+  <gyro_pad>現在由遊戲手把控制這個搖桿，所以傾斜沒有作用。請在{page}頁調大它的死區，或在那裡關閉它的搖桿。</gyro_pad>
   <set_tilt>傾斜手把來操控</set_tilt>
   <tip_tilt>適用於搖桿卡住時的測試功能。把拇指放在搖桿上並傾斜手把：向左或向右轉動手腕即向左或向右，前端向下為前進，向上為後退。抬起拇指即停止。</tip_tilt>
   <set_tilt_full>滿推</set_tilt_full>
@@ -283,4 +284,42 @@
   <set_one_controller>用一個控制器遊玩</set_one_controller>
   <tip_one_controller>一個控制器關閉時，它的手會左右鏡像另一隻手，這樣手把就能操作它。適用於已選擇手把的那隻手。至少要有一個控制器開機。</tip_one_controller>
   <sub_one_controller>控制器已關閉。它的手鏡像另一隻手，由手把操作。</sub_one_controller>
+
+  <!-- rules page (extra page): a button that presses another or moves a stick, in every game;
+       {name} is a rule or a button, {n} a number of seconds, {what} is what_anchoring, {page} a page.
+       The rule_ex_ strings are examples and the name a new rule gets: at most 32 characters -->
+  <nav_rules>規則</nav_rules>
+  <rules_intro>規則可以讓按鍵在所有遊戲裡做別的事。先選最接近你需求的範例，再更改其中的按鍵。</rules_intro>
+  <rules_off>{what}已關閉，所以規則不起作用。請在{page}頁頂端開啟。</rules_off>
+  <rule_new>新增規則</rule_new>
+  <rule_ex_hold>按一次就保持按住</rule_ex_hold>
+  <rule_ex_button>一個按鍵觸發另一個</rule_ex_button>
+  <rule_ex_walk>不用一直推搖桿也能走</rule_ex_walk>
+  <rule_ex_swap>互換兩個搖桿</rule_ex_swap>
+  <rule_rename>規則名稱</rule_rename>
+  <rule_delete_ask>刪除規則 {name}?</rule_delete_ask>
+  <rule_broken>這條規則有錯誤，所以不起作用。請在設定檔中改正，或刪除它。</rule_broken>
+  <rule_state_off>已關閉。請在下方設定，然後用上方的開關開啟。</rule_state_off>
+  <rule_state_on>已開啟。現在在所有遊戲和 SteamVR 選單中都有效。</rule_state_on>
+  <rule_state_wait>已開啟。SteamVR 執行後就會生效。</rule_state_wait>
+  <rule_trigger>這條規則可能會讓扳機失效，在 SteamVR 選單裡也一樣。如果在 VR 中無法點擊，請在這裡用滑鼠關閉它。</rule_trigger>
+  <rule_no_pad>這條規則要用遊戲手把，但還沒有選擇。請在{page}頁選擇一個。</rule_no_pad>
+  <rule_when>如何觸發</rule_when>
+  <rule_hold>按住時有效</rule_hold>
+  <rule_toggle>按一下開始，再按一下停止</rule_toggle>
+  <rule_tap>短按後有效</rule_tap>
+  <rule_long>按住 {n} 秒後有效，直到放開</rule_long>
+  <rule_always>一律有效，不需按鍵</rule_always>
+  <rule_after>按住時間</rule_after>
+  <rule_within>放開時限</rule_within>
+  <value_s>{n} 秒</value_s>
+  <rule_hide>不讓遊戲收到這次按鍵</rule_hide>
+  <rule_add>新增</rule_add>
+  <rule_pick>選擇按鍵或搖桿</rule_pick>
+  <rule_listen>偵測按鍵</rule_listen>
+  <rule_pressed>按下</rule_pressed>
+  <rule_released>不按下</rule_released>
+  <rule_reversed>{name}，反向</rule_reversed>
+  <rule_instead>僅此</rule_instead>
+  <rule_also>疊加你的操作</rule_also>
 </language>

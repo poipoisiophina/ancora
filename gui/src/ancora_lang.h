@@ -64,7 +64,7 @@
     X(upd_starting) X(upd_failed) X(upd_download_only) X(upd_open_page) X(upd_check) X(upd_checking) \
     X(upd_latest) X(upd_offline) X(upd_rail) X(upd_toast) X(upd_whats_new) X(upd_ready) X(upd_ready_body) \
     X(set_center_check) X(tip_center_check) \
-    X(set_mirror) X(tip_mirror) X(set_tilt) X(tip_tilt) X(set_tilt_full) \
+    X(set_mirror) X(tip_mirror) X(gyro_pad) X(set_tilt) X(tip_tilt) X(set_tilt_full) \
     X(set_tilt_auto) X(tip_tilt_auto) X(stick_stuck) X(stick_stuck_hint) X(stick_free) X(set_stuck_learn) X(set_stuck_limit) X(tip_stuck_learn) \
     X(profile_none) X(profile_changed) X(profile_save_new) X(profile_save) X(profile_delete) \
     X(profile_delete_ask) X(profile_name_title) X(profile_name_prompt) X(profile_name_bad) \
@@ -76,7 +76,11 @@
     X(pad_stick_off) X(pad_stick_left) X(pad_stick_right) X(pad_state_none) X(pad_state_absent) X(pad_state_ready) \
     X(pad_anchoring_off) X(state_pad) X(sub_pad) X(what_left_pad) X(what_right_pad) X(what_pad_deadzone) X(read_pad) \
     X(pad_buttons) X(pad_ctl_trigger) X(pad_ctl_grip) X(pad_ctl_stick) X(pad_ctl_menu) X(pad_ctl_hold) X(tip_pad_hold) X(pad_unset) X(pad_map_press) X(pad_map_tip) \
-    X(set_one_controller) X(tip_one_controller) X(sub_one_controller)
+    X(set_one_controller) X(tip_one_controller) X(sub_one_controller) \
+    X(nav_rules) X(rules_intro) X(rules_off) X(rule_new) X(rule_ex_hold) X(rule_ex_button) X(rule_ex_walk) X(rule_ex_swap) \
+    X(rule_rename) X(rule_delete_ask) X(rule_broken) X(rule_state_off) X(rule_state_on) X(rule_state_wait) X(rule_trigger) X(rule_no_pad) \
+    X(rule_when) X(rule_hold) X(rule_toggle) X(rule_tap) X(rule_long) X(rule_always) X(rule_after) X(rule_within) X(value_s) X(rule_hide) X(rule_add) X(rule_pick) X(rule_listen) \
+    X(rule_pressed) X(rule_released) X(rule_reversed) X(rule_instead) X(rule_also)
 
 enum Str {
 #define ANCORA_ENUM(k) S_##k,

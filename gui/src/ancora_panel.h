@@ -1,8 +1,8 @@
 // ancora_panel.h
 // The whole panel as one translation unit, split by concern into the panel_*.h parts
 // below, included in order: config and files, what comes from the system, live state,
-// Tune measurements, app state, update check, drawing, pages, extra pages, update window,
-// refresh, actions, settings profiles, window, commands, start. Two programs include it:
+// Tune measurements, app state, update check, drawing, pages, extra pages, rules, update
+// window,// refresh, actions, settings profiles, window, commands, start. Two programs include it:
 // ancora.exe (ancora_panel.cpp), and ancora_dev.exe (gui/dev/ancora_dev.cpp), which adds
 // the previews and the self test. Nothing in gui/src knows about gui/dev.
 
@@ -23,6 +23,7 @@
 #include <cstdio>
 #include <cstring>
 #include <cwchar>
+#include <functional>
 #include <string>
 #include <vector>
 #include <atomic>
@@ -38,6 +39,7 @@
 #include "../../driver/src/ancora_rest.h"
 #include "../../driver/src/ancora_mouse.h"
 #include "../../driver/src/ancora_pad_read.h"
+#include "../../driver/src/ancora_rules.h"
 #include "ancora_lang.h"
 #include "ancora_steamvr.h"
 #include "ancora_update.h"
@@ -92,6 +94,7 @@ const UINT kFrameMs = 33;                   // at most 30 redraws a second
 #include "panel_draw.h"
 #include "panel_pages.h"
 #include "panel_extras.h"
+#include "panel_rules.h"
 #include "panel_update_view.h"
 #include "panel_refresh.h"
 #include "panel_actions.h"

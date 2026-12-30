@@ -132,36 +132,54 @@ inline bool blocked_has(const BlockedStrip& b, const CenterOffset& c, float x, f
 
 // The line a stick drifts along, from n raw rest points: their main axis through the
 // center, toward the side they get furthest on, as wide as they scatter beside it. Off
-// when they stay within kLineFrom of the way to the rim, which a deadzone covers, or
-// scatter more than kLineWidest beside it, so they are no line.
+// when fewer than kLineFar of them get past kLineFrom of the way to the rim, which a
+// deadzone covers, or when they scatter more than kLineWidest beside it, so they are no
+// line. One in kLineOdd may lie off the line: a single odd let-go decides nothing.
 const float kLineFrom = 0.5f;
+const int kLineFar = 3;
+const int kLineOdd = 6;
+const int kLineMost = 64;               // rest points looked at
 const float kLineMargin = 0.03f;        // beside the furthest one
 const float kLineWidest = 0.15f;
 
 inline BlockedStrip drift_line(const float* xs, const float* ys, int n, const CenterOffset& c) {
     BlockedStrip b;
+    if (n > kLineMost) n = kLineMost;
     float ox = c.on ? c.x : 0.0f, oy = c.on ? c.y : 0.0f;
-    double xx = 0, yy = 0, xy = 0;
-    float most = 0, fx = 0, fy = 0;
-    for (int i = 0; i < n; ++i) {
-        float dx = xs[i] - ox, dy = ys[i] - oy, mx, my;
-        xx += dx * dx; yy += dy * dy; xy += dx * dy;
-        center_map(c, xs[i], ys[i], mx, my);
-        float m = std::sqrt(mx * mx + my * my);
-        if (m > most) { most = m; fx = dx; fy = dy; }
+    bool out[kLineMost] = {};
+    for (int odd = 0; odd <= n / kLineOdd; ++odd) {
+        double xx = 0, yy = 0, xy = 0;
+        float most = 0, fx = 0, fy = 0;
+        for (int i = 0; i < n; ++i) {
+            if (out[i]) continue;
+            float dx = xs[i] - ox, dy = ys[i] - oy, mx, my;
+            xx += dx * dx; yy += dy * dy; xy += dx * dy;
+            center_map(c, xs[i], ys[i], mx, my);
+            float m = std::sqrt(mx * mx + my * my);
+            if (m > most) { most = m; fx = dx; fy = dy; }
+        }
+        if (most <= kLineFrom) return b;
+        double a = 0.5 * std::atan2(2 * xy, xx - yy);
+        float ux = (float)std::cos(a), uy = (float)std::sin(a), side = 0;
+        if (ux * fx + uy * fy < 0) { ux = -ux; uy = -uy; }
+        int far_ones = 0, widest = -1;
+        for (int i = 0; i < n; ++i) {
+            float dx = xs[i] - ox, dy = ys[i] - oy, mx, my;
+            if (out[i] || dx * ux + dy * uy < 0) continue;
+            float beside = std::fabs(dx * uy - dy * ux);
+            if (widest < 0 || beside > side) { side = beside; widest = i; }
+            center_map(c, xs[i], ys[i], mx, my);
+            if (std::sqrt(mx * mx + my * my) > kLineFrom) ++far_ones;
+        }
+        if (far_ones >= kLineFar && side + kLineMargin <= kLineWidest) {
+            b.on = true;
+            b.half = side + kLineMargin;
+            b.x = ox + ux * 0.1f;
+            b.y = oy + uy * 0.1f;
+            return b;
+        }
+        if (widest < 0) return b;
+        out[widest] = true;   // again without the one furthest beside the line
     }
-    if (most <= kLineFrom) return b;
-    double a = 0.5 * std::atan2(2 * xy, xx - yy);
-    float ux = (float)std::cos(a), uy = (float)std::sin(a), side = 0;
-    if (ux * fx + uy * fy < 0) { ux = -ux; uy = -uy; }
-    for (int i = 0; i < n; ++i) {
-        float dx = xs[i] - ox, dy = ys[i] - oy;
-        if (dx * ux + dy * uy >= 0) side = std::fmax(side, std::fabs(dx * uy - dy * ux));
-    }
-    if (side + kLineMargin > kLineWidest) return b;
-    b.on = true;
-    b.half = side + kLineMargin;
-    b.x = ox + ux * 0.1f;
-    b.y = oy + uy * 0.1f;
     return b;
 }

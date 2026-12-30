@@ -25,6 +25,8 @@
 // <hand>_pad_buttons maps them (kInputs below), beside the controller's own.
 // With one_controller on, a hand like that whose controller is away gets the other
 // controller's mirrored position (class Twins below, ancora_twin.h).
+// The user's rules (ancora_rules.h) come last: they read what games would get after all
+// of that and replace some of it.
 // Publishes live state to shared memory for the ancora panel and keeps the slowly
 // learned stick histories in ancora.learn (ancora_learn.h).
 // Rebuild this dll while SteamVR runs; the loader swaps it in. File work runs in
@@ -51,6 +53,7 @@
 #include "ancora_rest.h"
 #include "ancora_mouse.h"
 #include "ancora_pad_read.h"
+#include "ancora_rules.h"
 #include "ancora_tilt.h"
 #include "ancora_twin.h"
 
@@ -68,6 +71,7 @@ const uint64_t kConfigPollMs = 250;
 const uint64_t kMissingWarnMs = 20000;    // no stick seen this long after start: say so once
 const uint64_t kLearnedSaveMs = 60000;    // ancora.learn is written at most this often while running
 const double kRestRepeatMs = 50;          // a still stick without readings feeds the rest watch this often
+const uint64_t kRuleUnknownMs = 1000;     // a button not reported this long after it was created is let go, for rules
 
 void log(const std::string& s) { H->log(s.c_str()); }
 
@@ -105,6 +109,9 @@ struct Settings {
     bool one_controller = false;  // ancora_twin.h
     bool mirror_right_on_left_click = false;   // one-handed play (ancora_config.h)
     TiltSettings tilt[2];                      // the hands' tilt sticks (ancora_tilt.h)
+    bool rules = false;                        // a rule is in use (ancora_rules.h)
+    int  rules_pad = -1;                       // the hand whose picked gamepad the rules read, -1 = none
+    bool rules_pad_sets[2] = {};               // such a rule sets something of this hand
 };
 
 // a source that takes over a hand's stick while it is on: games get (x, y)
@@ -118,8 +125,10 @@ struct PadWant {
     std::string device;
     int stick = PAD_OFF;
     PadButtons buttons;
+    bool rules = false;                                                           // rules read it
     bool active() const { return stick != PAD_OFF && !device.empty(); }           // moves the stick
-    bool reads() const { return active() || (!device.empty() && buttons.any()); }   // needs the pad
+    bool plays() const { return active() || (!device.empty() && buttons.any()); }
+    bool reads() const { return plays() || rules; }                               // needs the pad
 };
 
 // a button, trigger or grip component of one device, which a gamepad button can press too
@@ -130,6 +139,9 @@ struct Input {
     void* iface = nullptr;
     int control = 0, part = 0;          // PadControl, Part
     float raw = 0;                      // what the controller reports, a bool as 0 or 1
+    bool down = false;                  // held, for counting presses
+    bool known = false;                 // it reported something since the slot was taken
+    uint64_t made_ms = 0;               // when that was
     int settle = 0;                     // frames left to send it again (on_button)
 };
 
@@ -147,6 +159,8 @@ struct Stick {
     bool  click = false;
     bool  click_sent = false;           // the click as games last got it
     int   click_settle = 0;             // as Input::settle
+    bool  click_known = false;          // as Input::known
+    uint64_t made_ms = 0;               // when the device took the slot, or its click was made again
     uint32_t click_count = 0;           // presses seen since this device took the slot
     uint64_t last_click_ms = 0;         // GetTickCount64 of the last press, 0 = never
     uint64_t last_ms = 0;               // last update from the controller driver
@@ -173,6 +187,8 @@ struct Stick {
         touch = false;
         click = click_sent = false;
         click_settle = 0;
+        click_known = false;
+        made_ms = 0;
         click_count = 0;
         last_click_ms = 0;
         last_ms = 0;
@@ -197,15 +213,16 @@ enum TwinState { TWIN_UNKNOWN = 0, TWIN_REAL = 1, TWIN_AWAY = 2, TWIN_MIRRORED =
 // Never takes g_mu.
 class Twins {
 public:
-    // once a frame: the device of hand i (-1 = none) and whether it may be mirrored
-    void follow(int i, int32_t device, bool want, uint64_t tick) {
+    // once a frame: the device of hand i (-1 = none) and whether it may be mirrored;
+    // gone: it is known to have no pose, so a new one counts as away at once
+    void follow(int i, int32_t device, bool want, uint64_t tick, bool gone = false) {
         std::lock_guard<std::mutex> lk(mu_);
         Dev& d = dev_[i];
         if (d.index != device) {
             end(i);
             d = Dev{};
             d.index = device;
-            d.good_ms = tick;
+            d.good_ms = gone ? tick - kTwinAwayMs : tick;
         }
         d.want = want;
         // the other one went silent, or this hand no longer asks
@@ -234,10 +251,11 @@ public:
         d.mirrored = false;
         if (o.want && o.index >= 0 && head_.ok && away(1 - i, tick)) {
             if (!o.mirrored) { o.mirrored = o.began = true; o.held = false; twin_body_start(head_); body_ms_ = tick; }
-            twin_body(head_, world(p).p, (tick - body_ms_) / 1000.0);
+            twin_body(head_, world(p).p, since(body_ms_, tick) / 1000.0);
             body_ms_ = tick;
             if (!o.held) o.sent = mirrored(p);
             o.sent.poseTimeOffset = p.poseTimeOffset;
+            o.via = device;
             H->send_pose(o.index, device, &o.sent);
         }
         return false;
@@ -282,13 +300,18 @@ private:
         DriverPose_t last{};
         bool held = false;              // mirrored, and stopped at sent
         DriverPose_t sent{};            // the last mirrored pose
+        uint32_t via = 0;               // the device it was mirrored from
     };
     std::mutex mu_;
     Dev dev_[2];
     TwinHead head_;
     uint64_t body_ms_ = 0;              // the last twin_body
 
-    bool away(int i, uint64_t tick) const { return dev_[i].index < 0 || tick - dev_[i].good_ms >= kTwinAwayMs; }
+    // ms from a to b, 0 when b is older: callers read the clock before they get mu_, so
+    // another thread can have stored a later time meanwhile
+    static uint64_t since(uint64_t a, uint64_t b) { return b > a ? b - a : 0; }
+
+    bool away(int i, uint64_t tick) const { return dev_[i].index < 0 || since(dev_[i].good_ms, tick) >= kTwinAwayMs; }
 
     static TwinPose part(const double p[3], const HmdQuaternion_t& q) {
         TwinPose t;
@@ -339,8 +362,7 @@ private:
             p.qRotation.w = p.qWorldFromDriverRotation.w = p.qDriverFromHeadRotation.w = 1;
             p.result = TrackingResult_Uninitialized;
         }
-        const int32_t via = dev_[1 - i].index;
-        H->send_pose(d.index, via >= 0 ? via : d.index, &p);
+        H->send_pose(d.index, d.via, &p);
     }
 };
 Twins g_twins;
@@ -368,6 +390,7 @@ public:
     bool pad_found = false;             // the picked pad is connected
     Input input[kInputMax];
     PadPresses press;                   // what the picked pad's buttons press now
+    RuleHandOut rule;                   // what the rules set for games now
 
     Hand() { learned_clear(stored); }
 
@@ -403,7 +426,7 @@ public:
     void withhold_click() {
         if (primary < 0) return;
         Stick& s = stick[primary];
-        if (!s.click_sent || !s.click_iface || !s.hc || press.down[PC_STICK]) return;   // the pad's press stays
+        if (!s.click_sent || !s.click_iface || !s.hc || click_out(primary)) return;   // the pad's press or a rule's stays
         s.click_sent = false;
         H->send_bool(s.click_iface, s.hc, false, 0);
     }
@@ -503,15 +526,21 @@ public:
             s.model = str_prop(c, Prop_ModelNumber_String);
             s.serial = str_prop(c, Prop_SerialNumber_String);
             if (s.serial.empty()) s.serial = s.model;
+            s.made_ms = GetTickCount64();
         }
         (axis == Stick::X ? s.hx : axis == Stick::Y ? s.hy : axis == Stick::TOUCH ? s.ht : s.hc) = h;
         if (axis == Stick::X || axis == Stick::Y) s.iface = iface;   // only x/y are ever sent through iface
         // a controller that comes back: a click held when it dropped out may never be released
-        if (axis == Stick::CLICK) { s.click = s.click_sent = false; s.click_iface = iface; }
+        if (axis == Stick::CLICK) {
+            s.click = s.click_sent = s.click_known = false;
+            s.click_iface = iface;
+            s.made_ms = GetTickCount64();
+            if (rule.set[PC_STICK]) send_click(d);
+        }
         if (d != primary) make_primary(d);   // the newest device starts as primary
         // a takeover holds this hand already (a reload, the controller turned on): it
         // goes out now, not at the controller's next update
-        if ((taken() || parked) && s.has_xy()) repush(s, 0, now_precise_ms());
+        if ((taken() || parked || rule.set[RC_X] || rule.set[RC_Y]) && s.has_xy()) repush(s, 0, now_precise_ms());
         return d;
     }
 
@@ -571,14 +600,17 @@ public:
     bool on_click(int d, bool* v, bool withhold) {
         Stick& s = stick[d];
         s.last_ms = GetTickCount64();
+        const bool counts = s.click_known || s.last_ms - s.made_ms >= kRuleUnknownMs;   // as in note_input
+        s.click_known = true;
         bool pressed = *v;
         if (withhold) *v = false;
         if (press.down[PC_STICK]) *v = true;
         s.click_sent = *v;
-        if (pad_want().buttons.any()) s.click_settle = 2;
+        if (pad_want().buttons.any() || set->rules) s.click_settle = 2;
         if (pressed == s.click) return false;
         s.click = pressed;
         if (pressed) { ++s.click_count; s.last_click_ms = s.last_ms; }
+        if (pressed && counts && d == primary) { ++press_count; press_control = PC_STICK; }
         return true;
     }
 
@@ -615,7 +647,7 @@ public:
             // the same for the rest watch: a still stick gets its last pair again
             if (d == primary && watching() && s.ht && s.pair.seq && now - s.last_pair_ms >= kRestRepeatMs) {
                 s.last_pair_ms = now;
-                if (rest.feed(s.pair.x, s.pair.y, s.gate.closed(now), now)) note_rest();
+                if (rest.feed(s.pair.x, s.pair.y, thumb_off(s, now), now)) note_rest();
             }
         }
         return changed;
@@ -677,10 +709,82 @@ public:
         in.control = control;
         in.part = part;
         in.raw = 0;
+        in.down = false;
         in.settle = 0;
+        in.known = false;
+        in.made_ms = GetTickCount64();
         in.h = h;
-        if (press.down[control] || press.value[control] > 0) send_input(in);
+        if (press.down[control] || press.value[control] > 0 || rule.set[control]) send_input(in);
     }
+
+    // the controller's own button, trigger or grip k reported v; true when that is a new press
+    // of the primary one. A first report soon after it was created may be of one held all along
+    bool note_input(int k, float v) {
+        Input& in = input[k];
+        input_ms = GetTickCount64();
+        const bool counts = in.known || input_ms - in.made_ms >= kRuleUnknownMs, was = in.down;
+        in.raw = v;
+        in.known = true;
+        if (in.part == Input::TOUCH) return false;
+        in.down = v >= (was ? kRuleUp : kRuleDown);
+        if (was || !in.down || !counts || primary < 0 || in.container != stick[primary].container) return false;
+        for (const Input& o : input)   // a trigger reports its click and its value: one press
+            if (&o != &in && o.h && o.down && o.container == in.container && o.control == in.control) return false;
+        ++press_count;
+        press_control = in.control;
+        return true;
+    }
+
+    // ---- rules (ancora_rules.h)
+    // once a frame: whether the primary controller is on: it has a pose, or it reported
+    // something, less than kTwinAwayMs ago
+    void rules_follow(uint64_t c, bool posed) {
+        uint64_t tick = GetTickCount64();
+        if (primary < 0 || stick[primary].container != c) { rules_there = false; return; }
+        if (c != rules_of) { rules_of = c; pose_ms = input_ms = 0; }
+        if (posed) pose_ms = tick;
+        uint64_t heard = stick[primary].last_ms;
+        if (input_ms > heard) heard = input_ms;
+        if (pose_ms > heard) heard = pose_ms;
+        rules_there = tick - heard < kTwinAwayMs;
+    }
+
+    // what games would get from the primary controller without rules
+    void rules_in(RuleHandIn& r, bool with_stick, double now) const {
+        r.there = rules_there && primary >= 0;
+        if (!r.there) return;
+        const Stick& s = stick[primary];
+        const uint64_t tick = GetTickCount64();
+        if (with_stick) base_output(s, now, r.v[RC_X], r.v[RC_Y]);
+        if (!s.updates && tick - s.made_ms < kRuleUnknownMs) r.unknown |= 1u << RC_X | 1u << RC_Y;
+        r.v[PC_STICK] = click_base(primary) ? 1.0f : 0.0f;
+        if (s.hc && !s.click_known && tick - s.made_ms < kRuleUnknownMs) r.unknown |= 1u << PC_STICK;
+        // the values last: of a trigger how far it is pulled counts, not its click
+        for (int part : {Input::CLICK, Input::VALUE})
+            for (const Input& in : input) {
+                if (!in.h || in.container != s.container || in.part != part) continue;
+                r.v[in.control] = input_base(in);
+                if (!in.known && tick - in.made_ms < kRuleUnknownMs) r.unknown |= 1u << in.control;
+            }
+    }
+
+    // what the rules set now; what changed goes out. True when anything did
+    bool set_rules(const RuleHandOut& o, double now) {
+        unsigned changed = 0;
+        for (int c = 0; c < RC_COUNT; ++c)
+            if (o.set[c] != rule.set[c] || o.v[c] != rule.v[c]) changed |= 1u << c;
+        if (!changed) return false;
+        rule = o;
+        for (Input& in : input)
+            if (in.h && (changed & (1u << in.control))) send_input(in);
+        if (changed & (1u << PC_STICK))
+            for (int d = 0; d < kDevices; ++d) send_click(d);
+        if (changed & (1u << RC_X | 1u << RC_Y)) repush_all(now);
+        return true;
+    }
+
+    // the stick's click of device d as games get it now, for the loader to send
+    bool sent_click(int d) { return stick[d].click_sent = click_out(d); }
 
     // the controller's own button k: pressed for games while it or the pad holds it. The
     // loader sends *v after g_mu is let go, so a pad press right then could be overwritten
@@ -689,7 +793,7 @@ public:
         Input& in = input[k];
         in.raw = *v ? 1.0f : 0.0f;
         *v = input_out(in) != 0;
-        if (pad_want().buttons.any()) in.settle = 2;
+        if (pad_want().buttons.any() || set->rules) in.settle = 2;
     }
 
     // the controller's own trigger or grip k, -1 for the loader to send it: the one
@@ -697,7 +801,7 @@ public:
     int32_t on_value(int k, float* v, double dt) {
         Input& in = input[k];
         in.raw = *v;
-        if (!pad_want().buttons.any()) return -1;
+        if (!pad_want().buttons.any() && !set->rules) return -1;
         *v = input_out(in);
         return H->send_scalar(in.iface, in.h, *v, dt);
     }
@@ -722,12 +826,16 @@ public:
         w.device = cfg.pad_device;
         w.stick = w.device.empty() ? PAD_OFF : cfg.pad;
         if (!w.device.empty()) w.buttons = cfg.pad_buttons;
+        w.rules = set->rules && set->rules_pad == index;
         return w;
     }
 
     // the primary device, which one-controller play may mirror, 0 = none
     uint64_t twin_container() const { return primary >= 0 && stick[primary].has_xy() ? stick[primary].container : 0; }
-    bool twin_wanted() const { return set->one_controller && pad_want().reads(); }
+    bool twin_wanted() const {
+        PadWant w = pad_want();
+        return set->one_controller && (w.plays() || (!w.device.empty() && set->rules && set->rules_pad_sets[index]));
+    }
 
     // the primary controller went away: what it last reported may never be let go, and
     // games listen to it again now
@@ -735,13 +843,16 @@ public:
         if (primary < 0) return;
         Stick& s = stick[primary];
         s.raw_x = s.raw_y = 0;
+        s.pair = StickPair{};           // where it was pushed is no rest point
+        rest.pause();
+        learn.learner.drop_push();
         s.click = false;
         if (s.touch) { s.touch = false; s.gate.on_touch(false, now); }
         update_average(s, now);
         repush(s, 0, now);
         send_click(primary);
         for (Input& in : input)
-            if (in.h && in.container == s.container) { in.raw = 0; send_input(in); }
+            if (in.h && in.container == s.container) { in.raw = 0; in.down = false; send_input(in); }
     }
 
     // shutdown: the sticks go back unfiltered (the caller turns correcting off first)
@@ -751,6 +862,8 @@ public:
         stuck = StuckWatch{};
         parked = false;
         pad_found = false;
+        rules_there = false;
+        set_rules(RuleHandOut{}, now);
         set_pad_buttons(PadButtons{}, nullptr);
         for (Stick& s : stick)
             if (s.used()) { s.avg.reset(); repush(s, 0, now); }
@@ -807,7 +920,7 @@ public:
             h.last_click_ms = s->last_click_ms;
             h.tracked = (s->hx ? 1u : 0u) | (s->hy ? 2u : 0u) | (s->ht ? 4u : 0u) | (s->hc ? 8u : 0u);
             bool moving = s->raw_x != 0.0f || s->raw_y != 0.0f;
-            h.gated = moving && !parked && h.out_x == 0.0f && h.out_y == 0.0f;
+            h.gated = moving && !parked && !rule.set[RC_X] && !rule.set[RC_Y] && h.out_x == 0.0f && h.out_y == 0.0f;
             h.updates = s->updates;
             h.last_update_ms = s->last_ms;
             h.pair_seq = s->pair.seq; h.pair_x = s->pair.x; h.pair_y = s->pair.y;
@@ -821,6 +934,8 @@ public:
             h.last_update_ms = 0;
             h.model[0] = 0;
         }
+        h.press_count = press_count;
+        h.press_control = (uint32_t)press_control;
         PadWant w = pad_want();
         h.pad = w.active() ? (uint32_t)w.stick : PAD_OFF;
         h.pad_found = w.active() && pad_found;
@@ -856,12 +971,29 @@ private:
     }
 
     int next_input = 0;                 // the slot that goes next when input is full
+    uint64_t input_ms = 0;              // when a button, trigger or grip last reported
+    uint32_t press_count = 0;           // as in AncoraHandState
+    int press_control = 0;
+    uint64_t pose_ms = 0;               // when the primary controller last had a pose
+    uint64_t rules_of = 0;              // the container pose_ms and input_ms are of
+    bool rules_there = false;           // the primary controller is on
 
-    float input_out(const Input& in) const {
+    // the controller's own and the gamepad's
+    float input_base(const Input& in) const {
         bool down = press.down[in.control];
         float v = press.value[in.control];
         if (in.part == Input::VALUE) return std::fmax(in.raw, v);
         return in.raw != 0 || down || (in.part == Input::TOUCH && v > 0) ? 1.0f : 0.0f;
+    }
+
+    // what games get: a rule's value, if one sets it. The finger stays where it is when a
+    // rule lets go of a button, and is on it when a rule presses it
+    float input_out(const Input& in) const {
+        if (!rule.set[in.control]) return input_base(in);
+        float v = rule.v[in.control];
+        if (in.part == Input::VALUE) return v;
+        if (in.part == Input::TOUCH) return v > 0 ? 1.0f : input_base(in);
+        return v > 0.5f ? 1.0f : 0.0f;
     }
 
     void send_input(const Input& in) const {
@@ -874,10 +1006,15 @@ private:
     void send_click(int d) {
         Stick& s = stick[d];
         if (!s.hc || !s.click_iface) return;
-        bool withheld = index == 0 && d == primary && set->enable && set->extras && set->mirror_right_on_left_click;
-        s.click_sent = (s.click && !withheld) || press.down[PC_STICK];
-        H->send_bool(s.click_iface, s.hc, s.click_sent, 0);
+        H->send_bool(s.click_iface, s.hc, sent_click(d), 0);
     }
+
+    bool click_base(int d) const {
+        bool withheld = index == 0 && d == primary && set->enable && set->extras && set->mirror_right_on_left_click;
+        return (stick[d].click && !withheld) || press.down[PC_STICK];
+    }
+
+    bool click_out(int d) const { return rule.set[PC_STICK] ? rule.v[PC_STICK] > 0.5f : click_base(d); }
 
     uint64_t tilt_of = 0;               // the container tilt_stick follows
     uint64_t stuck_of = 0;              // the container stuck judges
@@ -957,8 +1094,15 @@ private:
         return true;
     }
 
-    // what games get: 0,0 while the other hand has this stick, else its own output
+    // what games get: what a rule sets, else what they get without rules
     void output(const Stick& s, double now, float& x, float& y) const {
+        base_output(s, now, x, y);
+        if (rule.set[RC_X]) x = rule.v[RC_X];
+        if (rule.set[RC_Y]) y = rule.v[RC_Y];
+    }
+
+    // 0,0 while the other hand has this stick, else its own output
+    void base_output(const Stick& s, double now, float& x, float& y) const {
         if (set->enable && parked) { x = y = 0.0f; return; }
         own_output(s, now, x, y);
     }
@@ -985,6 +1129,12 @@ private:
         s.sent_x = x; s.sent_y = y; s.sent = true;
     }
 
+    // the thumb is off, for the rest watch. The gate's fallback takes a stick at its rim
+    // for a push the sensor misses; a strip learned from the let-gos has to see that drift
+    bool thumb_off(const Stick& s, double now) const {
+        return s.gate.closed(now) || (cfg.blocked.learned && s.gate.suspect());
+    }
+
     // a whole pair from the primary stick
     void on_pair(Stick& s, double now) {
         s.last_pair_ms = now;
@@ -996,16 +1146,14 @@ private:
             center_map(cfg.center, s.pair.x, s.pair.y, x, y);
             // a trusted sensor says no thumb: drift, which ends the push like a let-go
             if (trusts_touch() && s.ht && s.gate.closed(now)) x = y = 0;
-            // nor is the strip games get nothing from
-            if (blocked_has(blocked(), cfg.center, s.pair.x, s.pair.y)) x = y = 0;
-            // where the stick rests by itself is no push either
+            // nor is the strip games get nothing from, or where the stick rests by itself
             RestSkip skip = rest_skip(rest, cfg.center);
-            if (skip.has(x, y)) x = y = 0;
+            bool left_out = blocked_has(blocked(), cfg.center, s.pair.x, s.pair.y) || skip.has(x, y);
             learn.restore(cfg.edge, skip, now);
-            learn.on_pair(cfg.edge, x, y, now, cfg.edge_typical);
+            learn.on_pair(cfg.edge, x, y, now, cfg.edge_typical, left_out);
         }
         // the touch sensor itself, not the gate setting: thumb off is thumb off
-        if (watching() && s.ht && rest.feed(s.pair.x, s.pair.y, s.gate.closed(now), now)) note_rest();
+        if (watching() && s.ht && rest.feed(s.pair.x, s.pair.y, thumb_off(s, now), now)) note_rest();
     }
 
     // the stick settles further than kRestMoved from its saved center (0,0 without
@@ -1109,6 +1257,10 @@ std::mutex g_mu;            // guards g_set, g_hand and the shared state
 Settings g_set;
 Hand g_hand[2];
 SharedState g_state;
+RuleEngine g_rules;         // the user's rules (ancora_rules.h)
+PadReading g_rules_pad;     // the gamepad they read, its sticks past the deadzone
+bool g_ruling = false;      // the hands may hold what a rule set
+std::string g_rules_said;   // the rules as last logged
 Worker g_worker;
 Worker g_mouse;             // the mouse stick's reader (mouse_main)
 Worker g_pads;              // the gamepads' reader (pad_main)
@@ -1121,6 +1273,7 @@ bool g_pending_ok = false;
 std::string g_learned_written;   // ancora.learn as last read or written; worker, then quiesce
 uint64_t g_learned_saved_at = 0;
 uint64_t g_start_ms = 0, g_last_beat = 0;
+bool g_reloaded = false;    // this logic took over from another one while SteamVR ran
 bool g_quiesced = false;
 
 // one-handed play in use (ancora_config.h's mirror_right_on_left_click): off while the
@@ -1141,6 +1294,32 @@ bool refresh_mirror(double now) {
     }
     bool changed = g_hand[0].set_parked(on, now);
     return g_hand[1].set_mirror(on, x, y, now) || changed;
+}
+
+// what the rules make of the inputs now, sent where it changed. g_mu held. Called after
+// everything that can change an input or what games get, and once a frame for the rules
+// that go by time. True when anything changed
+bool step_rules(double now) {
+    if (!g_set.rules && !g_ruling) return false;
+    RuleOutputs out;
+    if (g_set.rules) {
+        RuleInputs in;
+        for (int i = 0; i < 2; ++i) g_hand[i].rules_in(in.hand[i], g_rules.uses_stick(i), now);
+        in.pad = g_rules_pad;
+        out = g_rules.step(in, now);
+    } else {
+        g_rules.reset();
+    }
+    g_ruling = g_set.rules;
+    bool changed = false;
+    for (int i = 0; i < 2; ++i) changed |= g_hand[i].set_rules(out.hand[i], now);
+    return changed;
+}
+
+// after an input of hand i: the left one can move the right stick, and either a rule
+bool refresh(int i, double now) {
+    bool changed = i == 0 && refresh_mirror(now);
+    return step_rules(now) || changed;
 }
 
 // copy the current state to shared memory for the panel; g_mu held
@@ -1171,6 +1350,8 @@ bool read_config(bool force, std::string& text) {
 // ancora.ini's text into use; no file work, so start() can run it under the loader's lock
 void apply_config(const std::string& text) {
     ancfg::Config f = ancfg::parse(text);
+    std::vector<std::string> wrong;
+    std::vector<Rule> rules = rules_parse(text, wrong);
     std::lock_guard<std::mutex> lk(g_mu);
     g_set.enable = f.enable;
     g_set.center_check = f.center_check;
@@ -1183,9 +1364,14 @@ void apply_config(const std::string& text) {
         if (f.hand[i].edge_bad) log(std::string(ancfg::kHandKey[i]) + "_edge unreadable, edge stretch off");
         g_hand[i].apply(f.hand[i], ancfg::get(text, (std::string(ancfg::kHandKey[i]) + "_edge").c_str()));
     }
+    // the rules read the gamepad picked for either hand, the left one's when both have one
+    g_rules.load(std::move(rules));
+    g_set.rules = f.enable && f.extras && g_rules.any();
+    g_set.rules_pad = !g_rules.reads_pad() ? -1 : !f.hand[0].pad_device.empty() ? 0 : !f.hand[1].pad_device.empty() ? 1 : -1;
+    for (int i = 0; i < 2; ++i) g_set.rules_pad_sets[i] = g_rules.pad_sets(i);
     double now = now_precise_ms();
     for (Hand& hd : g_hand) hd.repush_all(now);
-    refresh_mirror(now);   // picks up a feature toggle at once, including turning it off mid-hold
+    refresh(0, now);   // picks up a feature toggle at once, including turning it off mid-hold
     publish();
     char line[400];
     const ancfg::HandConfig& l = g_hand[0].cfg;
@@ -1211,6 +1397,19 @@ void apply_config(const std::string& text) {
         if (w.active())
             log(std::string(hd.name) + " stick: gamepad " + w.device + ", its " + pad_stick_name(w.stick) +
                 " stick takes over while pushed past " + ancfg::num2(g_set.pad_deadzone));
+    }
+    std::string said;
+    for (const Rule& one : g_rules.rules()) if (one.on) said += (said.empty() ? "rules: " : ", ") + one.name;
+    if (!said.empty() && !f.extras) said += ", all off while the extra pages are hidden";
+    for (const std::string& w : wrong) said += (said.empty() ? "" : "\n") + w;
+    if (said == g_rules_said) return;
+    g_rules_said = said;
+    if (said.empty()) said = "rules: none";
+    for (size_t a = 0; a < said.size();) {
+        size_t e = said.find('\n', a);
+        if (e == std::string::npos) e = said.size();
+        log(said.substr(a, e - a));
+        a = e + 1;
     }
 }
 
@@ -1353,6 +1552,7 @@ void mouse_main(HANDLE stop) {
         double now = now_precise_ms();
         bool any = false;
         for (int i = 0; i < 2; ++i) any |= g_hand[i].set_mouse(hold.holds(i), hold.x, hold.y, now);
+        any |= step_rules(now);
         if (any) publish();
     }
 }
@@ -1427,6 +1627,8 @@ void pad_main(HANDLE stop) {
                 double now = now_precise_ms();
                 bool any = false;
                 for (Hand& hd : g_hand) { any |= hd.set_pad(PadUse{}, now); hd.set_pad_buttons(PadButtons{}, nullptr); }
+                g_rules_pad = PadReading{};
+                any |= step_rules(now);
                 if (any) publish();
             }
             if (WaitForSingleObject(stop, kPadIdleMs) != WAIT_TIMEOUT) break;
@@ -1451,6 +1653,12 @@ void pad_main(HANDLE stop) {
                 int k = src.list().find(want[i].device);
                 g_hand[i].set_pad_buttons(want[i].buttons, k >= 0 ? &src.list().read[k] : nullptr);
             }
+            int k = want[0].rules ? src.list().find(want[0].device) : want[1].rules ? src.list().find(want[1].device) : -1;
+            PadReading now_read = k >= 0 ? src.list().read[k] : PadReading{};
+            g_rules_pad = now_read;
+            pad_map(g_set.pad_deadzone, now_read.lx, now_read.ly, g_rules_pad.lx, g_rules_pad.ly);
+            pad_map(g_set.pad_deadzone, now_read.rx, now_read.ry, g_rules_pad.rx, g_rules_pad.ry);
+            any |= step_rules(now);
             if (any) publish();
         }
         if (!timer.wait(stop, kPadPollMs)) break;
@@ -1516,7 +1724,10 @@ void on_bool(void*, uint64_t h, bool* v, double dt) {
         int k = hd.find_input(h);
         if (k < 0) continue;
         std::lock_guard<std::mutex> lk(g_mu);
-        if (hd.input[k].h == h) hd.on_button(k, v);
+        if (hd.input[k].h != h) return;
+        bool pressed = hd.note_input(k, *v ? 1.0f : 0.0f);
+        if (step_rules(now_precise_ms()) || pressed) publish();
+        hd.on_button(k, v);
         return;
     }
     for (Hand& hd : g_hand) {
@@ -1534,7 +1745,8 @@ void on_bool(void*, uint64_t h, bool* v, double dt) {
         }
         // the left hand's touch and click both affect what the right hand's mirror
         // takeover should send (output() runs on whichever stick is primary)
-        if (hd.index == 0 && refresh_mirror(now_precise_ms())) changed = true;
+        if (refresh(hd.index, now_precise_ms())) changed = true;
+        if (axis == Stick::CLICK) *v = hd.sent_click(d);
         if (changed) publish();
         return;
     }
@@ -1548,7 +1760,7 @@ int32_t on_scalar(void* iface, uint64_t h, float* v, double dt) {
         const Stick& s = hd.stick[d];
         if ((axis == Stick::X ? s.hx : s.hy) != h) return -1;   // the slot went to another device meanwhile
         int32_t r = hd.on_axis(d, axis == Stick::X, v, dt, iface, h);
-        if (hd.index == 0) refresh_mirror(now_precise_ms());   // the left stick moved
+        refresh(hd.index, now_precise_ms());   // the stick moved
         publish();
         return r;
     }
@@ -1556,7 +1768,10 @@ int32_t on_scalar(void* iface, uint64_t h, float* v, double dt) {
         int k = hd.find_input(h);
         if (k < 0) continue;
         std::lock_guard<std::mutex> lk(g_mu);
-        return hd.input[k].h == h ? hd.on_value(k, v, dt) : -1;
+        if (hd.input[k].h != h) return -1;
+        bool pressed = hd.note_input(k, *v);
+        if (step_rules(now_precise_ms()) || pressed) publish();
+        return hd.on_value(k, v, dt);
     }
     return -1;
 }
@@ -1566,7 +1781,7 @@ void on_frame() {
     uint64_t tick = GetTickCount64();
     // the pose is read without g_mu: no call into SteamVR's own locks while input
     // updates of other threads wait for it
-    uint64_t posed[2], twin[2];
+    uint64_t posed[2], twin[2], ruled[2];
     bool mirror[2];
     {
         std::lock_guard<std::mutex> lk(g_mu);
@@ -1574,16 +1789,25 @@ void on_frame() {
             posed[i] = g_hand[i].tilt_container();
             twin[i] = g_set.one_controller ? g_hand[i].twin_container() : 0;
             mirror[i] = g_hand[i].twin_wanted();
+            ruled[i] = g_set.rules ? g_hand[i].twin_container() : 0;
         }
     }
     bool began[2];
     for (int i = 0; i < 2; ++i) {
-        g_twins.follow(i, twin[i] ? H->device_of(twin[i]) : -1, mirror[i], tick);
+        // after a reload a controller that was away still is: its hand is mirrored again at
+        // once, and what it held when it went away is let go again
+        float m[12];
+        bool gone = g_reloaded && twin[i] && tick - g_start_ms < 1000 && !H->get_pose(twin[i], m);
+        g_twins.follow(i, twin[i] ? H->device_of(twin[i]) : -1, mirror[i], tick, gone);
         began[i] = g_twins.began(i);
     }
     float pose[2][12];
-    bool valid[2];
-    for (int i = 0; i < 2; ++i) valid[i] = posed[i] && H->get_pose(posed[i], pose[i]);
+    bool valid[2], on[2];
+    for (int i = 0; i < 2; ++i) {
+        valid[i] = posed[i] && H->get_pose(posed[i], pose[i]);
+        float m[12];
+        on[i] = ruled[i] && (ruled[i] == posed[i] ? valid[i] : H->get_pose(ruled[i], m));
+    }
     std::lock_guard<std::mutex> lk(g_mu);
     bool changed = false;
     for (int i = 0; i < 2; ++i)
@@ -1592,7 +1816,8 @@ void on_frame() {
     for (Hand& hd : g_hand) changed |= hd.frame(now);
     // what frame() alone changed on the left hand (average settling, the gate's
     // debounce) still has to reach a held mirror takeover
-    changed |= refresh_mirror(now);
+    for (int i = 0; i < 2; ++i) if (ruled[i]) g_hand[i].rules_follow(ruled[i], on[i]);
+    changed |= refresh(0, now);
     if (tick - g_last_beat >= kConfigPollMs) {
         g_last_beat = tick;
         for (Hand& hd : g_hand) hd.warn_missing(tick - g_start_ms);
@@ -1624,6 +1849,7 @@ void quiesce() {
 void start(uint32_t generation) {
     g_quiesced = false;
     g_start_ms = GetTickCount64();
+    g_reloaded = generation > 1;
     g_state.open(generation);
     if (g_pending_ok) apply_config(g_pending_text);
     else { std::lock_guard<std::mutex> lk(g_mu); publish(); }
@@ -1642,6 +1868,10 @@ void shutdown() {
     g_set.enable = false;
     double now = now_precise_ms();
     for (Hand& hd : g_hand) hd.release(now);
+    g_rules = RuleEngine{};
+    g_set.rules = g_ruling = false;
+    g_rules_pad = PadReading{};
+    g_rules_said.clear();
     publish();
     g_state.close();
     log("logic shutdown");

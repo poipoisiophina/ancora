@@ -199,6 +199,7 @@
   <!-- Controller gyro page (extra page): one-handed play and the tilt stick -->
   <set_mirror>Stick sinistro al posto del destro</set_mirror>
   <tip_mirror>Per uno stick destro rotto. Premi lo stick sinistro verso l'interno, tienilo premuto e muovilo: il gioco vede muoversi lo stick destro. Rilascia la pressione e torna a essere il sinistro. Mentre lo tieni premuto, lo stick sinistro non ti sposta e il gioco non vede la pressione.</tip_mirror>
+  <gyro_pad>Ora il gamepad controlla questa levetta, quindi inclinare non fa nulla. Aumenta la sua zona morta nella pagina {page} o disattiva lì la sua levetta.</gyro_pad>
   <set_tilt>Guida inclinando il controller</set_tilt>
   <tip_tilt>Una prova per uno stick bloccato. Appoggia il pollice sullo stick e inclina il controller: ruotalo a destra o a sinistra, inclinalo in basso per andare avanti, in alto per andare indietro. Alza il pollice per fermarti.</tip_tilt>
   <set_tilt_full>Spinta piena</set_tilt_full>
@@ -283,4 +284,42 @@
   <set_one_controller>Gioca con un solo controller</set_one_controller>
   <tip_one_controller>Quando un controller è spento, la sua mano rispecchia l'altra, così il gamepad può usarla. Vale per una mano con un gamepad scelto. Almeno un controller deve essere acceso.</tip_one_controller>
   <sub_one_controller>Il controller è spento. La sua mano rispecchia l'altra, la usa il gamepad.</sub_one_controller>
+
+  <!-- rules page (extra page): a button that presses another or moves a stick, in every game;
+       {name} is a rule or a button, {n} a number of seconds, {what} is what_anchoring, {page} a page.
+       The rule_ex_ strings are examples and the name a new rule gets: at most 32 characters -->
+  <nav_rules>Regole</nav_rules>
+  <rules_intro>Una regola fa fare altro a un pulsante, in ogni gioco. Parti dall'esempio più vicino a ciò che vuoi, poi cambia i suoi pulsanti.</rules_intro>
+  <rules_off>{what} è disattivato, quindi le regole non fanno nulla. Attivalo in alto nella pagina {page}.</rules_off>
+  <rule_new>Nuova regola</rule_new>
+  <rule_ex_hold>Una pressione tiene premuto</rule_ex_hold>
+  <rule_ex_button>Un pulsante ne preme un altro</rule_ex_button>
+  <rule_ex_walk>Camminare senza tenere lo stick</rule_ex_walk>
+  <rule_ex_swap>Scambia le due levette</rule_ex_swap>
+  <rule_rename>Nome della regola</rule_rename>
+  <rule_delete_ask>Eliminare la regola {name}?</rule_delete_ask>
+  <rule_broken>Questa regola contiene un errore, quindi non fa nulla. Correggila nella configurazione o eliminala.</rule_broken>
+  <rule_state_off>Disattivata. Impostala qui sotto, poi attivala con l'interruttore in alto.</rule_state_off>
+  <rule_state_on>Attiva. Funziona ora, in ogni gioco e nel menu di SteamVR.</rule_state_on>
+  <rule_state_wait>Attiva. Funzionerà appena SteamVR sarà avviato.</rule_state_wait>
+  <rule_trigger>Questa regola può bloccare un grilletto, anche nel menu di SteamVR. Se in VR non riesci più a fare clic, disattivala qui con il mouse.</rule_trigger>
+  <rule_no_pad>Questa regola usa il gamepad, ma nessuno è selezionato. Scegline uno nella pagina {page}.</rule_no_pad>
+  <rule_when>Che cosa la avvia</rule_when>
+  <rule_hold>Funziona finché tieni premuto</rule_hold>
+  <rule_toggle>Premi per avviare, di nuovo per fermare</rule_toggle>
+  <rule_tap>Funziona dopo una pressione breve</rule_tap>
+  <rule_long>Funziona finché tieni premuto, dopo {n} s</rule_long>
+  <rule_always>Funziona sempre, senza pulsante</rule_always>
+  <rule_after>Tieni premuto per</rule_after>
+  <rule_within>Rilascia entro</rule_within>
+  <value_s>{n} s</value_s>
+  <rule_hide>Nascondi questa pressione al gioco</rule_hide>
+  <rule_add>Aggiungi</rule_add>
+  <rule_pick>Scegli un pulsante o una levetta</rule_pick>
+  <rule_listen>Rileva una pressione</rule_listen>
+  <rule_pressed>Premuto</rule_pressed>
+  <rule_released>Non premuto</rule_released>
+  <rule_reversed>{name}, invertito</rule_reversed>
+  <rule_instead>solo questo</rule_instead>
+  <rule_also>aggiunto al tuo</rule_also>
 </language>
